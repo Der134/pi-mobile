@@ -1,0 +1,39 @@
+[
+  {
+    "name": "pub",
+    "args": [
+      "F:/flutter-sdk/bin/flutter.bat",
+      "pub",
+      "get",
+      "--offline",
+      "--enforce-lockfile"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-c3v2-independent-wdnaj01h\\repo\\app",
+    "exit": 0
+  },
+  {
+    "name": "wiring",
+    "args": [
+      "F:/flutter-sdk/bin/flutter.bat",
+      "test",
+      "--no-pub",
+      "test/runtime/c3_abort_wiring_test.dart",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-c3v2-independent-wdnaj01h\\repo\\app",
+    "exit": 0
+  },
+  {
+    "name": "terminal",
+    "args": [
+      "F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+      "run",
+      "terminal_probe.dart",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C3-R3\\phone-c1-trace-success\\engine-rpc-trace.jsonl",
+      "--assert-idempotent"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-c3v2-independent-wdnaj01h\\repo\\app",
+    "exit": 0
+  }
+]

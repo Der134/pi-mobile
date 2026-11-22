@@ -1,0 +1,116 @@
+{
+ "scope": "FACT: exact package/activity parsing; real archived dumpsys sample; no device access",
+ "sample": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery\\fixtures\\archived-initial-focus.txt",
+ "sampleSha256": "eb16ab5dc665948d4d9859d01d7ad52df6bc2c76dc59f12ffca0e4ac7cb6f858",
+ "sampleText": "mCurrentFocus=Window{38dbb86 u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}",
+ "realSampleParsed": [
+  {
+   "package": "com.pipocket.pipoc",
+   "activity": "com.pipocket.pipocket.MainActivity",
+   "raw": "mCurrentFocus=Window{38dbb86 u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}"
+  }
+ ],
+ "realSampleOk": true,
+ "collisions": [
+  {
+   "case": "exact",
+   "parsed": [
+    "com.pipocket.pipoc.debug"
+   ],
+   "expected": [
+    "com.pipocket.pipoc.debug"
+   ],
+   "acceptedAsTarget": true,
+   "ok": true
+  },
+  {
+   "case": "same-prefix-other-package",
+   "parsed": [
+    "com.pipocket.pipoc.debug.helper"
+   ],
+   "expected": [],
+   "acceptedAsTarget": false,
+   "ok": true
+  },
+  {
+   "case": "same-suffix-other-package",
+   "parsed": [
+    "com.pipocket.pipoc.debug2"
+   ],
+   "expected": [],
+   "acceptedAsTarget": false,
+   "ok": true
+  },
+  {
+   "case": "lock-screen",
+   "parsed": [
+    "com.android.systemui"
+   ],
+   "expected": [],
+   "acceptedAsTarget": false,
+   "ok": true
+  },
+  {
+   "case": "null",
+   "parsed": [],
+   "expected": [],
+   "acceptedAsTarget": false,
+   "ok": true
+  },
+  {
+   "case": "multiple",
+   "parsed": [
+    "com.pipocket.pipoc.debug",
+    "com.android.systemui"
+   ],
+   "expected": [
+    "com.pipocket.pipoc.debug",
+    "com.android.systemui"
+   ],
+   "acceptedAsTarget": false,
+   "ok": true
+  },
+  {
+   "case": "unparsable",
+   "input": "mCurrentFocus=Window{abc}",
+   "ok": true
+  }
+ ],
+ "collisionRejections": [
+  {
+   "case": "same-prefix-other-package",
+   "acceptedAsTarget": false,
+   "ok": true
+  },
+  {
+   "case": "same-suffix-other-package",
+   "acceptedAsTarget": false,
+   "ok": true
+  },
+  {
+   "case": "lock-screen",
+   "acceptedAsTarget": false,
+   "ok": true
+  },
+  {
+   "case": "null",
+   "acceptedAsTarget": false,
+   "ok": true
+  },
+  {
+   "case": "multiple",
+   "acceptedAsTarget": false,
+   "ok": true
+  },
+  {
+   "case": "unparsable",
+   "acceptedAsTarget": false,
+   "ok": true
+  }
+ ],
+ "substringWouldAccept": [
+  "same-prefix-other-package",
+  "same-suffix-other-package"
+ ],
+ "pass": true
+}

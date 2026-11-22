@@ -1,0 +1,11 @@
+--- a/scripts/debug-flags.ps1
++++ b/scripts/debug-flags.ps1
+@@ -1,6 +1,7 @@
+ # DS1-R4 debug: is the KILL_ON_JOB_CLOSE limit actually set? Compare nested vs top-level struct assignment.
++param([Parameter(Mandatory)][string]$Entry)
+ $ErrorActionPreference = 'Stop'
+-$entry = 'D:/PiAndroidTemp/workspaces/DS1-20261106R4-a7f3/entry/Run-IsolatedHostCase-R4.ps1'
++$entry = (Resolve-Path -LiteralPath $Entry).Path
+ $text = Get-Content -LiteralPath $entry -Raw
+ $m = [regex]::Match($text, "using System;[\s\S]*?\n'@")
+ if (-not $m.Success) { throw 'type definition block not found in entry' }

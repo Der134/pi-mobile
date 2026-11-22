@@ -1,0 +1,84 @@
+  PASS  历史两条：toolResult 配对进工具卡，不再单独成条
+  PASS  user 文本块
+  PASS  assistant 思考/文本/工具三块
+  PASS  toolCall 参数为 JSON
+  PASS  toolResult 按名字配对回填到工具卡
+  PASS  历史块整段显示（reveal=-1）
+  PASS  两个 toolResult 都配到同一张 assistant 卡
+  PASS  按 toolCallId 精确配对，不串卡
+  PASS  local 回显被跳过，不产生 UI 副作用
+  PASS  absorb 回显被吸收并要求滚动
+  PASS  agent_start → streamStarted + ticker
+  PASS  text_delta 累积
+  PASS  流式块从 0 开始揭示（打字机）
+  PASS  纯文本增量不要求当帧 setState（交给 Ticker）
+  PASS  thinking 块组装
+  PASS  toolcall_start 置 runningTool
+  PASS  toolcall_end 用完整 arguments 覆盖
+  PASS  工具卡出现要求当帧 setState（不参与打字机）
+  PASS  工具卡不做打字机
+  PASS  终稿替换增量（组装中的块被丢弃）
+  PASS  终稿 reveal 复位为整段显示
+  PASS  终稿要求 setState + 滚动
+  PASS  终稿后无进行中的 assistant
+  PASS  错误也要求 setState（不能静默丢弃）
+  PASS  errorMessage/stopReason=error → 渲染 error 块
+  PASS  友好归因：401 → 引导重录 key
+  PASS  原始错误附末尾（不吞排查依据）
+  PASS  无 errorMessage 的失败同样不丢
+  PASS  中止终稿要求刷新+滚动
+  PASS  中止不丢消息、不重复
+  PASS  半截正文保留在提示之前
+  PASS  提示与半截内容并存
+  PASS  中止终稿后无进行中的 assistant
+  PASS  工具中止仍是一条消息
+  PASS  已产出的正文不丢
+  PASS  工具卡仍为已中止
+  PASS  提示追加在末尾
+  PASS  断流也保留半截
+  PASS  断流提示归因不变
+  PASS  历史回放不丢中止消息
+  PASS  历史回放保留半截
+  PASS  历史回放补出中止提示
+  PASS  message_end 重建后工具卡暂无输出（复现条件成立）
+  PASS  message_end 之后 tool_execution_end 仍按 id 回填输出（ISSUE-044 回归）
+  PASS  回填后 runningTool=false
+  PASS  agent_settled → streamEnded（页面刷新统计）
+  PASS  reset 清空消息与进行中状态
+  PASS  工具卡仍在
+  PASS  工具结果里的图片挂到同一张卡
+  PASS  图片 mime/note 解析
+  PASS  base64 逐字保留
+  PASS  尺寸护栏与估算
+  PASS  纯图片结果没有文本（渲染层改为看图，不再像空输出）
+  PASS  content 里的 image 块独立成块
+  PASS  独立块 mime
+  PASS  contentText 语义**不变**（不加 [图片] 占位：它参与回显去重）
+  PASS  实时路径文本+图片并存
+  PASS  实时路径 mime
+  PASS  实时路径回填后结束运行态
+  PASS  无 data / 空 data 的 image 块被跳过
+  PASS  >8MB 估算 ⇒ tooLarge（渲染层只说明，不解码）
+  PASS  小图不拦
+  PASS  非图片块 ⇒ null
+  PASS  精确匹配仍被跳过（不回归）
+  PASS  ISSUE-088：附图消息的引擎回显被认作同一条（无重复气泡）
+  PASS  ISSUE-088：匹配后待抑制项被消费
+  PASS  ISSUE-088：absorb 模式带注记仍被吸收
+  PASS  负例：前缀相同但非图片注记 ⇒ 当作新消息吸收（不误吞）
+  PASS  负例：未消费待抑制项（留给真正的那条回显）
+  PASS  负例：换行后不是 [Image: …] ⇒ 也当新消息
+  PASS  空错误兜底文案
+  PASS  空串兜底
+  PASS  402 → 充值指引
+  PASS  429 → 限流指引
+  PASS  5xx → 服务端异常指引
+  PASS  网络错误 → 网络指引
+  PASS  未知错误也有兜底且不吞原文
+  PASS  中止前工具卡在运行
+  PASS  按停止 ⇒ 立即标记已中止
+  PASS  中止后 pi 报 error ⇒ 仍显示已中止（不显示失败）
+  PASS  新轮次的普通错误仍显示失败
+
+chat_reducer_test: 全部通过
+Running build hooks...Running build hooks...

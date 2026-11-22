@@ -1,0 +1,40 @@
+0 verbose cli D:\Programs\nodejs\node.exe C:\Users\12648\AppData\Roaming\npm\node_modules\npm\bin\npm-cli.js
+1 info using npm@12.2.0
+2 info using node@v24.21.0
+3 silly config load:file:C:\Users\12648\AppData\Roaming\npm\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\12648\AppData\Local\Temp\pipocket-C1-4d515a5afae84ebab9d6b69fe7631625\runtime\f-install\agent\npm\.npmrc
+5 silly config load:file:C:\Users\12648\AppData\Local\Temp\pipocket-C1-4d515a5afae84ebab9d6b69fe7631625\runtime\f-install\home\.npmrc
+6 silly config load:file:C:\Users\12648\AppData\Local\Temp\pipocket-C1-4d515a5afae84ebab9d6b69fe7631625\runtime\f-install\agent\npm\etc\npmrc
+7 verbose title npm install c1-probe-unpublished-20261105@0.0.1
+8 verbose argv "install" "c1-probe-unpublished-20261105@0.0.1" "--prefix" "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C1-4d515a5afae84ebab9d6b69fe7631625\\runtime\\f-install\\agent\\npm" "--legacy-peer-deps" "--no-audit" "--no-fund"
+9 verbose logfile logs-max:10 dir:C:\Users\12648\AppData\Local\Temp\pipocket-C1-4d515a5afae84ebab9d6b69fe7631625\runtime\f-install\npm-cache\_logs\2026-11-04T17_58_07_211Z-
+10 verbose logfile C:\Users\12648\AppData\Local\Temp\pipocket-C1-4d515a5afae84ebab9d6b69fe7631625\runtime\f-install\npm-cache\_logs\2026-11-04T17_58_07_211Z-debug-0.log
+11 silly logfile done cleaning log files
+12 http fetch GET http://127.0.0.1:1/npm attempt 1 failed with ECONNREFUSED
+13 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+14 silly idealTree buildDeps
+15 silly fetch manifest c1-probe-unpublished-20261105@0.0.1
+16 silly packumentCache full:http://127.0.0.1:1/c1-probe-unpublished-20261105 cache-miss
+17 silly placeDep ROOT c1-probe-unpublished-20261105@ OK for:  want: 0.0.1
+18 verbose stack Error: request to http://127.0.0.1:1/c1-probe-unpublished-20261105 failed: cache mode is 'only-if-cached' but no cached response is available.
+18 verbose stack     at cacheFetch (C:\Users\12648\AppData\Roaming\npm\node_modules\npm\node_modules\make-fetch-happen\lib\cache\index.js:12:13)
+18 verbose stack     at async fetch (C:\Users\12648\AppData\Roaming\npm\node_modules\npm\node_modules\make-fetch-happen\lib\fetch.js:98:7)
+18 verbose stack     at async RegistryFetcher.packument (C:\Users\12648\AppData\Roaming\npm\node_modules\npm\node_modules\pacote\lib\registry.js:90:19)
+18 verbose stack     at async RegistryFetcher.manifest (C:\Users\12648\AppData\Roaming\npm\node_modules\npm\node_modules\pacote\lib\registry.js:128:23)
+18 verbose stack     at async #fetchManifest (C:\Users\12648\AppData\Roaming\npm\node_modules\npm\node_modules\@npmcli\arborist\lib\arborist\build-ideal-tree.js:1486:20)
+18 verbose stack     at async #nodeFromEdge (C:\Users\12648\AppData\Roaming\npm\node_modules\npm\node_modules\@npmcli\arborist\lib\arborist\build-ideal-tree.js:1307:19)
+18 verbose stack     at async #buildDepStep (C:\Users\12648\AppData\Roaming\npm\node_modules\npm\node_modules\@npmcli\arborist\lib\arborist\build-ideal-tree.js:1144:15)
+18 verbose stack     at async Arborist.buildIdealTree (C:\Users\12648\AppData\Roaming\npm\node_modules\npm\node_modules\@npmcli\arborist\lib\arborist\build-ideal-tree.js:188:7)
+18 verbose stack     at async Promise.all (index 1)
+18 verbose stack     at async Arborist.reify (C:\Users\12648\AppData\Roaming\npm\node_modules\npm\node_modules\@npmcli\arborist\lib\arborist\reify.js:118:5)
+19 error code ENOTCACHED
+20 error request to http://127.0.0.1:1/c1-probe-unpublished-20261105 failed: cache mode is 'only-if-cached' but no cached response is available.
+21 silly unfinished npm timer reify 1793815088004
+22 silly unfinished npm timer reify:loadTrees 1793815088005
+23 verbose cwd C:\Users\12648\AppData\Local\Temp\pipocket-C1-4d515a5afae84ebab9d6b69fe7631625\runtime\f-install\cwd
+24 verbose os Windows_NT 10.0.26300
+25 verbose node v24.21.0
+26 verbose npm  v12.2.0
+27 verbose exit 1
+28 verbose code 1
+29 error A complete log of this run can be found in: C:\Users\12648\AppData\Local\Temp\pipocket-C1-4d515a5afae84ebab9d6b69fe7631625\runtime\f-install\npm-cache\_logs\2026-11-04T17_58_07_211Z-debug-0.log

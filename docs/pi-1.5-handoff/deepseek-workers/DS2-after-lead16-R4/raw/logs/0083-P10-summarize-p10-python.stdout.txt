@@ -1,0 +1,108 @@
+{
+  "result": "D:\\PiAndroidTemp\\workspaces\\DS2-20261106-1247k3m9\\checks\\P10-matrix-partial.json",
+  "summary": {
+    "green": 4,
+    "callNoResult": 1,
+    "unmeasured": 8,
+    "greenTools": [
+      "module_report",
+      "read_symbol",
+      "read_enclosing",
+      "pi_lens_activate_tools"
+    ]
+  },
+  "rows": [
+    {
+      "tool": "ast_grep_search",
+      "status": "UNMEASURED",
+      "source": "not exercised"
+    },
+    {
+      "tool": "ast_grep_replace",
+      "status": "UNMEASURED",
+      "source": "not exercised"
+    },
+    {
+      "tool": "ast_grep_outline",
+      "status": "UNMEASURED",
+      "source": "not exercised"
+    },
+    {
+      "tool": "lsp_navigation",
+      "status": "CALL_NO_RESULT (hung)",
+      "calls": 1,
+      "results": 0,
+      "source": "checks/P10-session-tools.json"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "status": "UNMEASURED",
+      "source": "not exercised"
+    },
+    {
+      "tool": "lens_diagnostic_mark",
+      "status": "UNMEASURED",
+      "source": "not exercised"
+    },
+    {
+      "tool": "symbol_search",
+      "status": "UNMEASURED",
+      "source": "not exercised"
+    },
+    {
+      "tool": "project_report",
+      "status": "UNMEASURED",
+      "source": "not exercised"
+    },
+    {
+      "tool": "module_report",
+      "status": "GREEN",
+      "calls": 1,
+      "results": 1,
+      "isError": [
+        false
+      ],
+      "payloadHead": "{\"available\":true,\"staleness\":\"fresh\",\"path\":\"sample.ts\",\"language\":\"jsts\",\"lineCount\":7,\"summary\":{\"imports\":0,\"exports\":2,\"symbols\":2},\"imports\":{\"external\":[],\"internal\":[]},\"api\":[{\"name\":\"alpha\",\"kind\":\"function\",\"startLine\":1,\"endLine\":3,\"exported\":true,\"signature\":\"(x: number)\"},{\"name\":\"Gamm",
+      "source": "checks/P10-session-tools.json"
+    },
+    {
+      "tool": "read_symbol",
+      "status": "GREEN",
+      "calls": 1,
+      "results": 1,
+      "isError": [
+        false
+      ],
+      "payloadHead": "function alpha  sample.ts:1-3\n\nexport function alpha(x: number): number {\n  return x + 1;\n}\n\nresult ok\nusage tokens=23 elapsed-ms=0 bytes=91 truncated=false",
+      "source": "checks/P10-session-tools.json"
+    },
+    {
+      "tool": "read_enclosing",
+      "status": "GREEN",
+      "calls": 1,
+      "results": 1,
+      "isError": [
+        false
+      ],
+      "payloadHead": "function alpha  sample.ts:1-3\n\nexport function alpha(x: number): number {\n  return x + 1;\n}\n\nresult ok\nusage tokens=23 elapsed-ms=0 bytes=91 truncated=false",
+      "source": "checks/P10-session-tools.json"
+    },
+    {
+      "tool": "effective_config",
+      "status": "UNMEASURED",
+      "source": "not exercised"
+    },
+    {
+      "tool": "pi_lens_activate_tools",
+      "status": "GREEN",
+      "calls": 2,
+      "results": 2,
+      "isError": [
+        false,
+        false
+      ],
+      "payloadHead": "Activated: ast_grep_search, ast_grep_replace, ast_grep_outline, lsp_navigation, lens_diagnostic_mark. Available starting next turn.\n\nresult ok\nusage tokens=33 elapsed-ms=0 bytes=131 truncated=false",
+      "source": "checks/P10-session-tools.json"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# 行尾/字节保真规则（2026-10-09）
+#
+# 背景：根仓库 core.autocrlf=true ⇒ 若不做例外，git 会在下次检出/触碰时把 LF 换成 CRLF，
+# 从而改变 `pi-agent-feature-book.md` 的逐字节哈希（该文件是用户指令的「任何情况不得修改」只读参考物）。
+# LESSONS L23：工具写入会静默改行尾 ⇒ 归档/交付判据必须是逐字节哈希。
+#
+# 规则：仅对该文件关闭行尾转换（-text = 不做 text 归一化，按原字节存取）。
+# 如需变更该文件，必须由用户明确书面指令（见 AGENTS.md §5.6「禁改」）。
+pi-agent-feature-book.md -text
+
+# 证据类 JSONL（`_scratch/**/*.jsonl`）同样按原字节存取：
+# 例如 ISSUE-083 的会话导入 fixture 必须与真机推送的那份**逐字节一致**（CRLF 化会改变会被 pi 读取的行内容）。
+_scratch/**/*.jsonl -text
+# 同类：`_scratch/**` 下的 fixture 文本（.md / .json）也按原字节存取 ——
+# 例如 ISSUE-084 的 SKILL.md / 提示模板 / 主题文件必须与真机推送的那份逐字节一致（README 里记了哈希）。
+_scratch/**/*.md -text
+_scratch/**/*.json -text
+_scratch/**/*.mjs -text

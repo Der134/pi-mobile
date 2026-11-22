@@ -1,0 +1,36 @@
+﻿7 agent_start role None stop None err None tool None content 
+8 turn_start role None stop None err None tool None content 
+9 message_start role system stop None err None tool None content 
+10 message_end role system stop None err None tool None content 
+11 message_start role user stop None err None tool None content [{'type': 'text', 'text': 'Run the probe.'}]
+12 message_end role user stop None err None tool None content [{'type': 'text', 'text': 'Run the probe.'}]
+13 message_start role assistant stop pending err None tool None content []
+20 message_end role assistant stop toolUse err None tool None content [{'type': 'toolCall', 'id': 'tool:1793818004911:0zr1l6ikbww', 'name': 'subagent', 'arguments': {'age
+21 tool_execution_start role None stop None err None tool subagent content 
+25 tool_execution_end role None stop None err None tool subagent content 
+26 message_start role toolResult stop None err None tool None content [{'type': 'text', 'text': 'Run fan-out: 1/64 used, 63 remaining\nAsync: probe [fa5847c4-3e3d-4852-b3
+27 message_end role toolResult stop None err None tool None content [{'type': 'text', 'text': 'Run fan-out: 1/64 used, 63 remaining\nAsync: probe [fa5847c4-3e3d-4852-b3
+28 turn_end role assistant stop toolUse err None tool None content [{'type': 'toolCall', 'id': 'tool:1793818004911:0zr1l6ikbww', 'name': 'subagent', 'arguments': {'age
+29 turn_start role None stop None err None tool None content 
+30 message_start role assistant stop pending err None tool None content []
+34 message_end role assistant stop stop err None tool None content [{'type': 'text', 'text': 'parent done'}]
+35 turn_end role assistant stop stop err None tool None content [{'type': 'text', 'text': 'parent done'}]
+36 agent_end role None stop None err None tool None content 
+52 agent_start role None stop None err None tool None content 
+53 turn_start role None stop None err None tool None content 
+54 message_start role custom stop None err None tool None content Background task completed: **probe**
+
+probe:
+W4-CHILD-OK
+
+Retention-managed async directory: C:\User
+55 message_end role custom stop None err None tool None content Background task completed: **probe**
+
+probe:
+W4-CHILD-OK
+
+Retention-managed async directory: C:\User
+56 message_start role assistant stop error err No more faux responses queued tool None content []
+57 message_end role assistant stop error err No more faux responses queued tool None content []
+58 turn_end role assistant stop error err No more faux responses queued tool None content []
+59 agent_end role None stop None err None tool None content 

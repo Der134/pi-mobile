@@ -1,0 +1,16 @@
+00:00 +0: loading D:/PiAndroidTemp/workspaces/lifecycle-400147f3f34e448d8175b9ea29fa2484/recovery-review/app/test/concurrent_recovery_test.dart
+00:00 +0: two_real_status_entries_share_one_recovery
+RECOVERY_RACE status=PathAccessException: Deletion failed, path = 'D:\PiAndroidTemp\temp\pipocket-recovery-race-d9ab2ce8/pi-apk' (OS Error: 拒绝访问。, errno = 5) cli=File: 'D:\PiAndroidTemp\temp\pipocket-recovery-race-d9ab2ce8/pi-apk/dist/bundle/cli.js' installed=true journal=false
+00:00 +0 -1: two_real_status_entries_share_one_recovery [E]
+  Expected: <Instance of 'EngineAssetsStatus'>
+    Actual: PathAccessException:<PathAccessException: Deletion failed, path = 'D:\PiAndroidTemp\temp\pipocket-recovery-race-d9ab2ce8/pi-apk' (OS Error: 拒绝访问。, errno = 5)>
+     Which: is not an instance of 'EngineAssetsStatus'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\concurrent_recovery_test.dart 42:7             main.<fn>
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  D:/PiAndroidTemp/workspaces/lifecycle-400147f3f34e448d8175b9ea29fa2484/recovery-review/app/test/concurrent_recovery_test.dart: two_real_status_entries_share_one_recovery

@@ -1,0 +1,13 @@
+=== PB4 2026-10-10 12:42:33 ===
+???? -> True (2702, 647, 2890, 732)
+pb4_00_engine                          size=(3200, 2136) nonwhite=0.3577 OK
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\_scratch\paid-batch-a-2026-10-10\tools\pb4_abort2.py", line 54, in <module>
+    b = trailing_button()
+  File "F:\workspace\pi-mobile\_scratch\paid-batch-a-2026-10-10\tools\pb4_abort2.py", line 23, in trailing_button
+    for nd in pi.clickables(pi.dump('pb4_btn')):
+                            ~~~~~~~^^^^^^^^^^^
+  File "F:\workspace\pi-mobile\_scratch\scheme-sweep-2026-10-08\tools\pi.py", line 124, in dump
+    return io.open(p, encoding='utf-8', errors='ignore').read()
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'F:\\workspace\\pi-mobile\\_scratch\\scheme-sweep-2026-10-08\\shots\\pb4_btn.xml'

@@ -1,0 +1,26 @@
+--- a/app/test/host/ds1_r2_exception_host.dart
++++ b/app/test/host/ds1_r2_exception_host.dart
+@@ -303,6 +303,13 @@
+   for (final c in cases) {
+     final name = c['name'] as String;
+     final kind = c['kind'] as String;
++    // Host-only allowance for unpacking the real asset16 archives.
++    // Observed overall time was 90 s; another run exceeded the 120 s gate.
++    // Cache state was not measured. Keep the original timing evidence
++    // and every assertion; held-lock cases retain the original 120 s.
++    final budget = name == 'fresh'
++        ? const Timeout(Duration(seconds: 240))
++        : const Timeout(Duration(seconds: 120));
+     test('$kind case $name keeps the common settings lock contract', () async {
+       final proof = kind == 'held' ? await runHeld(c) : await runFresh(c);
+       if (kind == 'held') {
+@@ -349,6 +356,6 @@
+         expect(proof['lockCreated'], false,
+             reason: 'completed or refused transaction leaves no owned lock behind');
+       }
+-    }, timeout: const Timeout(Duration(seconds: 120)));
+-  }
+-}
++    }, timeout: budget);
++  }
++}

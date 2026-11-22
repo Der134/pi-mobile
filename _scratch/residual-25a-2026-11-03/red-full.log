@@ -1,0 +1,166 @@
+COMMAND: F:/flutter-sdk/bin/flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart
+00:00 +0: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: corrupt_settings_write_preserves_original
+00:00 +0 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stop_cancels_suspended_start
+00:00 +0 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: corrupt_settings_write_preserves_original [E]
+  Expected: not null
+    Actual: <null>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 37:7             main.<fn>
+  
+00:00 +1 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: late_process_is_reclaimed
+00:00 +1 -2: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: late_process_is_reclaimed
+00:00 +1 -2: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: corrupt_auth_write_preserves_all_providers [E]
+  Expected: not null
+    Actual: <null>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 37:7             main.<fn>
+  
+00:00 +1 -3: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: late_process_is_reclaimed
+00:00 +1 -3: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: corrupt_models_write_preserves_other_providers [E]
+  Expected: not null
+    Actual: <null>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 37:7             main.<fn>
+  
+00:00 +2 -3: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_continuous_A_B_is_serial
+00:00 +2 -4: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_continuous_A_B_is_serial
+00:00 +2 -4: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: concurrent_set_value_does_not_lose_keys [E]
+  Expected: <12>
+    Actual: <1>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 44:5             main.<fn>
+  
+00:00 +2 -5: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_continuous_A_B_is_serial
+00:00 +2 -5: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: delete_session_rejects_sessions_other_sibling [E]
+  Expected: not null
+    Actual: <null>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 51:5             main.<fn>
+  
+00:00 +2 -6: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_continuous_A_B_is_serial
+00:00 +2 -6: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: delete_session_rejects_symlink [E]
+  FileSystemException: Cannot create link to target 'C:\Users\12648\AppData\Local\Temp\pipocket-lifecycle-case-3ed9efc4/pihome/sessions/real.jsonl', path = 'C:\Users\12648\AppData\Local\Temp\pipocket-lifecycle-case-3ed9efc4/pihome/sessions/link.jsonl' (OS Error: 客户端没有所需的特权。, errno = 1314)
+  dart:io                                   _Link.create
+  test\runtime\data_safety_test.dart 58:16  main.<fn>
+  
+00:00 +2 -7: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_continuous_A_B_is_serial
+00:00 +2 -7: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: export_html_rejects_path_session_id [E]
+  Expected: not null
+    Actual: <null>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 65:7             main.<fn>
+  
+00:00 +3 -7: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: old_generation_cannot_mutate_new
+00:00 +3 -8: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: old_generation_cannot_mutate_new
+00:00 +3 -8: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: import_target_rejects_parent_escape [E]
+  Expected: throws <Instance of 'ArgumentError'>
+    Actual: <Closure: () => String>
+     Which: returned 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-c5780b85/pihome/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-c5780b85--/../../escape.jsonl'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 70:5             main.<fn>
+  
+00:00 +3 -9: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: old_generation_cannot_mutate_new
+00:00 +3 -9: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: workspace_probe_does_not_clobber_existing_file [E]
+  PathNotFoundException: Cannot open file, path = 'C:\Users\12648\AppData\Local\Temp\pipocket-lifecycle-case-2c8172cb/.pipocket-write-probe' (OS Error: 系统找不到指定的文件。, errno = 2)
+  dart:io                                   _File.readAsStringSync
+  test\runtime\data_safety_test.dart 77:17  main.<fn>
+  
+00:01 +3 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: old_generation_cannot_mutate_new
+00:01 +3 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: diagnostics_redact_synthetic_secrets [E]
+  Expected: not contains 'sk-abcdefghijklmnopqrstuv'
+    Actual: 'PiPocket 诊断包\n'
+              'probe: sk-abcdefghijklmnopqrstuv AIza12345678901234567890123456789012345 ghp_abcdefghijklmnopqrstuv1234567890 Bearer bearer-secret-value https://user:privatepass@host/path?apiKey=query-secret-value\n'
+              '导出时间: 2026-11-03T18:57:49.368630\n'
+              '\n'
+              '════ 引擎日志（最近 400 行，已脱敏）════\n'
+              '18:57:49 sk-abcd*** AIza12345678901234567890123456789012345 ghp_abcdefghijklmnopqrstuv1234567890 Bearer *** https://user:privatepass@host/path?apiKey=query-secret-value\n'
+              '\n'
+              '════ settings.json（已脱敏）════\n'
+              '（不存在）\n'
+              '\n'
+              '════ auth.json（只列供应商 id，凭证绝不入包）════\n'
+              '（不存在）\n'
+              '\n'
+              '════ models.json（只列供应商 id 与 baseUrl）════\n'
+              'probe: sk-abcdefghijklmnopqrstuv AIza12345678901234567890123456789012345 ghp_abcdefghijklmnopqrstuv1234567890 Bearer bearer-secret-value https://user:privatepass@host/path?apiKey=query-secret-value\n'
+              '\n'
+              '════ engine_args.json（启动参数，已脱敏）════\n'
+              '（不存在）\n'
+              ''
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 89:37            main.<fn>
+  
+00:01 +4 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: old_generation_cannot_mutate_new
+00:01 +5 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: old_generation_cannot_mutate_new
+00:01 +6 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: old_generation_cannot_mutate_new
+00:02 +7 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_old_sync_cannot_overwrite_new_switch
+00:02 +8 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: restart_during_stop_targets_old_only
+00:02 +9 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: restart_during_stop_targets_old_only
+00:02 +10 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_fallback_restart_external_stop_wins
+00:03 +11 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: listener_before_running
+00:03 +12 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_nested_rename_external_restart_skips_restore
+00:03 +13 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_nested_rename_external_restart_skips_restore
+00:03 +14 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stdout_never_closes_bounded
+00:04 +15 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stdout_never_closes_bounded
+00:04 +16 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_failed_operation_does_not_poison_queue
+00:05 +17 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: failed_operation_does_not_poison_lane
+00:05 +18 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_revision_rejects_all_old_snapshot_commits
+00:05 +19 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: fgs_order_old_stop_cannot_stop_new
+00:06 +20 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_offline_save_barrier_blocks_spawn_until_commit
+00:06 +21 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stopping_blocks_start_until_cleanup
+00:06 +22 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stopping_blocks_start_until_cleanup
+00:08 +23 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stopping_blocks_start_until_cleanup
+00:08 +24 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stopping_blocks_start_until_cleanup
+00:08 +25 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stopping_blocks_start_until_cleanup
+00:09 +26 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/session_runtime_test.dart: session_lane_external_restart_waits_for_inflight_workspace_save
+00:09 +27 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: force_reset_after_cleanup_timeout
+00:12 +28 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: launch_spec_is_immutable_and_cwd_is_entry_snapshot
+00:13 +29 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: never_returning_preparation_does_not_block_stop
+00:13 +30 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: rpc_no_wait_gets_exactly_one_terminal_failure
+00:14 +31 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stop_escalates_term_to_kill_within_total_budget
+00:17 +32 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: fgs_timeout_keeps_running_but_blocks_unsafe_replacement
+00:20 +33 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: marker_failure_does_not_roll_back_running
+00:20 +34 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: default_fgs_method_channel_reports_rejection_without_crash
+00:21 +35 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: unknown_stdin_close_error_keeps_stopping
+00:21 +36 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: real_pipe_tail_stop
+REAL_PIPE reset=false tail=received stopped restart=ok
+00:23 +37 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: real_pipe_tail_force_reset
+REAL_PIPE reset=true tail=received stopped restart=ok
+00:24 +38 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: real_fixed_process_eof_tail_and_cleanup
+REAL_FIXED_PROCESS pid=37216 exit=0 tail=received
+00:24 +39 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: cleanup_timeout_completes_no_wait_failure_and_reset_is_shared
+00:27 +40 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: two_engine_views_share_stopping_and_start_availability
+00:28 +41 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stop_revokes_auto_resume_already_waiting_for_support
+00:28 +42 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: stop_from_command_cache_listener_cannot_publish_cancelled_generation
+00:28 +43 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: hardening process_exits_before_current_publish
+00:29 +44 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: hardening hung_effect_then_force_reset
+00:32 +45 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: hardening force_reset_does_not_start_second_cleanup
+00:35 +46 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: hardening hung_preparation_is_visible_and_recoverable
+00:36 +47 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: hardening failed_resume_support_does_not_wedge_stop
+00:36 +48 -10: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/engine_lifecycle_test.dart: hardening auto_restart_keeps_spawn_cwd
+00:39 +49 -10: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: concurrent_set_value_does_not_lose_keys
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: corrupt_auth_write_preserves_all_providers
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: corrupt_models_write_preserves_other_providers
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1ajqkkj0/test/runtime/data_safety_test.dart: corrupt_settings_write_preserves_original
+  ... and 6 more
+TEMP_CLEANED

@@ -1,0 +1,11 @@
+--- a/REPRO.md
++++ b/REPRO.md
+@@ -5,7 +5,7 @@
+ **FACT**：首次新系统临时目录重建、逐步check/apply、源码/资产/依赖核验和本轮成功/失败原始日志均已归档。scripts/rerun.py 是冻结的组合重跑入口；本轮检查了它的命令展开与语法，未再次批跑所有充分验证的实验。各组成入口均有本轮实际日志；不要把组合入口的计划检查写成第二次全链执行。
+ 
+ ```powershell
+-$packet = 'F:/codex/projects/2026-11-05/1-agents-project-todo-memory-c1/outputs/C1-R4'
++$packet = 'F:/workspace/pi-mobile/docs/pi-1.5-handoff/C1-R4'
+ $newRoot = Join-Path ([IO.Path]::GetTempPath()) ('pipocket-C1-R4-replay-' + [guid]::NewGuid().ToString('N'))
+ python -X utf8 "$packet/scripts/rerun.py" $newRoot --posix
+ ```

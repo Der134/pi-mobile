@@ -1,0 +1,115 @@
+173:     /**
+174:      * UiAutomation suppresses accessibility services by default. This flag specifies that
+175:      * existing accessibility services should continue to run, and that new ones may start.
+176:      * This flag is set when obtaining the UiAutomation from
+177:      * {@link Instrumentation#getUiAutomation(int)}.
+178:      */
+179:     public static final int FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES = 0x00000001;
+180: 
+181:     /**
+182:      * UiAutomation uses the accessibility subsystem by default. This flag provides an option to
+183:      * eliminate the overhead of engaging the accessibility subsystem for tests that do not need to
+184:      * interact with the user interface. Setting this flag disables methods that rely on
+185:      * accessibility. This flag is set when obtaining the UiAutomation from
+186:      * {@link Instrumentation#getUiAutomation(int)}.
+187:      */
+188:     public static final int FLAG_DONT_USE_ACCESSIBILITY = 0x00000002;
+
+326:     /**
+327:      * Connects this UiAutomation to the accessibility introspection APIs with default flags
+328:      * and default timeout.
+329:      *
+330:      * @hide
+331:      */
+332:     @UnsupportedAppUsage(maxTargetSdk = Build.VERSION_CODES.P, trackingBug = 115609023)
+333:     public void connect() {
+334:         try {
+335:             connectWithTimeout(0, CONNECT_TIMEOUT_MILLIS);
+336:         } catch (TimeoutException e) {
+337:             throw new RuntimeException(e);
+338:         }
+339:     }
+340: 
+341:     /**
+342:      * Connects this UiAutomation to the accessibility introspection APIs with default timeout.
+343:      *
+344:      * @hide
+345:      */
+346:     public void connect(int flags) {
+347:         try {
+348:             connectWithTimeout(flags, CONNECT_TIMEOUT_MILLIS);
+349:         } catch (TimeoutException e) {
+350:             throw new RuntimeException(e);
+351:         }
+352:     }
+353: 
+354:     /**
+355:      * Connects this UiAutomation to the accessibility introspection APIs.
+356:      *
+357:      * @param flags Any flags to apply to the automation as it gets connected while
+358:      *              {@link UiAutomation#FLAG_DONT_USE_ACCESSIBILITY} would keep the
+359:      *              connection disconnected and not to register UiAutomation service.
+360:      * @param timeoutMillis The wait timeout in milliseconds
+361:      *
+362:      * @throws IllegalStateException If the connection to the accessibility subsystem is already
+363:      *            established.
+364:      * @throws TimeoutException If not connected within the timeout
+365:      * @hide
+366:      */
+367:     public void connectWithTimeout(int flags, long timeoutMillis) throws TimeoutException {
+368:         if (DEBUG) {
+369:             Log.d(LOG_TAG, "connectWithTimeout: user=" + Process.myUserHandle().getIdentifier()
+370:                     + ", flags=" + DebugUtils.flagsToString(UiAutomation.class, "FLAG_", flags)
+371:                     + ", timeout=" + timeoutMillis + "ms");
+372:         }
+373:         synchronized (mLock) {
+374:             throwIfConnectedLocked();
+375:             if (mConnectionState == ConnectionState.CONNECTING) {
+376:                 if (DEBUG) Log.d(LOG_TAG, "already connecting");
+377:                 return;
+378:             }
+379:             if (DEBUG) Log.d(LOG_TAG, "setting state to CONNECTING");
+380:             mConnectionState = ConnectionState.CONNECTING;
+381:             mRemoteCallbackThread = new HandlerThread("UiAutomation");
+382:             mRemoteCallbackThread.start();
+383:             // Increment the generation since we are about to interact with a new client
+384:             mClient = new IAccessibilityServiceClientImpl(
+385:                     mRemoteCallbackThread.getLooper(), ++mGenerationId);
+386:         }
+387: 
+388:         try {
+389:             // Calling out without a lock held.
+390:             mUiAutomationConnection.connect(mClient, flags);
+391:             mFlags = flags;
+392:             // If UiAutomation is not allowed to use the accessibility subsystem, the
+393:             // connection state should keep disconnected and not to start the client connection.
+394:             if (!useAccessibility()) {
+395:                 if (DEBUG) Log.d(LOG_TAG, "setting state to DISCONNECTED");
+396:                 mConnectionState = ConnectionState.DISCONNECTED;
+397:                 return;
+398:             }
+399:         } catch (RemoteException re) {
+400:             throw new RuntimeException("Error while connecting " + this, re);
+401:         }
+402: 
+403:         synchronized (mLock) {
+404:             final long startTimeMillis = SystemClock.uptimeMillis();
+405:             while (true) {
+406:                 if (mConnectionState == ConnectionState.CONNECTED) {
+407:                     break;
+408:                 }
+409:                 final long elapsedTimeMillis = SystemClock.uptimeMillis() - startTimeMillis;
+410:                 final long remainingTimeMillis = timeoutMillis - elapsedTimeMillis;
+411:                 if (remainingTimeMillis <= 0) {
+412:                     if (DEBUG) Log.d(LOG_TAG, "setting state to FAILED");
+413:                     mConnectionState = ConnectionState.FAILED;
+414:                     throw new TimeoutException("Timeout while connecting " + this);
+415:                 }
+416:                 try {
+417:                     mLock.wait(remainingTimeMillis);
+418:                 } catch (InterruptedException ie) {
+419:                     /* ignore */
+420:                 }
+421:             }
+422:         }
+423:     }

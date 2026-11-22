@@ -1,0 +1,23 @@
+{
+  "taskRoot": "D:\\PiAndroidTemp\\workspaces\\spawn-preload-v2-734b5704eb5d49d1a3c67b12632cbf49",
+  "inputs": {
+    "preload.cjs": "1e5877dcb7d6f302ddeb95b260bf54ffdfa80a4fc56460404a9168479fb3723b",
+    "trace-core.cjs": "6fd5b7d19ee9e37be0982d63575c1c3c93c461e37e2064a1a210705cfc78e3db",
+    "host-test.cjs": "3d796830521d118fb91f9ade3be9ac3cff34d258d4645b51da4b8b641553b538",
+    "host-v2-test.cjs": "eed481c8056b9476eb993d28647ed251cebaf6beb152714d72923c6114c38152",
+    "run_host.py": "5af52008003335f230e22875cb581420b36e92927cdc84717c7453643a0736ce"
+  },
+  "tests": {
+    "host-test.cjs": {
+      "exit": 0,
+      "stdout": "{\"pass\":true,\"platform\":\"win32\",\"unownedUnchanged\":true,\"commonJsEsmSame\":true,\"syncReturn\":true,\"asyncReturn\":true,\"promisifyReturn\":true,\"preservedError\":true,\"redaction\":true,\"fixedSourceFrame\":true,\"rows\":11}\n",
+      "stderr": ""
+    },
+    "host-v2-test.cjs": {
+      "exit": 0,
+      "stdout": "{\"pass\":true,\"baseline\":[\"ENOENT\",\"ENOENT\",\"ENOENT\"],\"observed\":[\"ENOENT\",\"ENOENT\",\"ENOENT\"],\"owners\":[\"managed\",\"bundled\",\"other\",\"managed\"],\"noRawPathsOrSecrets\":true,\"sameNameSameHash\":true,\"differentNameDifferentHash\":true,\"rows\":4}\n",
+      "stderr": ""
+    }
+  },
+  "scope": "Windows host; Android ownership and real device not exercised"
+}

@@ -1,0 +1,2297 @@
+[
+  {
+    "id": "coding-agent-002",
+    "line": 302,
+    "original": "| coding-agent-002<br>1.5.0<br>2026-11-02 | **Faster streaming**: large tool calls are parsed incrementally, and code-heavy answers and tool rows reuse highlighting and rendered Markdown instead of repeating the work on every update. See [Keep rendering responsive](docs/tui.md#keep-rendering-responsive). [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L8-L8) | 未列为破坏性 | V / 现有/P1回归<br>`app/lib/chat_reducer.dart:546,571,664`；涉及路径（族级推断）：[agent/src/proxy.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/agent/src/proxy.ts)；[ai/src/utils/streaming-json.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/src/utils/streaming-json.ts) | P-A |",
+    "requirement": "**Faster streaming**: large tool calls are parsed incrementally, and code-heavy answers and tool rows reuse highlighting and rendered Markdown instead of repeating the work on every update. See [Keep rendering responsive](docs/tui.md#keep-rendering-responsive). [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L8-L8)",
+    "probe": "P-A",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\multi-v2",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\logs\\multi-final.stdout",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: C3 frozen final combination plus actual render/cache performance and pixel evidence",
+    "conditionsHit": "NOT EXECUTED: C3 owns final rendering/performance; no device accessed",
+    "remainingAssertions": [
+      "C3 frozen final combination plus actual render/cache performance and pixel evidence"
+    ],
+    "owner": "C3",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 302
+    },
+    "requiredAssertionsVerbatim": "**Faster streaming**: large tool calls are parsed incrementally, and code-heavy answers and tool rows reuse highlighting and rendered Markdown instead of repeating the work on every update. See [Keep rendering responsive](docs/tui.md#keep-rendering-responsive).",
+    "experimentThisRound": "FACT R4: NOT EXECUTED: C3 owns final rendering/performance; no device accessed",
+    "r2Status": "FACT_PARTIAL",
+    "actualInput": "final combined APK and identical streamed load",
+    "entry": "final Flutter renderer/Markdown cache",
+    "actualResponse": "NOT EXECUTED: C3 owns final rendering/performance; no device accessed",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "C3",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "retained R2 evidence",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "coding-agent-002",
+      "owner": "C3",
+      "priority": "P1",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "UNKNOWN",
+      "entry": "final Flutter renderer/Markdown cache",
+      "input": "final combined APK and identical streamed load",
+      "expected": "measure actual frame/render performance",
+      "counterexample": "reducer-only pass called page speed",
+      "observableResult": "NOT EXECUTED: C3 owns final rendering/performance; no device accessed",
+      "evidence": [],
+      "script": "C3",
+      "remainingAssertions": [
+        "C3 frozen final combination plus actual render/cache performance and pixel evidence"
+      ],
+      "crossTaskDependencies": "C3",
+      "executionResult": "NOT_EXECUTED",
+      "notExecutedReason": "C3 frozen final combination plus actual render/cache performance and pixel evidence",
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "**Faster streaming**: large tool calls are parsed incrementally, and code-heavy answers and tool rows reuse highlighting and rendered Markdown instead of repeating the work on every update. See [Keep rendering responsive](docs/tui.md#keep-rendering-responsive).",
+      "hitForThisRow": "NOT EXECUTED: C3 owns final rendering/performance; no device accessed"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "未重复已验证项；仍按剩余判据推进",
+      "actualInput": "Flutter真实ChatReducer多工具卡片归属/覆盖/终态检查；既有大参数证据复用。",
+      "entry": "原R2证据所列实际入口；本轮未改代码，未重复执行",
+      "actualResponse": "Flutter真实ChatReducer多工具卡片归属/覆盖/终态检查；既有大参数证据复用。",
+      "actualCalls": {
+        "newR3Calls": 0,
+        "priorCounts": "保留原R2各原始记录的计数；没有重新生成期待值",
+        "priorCountsByFile": [
+          {
+            "path": "C1-R2/multi-v2/abort.json",
+            "sha256": "0c7b6065e7c58d1a8dbddb25ec1d922e2390f5e22a61bb7cdb609c66c0e0c78f",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1-R2/multi-v2/error.json",
+            "sha256": "8821b1954bfbbecfddd5bd664522c43beb042ced4c980758e6c7d725c442cba0",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1-R2/multi-v2/success.json",
+            "sha256": "d05223da2c957d146afc883a5fd3fe1d01b64b511aa52e724a2cc454a3571a3c",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-1-success-1.json",
+            "sha256": "5efc87cad579454d1d5bba4b70937898e27ca23befec8ad88e40164e9bafebd6",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-1-success-2.json",
+            "sha256": "43bfa37ea5b5195eb084b446cac8605b935a8fb91f0c937fc4fd50885f0a9177",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-1-success-3.json",
+            "sha256": "91bdb9015085ce1b5a436232335c7caafdc12d123bca4f29354a8f44bb89f67c",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-1-success-4.json",
+            "sha256": "efb5d17f4a3d41e3e2f70b7b4b6364e024c791f498fb67285328a0fa7ab4a7e7",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-1-success-5.json",
+            "sha256": "50012fe546fcb04ef0ff54fc4052896ddcb2192042fb7a58417e7da418ab7b0c",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-abort-tool-1.json",
+            "sha256": "2a65f0669067403a8db66ccaa40c61fcc3d1e9fdc9df72ee451c2d769a2450c0",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-abort-tool-2.json",
+            "sha256": "cdbbeeb9b02c833f38570f4f4a3eb03578383578bb1ef52ed4c1b90b182d0b15",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-abort-tool-3.json",
+            "sha256": "e76eb0d58df952b817e18379d343b95e8ee4b9c641e73f3e3df116b092ba0f92",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-abort-tool-4.json",
+            "sha256": "ee3e58a5841cb9919daa8829f231c755f49c6062219e651115abb3d3da642b11",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-abort-tool-5.json",
+            "sha256": "af1bc3a744c54bdd521ab9a37509ccbe18d808b1874dfc342f5466494cbfe18a",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-interrupt-1.json",
+            "sha256": "8f94b934adca61b0bab6aef588a4146cce9705fc9fb9460bb4ea234b385d557f",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-interrupt-2.json",
+            "sha256": "6df931e9518579774ec86df65c7f79636dde01654d657d3d18f4fc7cc56c8628",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-interrupt-3.json",
+            "sha256": "bc08abd7f61a00629816233df1f39cb565e2596cea8ad07090e79d1295fde073",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-interrupt-4.json",
+            "sha256": "d35929a8a3b4b63060649d3be97f9c710e5240d668a8cd47e181d6a370e38b87",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-interrupt-5.json",
+            "sha256": "109b888102bba402eb5d86567fa486667001916e5efac09d8a2615d190b6589a",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-success-1.json",
+            "sha256": "ee2fcff8713aefdc5b041778a3d5c18f80f68f7106f247554d08e527cf72f929",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-success-2.json",
+            "sha256": "411d18f33d5dbfa6439167ef739457ab5c30aa5f8a065859c864aa2362b343ed",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-success-3.json",
+            "sha256": "ee96ff09050bef3e5cf995c2ad6d9235a3b9e5419699b0b3f06f2f4814298a4a",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-success-4.json",
+            "sha256": "62d8a7260fd3f766210e69edb79dcaff3b0e7506b2c55176e448527066421084",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-4096-success-5.json",
+            "sha256": "456a91a7484a68af98a619461b5bd008dd7bf29be263085bbe27049ca1706b00",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-7-success-1.json",
+            "sha256": "363022096bef38580d10bef5036181ff848cac2c8258374bfac0ae691b563052",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-7-success-2.json",
+            "sha256": "4233a41f0f21fe560c3b331f63ad19e7efcc41f55f53a1ab0c7a4bdb04400447",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-7-success-3.json",
+            "sha256": "2e4586a4597775c92a7b7adc7c921de785818c909f9d9433fa51fa45a7600bae",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-7-success-4.json",
+            "sha256": "4ea01dac89bdc7e4e1c02bda3088a2da7c2d516a97d8efe103ef566af394de0e",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-512000-7-success-5.json",
+            "sha256": "c870a947e0744749da1c39cc68251c2e501cc2278984e44207c7ee581d4540b2",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-1-success-1.json",
+            "sha256": "e0cba7ecde7d22cf966d44f5f2bbc6f639c321ed324c363fa6068f9c506ada30",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-1-success-2.json",
+            "sha256": "18148071377e505fe1bba6ac34c1f572d9425395ab7526b11d87c3836de541df",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-1-success-3.json",
+            "sha256": "06e876a6ed815b8c095c68f7eb39bb9ffed4cf130c0f18b7df8fe8330f8a181e",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-1-success-4.json",
+            "sha256": "c79863b9840744b39bd147a3b6d326d973e87fe64e15f1c23fce0e99c6ebb051",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-1-success-5.json",
+            "sha256": "6b53ebc94c733f4908cda2763f019650275f31f4eab8ecefe8b15b387d72a66c",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-4096-success-1.json",
+            "sha256": "250afb3e08af3579283f17c4ba15b14dde5c38bdf30cf31f105052d76d5142fd",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-4096-success-2.json",
+            "sha256": "6d503a01bd316eb5bc3d5a349659fd22e3e5b6e806a5f64bfb8f103e28f092ad",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-4096-success-3.json",
+            "sha256": "5fa5676384c935e0a6320b59fea9e909f6ea2eb60fbe443a3f069771f56ad9d9",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-4096-success-4.json",
+            "sha256": "c510fcaa83ffc4fb2d33595c6b23a49da08264ac93dc7ed24f9f4aefc750c640",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-4096-success-5.json",
+            "sha256": "3c4003c226c17586fb761ca57c51561bb326f61ed7d3b890f65223ee9798ee5a",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-7-success-1.json",
+            "sha256": "371ac1cafcfea0c6f1d868f20bc3986e1e8db5d04913088d3d66af322995e089",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-7-success-2.json",
+            "sha256": "c5cdb51ca93e640b6bdbd4321a5966ec7e09ed770f4430982dc66aa813809870",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-7-success-3.json",
+            "sha256": "041f8941f39d9c7cf55a529d837c17f3e490ac87d7842811c8d7396026d648b9",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-7-success-4.json",
+            "sha256": "9aeeb95be0bcfb7c81226e9d2463931d99ba5cbc13f8024de9803707b776bc04",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/130-92160-7-success-5.json",
+            "sha256": "398de597d0d74673085eafd4d6c8bd194e8271c17de6dc9c1fea495095e071d3",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-1-success-1.json",
+            "sha256": "a5d4bd4193703d814b89f169f7d845acce264406c1631b1caf4eb12264289e03",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-1-success-2.json",
+            "sha256": "9237f3b6fbc3a0356706fbba9b2caf329302b6b32c6b70fd4c20a1ab86e89762",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-1-success-3.json",
+            "sha256": "10070bcaa1d40dd12788e289e78671b782e88f20be5a8bc9d0913b62fd75dad2",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-1-success-4.json",
+            "sha256": "cb2459ca5bd879c957d07abd3665400c33a5232a515c9b5dc7b27aad8f320df0",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-1-success-5.json",
+            "sha256": "13d5b01ef052b398d2497fa889c4f4425a024058227f280419abb324cd073826",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-abort-tool-1.json",
+            "sha256": "7770e2aadc7dd5e852d6c2da9ac84d24ad3df01d2cf02bcd86a2befac2337161",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-abort-tool-2.json",
+            "sha256": "41c24fa69ba17246835fd908b2d06da265063ec8439b24131c17885351ba3834",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-abort-tool-3.json",
+            "sha256": "d982a5c21c7a1a994420ee79d5e8106051685f38f29d59a35c65f7103032ea5f",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-abort-tool-4.json",
+            "sha256": "86a3a2b85d2a78d3d167b21e9a9102b8728b353bb0b746304012fffe4412f8b5",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-abort-tool-5.json",
+            "sha256": "29e1c1d5b303c4f06e07c356d408b66021513a8597f0c0d0e806c1b45448800f",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-interrupt-1.json",
+            "sha256": "ec20492975fab828ff541a5e6d70bc273eb7713a2528744436e49c22990bea77",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-interrupt-2.json",
+            "sha256": "718ec9329382c4b188a49af496c18acf269602f98720d6e3466fde753a29f983",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-interrupt-3.json",
+            "sha256": "cd41f7838d4455614e04a90faaaceaf7d44e09b05cbed651ec2502c6bf6ad452",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-interrupt-4.json",
+            "sha256": "f6c033051756cb57b12c67c014658b0491850e8d12d091b88754c0698159c288",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-interrupt-5.json",
+            "sha256": "7cdf05688020f3ed17c3d0f26b90290057dcefaa2fb3c3d5d8eff66c10f3fa8c",
+            "counts": {
+              "requests": 1
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-success-1.json",
+            "sha256": "1a46d3f9dee6d77f0cb3fd7f8bb92f16d946f8a79e0b4a320242a4d0ccc0efca",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-success-2.json",
+            "sha256": "035aef41d69413d29bdd81fd89c1520a1b542c35dfadfba57d463125d03299e4",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-success-3.json",
+            "sha256": "a0fce6bb87d1b07f8295d2ff5a2299e449a69e3ca261c6bb8235ac7c6c50ecde",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-success-4.json",
+            "sha256": "c4fd6d2bbad9fcb8df08ee4ccd9a18cdad7cf2a4de2c8ae5e75e1535888044c3",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-4096-success-5.json",
+            "sha256": "08928254b298a27695e05b26fda4cbca50d4bacbdcd6cebdc72697bb4d954379",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-7-success-1.json",
+            "sha256": "23153fc8b72315321a0f355865d0599cdfeb1bc23d266889c80c805234b42298",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-7-success-2.json",
+            "sha256": "d71b0b5652baf42c9e5b129cb88015db60049b10d4e7788689a7cfe3412d58aa",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-7-success-3.json",
+            "sha256": "736e55126146c17ecc84c98c2fdb2c87d7b9db2234efb5afef50911a5a19c416",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-7-success-4.json",
+            "sha256": "527f3a6ab3901c2a2d9c1e71f4223bf368121ea225ca86c24e499ea075212b5e",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-512000-7-success-5.json",
+            "sha256": "b9ff7878ef9a05b8728b1274a93dece205cb389ba8da599f76cf6d22dc7ed1c9",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-1-success-1.json",
+            "sha256": "b82ddab6765f8be8ae4d32aca26f49e8ad807ae78da784f972ec3a9a2f9c68f4",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-1-success-2.json",
+            "sha256": "47f4bcb2365bd22a08a56e0044fc2cd72950cf306a2ee921b6c67f1cb30b2c33",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-1-success-3.json",
+            "sha256": "811abf6513c100ff5c221a926e90bc0cf83d040718d3bd8900734404b17f6230",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-1-success-4.json",
+            "sha256": "ff01e08fc5a5d20cfc298b04ef850158dbd361709f10e3e50b32903f2ef868f6",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-1-success-5.json",
+            "sha256": "e38760798fd7c782ed168b6176c390b0e87cb91f73671d53467fe187fb2b8ee4",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-4096-success-1.json",
+            "sha256": "bfb2663ad5ba713b6728e123d985fafb6f9eef1de39a950aff87e144ea399eca",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-4096-success-2.json",
+            "sha256": "cc695f332169d9fc4052736c633b3f4fead97d69bdf8dffcba466c76b5941687",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-4096-success-3.json",
+            "sha256": "d91eafd51dcabb1a586cc46a829eba5a74326358e6f22490bbe9d7fb78361348",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-4096-success-4.json",
+            "sha256": "78a46961f0be00bd83d8b063fc8ac1f7e15944cb1a91f85f14e5c9b851fa8a73",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-4096-success-5.json",
+            "sha256": "77abeba877c4afb2da8f2deb26720d80b27326f16990182970739e329d44bd1b",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-7-success-1.json",
+            "sha256": "4657aebc4182a2f3bd63c92b57d8bd06d67b92f829da0eb65c97af1c3084688e",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-7-success-2.json",
+            "sha256": "81fa8b88166e8f72447cf2378618ce12538a2b54283a299c0a2bc2c8513db336",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-7-success-3.json",
+            "sha256": "59a1d93301d19c81974a545684458474c159ecc183fb2e766adf00763f37f045",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-7-success-4.json",
+            "sha256": "1d9d2513795ed77850c2a1e4502027dbf0953ce5d6eb7d3e1c1dfa6e54b66c6f",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/150-92160-7-success-5.json",
+            "sha256": "a36ebcdb96ef3af63f81e1796abe86fcef5141383c6bf0eac0fe05b5062c26c2",
+            "counts": {
+              "requests": 2
+            }
+          },
+          {
+            "path": "C1/a/summary.json",
+            "sha256": "31d5b4a4dc76708573a90a89f2f66629bee3747f6b8d262d85136d95c0e52bf5",
+            "counts": {
+              "records": 80
+            }
+          }
+        ],
+        "note": "逐文件记录，不相加：summary与明细可引用同一次调用。"
+      },
+      "r3ExecutionKind": "retained R2 evidence"
+    },
+    "r4ExecutionKind": "NOT_EXECUTED",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C3"
+    }
+  },
+  {
+    "id": "coding-agent-020",
+    "line": 320,
+    "original": "| coding-agent-020<br>1.5.0<br>2026-11-02 | MCP OAuth sign-in now uses pi's Client ID Metadata Document by default when the authorization server supports it for public clients, and registers a client dynamically otherwise, like Codex, Claude Code, and opencode. Clients registered before stay in use while their redirect URI matches. The new default `oauth.clientRegistration: \"auto\"` registers when `clientName` or a non-default `callbackUrl` is set; `\"dcr\"` always registers. `pi mcp add --oauth-client-registration` sets the mode ([#11426](https://github.com/earendil-works/pi/issues/11426)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L35-L35) | 未列为破坏性 | C / 仅引擎继承/P1<br>`app/lib/settings_manager.dart:239; mcp_config.dart:264; mcp_manager.dart`；涉及路径（族级推断）：[coding-agent/src/extensions/mcp/oauth.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/extensions/mcp/oauth.ts)；[coding-agent/src/extensions/codemode/execute.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/extensions/codemode/execute.ts)；[coding-agent/src/extensions/tool-search/tool.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/extensions/tool-search/tool.ts) | P-C/S |",
+    "requirement": "MCP OAuth sign-in now uses pi's Client ID Metadata Document by default when the authorization server supports it for public clients, and registers a client dynamically otherwise, like Codex, Claude Code, and opencode. Clients registered before stay in use while their redirect URI matches. The new default `oauth.clientRegistration: \"auto\"` registers when `clientName` or a non-default `callbackUrl` is set; `\"dcr\"` always registers. `pi mcp add --oauth-client-registration` sets the mode ([#11426](https://github.com/earendil-works/pi/issues/11426)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L35-L35)",
+    "probe": "P-C/S",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\oauth",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\c-http",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\c-v3",
+      "../evidence/oauth/raw.json",
+      "../evidence/retained/index.json"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance",
+    "conditionsHit": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "remainingAssertions": [
+      "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+    ],
+    "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 320
+    },
+    "requiredAssertionsVerbatim": "MCP OAuth sign-in now uses pi's Client ID Metadata Document by default when the authorization server supports it for public clients, and registers a client dynamically otherwise, like Codex, Claude Code, and opencode. Clients registered before stay in use while their redirect URI matches. The new default `oauth.clientRegistration: \"auto\"` registers when `clientName` or a non-default `callbackUrl` is set; `\"dcr\"` always registers. `pi mcp add --oauth-client-registration` sets the mode ([#11426](https://github.com/earendil-works/pi/issues/11426))",
+    "experimentThisRound": "FACT R4: 30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "r2Status": "FACT_PARTIAL",
+    "actualInput": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+    "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+    "actualResponse": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "oauth.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "retained R2 evidence",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "coding-agent-020",
+      "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "priority": "P1",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+      "input": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+      "expected": "http/https displayed; unsafe scheme rejected before display",
+      "counterexample": "file/search-ms/javascript/data reaches launcher",
+      "observableResult": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+      "evidence": [
+        "oauth/raw.json",
+        "retained/index.json"
+      ],
+      "script": "oauth.mjs",
+      "remainingAssertions": [
+        "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+      ],
+      "crossTaskDependencies": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "MCP OAuth sign-in now uses pi's Client ID Metadata Document by default when the authorization server supports it for public clients, and registers a client dynamically otherwise, like Codex, Claude Code, and opencode. Clients registered before stay in use while their redirect URI matches. The new default `oauth.clientRegistration: \"auto\"` registers when `clientName` or a non-default `callbackUrl` is set; `\"dcr\"` always registers. `pi mcp add --oauth-client-registration` sets the mode ([#11426](https://github.com/earendil-works/pi/issues/11426))",
+      "hitForThisRow": "Radius browser and device actual login URL paths; other consumers separate cases in raw.json"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "未重复已验证项；仍按剩余判据推进",
+      "actualInput": "既有受控URL拒绝、auto/dcr/旧client路径保留，C1输入1894清单复核成功；本轮没有擅自执行外部授权。",
+      "entry": "原R2证据所列实际入口；本轮未改代码，未重复执行",
+      "actualResponse": "既有受控URL拒绝、auto/dcr/旧client路径保留，C1输入1894清单复核成功；本轮没有擅自执行外部授权。",
+      "actualCalls": {
+        "newR3Calls": 0,
+        "priorCounts": "保留原R2各原始记录的计数；没有重新生成期待值",
+        "priorCountsByFile": [
+          {
+            "path": "C1/oauth/auto-cimd.json",
+            "sha256": "3bcf3b61ee3335bba51f820d2acaffcb466f1155381d9c63fb8befba3e74039e",
+            "counts": {
+              "calls": 5
+            }
+          },
+          {
+            "path": "C1/oauth/auto-custom-name.json",
+            "sha256": "189c31a632d97899d2825852b40e17b3184f7b039cc5cdd66e22cd2970733a51",
+            "counts": {
+              "calls": 6
+            }
+          },
+          {
+            "path": "C1/oauth/dcr.json",
+            "sha256": "1f9d7ea13006259bbcf13cf133f93028d2815ef536a5d98e19819ec541c3d184",
+            "counts": {
+              "calls": 6
+            }
+          },
+          {
+            "path": "C1/oauth/reject-custom.json",
+            "sha256": "988a68200fadcfcab2c9559ba057cecb491ad6ea9174a8a0ad23d5a886fa05f4",
+            "counts": {
+              "calls": 0
+            }
+          },
+          {
+            "path": "C1/oauth/reject-file.json",
+            "sha256": "53cfce5e86713ce3210421edfe9a19af83a60125a0ae16a52049a3eb7915452e",
+            "counts": {
+              "calls": 0
+            }
+          },
+          {
+            "path": "C1/oauth/reuse-old-client.json",
+            "sha256": "bafc98ef3cede4274c1014d25c7fba20df8be2681b8039922b8159d82053fad1",
+            "counts": {
+              "calls": 5
+            }
+          },
+          {
+            "path": "C1/oauth/wrong-state.json",
+            "sha256": "21d377abd82a85fd6d289b84b63488695eaa980297ab234dd4150e1eb1ea5b70",
+            "counts": {
+              "calls": 2
+            }
+          },
+          {
+            "path": "C1/c-http/summary.json",
+            "sha256": "bb1c27b7ac71306e8878bfb853f7cd122f16d240384e761c6e6884b82692847c",
+            "counts": {
+              "requests": 4
+            }
+          },
+          {
+            "path": "C1/c-v3/summary.json",
+            "sha256": "ee2d643de9c20cc5d26430de05c46418e5ce5074569da5502e8485fba83b31c8",
+            "counts": {
+              "requests": 17
+            }
+          }
+        ],
+        "note": "逐文件记录，不相加：summary与明细可引用同一次调用。"
+      },
+      "r3ExecutionKind": "retained R2 evidence"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）"
+    }
+  },
+  {
+    "id": "coding-agent-030",
+    "line": 330,
+    "original": "| coding-agent-030<br>1.5.0<br>2026-11-02 | Fixed `pi.exec()` never returning when a command ignored SIGTERM after a timeout or abort. pi now sends SIGKILL 5 seconds later, as intended [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L48-L48) | 未列为破坏性 | E / 待验证/P1<br>`app/lib/engine_service.dart:570,1528; extension_ui.dart:134`；涉及路径（族级推断）：[coding-agent/src/core/exec.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/exec.ts)；[coding-agent/src/core/extensions/loader.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/extensions/loader.ts) | P-E/X |",
+    "requirement": "Fixed `pi.exec()` never returning when a command ignored SIGTERM after a timeout or abort. pi now sends SIGKILL 5 seconds later, as intended [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L48-L48)",
+    "probe": "P-E/X",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\exec-r2\\timeout.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\exec-r2\\abort.json",
+      "../evidence/posix/exec-kill.json",
+      "../evidence/posix/process-group.json"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: Android execution under final C3 app runtime and process relations still required; Linux evidence does not prove Android",
+    "conditionsHit": "Linux x64 child5522ms, gone; ps parent/group gone",
+    "remainingAssertions": [
+      "Android execution under final C3 app runtime and process relations still required; Linux evidence does not prove Android"
+    ],
+    "owner": "C3 / W6-A（设备）；C1（POSIX宿主）",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 330
+    },
+    "requiredAssertionsVerbatim": "Fixed `pi.exec()` never returning when a command ignored SIGTERM after a timeout or abort. pi now sends SIGKILL 5 seconds later, as intended",
+    "experimentThisRound": "FACT R4: Linux x64 child5522ms, gone; ps parent/group gone",
+    "r2Status": "FACT_PARTIAL",
+    "actualInput": "SIGTERM-ignoring own child; detached shell+sleep descendant",
+    "entry": "real Linux execCommand and killProcessTree",
+    "actualResponse": "Linux x64 child5522ms, gone; ps parent/group gone",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "posix.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "retained R2 evidence",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "coding-agent-030",
+      "owner": "C3 / W6-A（设备）；C1（POSIX宿主）",
+      "priority": "P1",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "real Linux execCommand and killProcessTree",
+      "input": "SIGTERM-ignoring own child; detached shell+sleep descendant",
+      "expected": "~5s SIGKILL, no child/group remaining",
+      "counterexample": "child survives or descendant remains",
+      "observableResult": "Linux x64 child5522ms, gone; ps parent/group gone",
+      "evidence": [
+        "posix/exec-kill.json",
+        "posix/process-group.json"
+      ],
+      "script": "posix.mjs",
+      "remainingAssertions": [
+        "Android execution under final C3 app runtime and process relations still required; Linux evidence does not prove Android"
+      ],
+      "crossTaskDependencies": "C3 / W6-A（设备）；C1（POSIX宿主）",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "Fixed `pi.exec()` never returning when a command ignored SIGTERM after a timeout or abort. pi now sends SIGKILL 5 seconds later, as intended",
+      "hitForThisRow": "Linux x64 child5522ms, gone; ps parent/group gone"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "未重复已验证项；仍按剩余判据推进",
+      "actualInput": "Windows宿主timeout和abort均实际终止返回；记录运行平台与耗时。",
+      "entry": "原R2证据所列实际入口；本轮未改代码，未重复执行",
+      "actualResponse": "Windows宿主timeout和abort均实际终止返回；记录运行平台与耗时。",
+      "actualCalls": {
+        "newR3Calls": 0,
+        "priorCounts": "保留原R2各原始记录的计数；没有重新生成期待值"
+      },
+      "r3ExecutionKind": "retained R2 evidence"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C3 / W6-A（设备）；C1（POSIX宿主）"
+    }
+  },
+  {
+    "id": "coding-agent-032",
+    "line": 332,
+    "original": "| coding-agent-032<br>1.5.0<br>2026-11-02 | MCP sign-in now rejects authorization endpoints and other OAuth metadata URLs that are not `http:` or `https:`. Before, a malicious MCP server could supply a `file:` or custom protocol URL, which pi passed to the platform URL handler. [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L50-L50) | 未列为破坏性 | C / 仅引擎继承/P1<br>`app/lib/settings_manager.dart:239; mcp_config.dart:264; mcp_manager.dart`；涉及路径（族级推断）：[coding-agent/src/extensions/mcp/oauth.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/extensions/mcp/oauth.ts)；[coding-agent/src/extensions/codemode/execute.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/extensions/codemode/execute.ts)；[coding-agent/src/extensions/tool-search/tool.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/extensions/tool-search/tool.ts) | P-C/S |",
+    "requirement": "MCP sign-in now rejects authorization endpoints and other OAuth metadata URLs that are not `http:` or `https:`. Before, a malicious MCP server could supply a `file:` or custom protocol URL, which pi passed to the platform URL handler. [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L50-L50)",
+    "probe": "P-C/S",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\oauth",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\c-http",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\c-v3",
+      "../evidence/oauth/raw.json",
+      "../evidence/retained/index.json"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance",
+    "conditionsHit": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "remainingAssertions": [
+      "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+    ],
+    "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 332
+    },
+    "requiredAssertionsVerbatim": "MCP sign-in now rejects authorization endpoints and other OAuth metadata URLs that are not `http:` or `https:`. Before, a malicious MCP server could supply a `file:` or custom protocol URL, which pi passed to the platform URL handler.",
+    "experimentThisRound": "FACT R4: 30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "r2Status": "FACT_PARTIAL",
+    "actualInput": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+    "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+    "actualResponse": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "oauth.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "retained R2 evidence",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "coding-agent-032",
+      "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "priority": "P1",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+      "input": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+      "expected": "http/https displayed; unsafe scheme rejected before display",
+      "counterexample": "file/search-ms/javascript/data reaches launcher",
+      "observableResult": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+      "evidence": [
+        "oauth/raw.json",
+        "retained/index.json"
+      ],
+      "script": "oauth.mjs",
+      "remainingAssertions": [
+        "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+      ],
+      "crossTaskDependencies": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "MCP sign-in now rejects authorization endpoints and other OAuth metadata URLs that are not `http:` or `https:`. Before, a malicious MCP server could supply a `file:` or custom protocol URL, which pi passed to the platform URL handler.",
+      "hitForThisRow": "unsafe scheme is rejected at each tested coding/AI OAuth consumer; no external flow inferred"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "未重复已验证项；仍按剩余判据推进",
+      "actualInput": "既有受控URL拒绝、auto/dcr/旧client路径保留，C1输入1894清单复核成功；本轮没有擅自执行外部授权。",
+      "entry": "原R2证据所列实际入口；本轮未改代码，未重复执行",
+      "actualResponse": "既有受控URL拒绝、auto/dcr/旧client路径保留，C1输入1894清单复核成功；本轮没有擅自执行外部授权。",
+      "actualCalls": {
+        "newR3Calls": 0,
+        "priorCounts": "保留原R2各原始记录的计数；没有重新生成期待值",
+        "priorCountsByFile": [
+          {
+            "path": "C1/oauth/auto-cimd.json",
+            "sha256": "3bcf3b61ee3335bba51f820d2acaffcb466f1155381d9c63fb8befba3e74039e",
+            "counts": {
+              "calls": 5
+            }
+          },
+          {
+            "path": "C1/oauth/auto-custom-name.json",
+            "sha256": "189c31a632d97899d2825852b40e17b3184f7b039cc5cdd66e22cd2970733a51",
+            "counts": {
+              "calls": 6
+            }
+          },
+          {
+            "path": "C1/oauth/dcr.json",
+            "sha256": "1f9d7ea13006259bbcf13cf133f93028d2815ef536a5d98e19819ec541c3d184",
+            "counts": {
+              "calls": 6
+            }
+          },
+          {
+            "path": "C1/oauth/reject-custom.json",
+            "sha256": "988a68200fadcfcab2c9559ba057cecb491ad6ea9174a8a0ad23d5a886fa05f4",
+            "counts": {
+              "calls": 0
+            }
+          },
+          {
+            "path": "C1/oauth/reject-file.json",
+            "sha256": "53cfce5e86713ce3210421edfe9a19af83a60125a0ae16a52049a3eb7915452e",
+            "counts": {
+              "calls": 0
+            }
+          },
+          {
+            "path": "C1/oauth/reuse-old-client.json",
+            "sha256": "bafc98ef3cede4274c1014d25c7fba20df8be2681b8039922b8159d82053fad1",
+            "counts": {
+              "calls": 5
+            }
+          },
+          {
+            "path": "C1/oauth/wrong-state.json",
+            "sha256": "21d377abd82a85fd6d289b84b63488695eaa980297ab234dd4150e1eb1ea5b70",
+            "counts": {
+              "calls": 2
+            }
+          },
+          {
+            "path": "C1/c-http/summary.json",
+            "sha256": "bb1c27b7ac71306e8878bfb853f7cd122f16d240384e761c6e6884b82692847c",
+            "counts": {
+              "requests": 4
+            }
+          },
+          {
+            "path": "C1/c-v3/summary.json",
+            "sha256": "ee2d643de9c20cc5d26430de05c46418e5ce5074569da5502e8485fba83b31c8",
+            "counts": {
+              "requests": 17
+            }
+          }
+        ],
+        "note": "逐文件记录，不相加：summary与明细可引用同一次调用。"
+      },
+      "r3ExecutionKind": "retained R2 evidence"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）"
+    }
+  },
+  {
+    "id": "coding-agent-033",
+    "line": 333,
+    "original": "| coding-agent-033<br>1.5.0<br>2026-11-02 | Automatic `fd` and `rg` downloads no longer fetch x86-64 binaries on ARM32 and other architectures without a prebuilt release. pi now warns and recommends installing the tool with the system package manager ([#11209](https://github.com/earendil-works/pi/issues/11209)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L51-L51) | 未列为破坏性 | F / 待验证/P1<br>`app/lib/settings_manager.dart:44,251; resource_catalog.dart:59`；涉及路径（族级推断）：[coding-agent/src/core/settings-schema.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/settings-schema.ts)；[coding-agent/src/core/resource-loader.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/resource-loader.ts)；[coding-agent/src/core/package-manager.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/package-manager.ts) | P-F |",
+    "requirement": "Automatic `fd` and `rg` downloads no longer fetch x86-64 binaries on ARM32 and other architectures without a prebuilt release. pi now warns and recommends installing the tool with the system package manager ([#11209](https://github.com/earendil-works/pi/issues/11209)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L51-L51)",
+    "probe": "P-F",
+    "coverageGroup": null,
+    "status": "UNKNOWN",
+    "evidence": [
+      "../evidence/arm32-and-github-ua.json"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: run scripts/rerun-arm32.mjs on real ARM32 Linux/Android; capture OS/arch, warning and zero network; injection cannot elevate platform status",
+    "conditionsHit": "controlled branch passed; no real ARM32 hardware run",
+    "remainingAssertions": [
+      "run scripts/rerun-arm32.mjs on real ARM32 Linux/Android; capture OS/arch, warning and zero network; injection cannot elevate platform status"
+    ],
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 333
+    },
+    "requiredAssertionsVerbatim": "Automatic `fd` and `rg` downloads no longer fetch x86-64 binaries on ARM32 and other architectures without a prebuilt release. pi now warns and recommends installing the tool with the system package manager ([#11209](https://github.com/earendil-works/pi/issues/11209))",
+    "experimentThisRound": "FACT R4: controlled branch passed; no real ARM32 hardware run",
+    "r2Status": "UNKNOWN",
+    "actualInput": "linux/arm; absent fd; fetch guard",
+    "entry": "real ensureTool with controlled os/command-existence boundary",
+    "actualResponse": "controlled branch passed; no real ARM32 hardware run",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "platform-v2.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "not executed",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "UNKNOWN",
+    "r4": {
+      "id": "coding-agent-033",
+      "owner": "C1",
+      "priority": "P2",
+      "priorStatus": "UNKNOWN",
+      "status": "UNKNOWN",
+      "classification": "FACT",
+      "entry": "real ensureTool with controlled os/command-existence boundary",
+      "input": "linux/arm; absent fd; fetch guard",
+      "expected": "warning and package-manager advice; zero download",
+      "counterexample": "x64 URL download on ARM32",
+      "observableResult": "controlled branch passed; no real ARM32 hardware run",
+      "evidence": [
+        "arm32-and-github-ua.json"
+      ],
+      "script": "platform-v2.mjs",
+      "remainingAssertions": [
+        "run scripts/rerun-arm32.mjs on real ARM32 Linux/Android; capture OS/arch, warning and zero network; injection cannot elevate platform status"
+      ],
+      "crossTaskDependencies": "C1",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "Automatic `fd` and `rg` downloads no longer fetch x86-64 binaries on ARM32 and other architectures without a prebuilt release. pi now warns and recommends installing the tool with the system package manager ([#11209](https://github.com/earendil-works/pi/issues/11209))",
+      "hitForThisRow": "controlled branch passed; no real ARM32 hardware run"
+    },
+    "historicalR3": {
+      "status": "UNKNOWN",
+      "experimentThisRound": "本轮尚未执行；不因同族项通过关闭",
+      "actualInput": null,
+      "entry": null,
+      "actualResponse": null,
+      "actualCalls": null,
+      "r3ExecutionKind": "not executed"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1"
+    }
+  },
+  {
+    "id": "coding-agent-038",
+    "line": 338,
+    "original": "| coding-agent-038<br>1.5.0<br>2026-11-02 | Fixed aborting a bash command on macOS sometimes running the next command of a list such as `long_step; next_step`. pi now stops the process group before killing it ([#11252](https://github.com/earendil-works/pi/issues/11252), [#11289](https://github.com/earendil-works/pi/pull/11289)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L56-L56) | 未列为破坏性 | E / 待验证/P1<br>`app/lib/engine_service.dart:570,1528; extension_ui.dart:134`；涉及路径（族级推断）：[coding-agent/src/core/exec.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/exec.ts)；[coding-agent/src/core/extensions/loader.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/extensions/loader.ts) | P-E/X |",
+    "requirement": "Fixed aborting a bash command on macOS sometimes running the next command of a list such as `long_step; next_step`. pi now stops the process group before killing it ([#11252](https://github.com/earendil-works/pi/issues/11252), [#11289](https://github.com/earendil-works/pi/pull/11289)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L56-L56)",
+    "probe": "P-E/X",
+    "coverageGroup": null,
+    "status": "UNKNOWN",
+    "evidence": [],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: real macOS required; node scripts/rerun-macos.mjs <fixed pi-apk> <new temp output>; outer60s timeout; record PID/PPID/PGID/ps and sentinel",
+    "conditionsHit": "NOT EXECUTED: host Windows/WSL Linux; platform guard supplied",
+    "remainingAssertions": [
+      "real macOS required; node scripts/rerun-macos.mjs <fixed pi-apk> <new temp output>; outer60s timeout; record PID/PPID/PGID/ps and sentinel"
+    ],
+    "owner": "C1 / macOS执行者",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 338
+    },
+    "requiredAssertionsVerbatim": "Fixed aborting a bash command on macOS sometimes running the next command of a list such as `long_step; next_step`. pi now stops the process group before killing it ([#11252](https://github.com/earendil-works/pi/issues/11252), [#11289](https://github.com/earendil-works/pi/pull/11289))",
+    "experimentThisRound": "FACT R4: NOT EXECUTED: host Windows/WSL Linux; platform guard supplied",
+    "r2Status": "UNKNOWN",
+    "actualInput": "long_step;next_step sentinel in own detached group",
+    "entry": "macOS killProcessTree group-stop branch",
+    "actualResponse": "NOT EXECUTED: host Windows/WSL Linux; platform guard supplied",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "rerun-macos.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "not executed",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "UNKNOWN",
+    "r4": {
+      "id": "coding-agent-038",
+      "owner": "C1 / macOS执行者",
+      "priority": "P2",
+      "priorStatus": "UNKNOWN",
+      "status": "UNKNOWN",
+      "classification": "UNKNOWN",
+      "entry": "macOS killProcessTree group-stop branch",
+      "input": "long_step;next_step sentinel in own detached group",
+      "expected": "abort never creates next_step; no process leftovers",
+      "counterexample": "shell wakes and executes next_step",
+      "observableResult": "NOT EXECUTED: host Windows/WSL Linux; platform guard supplied",
+      "evidence": [],
+      "script": "rerun-macos.mjs",
+      "remainingAssertions": [
+        "real macOS required; node scripts/rerun-macos.mjs <fixed pi-apk> <new temp output>; outer60s timeout; record PID/PPID/PGID/ps and sentinel"
+      ],
+      "crossTaskDependencies": "C1 / macOS执行者",
+      "executionResult": "NOT_EXECUTED",
+      "notExecutedReason": "real macOS required; node scripts/rerun-macos.mjs <fixed pi-apk> <new temp output>; outer60s timeout; record PID/PPID/PGID/ps and sentinel",
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "Fixed aborting a bash command on macOS sometimes running the next command of a list such as `long_step; next_step`. pi now stops the process group before killing it ([#11252](https://github.com/earendil-works/pi/issues/11252), [#11289](https://github.com/earendil-works/pi/pull/11289))",
+      "hitForThisRow": "NOT EXECUTED: host Windows/WSL Linux; platform guard supplied"
+    },
+    "historicalR3": {
+      "status": "UNKNOWN",
+      "experimentThisRound": "本轮尚未执行；不因同族项通过关闭",
+      "actualInput": null,
+      "entry": null,
+      "actualResponse": null,
+      "actualCalls": null,
+      "r3ExecutionKind": "not executed"
+    },
+    "r4ExecutionKind": "NOT_EXECUTED",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1 / macOS执行者"
+    }
+  },
+  {
+    "id": "coding-agent-039",
+    "line": 339,
+    "original": "| coding-agent-039<br>1.5.0<br>2026-11-02 | Fixed large streamed tool calls taking excessive CPU time and memory because every delta re-parsed the accumulated arguments. Providers and agent proxy streams now parse each delta once, grammar tools no longer copy their entire input per delta, and interactive tool renderers run at most once per frame ([#9265](https://github.com/earendil-works/pi/issues/9265)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L57-L57) | 未列为破坏性 | V / 增量流待验证；终端子项不适用/P1<br>本地 `app/lib/chat_reducer.dart:546–627`；行为/适用性：解析/内存/非法block索引由流触发；复合条目终端标题或渲染缓存不能继承；[固定实现](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/src/utils/streaming-json.ts) | P-A + P-T；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "requirement": "Fixed large streamed tool calls taking excessive CPU time and memory because every delta re-parsed the accumulated arguments. Providers and agent proxy streams now parse each delta once, grammar tools no longer copy their entire input per delta, and interactive tool renderers run at most once per frame ([#9265](https://github.com/earendil-works/pi/issues/9265)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L57-L57)",
+    "probe": "P-A + P-T；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\proxy-r2-v2\\proxy.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\proxy-r2-v2\\pi-messages.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\multi-v2\\*.rpc.jsonl",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a-v2",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R3\\stream-state-r3\\summary.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R3\\scripts\\stream-state-r3.mjs",
+      "../evidence/streaming-tool-arguments-official.json",
+      "../evidence/stream-memory-v2.stdout"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: C3 actual Flutter render/cache speed and pixels on final combination still required; bounded local samples do not prove all workload complexity",
+    "conditionsHit": "19 official assertions passed; does not imply global linear complexity or Flutter performance",
+    "remainingAssertions": [
+      "C3 actual Flutter render/cache speed and pixels on final combination still required; bounded local samples do not prove all workload complexity"
+    ],
+    "owner": "C1 / C3（像素）",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 339
+    },
+    "requiredAssertionsVerbatim": "Fixed large streamed tool calls taking excessive CPU time and memory because every delta re-parsed the accumulated arguments. Providers and agent proxy streams now parse each delta once, grammar tools no longer copy their entire input per delta, and interactive tool renderers run at most once per frame ([#9265](https://github.com/earendil-works/pi/issues/9265))",
+    "experimentThisRound": "FACT R4: 19 official assertions passed; does not imply global linear complexity or Flutter performance",
+    "r2Status": "FACT_PARTIAL",
+    "actualInput": "fixed official streaming-tool-arguments tests;25K/250K and dropped streams/snapshots",
+    "entry": "real official provider streaming/error paths and GCProfiler/WeakRef",
+    "actualResponse": "19 official assertions passed; does not imply global linear complexity or Flutter performance",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "streaming-tool-arguments.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "new real calls",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "coding-agent-039",
+      "owner": "C1 / C3（像素）",
+      "priority": "P1",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "real official provider streaming/error paths and GCProfiler/WeakRef",
+      "input": "fixed official streaming-tool-arguments tests;25K/250K and dropped streams/snapshots",
+      "expected": "exact incremental result; no exposed state; allocations within test bounds; WeakRefs collected",
+      "counterexample": "retained streams or repeated full parsing",
+      "observableResult": "19 official assertions passed; does not imply global linear complexity or Flutter performance",
+      "evidence": [
+        "streaming-tool-arguments-official.json",
+        "stream-memory-v2.stdout"
+      ],
+      "script": "streaming-tool-arguments.mjs",
+      "remainingAssertions": [
+        "C3 actual Flutter render/cache speed and pixels on final combination still required; bounded local samples do not prove all workload complexity"
+      ],
+      "crossTaskDependencies": "C1 / C3（像素）",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "Fixed large streamed tool calls taking excessive CPU time and memory because every delta re-parsed the accumulated arguments. Providers and agent proxy streams now parse each delta once, grammar tools no longer copy their entire input per delta, and interactive tool renderers run at most once per frame ([#9265](https://github.com/earendil-works/pi/issues/9265))",
+      "hitForThisRow": "19 official assertions passed; does not imply global linear complexity or Flutter performance"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "Bedrock加密reasoning合为AQID、参数终稿/partial/internal fields正确；资源计数见summary。",
+      "actualInput": {
+        "bedrockBytes": [
+          25000,
+          250000
+        ],
+        "redactedContent": [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "grammarBytes": [
+          25600,
+          256000,
+          512000
+        ]
+      },
+      "entry": "实际Bedrock适配器控制SDK send；真实Responses grammar stream",
+      "actualResponse": "Bedrock加密reasoning合为AQID、参数终稿/partial/internal fields正确；资源计数见summary。",
+      "actualCalls": [
+        {
+          "kind": "grammar",
+          "size": 25600,
+          "allocationBytes": 23428384,
+          "sends": 1,
+          "deltas": 801
+        },
+        {
+          "kind": "grammar",
+          "size": 256000,
+          "allocationBytes": 69940904,
+          "sends": 1,
+          "deltas": 8001
+        },
+        {
+          "kind": "grammar",
+          "size": 512000,
+          "allocationBytes": 131933208,
+          "sends": 1,
+          "deltas": 16001
+        },
+        {
+          "kind": "bedrock",
+          "size": 25000,
+          "allocationBytes": 4149192,
+          "sends": 1,
+          "deltas": 783
+        },
+        {
+          "kind": "bedrock",
+          "size": 250000,
+          "allocationBytes": 27282056,
+          "sends": 1,
+          "deltas": 7814
+        }
+      ],
+      "r3ExecutionKind": "new real calls"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1 / C3（像素）"
+    }
+  },
+  {
+    "id": "coding-agent-098",
+    "line": 398,
+    "original": "| coding-agent-098<br>1.4.0<br>2026-10-21 | **Models Configuration reference**: every provider, model, model override, and compatibility field of `models.json`, generated from its schema. See [Models Configuration](docs/models-configuration.md). [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L124-L124) | 未列为破坏性 | F / 配置参考；无App新入口/P2<br>本地 `app/lib/settings_manager.dart:44`；行为/适用性：生成参考/描述不是模型推理行为；无新的配置编辑器承诺；[固定实现](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/docs/models-configuration.md) | P-F；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "requirement": "**Models Configuration reference**: every provider, model, model override, and compatibility field of `models.json`, generated from its schema. See [Models Configuration](docs/models-configuration.md). [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L124-L124)",
+    "probe": "P-F；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "../evidence/config-schemas-official.json",
+      "../evidence/config-theme-official.json",
+      "../evidence/source-audit/model-field-guidance.json"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: C4 actual target editor/container/ref-following guidance consumption and page fields still required; inspect44 listed paths; engine artifacts cannot substitute for editor/page evidence",
+    "conditionsHit": "14 official tests passed; one path-adapter failure corrected by one theme rerun;44 fields lack direct/direct-ref descriptions under declared criterion",
+    "remainingAssertions": [
+      "C4 actual target editor/container/ref-following guidance consumption and page fields still required; inspect44 listed paths; engine artifacts cannot substitute for editor/page evidence"
+    ],
+    "owner": "C1 / C4",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 398
+    },
+    "requiredAssertionsVerbatim": "**Models Configuration reference**: every provider, model, model override, and compatibility field of `models.json`, generated from its schema. See [Models Configuration](docs/models-configuration.md).",
+    "experimentThisRound": "FACT R4: 14 official tests passed; one path-adapter failure corrected by one theme rerun;44 fields lack direct/direct-ref descriptions under declared criterion",
+    "r2Status": "UNKNOWN",
+    "actualInput": "official config-schemas tests;172 declared property paths incl containers/ref targets",
+    "entry": "actual generated schemas + ModelConfig/Settings/Theme runtime and full guidance traversal",
+    "actualResponse": "14 official tests passed; one path-adapter failure corrected by one theme rerun;44 fields lack direct/direct-ref descriptions under declared criterion",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "config-schemas.mjs + config-theme.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "not executed",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "UNKNOWN",
+    "r4": {
+      "id": "coding-agent-098",
+      "owner": "C1 / C4",
+      "priority": "P2",
+      "priorStatus": "UNKNOWN",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "actual generated schemas + ModelConfig/Settings/Theme runtime and full guidance traversal",
+      "input": "official config-schemas tests;172 declared property paths incl containers/ref targets",
+      "expected": "generated bytes match; malformed fields rejected; list exact guidance gaps",
+      "counterexample": "schema differs from runtime or editor hints assumed from nonempty artifact",
+      "observableResult": "14 official tests passed; one path-adapter failure corrected by one theme rerun;44 fields lack direct/direct-ref descriptions under declared criterion",
+      "evidence": [
+        "config-schemas-official.json",
+        "config-theme-official.json",
+        "source-audit/model-field-guidance.json"
+      ],
+      "script": "config-schemas.mjs + config-theme.mjs",
+      "remainingAssertions": [
+        "C4 actual target editor/container/ref-following guidance consumption and page fields still required; inspect44 listed paths; engine artifacts cannot substitute for editor/page evidence"
+      ],
+      "crossTaskDependencies": "C1 / C4",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "**Models Configuration reference**: every provider, model, model override, and compatibility field of `models.json`, generated from its schema. See [Models Configuration](docs/models-configuration.md).",
+      "hitForThisRow": "generated artifact bytes and runtime field validators tested; C4 page remains unresolved"
+    },
+    "historicalR3": {
+      "status": "UNKNOWN",
+      "experimentThisRound": "本轮尚未执行；不因同族项通过关闭",
+      "actualInput": null,
+      "entry": null,
+      "actualResponse": null,
+      "actualCalls": null,
+      "r3ExecutionKind": "not executed"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1 / C4"
+    }
+  },
+  {
+    "id": "coding-agent-115",
+    "line": 415,
+    "original": "| coding-agent-115<br>1.4.0<br>2026-10-21 | Fixed `models.schema.json` missing descriptions for provider and model fields, so editors showed no hints for them ([#10790](https://github.com/earendil-works/pi/issues/10790)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L150-L150) | 未列为破坏性 | F / 配置参考；无App新入口/P2<br>本地 `app/lib/settings_manager.dart:44`；行为/适用性：生成参考/描述不是模型推理行为；无新的配置编辑器承诺；[固定实现](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/docs/models-configuration.md) | P-F；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "requirement": "Fixed `models.schema.json` missing descriptions for provider and model fields, so editors showed no hints for them ([#10790](https://github.com/earendil-works/pi/issues/10790)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/CHANGELOG.md#L150-L150)",
+    "probe": "P-F；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R3\\reference-r3\\descriptions.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R3\\reference-r3\\comparison.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R3\\reference-r3\\description-boundary.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R3\\logs\\description-boundary-r3.command.json",
+      "../evidence/config-schemas-official.json",
+      "../evidence/config-theme-official.json",
+      "../evidence/source-audit/model-field-guidance.json"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: C4 actual target editor/container/ref-following guidance consumption and page fields still required; inspect44 listed paths; engine artifacts cannot substitute for editor/page evidence",
+    "conditionsHit": "14 official tests passed; one path-adapter failure corrected by one theme rerun;44 fields lack direct/direct-ref descriptions under declared criterion",
+    "remainingAssertions": [
+      "C4 actual target editor/container/ref-following guidance consumption and page fields still required; inspect44 listed paths; engine artifacts cannot substitute for editor/page evidence"
+    ],
+    "owner": "C1 / C4",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 415
+    },
+    "requiredAssertionsVerbatim": "Fixed `models.schema.json` missing descriptions for provider and model fields, so editors showed no hints for them ([#10790](https://github.com/earendil-works/pi/issues/10790))",
+    "experimentThisRound": "FACT R4: 14 official tests passed; one path-adapter failure corrected by one theme rerun;44 fields lack direct/direct-ref descriptions under declared criterion",
+    "r2Status": "UNKNOWN",
+    "actualInput": "official config-schemas tests;172 declared property paths incl containers/ref targets",
+    "entry": "actual generated schemas + ModelConfig/Settings/Theme runtime and full guidance traversal",
+    "actualResponse": "14 official tests passed; one path-adapter failure corrected by one theme rerun;44 fields lack direct/direct-ref descriptions under declared criterion",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "config-schemas.mjs + config-theme.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "new real calls",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "coding-agent-115",
+      "owner": "C1 / C4",
+      "priority": "P2",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "actual generated schemas + ModelConfig/Settings/Theme runtime and full guidance traversal",
+      "input": "official config-schemas tests;172 declared property paths incl containers/ref targets",
+      "expected": "generated bytes match; malformed fields rejected; list exact guidance gaps",
+      "counterexample": "schema differs from runtime or editor hints assumed from nonempty artifact",
+      "observableResult": "14 official tests passed; one path-adapter failure corrected by one theme rerun;44 fields lack direct/direct-ref descriptions under declared criterion",
+      "evidence": [
+        "config-schemas-official.json",
+        "config-theme-official.json",
+        "source-audit/model-field-guidance.json"
+      ],
+      "script": "config-schemas.mjs + config-theme.mjs",
+      "remainingAssertions": [
+        "C4 actual target editor/container/ref-following guidance consumption and page fields still required; inspect44 listed paths; engine artifacts cannot substitute for editor/page evidence"
+      ],
+      "crossTaskDependencies": "C1 / C4",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "Fixed `models.schema.json` missing descriptions for provider and model fields, so editors showed no hints for them ([#10790](https://github.com/earendil-works/pi/issues/10790))",
+      "hitForThisRow": "all172 declared fields/container/ref targets enumerated;44 direct/direct-ref description gaps retained for C4"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "指定provider/model字段带说明，产物与固定官方相同。models/modelOverrides容器、input/cost等不均有直接description，不宣称每字段均有编辑器提示。",
+      "actualInput": {
+        "schema": "实际生成models.schema.json"
+      },
+      "entry": "真实schema generator + 字段description检查",
+      "actualResponse": "指定provider/model字段带说明，产物与固定官方相同。models/modelOverrides容器、input/cost等不均有直接description，不宣称每字段均有编辑器提示。",
+      "actualCalls": {
+        "schemaGenerator": 1
+      },
+      "r3ExecutionKind": "new real calls"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1 / C4"
+    }
+  },
+  {
+    "id": "ai-014",
+    "line": 457,
+    "original": "| ai-014<br>1.5.0<br>2026-11-02 | Fixed streamed tool-call arguments being re-parsed in full on every delta, which made CPU time and memory grow quadratically with the size of a tool call (a 90 KB `write` on Anthropic peaked at about 140 MB of heap; a 500 KB one took minutes). Every provider and the pi-messages client now read each delta once, and keep the raw argument text and their other stream state (`partialJson`, `partialArgs`, `index`, `customInput`, `streamIndex`, Bedrock's encrypted reasoning bytes) off the content blocks, so it no longer reaches partial messages or transcripts of failed streams ([#9265](https://github.com/earendil-works/pi/issues/9265)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/CHANGELOG.md#L51-L51) | 未列为破坏性 | V / 增量流待验证；终端子项不适用/P1<br>本地 `app/lib/chat_reducer.dart:546–627`；行为/适用性：解析/内存/非法block索引由流触发；复合条目终端标题或渲染缓存不能继承；[固定实现](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/src/utils/streaming-json.ts) | P-A + P-T；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "requirement": "Fixed streamed tool-call arguments being re-parsed in full on every delta, which made CPU time and memory grow quadratically with the size of a tool call (a 90 KB `write` on Anthropic peaked at about 140 MB of heap; a 500 KB one took minutes). Every provider and the pi-messages client now read each delta once, and keep the raw argument text and their other stream state (`partialJson`, `partialArgs`, `index`, `customInput`, `streamIndex`, Bedrock's encrypted reasoning bytes) off the content blocks, so it no longer reaches partial messages or transcripts of failed streams ([#9265](https://github.com/earendil-works/pi/issues/9265)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/CHANGELOG.md#L51-L51)",
+    "probe": "P-A + P-T；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\proxy-r2-v2\\proxy.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\proxy-r2-v2\\pi-messages.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\multi-v2\\*.rpc.jsonl",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a-v2",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R3\\stream-state-r3\\summary.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R3\\scripts\\stream-state-r3.mjs",
+      "../evidence/streaming-tool-arguments-official.json",
+      "../evidence/stream-memory-v2.stdout"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: C3 actual Flutter render/cache speed and pixels on final combination still required; bounded local samples do not prove all workload complexity",
+    "conditionsHit": "19 official assertions passed; does not imply global linear complexity or Flutter performance",
+    "remainingAssertions": [
+      "C3 actual Flutter render/cache speed and pixels on final combination still required; bounded local samples do not prove all workload complexity"
+    ],
+    "owner": "C1 / C3（像素）",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 457
+    },
+    "requiredAssertionsVerbatim": "Fixed streamed tool-call arguments being re-parsed in full on every delta, which made CPU time and memory grow quadratically with the size of a tool call (a 90 KB `write` on Anthropic peaked at about 140 MB of heap; a 500 KB one took minutes). Every provider and the pi-messages client now read each delta once, and keep the raw argument text and their other stream state (`partialJson`, `partialArgs`, `index`, `customInput`, `streamIndex`, Bedrock's encrypted reasoning bytes) off the content blocks, so it no longer reaches partial messages or transcripts of failed streams ([#9265](https://github.com/earendil-works/pi/issues/9265))",
+    "experimentThisRound": "FACT R4: 19 official assertions passed; does not imply global linear complexity or Flutter performance",
+    "r2Status": "FACT_PARTIAL",
+    "actualInput": "fixed official streaming-tool-arguments tests;25K/250K and dropped streams/snapshots",
+    "entry": "real official provider streaming/error paths and GCProfiler/WeakRef",
+    "actualResponse": "19 official assertions passed; does not imply global linear complexity or Flutter performance",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "streaming-tool-arguments.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "new real calls",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "ai-014",
+      "owner": "C1 / C3（像素）",
+      "priority": "P1",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "real official provider streaming/error paths and GCProfiler/WeakRef",
+      "input": "fixed official streaming-tool-arguments tests;25K/250K and dropped streams/snapshots",
+      "expected": "exact incremental result; no exposed state; allocations within test bounds; WeakRefs collected",
+      "counterexample": "retained streams or repeated full parsing",
+      "observableResult": "19 official assertions passed; does not imply global linear complexity or Flutter performance",
+      "evidence": [
+        "streaming-tool-arguments-official.json",
+        "stream-memory-v2.stdout"
+      ],
+      "script": "streaming-tool-arguments.mjs",
+      "remainingAssertions": [
+        "C3 actual Flutter render/cache speed and pixels on final combination still required; bounded local samples do not prove all workload complexity"
+      ],
+      "crossTaskDependencies": "C1 / C3（像素）",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "Fixed streamed tool-call arguments being re-parsed in full on every delta, which made CPU time and memory grow quadratically with the size of a tool call (a 90 KB `write` on Anthropic peaked at about 140 MB of heap; a 500 KB one took minutes). Every provider and the pi-messages client now read each delta once, and keep the raw argument text and their other stream state (`partialJson`, `partialArgs`, `index`, `customInput`, `streamIndex`, Bedrock's encrypted reasoning bytes) off the content blocks, so it no longer reaches partial messages or transcripts of failed streams ([#9265](https://github.com/earendil-works/pi/issues/9265))",
+      "hitForThisRow": "19 official assertions passed; does not imply global linear complexity or Flutter performance"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "Bedrock加密reasoning合为AQID、参数终稿/partial/internal fields正确；资源计数见summary。",
+      "actualInput": {
+        "bedrockBytes": [
+          25000,
+          250000
+        ],
+        "redactedContent": [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "grammarBytes": [
+          25600,
+          256000,
+          512000
+        ]
+      },
+      "entry": "实际Bedrock适配器控制SDK send；真实Responses grammar stream",
+      "actualResponse": "Bedrock加密reasoning合为AQID、参数终稿/partial/internal fields正确；资源计数见summary。",
+      "actualCalls": [
+        {
+          "kind": "grammar",
+          "size": 25600,
+          "allocationBytes": 23428384,
+          "sends": 1,
+          "deltas": 801
+        },
+        {
+          "kind": "grammar",
+          "size": 256000,
+          "allocationBytes": 69940904,
+          "sends": 1,
+          "deltas": 8001
+        },
+        {
+          "kind": "grammar",
+          "size": 512000,
+          "allocationBytes": 131933208,
+          "sends": 1,
+          "deltas": 16001
+        },
+        {
+          "kind": "bedrock",
+          "size": 25000,
+          "allocationBytes": 4149192,
+          "sends": 1,
+          "deltas": 783
+        },
+        {
+          "kind": "bedrock",
+          "size": 250000,
+          "allocationBytes": 27282056,
+          "sends": 1,
+          "deltas": 7814
+        }
+      ],
+      "r3ExecutionKind": "new real calls"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1 / C3（像素）"
+    }
+  },
+  {
+    "id": "ai-016",
+    "line": 459,
+    "original": "| ai-016<br>1.5.0<br>2026-11-02 | Fixed bounded error texts (telemetry span messages, truncated provider error bodies, pi-messages diagnostics, Radius gateway errors) keeping the whole text they were cut from alive ([#9265](https://github.com/earendil-works/pi/issues/9265)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/CHANGELOG.md#L53-L53) | 未列为破坏性 | V / 增量流待验证；终端子项不适用/P1<br>本地 `app/lib/chat_reducer.dart:546–627`；行为/适用性：解析/内存/非法block索引由流触发；复合条目终端标题或渲染缓存不能继承；[固定实现](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/src/utils/streaming-json.ts) | P-A + P-T；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "requirement": "Fixed bounded error texts (telemetry span messages, truncated provider error bodies, pi-messages diagnostics, Radius gateway errors) keeping the whole text they were cut from alive ([#9265](https://github.com/earendil-works/pi/issues/9265)) [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/CHANGELOG.md#L53-L53)",
+    "probe": "P-A + P-T；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "../evidence/telemetry-official.json",
+      "../evidence/provider-error-heap.json",
+      "../evidence/error-heap-details-pi.json",
+      "../evidence/pi-whole-diagnostic-heap.json",
+      "../evidence/error-heap-radius.json",
+      "lifetime-whole/result.json",
+      "lifetime-details/result.json",
+      "lifetime-none/result.json"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: Pi full diagnostic includes unbounded error.message/stack in fixed implementation; bounded details.body independence verified, but full diagnostic retention is not closed. Need a declared full-object retention contract and corresponding upstream decision/fix before calling the entire object bounded.",
+    "conditionsHit": "bounded paths passed; Pi whole diagnostic keeps16MiB message/stack and~18MiB extra external memory; not falsely called full-object release",
+    "remainingAssertions": [
+      "Pi full diagnostic includes unbounded error.message/stack in fixed implementation; bounded details.body independence verified, but full diagnostic retention is not closed. Need a declared full-object retention contract and corresponding upstream decision/fix before calling the entire object bounded."
+    ],
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 459
+    },
+    "requiredAssertionsVerbatim": "Fixed bounded error texts (telemetry span messages, truncated provider error bodies, pi-messages diagnostics, Radius gateway errors) keeping the whole text they were cut from alive ([#9265](https://github.com/earendil-works/pi/issues/9265))",
+    "experimentThisRound": "FACT R4: bounded paths passed; Pi whole diagnostic keeps16MiB message/stack and~18MiB extra external memory; not falsely called full-object release",
+    "r2Status": "UNKNOWN",
+    "actualInput": "retained span;Mistral16MiB error;Pi16MiB raw diagnostics;Radius16MiB error",
+    "entry": "actual telemetry/provider/PiMessages/Radius errors; independent GC",
+    "actualResponse": "bounded paths passed; Pi whole diagnostic keeps16MiB message/stack and~18MiB extra external memory; not falsely called full-object release",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "telemetry-official.mjs + provider-heap.mjs + error-heap-details.mjs + pi-whole-heap.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "not executed",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "UNKNOWN",
+    "r4": {
+      "id": "ai-016",
+      "owner": "C1",
+      "priority": "P1",
+      "priorStatus": "UNKNOWN",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "actual telemetry/provider/PiMessages/Radius errors; independent GC",
+      "input": "retained span;Mistral16MiB error;Pi16MiB raw diagnostics;Radius16MiB error",
+      "expected": "bounded excerpts own their text; observe whole retained object separately",
+      "counterexample": "small excerpt still retains backing body; whole diagnostic retains unbounded fields",
+      "observableResult": "bounded paths passed; Pi whole diagnostic keeps16MiB message/stack and~18MiB extra external memory; not falsely called full-object release",
+      "evidence": [
+        "telemetry-official.json",
+        "provider-error-heap.json",
+        "error-heap-details-pi.json",
+        "pi-whole-diagnostic-heap.json",
+        "error-heap-radius.json"
+      ],
+      "script": "telemetry-official.mjs + provider-heap.mjs + error-heap-details.mjs + pi-whole-heap.mjs",
+      "remainingAssertions": [
+        "Pi full diagnostic includes unbounded error.message/stack in fixed implementation; bounded details.body independence verified, but full diagnostic retention is not closed. Need a declared full-object retention contract and corresponding upstream decision/fix before calling the entire object bounded."
+      ],
+      "crossTaskDependencies": "C1",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "Fixed bounded error texts (telemetry span messages, truncated provider error bodies, pi-messages diagnostics, Radius gateway errors) keeping the whole text they were cut from alive ([#9265](https://github.com/earendil-works/pi/issues/9265))",
+      "hitForThisRow": "bounded paths passed; Pi whole diagnostic keeps16MiB message/stack and~18MiB extra external memory; not falsely called full-object release"
+    },
+    "historicalR3": {
+      "status": "UNKNOWN",
+      "experimentThisRound": "本轮尚未执行；不因同族项通过关闭",
+      "actualInput": null,
+      "entry": null,
+      "actualResponse": null,
+      "actualCalls": null,
+      "r3ExecutionKind": "not executed"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "6 real loopback HTTP400 sends in3 isolated processes; whole diagnostics intentionally retained17.3MB; bounded details~0.54MB; release all weak targets after discard",
+      "newProtocolCalls": 6,
+      "ownerPreserved": "C1"
+    }
+  },
+  {
+    "id": "ai-018",
+    "line": 461,
+    "original": "| ai-018<br>1.5.0<br>2026-11-02 | Fixed OAuth logins opening server-supplied URLs that are not `http:` or `https:` URLs. Radius now checks its browser authorization endpoint and device verification URI, and GitHub Copilot, Kimi Coding, and Meta share one check [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/CHANGELOG.md#L55-L55) | 未列为破坏性 | Q / 引擎内部请求待验证/P1<br>本地 `app/lib/engine_service.dart:1158; chat_reducer.dart:571`；行为/适用性：必须命中目标协议请求；目录、选择和进程测试均不能关闭；[固定实现](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/src/models.ts#L921-L928) | P-Q；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "requirement": "Fixed OAuth logins opening server-supplied URLs that are not `http:` or `https:` URLs. Radius now checks its browser authorization endpoint and device verification URI, and GitHub Copilot, Kimi Coding, and Meta share one check [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/CHANGELOG.md#L55-L55)",
+    "probe": "P-Q；UNKNOWN：未运行，实际消费者须W1/W4留证",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\oauth",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\c-http",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\c-v3",
+      "../evidence/oauth/raw.json",
+      "../evidence/retained/index.json"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance",
+    "conditionsHit": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "remainingAssertions": [
+      "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+    ],
+    "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 461
+    },
+    "requiredAssertionsVerbatim": "Fixed OAuth logins opening server-supplied URLs that are not `http:` or `https:` URLs. Radius now checks its browser authorization endpoint and device verification URI, and GitHub Copilot, Kimi Coding, and Meta share one check",
+    "experimentThisRound": "FACT R4: 30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "r2Status": "FACT_PARTIAL",
+    "actualInput": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+    "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+    "actualResponse": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "oauth.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "retained R2 evidence",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "ai-018",
+      "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "priority": "P1",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+      "input": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+      "expected": "http/https displayed; unsafe scheme rejected before display",
+      "counterexample": "file/search-ms/javascript/data reaches launcher",
+      "observableResult": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+      "evidence": [
+        "oauth/raw.json",
+        "retained/index.json"
+      ],
+      "script": "oauth.mjs",
+      "remainingAssertions": [
+        "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+      ],
+      "crossTaskDependencies": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "Fixed OAuth logins opening server-supplied URLs that are not `http:` or `https:` URLs. Radius now checks its browser authorization endpoint and device verification URI, and GitHub Copilot, Kimi Coding, and Meta share one check",
+      "hitForThisRow": "Copilot/Kimi/Meta actual login consumers independently exercise all six schemes; MCP results are not substituted"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "未重复已验证项；仍按剩余判据推进",
+      "actualInput": "既有受控URL拒绝、auto/dcr/旧client路径保留，C1输入1894清单复核成功；本轮没有擅自执行外部授权。",
+      "entry": "原R2证据所列实际入口；本轮未改代码，未重复执行",
+      "actualResponse": "既有受控URL拒绝、auto/dcr/旧client路径保留，C1输入1894清单复核成功；本轮没有擅自执行外部授权。",
+      "actualCalls": {
+        "newR3Calls": 0,
+        "priorCounts": "保留原R2各原始记录的计数；没有重新生成期待值",
+        "priorCountsByFile": [
+          {
+            "path": "C1/oauth/auto-cimd.json",
+            "sha256": "3bcf3b61ee3335bba51f820d2acaffcb466f1155381d9c63fb8befba3e74039e",
+            "counts": {
+              "calls": 5
+            }
+          },
+          {
+            "path": "C1/oauth/auto-custom-name.json",
+            "sha256": "189c31a632d97899d2825852b40e17b3184f7b039cc5cdd66e22cd2970733a51",
+            "counts": {
+              "calls": 6
+            }
+          },
+          {
+            "path": "C1/oauth/dcr.json",
+            "sha256": "1f9d7ea13006259bbcf13cf133f93028d2815ef536a5d98e19819ec541c3d184",
+            "counts": {
+              "calls": 6
+            }
+          },
+          {
+            "path": "C1/oauth/reject-custom.json",
+            "sha256": "988a68200fadcfcab2c9559ba057cecb491ad6ea9174a8a0ad23d5a886fa05f4",
+            "counts": {
+              "calls": 0
+            }
+          },
+          {
+            "path": "C1/oauth/reject-file.json",
+            "sha256": "53cfce5e86713ce3210421edfe9a19af83a60125a0ae16a52049a3eb7915452e",
+            "counts": {
+              "calls": 0
+            }
+          },
+          {
+            "path": "C1/oauth/reuse-old-client.json",
+            "sha256": "bafc98ef3cede4274c1014d25c7fba20df8be2681b8039922b8159d82053fad1",
+            "counts": {
+              "calls": 5
+            }
+          },
+          {
+            "path": "C1/oauth/wrong-state.json",
+            "sha256": "21d377abd82a85fd6d289b84b63488695eaa980297ab234dd4150e1eb1ea5b70",
+            "counts": {
+              "calls": 2
+            }
+          },
+          {
+            "path": "C1/c-http/summary.json",
+            "sha256": "bb1c27b7ac71306e8878bfb853f7cd122f16d240384e761c6e6884b82692847c",
+            "counts": {
+              "requests": 4
+            }
+          },
+          {
+            "path": "C1/c-v3/summary.json",
+            "sha256": "ee2d643de9c20cc5d26430de05c46418e5ce5074569da5502e8485fba83b31c8",
+            "counts": {
+              "requests": 17
+            }
+          }
+        ],
+        "note": "逐文件记录，不相加：summary与明细可引用同一次调用。"
+      },
+      "r3ExecutionKind": "retained R2 evidence"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）"
+    }
+  },
+  {
+    "id": "mcp-002",
+    "line": 513,
+    "original": "| mcp-002<br>1.5.0<br>2026-11-02 | OAuth metadata parsing and `startAuthorization()` now accept only `http:` and `https:` URLs. Before, a server could supply a `file:` or custom protocol authorization endpoint (for example `search-ms:`), which the platform URL handler would launch on sign-in. [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/mcp/CHANGELOG.md#L11-L11) | 未列为破坏性 | E / 待验证/P1<br>`app/lib/engine_service.dart:570,1528; extension_ui.dart:134`；涉及路径（族级推断）：[coding-agent/src/core/exec.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/exec.ts)；[coding-agent/src/core/extensions/loader.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/extensions/loader.ts) | P-E/X |",
+    "requirement": "OAuth metadata parsing and `startAuthorization()` now accept only `http:` and `https:` URLs. Before, a server could supply a `file:` or custom protocol authorization endpoint (for example `search-ms:`), which the platform URL handler would launch on sign-in. [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/mcp/CHANGELOG.md#L11-L11)",
+    "probe": "P-E/X",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\oauth",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\c-http",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\c-v3",
+      "../evidence/oauth/raw.json",
+      "../evidence/retained/index.json"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance",
+    "conditionsHit": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "remainingAssertions": [
+      "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+    ],
+    "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 513
+    },
+    "requiredAssertionsVerbatim": "OAuth metadata parsing and `startAuthorization()` now accept only `http:` and `https:` URLs. Before, a server could supply a `file:` or custom protocol authorization endpoint (for example `search-ms:`), which the platform URL handler would launch on sign-in.",
+    "experimentThisRound": "FACT R4: 30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "r2Status": "FACT_PARTIAL",
+    "actualInput": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+    "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+    "actualResponse": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "oauth.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "retained R2 evidence",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "mcp-002",
+      "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "priority": "P1",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+      "input": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+      "expected": "http/https displayed; unsafe scheme rejected before display",
+      "counterexample": "file/search-ms/javascript/data reaches launcher",
+      "observableResult": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+      "evidence": [
+        "oauth/raw.json",
+        "retained/index.json"
+      ],
+      "script": "oauth.mjs",
+      "remainingAssertions": [
+        "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+      ],
+      "crossTaskDependencies": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "OAuth metadata parsing and `startAuthorization()` now accept only `http:` and `https:` URLs. Before, a server could supply a `file:` or custom protocol authorization endpoint (for example `search-ms:`), which the platform URL handler would launch on sign-in.",
+      "hitForThisRow": "MCP own original metadata reject-file/reject-custom and permitted auto-cimd bytes were re-sourced; new other-consumer tests do not count as MCP calls"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "未重复已验证项；仍按剩余判据推进",
+      "actualInput": "既有受控URL拒绝、auto/dcr/旧client路径保留，C1输入1894清单复核成功；本轮没有擅自执行外部授权。",
+      "entry": "原R2证据所列实际入口；本轮未改代码，未重复执行",
+      "actualResponse": "既有受控URL拒绝、auto/dcr/旧client路径保留，C1输入1894清单复核成功；本轮没有擅自执行外部授权。",
+      "actualCalls": {
+        "newR3Calls": 0,
+        "priorCounts": "保留原R2各原始记录的计数；没有重新生成期待值",
+        "priorCountsByFile": [
+          {
+            "path": "C1/oauth/auto-cimd.json",
+            "sha256": "3bcf3b61ee3335bba51f820d2acaffcb466f1155381d9c63fb8befba3e74039e",
+            "counts": {
+              "calls": 5
+            }
+          },
+          {
+            "path": "C1/oauth/auto-custom-name.json",
+            "sha256": "189c31a632d97899d2825852b40e17b3184f7b039cc5cdd66e22cd2970733a51",
+            "counts": {
+              "calls": 6
+            }
+          },
+          {
+            "path": "C1/oauth/dcr.json",
+            "sha256": "1f9d7ea13006259bbcf13cf133f93028d2815ef536a5d98e19819ec541c3d184",
+            "counts": {
+              "calls": 6
+            }
+          },
+          {
+            "path": "C1/oauth/reject-custom.json",
+            "sha256": "988a68200fadcfcab2c9559ba057cecb491ad6ea9174a8a0ad23d5a886fa05f4",
+            "counts": {
+              "calls": 0
+            }
+          },
+          {
+            "path": "C1/oauth/reject-file.json",
+            "sha256": "53cfce5e86713ce3210421edfe9a19af83a60125a0ae16a52049a3eb7915452e",
+            "counts": {
+              "calls": 0
+            }
+          },
+          {
+            "path": "C1/oauth/reuse-old-client.json",
+            "sha256": "bafc98ef3cede4274c1014d25c7fba20df8be2681b8039922b8159d82053fad1",
+            "counts": {
+              "calls": 5
+            }
+          },
+          {
+            "path": "C1/oauth/wrong-state.json",
+            "sha256": "21d377abd82a85fd6d289b84b63488695eaa980297ab234dd4150e1eb1ea5b70",
+            "counts": {
+              "calls": 2
+            }
+          },
+          {
+            "path": "C1/c-http/summary.json",
+            "sha256": "bb1c27b7ac71306e8878bfb853f7cd122f16d240384e761c6e6884b82692847c",
+            "counts": {
+              "requests": 4
+            }
+          },
+          {
+            "path": "C1/c-v3/summary.json",
+            "sha256": "ee2d643de9c20cc5d26430de05c46418e5ce5074569da5502e8485fba83b31c8",
+            "counts": {
+              "requests": 17
+            }
+          }
+        ],
+        "note": "逐文件记录，不相加：summary与明细可引用同一次调用。"
+      },
+      "r3ExecutionKind": "retained R2 evidence"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）"
+    }
+  },
+  {
+    "id": "schema-001",
+    "line": 530,
+    "original": "| schema-001<br>1.5.0<br>2026-11-02 | Initial release: `compile(schema, options)` validates JSON Schema drafts 2020-12 and 7 without `eval` or `new Function`, compiling a schema once into plain closures. `Validator.check` is the boolean check (a type guard for schemas built with the builders), `Validator.errors` reports each failure with a JSON Pointer path. Format checks are in the optional `@earendil-works/pi-schema/formats` entry point. [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/CHANGELOG.md#L7-L7) | 未列为破坏性 | S / 待验证/P1<br>`app/lib/engine_service.dart:1158; chat_reducer.dart:678`；涉及路径（族级推断）：[ai/src/utils/validation.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/src/utils/validation.ts)；[coding-agent/src/core/extensions/loader.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/extensions/loader.ts)；[coding-agent/src/core/extensions/pi-ai-extension-view.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/extensions/pi-ai-extension-view.ts)；[schema/src/index.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/src/index.ts) | P-S/S2/E |",
+    "requirement": "Initial release: `compile(schema, options)` validates JSON Schema drafts 2020-12 and 7 without `eval` or `new Function`, compiling a schema once into plain closures. `Validator.check` is the boolean check (a type guard for schemas built with the builders), `Validator.errors` reports each failure with a JSON Pointer path. Format checks are in the optional `@earendil-works/pi-schema/formats` entry point. [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/CHANGELOG.md#L7-L7)",
+    "probe": "P-S/S2/E",
+    "coverageGroup": null,
+    "status": "FACT_PARTIAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\schema-options-r2\\result.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\schema-runtime\\result.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\types\\RESULT.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R3\\types\\expanded-r3.ts",
+      "../evidence/conformance-official.json",
+      "../evidence/coerce-official.json",
+      "schema-boundaries/result.json"
+    ],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: Official fixed suite still declares9 known specification failures; all8426 expectations ran, but this is not zero-failure full standards conformance. Need upstream fixes or explicit supported-scope acceptance for those9 cases.",
+    "conditionsHit": "8426 checks including9 official known-failure expectations;45 runtime coercion cases;type-only assertions not treated as type proof",
+    "remainingAssertions": [
+      "Official fixed suite still declares9 known specification failures; all8426 expectations ran, but this is not zero-failure full standards conformance. Need upstream fixes or explicit supported-scope acceptance for those9 cases."
+    ],
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 530
+    },
+    "requiredAssertionsVerbatim": "Initial release: `compile(schema, options)` validates JSON Schema drafts 2020-12 and 7 without `eval` or `new Function`, compiling a schema once into plain closures. `Validator.check` is the boolean check (a type guard for schemas built with the builders), `Validator.errors` reports each failure with a JSON Pointer path. Format checks are in the optional `@earendil-works/pi-schema/formats` entry point.",
+    "experimentThisRound": "FACT R4: 8426 checks including9 official known-failure expectations;45 runtime coercion cases;type-only assertions not treated as type proof",
+    "r2Status": "FACT_PARTIAL",
+    "actualInput": "fixed vendored2020-12/draft7 suite and official45 coercion cases",
+    "entry": "actual pi-schema compile/check/errors/coerce/parse",
+    "actualResponse": "8426 checks including9 official known-failure expectations;45 runtime coercion cases;type-only assertions not treated as type proof",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "conformance.mjs + coerce-official.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "retained R2 evidence",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "schema-001",
+      "owner": "C1",
+      "priority": "P1",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "actual pi-schema compile/check/errors/coerce/parse",
+      "input": "fixed vendored2020-12/draft7 suite and official45 coercion cases",
+      "expected": "check/errors agree; coercion path sharing and nested rules",
+      "counterexample": "all-success fake fixtures or mutations of unchanged objects",
+      "observableResult": "8426 checks including9 official known-failure expectations;45 runtime coercion cases;type-only assertions not treated as type proof",
+      "evidence": [
+        "conformance-official.json",
+        "coerce-official.json"
+      ],
+      "script": "conformance.mjs + coerce-official.mjs",
+      "remainingAssertions": [
+        "Official fixed suite still declares9 known specification failures; all8426 expectations ran, but this is not zero-failure full standards conformance. Need upstream fixes or explicit supported-scope acceptance for those9 cases."
+      ],
+      "crossTaskDependencies": "C1",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "Initial release: `compile(schema, options)` validates JSON Schema drafts 2020-12 and 7 without `eval` or `new Function`, compiling a schema once into plain closures. `Validator.check` is the boolean check (a type guard for schemas built with the builders), `Validator.errors` reports each failure with a JSON Pointer path. Format checks are in the optional `@earendil-works/pi-schema/formats` entry point.",
+      "hitForThisRow": "8426 draft2020-12/draft7 check/errors expectations including9 declared failures; full conformance remains partial"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "未重复已验证项；仍按剩余判据推进",
+      "actualInput": "15种builder实际构造/check；draft7与2020-12基本实例在禁止eval/Function时编译；coerce只复制变化路径、无变化同一对象，无选项缺coerce/parse；166官方validator探针另执行。",
+      "entry": "原R2证据所列实际入口；本轮未改代码，未重复执行",
+      "actualResponse": "15种builder实际构造/check；draft7与2020-12基本实例在禁止eval/Function时编译；coerce只复制变化路径、无变化同一对象，无选项缺coerce/parse；166官方validator探针另执行。",
+      "actualCalls": {
+        "newR3Calls": 0,
+        "priorCounts": "保留原R2各原始记录的计数；没有重新生成期待值",
+        "priorCountsByFile": [
+          {
+            "path": "C1-R2/schema-runtime/result.json",
+            "sha256": "ed818f76d8a2230be0c263d9a3d6933ec89f917d4aa71b106d729b29e5bf5ee0",
+            "counts": {
+              "cases": 166
+            }
+          }
+        ],
+        "note": "逐文件记录，不相加：summary与明细可引用同一次调用。"
+      },
+      "r3ExecutionKind": "retained R2 evidence"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "9 exact upstream known failures re-executed; true expected/actual and errors preserved, unsupported features not added",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1",
+      "newCompileCalls": 9
+    }
+  },
+  {
+    "id": "schema-007",
+    "line": 536,
+    "original": "| schema-007<br>1.5.0<br>2026-11-02 | `npm run bench` compares conformance, speed (with and without eval), setup cost, memory and bundle size with ata-validator (generated code and its interpreter), Ajv, Zod (native schemas, and `z.fromJSONSchema` for the test suite), TypeBox, @cfworker/json-schema and omptype. [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/CHANGELOG.md#L13-L13) | 未列为破坏性 | S / 待验证/P1<br>`app/lib/engine_service.dart:1158; chat_reducer.dart:678`；涉及路径（族级推断）：[ai/src/utils/validation.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/src/utils/validation.ts)；[coding-agent/src/core/extensions/loader.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/extensions/loader.ts)；[coding-agent/src/core/extensions/pi-ai-extension-view.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/extensions/pi-ai-extension-view.ts)；[schema/src/index.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/src/index.ts) | P-S/S2/E |",
+    "requirement": "`npm run bench` compares conformance, speed (with and without eval), setup cost, memory and bundle size with ata-validator (generated code and its interpreter), Ajv, Zod (native schemas, and `z.fromJSONSchema` for the test suite), TypeBox, @cfworker/json-schema and omptype. [原文](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/CHANGELOG.md#L13-L13)",
+    "probe": "P-S/S2/E",
+    "coverageGroup": null,
+    "status": "UNKNOWN",
+    "evidence": [],
+    "closure": "FACT local assertions recorded; UNKNOWN remaining: fixed comparator dependencies and machine baseline needed; run official packages/schema npm run bench; record all versions/resources; no results fabricated",
+    "conditionsHit": "NOT EXECUTED per user instruction; no reliable full comparator baseline",
+    "remainingAssertions": [
+      "fixed comparator dependencies and machine baseline needed; run official packages/schema npm run bench; record all versions/resources; no results fabricated"
+    ],
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 536
+    },
+    "requiredAssertionsVerbatim": "`npm run bench` compares conformance, speed (with and without eval), setup cost, memory and bundle size with ata-validator (generated code and its interpreter), Ajv, Zod (native schemas, and `z.fromJSONSchema` for the test suite), TypeBox, @cfworker/json-schema and omptype.",
+    "experimentThisRound": "FACT R4: NOT EXECUTED per user instruction; no reliable full comparator baseline",
+    "r2Status": "UNKNOWN",
+    "actualInput": "fixed machine/comparator lock and complete comparison dependencies",
+    "entry": "official schema npm run bench",
+    "actualResponse": "NOT EXECUTED per user instruction; no reliable full comparator baseline",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "official benchmark",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "not executed",
+    "scope": "本行声明的本地范围；不代表所有平台/Android/外部厂商接受",
+    "r3Status": "UNKNOWN",
+    "r4": {
+      "id": "schema-007",
+      "owner": "C1",
+      "priority": "P2",
+      "priorStatus": "UNKNOWN",
+      "status": "UNKNOWN",
+      "classification": "UNKNOWN",
+      "entry": "official schema npm run bench",
+      "input": "fixed machine/comparator lock and complete comparison dependencies",
+      "expected": "valid reproducible baseline before performance claim",
+      "counterexample": "invented benchmark or samples called global complexity",
+      "observableResult": "NOT EXECUTED per user instruction; no reliable full comparator baseline",
+      "evidence": [],
+      "script": "official benchmark",
+      "remainingAssertions": [
+        "fixed comparator dependencies and machine baseline needed; run official packages/schema npm run bench; record all versions/resources; no results fabricated"
+      ],
+      "crossTaskDependencies": "C1",
+      "executionResult": "NOT_EXECUTED",
+      "notExecutedReason": "fixed comparator dependencies and machine baseline needed; run official packages/schema npm run bench; record all versions/resources; no results fabricated",
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "`npm run bench` compares conformance, speed (with and without eval), setup cost, memory and bundle size with ata-validator (generated code and its interpreter), Ajv, Zod (native schemas, and `z.fromJSONSchema` for the test suite), TypeBox, @cfworker/json-schema and omptype.",
+      "hitForThisRow": "NOT EXECUTED per user instruction; no reliable full comparator baseline"
+    },
+    "historicalR3": {
+      "status": "UNKNOWN",
+      "experimentThisRound": "本轮尚未执行；不因同族项通过关闭",
+      "actualInput": null,
+      "entry": null,
+      "actualResponse": null,
+      "actualCalls": null,
+      "r3ExecutionKind": "not executed"
+    },
+    "r4ExecutionKind": "NOT_EXECUTED",
+    "followup": {
+      "classification": "FACT",
+      "result": "verified existing R4 evidence, no mechanical repeated execution",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1"
+    }
+  }
+]

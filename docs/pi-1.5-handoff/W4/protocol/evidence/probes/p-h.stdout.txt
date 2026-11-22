@@ -1,0 +1,104 @@
+{
+ "probe": "P-H",
+ "source": "F:/workspace/pi-mobile/_scratch/f3-verify-2026-10-09/f3probe.jsonl",
+ "sourceHashBefore": "923d2f4fe4c472f537141b89fed407070e01fc3c10b76ce74b5eb5bf0e61fa41",
+ "fixture": {
+  "lines": 4,
+  "sessionVersion": 3,
+  "branchEntries": 3
+ },
+ "copyHashBefore": "a18c46ef4f19e90e5fb992674de86727397e681da07306f95e502922b4e4c408",
+ "cases": [
+  {
+   "case": "engine-start",
+   "success": true
+  },
+  {
+   "case": "switch_session",
+   "success": true,
+   "data": {
+    "cancelled": false
+   }
+  },
+  {
+   "case": "get_entries",
+   "success": true,
+   "count": 4,
+   "entryTypes": [
+    "message:user",
+    "message:user",
+    "message:user",
+    "thinking_level_change"
+   ],
+   "leafId": "cf912a3e"
+  },
+  {
+   "case": "get_tree",
+   "success": true,
+   "branches": [
+    "f3a children=2"
+   ],
+   "leafId": "cf912a3e"
+  },
+  {
+   "case": "get_messages",
+   "success": true,
+   "count": 2
+  },
+  {
+   "case": "get_session_stats",
+   "success": true,
+   "keys": [
+    "sessionFile",
+    "sessionId",
+    "userMessages",
+    "assistantMessages",
+    "toolCalls",
+    "toolResults",
+    "totalMessages",
+    "tokens",
+    "cost"
+   ]
+  },
+  {
+   "case": "export_html",
+   "success": true,
+   "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\w4-proto-d930a096\\probes\\p-h\\export\\w4-ph-export.html",
+   "bytes": 289797
+  },
+  {
+   "case": "get_fork_messages",
+   "success": true,
+   "count": 3
+  },
+  {
+   "case": "fork",
+   "success": true,
+   "dataKeys": [
+    "text",
+    "cancelled"
+   ]
+  },
+  {
+   "case": "clone",
+   "success": true
+  },
+  {
+   "case": "set_session_name",
+   "success": true,
+   "sessionNameAfter": "W4-PH-RENAMED"
+  }
+ ],
+ "errors": [],
+ "after": {
+  "srcHashUnchanged": true,
+  "copyHashBefore": "a18c46ef4f19e90e5fb992674de86727397e681da07306f95e502922b4e4c408",
+  "copyHashAfter": "379f6e6e48e31e6f04b6a3eb8937253a349d97802846bd67ebe159ec81474723",
+  "copyChanged": true,
+  "exit": {
+   "code": 0,
+   "signal": null
+  },
+  "stderrBytes": 0
+ }
+}

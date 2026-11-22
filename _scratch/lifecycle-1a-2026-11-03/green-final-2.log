@@ -1,0 +1,36 @@
+COMMAND: F:/flutter-sdk/bin/flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime/engine_lifecycle_test.dart
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1754xcm3/test/runtime/engine_lifecycle_test.dart
+00:00 +0: stop_cancels_suspended_start
+00:00 +1: late_process_is_reclaimed
+00:00 +1 -1: late_process_is_reclaimed [E]
+  Bad state: No element
+  dart:core                                       List.single
+  test\runtime\engine_lifecycle_test.dart 200:33  main.<fn>
+  
+00:00 +1 -1: old_generation_cannot_mutate_new
+00:02 +2 -1: restart_during_stop_targets_old_only
+00:03 +3 -1: listener_before_running
+00:04 +4 -1: exit_tail_completes_pending
+00:04 +5 -1: stdout_never_closes_bounded
+00:06 +6 -1: failed_operation_does_not_poison_lane
+00:06 +7 -1: fgs_order_old_stop_cannot_stop_new
+00:07 +8 -1: stopping_blocks_start_until_cleanup
+00:11 +9 -1: force_reset_after_cleanup_timeout
+00:14 +10 -1: launch_spec_is_immutable_and_cwd_is_entry_snapshot
+00:15 +11 -1: never_returning_preparation_does_not_block_stop
+00:16 +12 -1: rpc_no_wait_gets_exactly_one_terminal_failure
+00:17 +13 -1: stop_escalates_term_to_kill_within_total_budget
+00:20 +14 -1: fgs_timeout_keeps_running_but_blocks_unsafe_replacement
+00:24 +15 -1: marker_failure_does_not_roll_back_running
+00:25 +16 -1: default_fgs_method_channel_reports_rejection_without_crash
+00:25 +17 -1: real_fixed_process_eof_tail_and_cleanup
+REAL_FIXED_PROCESS pid=42956 exit=0 tail=received
+00:27 +18 -1: cleanup_timeout_completes_no_wait_failure_and_reset_is_shared
+00:31 +19 -1: two_engine_views_share_stopping_and_start_availability
+00:31 +20 -1: stop_revokes_auto_resume_already_waiting_for_support
+00:31 +21 -1: stop_from_command_cache_listener_cannot_publish_cancelled_generation
+00:32 +22 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-1754xcm3/test/runtime/engine_lifecycle_test.dart: late_process_is_reclaimed
+TEMP_CLEANED

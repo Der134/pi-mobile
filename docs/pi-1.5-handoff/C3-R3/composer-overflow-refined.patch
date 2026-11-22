@@ -1,0 +1,48 @@
+--- a/app/lib/ui/chat.dart
++++ b/app/lib/ui/chat.dart
+@@ -1019,21 +1019,32 @@
+       if (statsBar != null)
+         Padding(
+           padding: EdgeInsets.only(top: dense ? 5 : 7),
+-          child: Row(children: [
+-            statsBar!,
+-            if (!dense && hintLine != null) ...[
+-              const SizedBox(width: 8),
+-              Expanded(
+-                child: Text(
+-                  hintLine!,
+-                  textAlign: TextAlign.right,
+-                  maxLines: 1,
+-                  overflow: TextOverflow.ellipsis,
+-                  style: piText(t, size: 10.5, color: t.text3),
++          child: LayoutBuilder(builder: (context, constraints) {
++            final hasHint = !dense && hintLine != null;
++            final maxStatsWidth = (constraints.maxWidth - (hasHint ? 8 : 0)).clamp(0.0, double.infinity);
++            return Row(children: [
++              ConstrainedBox(
++                constraints: BoxConstraints(maxWidth: maxStatsWidth),
++                child: FittedBox(
++                  fit: BoxFit.scaleDown,
++                  alignment: Alignment.centerLeft,
++                  child: statsBar!,
+                 ),
+               ),
+-            ],
+-          ]),
++              if (hasHint) ...[
++                const SizedBox(width: 8),
++                Expanded(
++                  child: Text(
++                    hintLine!,
++                    textAlign: TextAlign.right,
++                    maxLines: 1,
++                    overflow: TextOverflow.ellipsis,
++                    style: piText(t, size: 10.5, color: t.text3),
++                  ),
++                ),
++              ],
++            ]);
++          }),
+         )
+       else if (hintLine != null && !dense)
+         Padding(

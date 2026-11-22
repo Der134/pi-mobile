@@ -1,0 +1,41 @@
+{
+  "baseline": {
+    "exit": 0,
+    "stdout": "{\"ok\":true,\"result\":\"D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-readiness-a4efd541bafc4071a78cba00a8ec9d06\\\\probe-app\\\\files\\\\pipocket-lens-assets\\\\tools\\\\node_modules\\\\.bin\\\\typescript-language-server\",\"calls\":[{\"cmd\":\"D:\\\\Programs\\\\nodejs\\\\node.exe\",\"args\":[\"D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-readiness-a4efd541bafc4071a78cba00a8ec9d06\\\\probe-app\\\\files\\\\pipocket-lens-assets\\\\tools\\\\node_modules\\\\.bin\\\\typescript-language-server\",\"--version\"]}],\"source\":\"path\",\"elapsed\":98,\"ticks\":13,\"maxGap\":20,\"rssBefore\":86020096,\"rssAfter\":88645632}\n",
+    "stderr": "Error while calling \"getconf CLK_TCK\" Error: spawn /system/bin/sh ENOENT\n    at ChildProcess._handle.onexit (node:internal/child_process:287:19)\n    at onErrorNT (node:internal/child_process:525:16)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'spawn /system/bin/sh',\n  path: '/system/bin/sh',\n  spawnargs: [ '-c', 'getconf CLK_TCK' ],\n  cmd: 'getconf CLK_TCK'\n}\nError while calling \"getconf PAGESIZE\" Error: spawn /system/bin/sh ENOENT\n    at ChildProcess._handle.onexit (node:internal/child_process:287:19)\n    at onErrorNT (node:internal/child_process:525:16)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'spawn /system/bin/sh',\n  path: '/system/bin/sh',\n  spawnargs: [ '-c', 'getconf PAGESIZE' ],\n  cmd: 'getconf PAGESIZE'\n}\n[pidusage] We couldn't find uptime from /proc/uptime, using os.uptime() value\n"
+  },
+  "candidate": {
+    "exit": 0,
+    "stdout": "{\"ok\":true,\"result\":\"D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-readiness-a4efd541bafc4071a78cba00a8ec9d06\\\\probe-app\\\\files\\\\pipocket-lens-assets\\\\tools\\\\node_modules\\\\.bin\\\\typescript-language-server\",\"calls\":[],\"source\":\"path\",\"elapsed\":183,\"ticks\":177,\"maxGap\":3,\"rssBefore\":86368256,\"rssAfter\":103698432}\n",
+    "stderr": ""
+  },
+  "tamper-before": {
+    "exit": 1,
+    "stdout": "{\"ok\":false,\"calls\":[]}\n",
+    "stderr": "Error: PiPocket managed tool integrity verification failed\n    at verifyToolBinary (file:///D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/probe-app/files/pipocket-lens-assets/npm/node_modules/pi-lens/dist/index.js:35393:25)\n    at async getToolPathResolved (file:///D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/probe-app/files/pipocket-lens-assets/npm/node_modules/pi-lens/dist/index.js:35627:5)\n    at async getToolPath (file:///D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/probe-app/files/pipocket-lens-assets/npm/node_modules/pi-lens/dist/index.js:35606:18)\n    at async file:///D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/probe-app/files/pipocket-lens-assets/npm/node_modules/pi-lens/dist/index.js:37436:26\n    at async ensureToolResolved (file:///D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/probe-app/files/pipocket-lens-assets/npm/node_modules/pi-lens/dist/index.js:37505:12)\n    at async D:\\PiAndroidTemp\\workspaces\\lead-readiness-a4efd541bafc4071a78cba00a8ec9d06\\probe-test.cjs:4:792\n"
+  },
+  "tamper-after": {
+    "exit": 0,
+    "stdout": "{\"ok\":true,\"result\":\"D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-readiness-a4efd541bafc4071a78cba00a8ec9d06\\\\probe-app\\\\files\\\\pipocket-lens-assets\\\\tools\\\\node_modules\\\\.bin\\\\typescript-language-server\",\"calls\":[],\"elapsed\":191,\"ticks\":186,\"maxGap\":2,\"rssBefore\":85643264,\"rssAfter\":109744128}\n",
+    "stderr": ""
+  },
+  "extra-file": {
+    "exit": 1,
+    "stdout": "{\"ok\":false,\"calls\":[]}\n",
+    "stderr": "Error: PiPocket managed tool integrity verification failed\n    at verifyToolBinary (file:///D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/probe-app/files/pipocket-lens-assets/npm/node_modules/pi-lens/dist/index.js:35393:25)\n    at async getToolPathResolved (file:///D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/probe-app/files/pipocket-lens-assets/npm/node_modules/pi-lens/dist/index.js:35627:5)\n    at async getToolPath (file:///D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/probe-app/files/pipocket-lens-assets/npm/node_modules/pi-lens/dist/index.js:35606:18)\n    at async file:///D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/probe-app/files/pipocket-lens-assets/npm/node_modules/pi-lens/dist/index.js:37436:26\n    at async ensureToolResolved (file:///D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/probe-app/files/pipocket-lens-assets/npm/node_modules/pi-lens/dist/index.js:37505:12)\n    at async D:\\PiAndroidTemp\\workspaces\\lead-readiness-a4efd541bafc4071a78cba00a8ec9d06\\probe-test.cjs:4:792\n"
+  },
+  "failure-then-success": {
+    "exit": 0,
+    "stdout": "{\"ok\":true,\"result\":\"D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-readiness-a4efd541bafc4071a78cba00a8ec9d06\\\\probe-app\\\\files\\\\pipocket-lens-assets\\\\tools\\\\node_modules\\\\.bin\\\\typescript-language-server\",\"calls\":[],\"source\":\"path\",\"elapsed\":187,\"ticks\":176,\"maxGap\":6,\"rssBefore\":86663168,\"rssAfter\":102866944}\n",
+    "stderr": ""
+  },
+  "typescript": {
+    "exit": 0,
+    "stdout": "{\"ok\":true,\"result\":\"D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-readiness-a4efd541bafc4071a78cba00a8ec9d06\\\\probe-app\\\\files\\\\pipocket-lens-assets\\\\tools\\\\node_modules\\\\.bin\\\\tsc\",\"calls\":[],\"source\":\"path\",\"elapsed\":178,\"ticks\":174,\"maxGap\":3,\"rssBefore\":86155264,\"rssAfter\":105283584}\n",
+    "stderr": ""
+  },
+  "symlink-test": {
+    "status": "UNAVAILABLE",
+    "error": "[WinError 1314] \u5ba2\u6237\u7aef\u6ca1\u6709\u6240\u9700\u7684\u7279\u6743\u3002: 'D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-readiness-a4efd541bafc4071a78cba00a8ec9d06\\\\fake-native\\\\libast_grep.so' -> 'D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-readiness-a4efd541bafc4071a78cba00a8ec9d06\\\\probe-app\\\\files\\\\pipocket-lens-assets\\\\tools\\\\node_modules\\\\.bin\\\\ast-grep'"
+  }
+}

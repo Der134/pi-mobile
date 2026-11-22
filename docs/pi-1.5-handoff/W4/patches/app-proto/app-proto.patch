@@ -1,0 +1,1586 @@
+diff --git a/app/lib/async_runs.dart b/app/lib/async_runs.dart
+index d48492b..9823eb8 100644
+--- a/app/lib/async_runs.dart
++++ b/app/lib/async_runs.dart
+@@ -108,6 +108,9 @@ AsyncRun? parseAsyncRun({
+   required String runId,
+   String? logText,
+   String? terminalText,
++  /// pi-subagents 0.84 的 `status.json` 原文（`state` 是权威状态；0.84 失败 run 的
++  /// process-terminal.json 仍写 exitCode=0，只看日志/退出码会把失败当已完成，见 W4-PACKAGES D）。
++  String? statusText,
+   String? outputText,
+   int? ageSeconds,
+   double cost = 0,
+@@ -116,6 +119,7 @@ AsyncRun? parseAsyncRun({
+ }) {
+   if ((logText ?? '').isEmpty &&
+       (terminalText ?? '').isEmpty &&
++      (statusText ?? '').isEmpty &&
+       (outputText ?? '').isEmpty) {
+     return null;
+   }
+@@ -123,7 +127,7 @@ AsyncRun? parseAsyncRun({
+   final started = _field(logText, 'Started');
+   final ended = _field(logText, 'Ended');
+   final duration = _field(logText, 'Duration');
+-  final state = _state(logText, terminalText, ageSeconds: ageSeconds);
++  final state = _state(logText, terminalText, statusText, ageSeconds: ageSeconds);
+   final (task, output) = _taskAndOutput(outputText ?? '');
+   return AsyncRun(
+     runId: runId,
+@@ -279,13 +283,45 @@ String _field(String? text, String name) {
+ /// ② 反过来只凭它就判失败，又会让真正在跑的 run 显示成「异常」。
+ ///
+ /// 判据顺序：
++/// 0. `status.json`（pi-subagents 0.84）的 `state` 是**扩展自己写的权威状态**：
++///    `failed` ⇒ **异常**（0.84 的 process-terminal.json 失败 run 仍写 exitCode=0，
++///    W4-PACKAGES §D 真实样本）；`queued` ⇒ **启动中**；`running` ⇒ **运行中**；
++///    completed 等继续走下面日志判据（兼容没有该文件/半写入的旧 run）。
+ /// 1. `subagent-log-<id>.md` 有 `Ended:`/`Duration:` ⇒ **已完成**（扩展收尾才写这份摘要）；
+ /// 2. 没有 terminal 文件 ⇒ **运行中**（运行器还没写终结标记）；
+ /// 3. `observed` ⇒ `exitCode != 0` 记 **异常**，否则 **已完成**；
+ /// 4. `pending` ⇒ **启动中**；超过 [staleAfterSeconds] 仍未前进 ⇒ **已失效**（僵尸）；
+ /// 5. 其它（`unknown`/半写入）⇒ **状态未知**。
+-String _state(String? logText, String? terminalText,
++String? _statusState(String? statusText) {
++  final t = (statusText ?? '').trim();
++  if (t.isEmpty) return null;
++  try {
++    final m = jsonDecode(t);
++    if (m is Map) {
++      final s = '${m['state'] ?? ''}'.trim().toLowerCase();
++      return s.isEmpty ? null : s;
++    }
++  } catch (_) {}
++  return null;
++}
++
++String _state(String? logText, String? terminalText, String? statusText,
+     {int? ageSeconds, int staleAfterSeconds = 300}) {
++  final s = _statusState(statusText);
++  if (s != null) {
++    if (s == 'failed' || s == 'error' || s == 'timed_out' || s == 'timeout') return '异常';
++    if (s == 'queued' || s == 'pending' || s == 'starting') {
++      if (ageSeconds != null && ageSeconds > staleAfterSeconds) return '已失效';
++      return '启动中';
++    }
++    if (s == 'running') return '运行中';
++    // completed/success/cancelled 等继续走日志/terminal 判据（不猜扩展新增状态）。
++  } else if ((statusText ?? '').trim().isNotEmpty &&
++      (logText ?? '').isEmpty &&
++      (terminalText ?? '').isEmpty) {
++    // status.json 存在但损坏/无 state，且没有任何其它判据 ⇒ 状态未知（不要猜运行中）。
++    return '状态未知';
++  }
+   final ended = _field(logText, 'Ended');
+   final duration = _field(logText, 'Duration');
+   if (ended.isNotEmpty || duration.isNotEmpty) return '已完成';
+diff --git a/app/lib/chat_page.dart b/app/lib/chat_page.dart
+index 080ddd6..c20b205 100644
+--- a/app/lib/chat_page.dart
++++ b/app/lib/chat_page.dart
+@@ -270,11 +270,19 @@ class _ChatPageState extends State<ChatPage>
+     _sub = _svc.events.listen(_onEvent);
+     // ISSUE-056：扩展的 set_editor_text 直接落到输入框（其余 fire-and-forget 上引擎页卡）。
+     _extSub = _svc.extensionUi.listen((r) {
+-      if (r is SetEditorTextRequest && mounted) _input.text = r.text;
++      if (r is SetEditorTextRequest && mounted) {
++        _input.text = r.text;
++        // W4：实时接收已落到输入框 ⇒ 立即消费，不能再留缓存给重挂载覆盖新草稿。
++        _svc.extUi.takeEditorText();
++      }
+     });
+     _sess.sessionChanged.addListener(_onSessionChanged);
+     _svc.runBarrierVersion.addListener(_onRunBarrierChanged);
+     _svc.status.addListener(_onEngineRunningChanged);
++    // W4：页面挂载时回读未消费的 set_editor_text —— 页面未挂载期间收到的事件不能丢；
++    // 一次性消费 ⇒ 重挂载不会再用旧值覆盖用户新草稿。空字符串照协议清空输入框。
++    final pendingEditorText = _svc.extUi.takeEditorText();
++    if (pendingEditorText != null) _input.text = pendingEditorText;
+     _input.addListener(_onInputChanged); // ISSUE-029：/ 命令补全提示
+     // ISSUE-056（E17）：get_commands 缓存更新时重画补全条。
+     _svc.commandsVersion.addListener(_onCommandsChanged);
+@@ -306,6 +314,8 @@ class _ChatPageState extends State<ChatPage>
+   }
+ 
+   void _onSessionChanged() {
++    // W4：会话切换丢弃未消费的 set_editor_text —— 上一会话的草稿不能带进新会话。
++    _svc.extUi.discardEditorText();
+     if (mounted) setState(() {});
+     if (_svc.isRunning) _refreshState();
+     // ISSUE-056（E17）：会话换了，pi 侧命令表可能随项目不同而不同 —— 重拉一次。
+@@ -988,8 +998,21 @@ class _ChatPageState extends State<ChatPage>
+         // 命中 → 以 prompt 帧原样转发，由 pi 解析执行；扩展命令在 pi 进程内跑，
+         // 不必然产生模型调用（如 /uidemo 只弹对话框）。
+         // 不命中 → 维持原政策：不发模型，回本地帮助（未知命令发出去才是静默烧钱）。
+-        final hit = _svc.piCommands.any((c) => c['name'] == cmd.name);
++        final hitCmd = _svc.piCommands.firstWhere(
++            (c) => c['name'] == cmd.name, orElse: () => const <String, dynamic>{});
++        final hit = hitCmd.isNotEmpty;
+         if (hit) {
++          // W4 v2（复核 MAJOR-1/2）：pi 1.5.0 get_commands 条目无顶层 path，真实路径在
++          // sourceInfo.path（rpc-mode.js；既有正确读法 resource_catalog.dart:80-88）。
++          // 降级提示只针对 /websearch（终端 curator 界面 + xdg-open 分支）；/curator 是
++          // workflow 配置读写、无浏览器依赖，它与 web_search 的 curator 浏览器视图不是
++          // 同一路径，不得一并降级（W4-PACKAGES 已纠正 W1:108 的过度外推）。
++          final hint = webAccessAndroidHint(
++            isAndroid: Platform.isAndroid,
++            commandPath: commandPathOf(hitCmd),
++            commandName: cmd.name,
++          );
++          if (hint != null) _note(hint);
+           final msg = '/${cmd.name}${cmd.arg.isNotEmpty ? ' ${cmd.arg}' : ''}';
+           // 不 await 响应：扩展命令的 response 要等它所有对话框被答完才回，
+           // 同步等会把"用户还没选"误报成"命令超时"（OPPO 真机实测）。
+@@ -2118,6 +2141,9 @@ class _ChatPageState extends State<ChatPage>
+             dirPath: r.path,
+             logText: read('${r.path}/subagent-log-$id.md'),
+             terminalText: read('${r.path}/process-terminal.json'),
++            // W4：pi-subagents 0.84 的 status.json 是权威状态（失败 run 的
++            // process-terminal.json 仍写 exitCode=0，只看它会把失败判成已完成）。
++            statusText: read('${r.path}/status.json'),
+             outputText: read('${r.path}/output-0.log'),
+           );
+           if (run != null) runs.add(await _withRunCost(run));
+diff --git a/app/lib/extension_ui.dart b/app/lib/extension_ui.dart
+index 6c83306..9c3d7ba 100644
+--- a/app/lib/extension_ui.dart
++++ b/app/lib/extension_ui.dart
+@@ -1,12 +1,38 @@
+-/// ISSUE-056：RPC `extension_ui_request` 子协议的纯逻辑桥。
+-/// 协议依据 0.87.1 包内 docs/rpc-extension-ui.md：
++/// ISSUE-056：RPC extension_ui_request 子协议的纯逻辑桥。
++/// 协议依据 pi 1.5.0 包内 dist/modes/rpc/rpc-mode.js（W3 候选资产已核对 1.3.0/1.5.0
++/// 的 rpc-mode.js 逐字节相同）：
+ /// 对话框类（select/confirm/input/editor）发帧后引擎侧阻塞等回执；
+ /// fire-and-forget 类（notify/setStatus/setWidget/setTitle/set_editor_text）不回。
+ /// 本文件不 import Flutter，可脱离 App 单测（test/logic/extension_ui_test.dart）。
++///
++/// W4 适配（pi 1.5.0）：
++/// - setWidget 帧同时带 widgetKey + widgetPlacement（rpc-mode.js:123-136）；
++///   W1 实测 powerline 启动时 7 个 key 各发一帧清除、placement 均缺省 ⇒ 必须按
++///   widgetKey 隔离，不能按 placement 覆盖/误清（不同 key 同 placement 可并存）。
++/// - setStatus/setWidget 的文本来自扩展的 theme.fg(...)，含 ANSI 转义（W1 §4.2）；
++///   本文件保留原始字符串（原始帧证据由 EngineService 落盘），显示层用 stripAnsi。
++/// - set_editor_text 只在帧到达时写一次状态；页面挂载/重挂载必须走一次性消费
++///   takeEditorText，否则已消费的旧草稿会覆盖用户新输入（W1 §4.2 / lead R4）。
+ library;
+ 
+ import 'dart:async';
+ 
++/// ANSI 转义清理（只用于**显示**，不改协议帧与落盘证据）。
++///
++/// 覆盖扩展实际产生的两类：CSI（如 ESC[39m、ESC[2m、ESC[22;39m）与 OSC
++/// （标题/超链接），以及其余单字符 Fe 转义。非显示路径禁止调用。
++final _oscAnsi = RegExp(r'\x1B\][^\x07\x1B]*(?:\x07|\x1B\\)');
++final _csiAnsi = RegExp(r'\x1B\[[0-9;?]*[ -/]*[@-~]');
++final _singleAnsi = RegExp(r'\x1B[@-Z\\-_]');
++
++String stripAnsi(String text) {
++  if (!text.contains('\x1B')) return text;
++  return text
++      .replaceAll(_oscAnsi, '')
++      .replaceAll(_csiAnsi, '')
++      .replaceAll(_singleAnsi, '');
++}
++
+ sealed class ExtUiRequest {
+   const ExtUiRequest(this.id, this.frame);
+   final String id;
+@@ -21,10 +47,18 @@ sealed class ExtUiRequest {
+   Map<String, dynamic> get cancelPayload => {'cancelled': true};
+ }
+ 
++/// 对话框可选超时（引擎 rpc-mode.js:47-79：opts.timeout 到点 resolve 缺省值并
++/// 从引擎 pending 删除；帧里带 timeout 毫秒数）。缺省 null = 永久等待。
++int? _timeoutMs(Map<String, dynamic> obj) {
++  final t = obj['timeout'];
++  return t is num ? t.toInt() : null;
++}
++
+ class SelectRequest extends ExtUiRequest {
+-  SelectRequest(super.id, super.frame, this.title, this.options);
++  SelectRequest(super.id, super.frame, this.title, this.options, [this.timeoutMs]);
+   final String? title;
+   final List<String> options;
++  final int? timeoutMs;
+   @override
+   String get method => 'select';
+   @override
+@@ -32,9 +66,10 @@ class SelectRequest extends ExtUiRequest {
+ }
+ 
+ class ConfirmRequest extends ExtUiRequest {
+-  ConfirmRequest(super.id, super.frame, this.title, this.message);
++  ConfirmRequest(super.id, super.frame, this.title, this.message, [this.timeoutMs]);
+   final String? title;
+   final String? message;
++  final int? timeoutMs;
+   @override
+   String get method => 'confirm';
+   @override
+@@ -42,9 +77,10 @@ class ConfirmRequest extends ExtUiRequest {
+ }
+ 
+ class InputRequest extends ExtUiRequest {
+-  InputRequest(super.id, super.frame, this.title, this.placeholder);
++  InputRequest(super.id, super.frame, this.title, this.placeholder, [this.timeoutMs]);
+   final String? title;
+   final String? placeholder;
++  final int? timeoutMs;
+   @override
+   String get method => 'input';
+   @override
+@@ -85,8 +121,20 @@ class SetStatusRequest extends ExtUiRequest {
+   bool get needsReply => false;
+ }
+ 
++/// 一个扩展 widget 的落点状态：内容 + placement 一起存，按 widgetKey 索引。
++class ExtWidget {
++  const ExtWidget(this.lines, this.placement);
++  final List<String> lines;
++
++  /// aboveEditor | belowEditor（协议默认 aboveEditor）。
++  final String placement;
++}
++
+ class SetWidgetRequest extends ExtUiRequest {
+-  SetWidgetRequest(super.id, super.frame, this.widgetLines, this.widgetPlacement);
++  SetWidgetRequest(super.id, super.frame, this.widgetKey, this.widgetLines, this.widgetPlacement);
++  final String widgetKey;
++
++  /// null = 清除该 key（协议：widgetLines 缺省即清除，rpc-mode.js:123-136）。
+   final List<String>? widgetLines;
+ 
+   /// aboveEditor | belowEditor（协议默认 aboveEditor）。
+@@ -119,17 +167,38 @@ class ExtensionUiBridge {
+   final _ctrl = StreamController<ExtUiRequest>.broadcast();
+   Stream<ExtUiRequest> get stream => _ctrl.stream;
+ 
++  /// 引擎停止/重启时 cancelAll 会广播一次：宿主据此关掉仍打开的对话框，
++  /// 不能把用户点击写到新引擎代上（W1 R4 / W4 对话框重启条件）。
++  final _cancelCtrl = StreamController<void>.broadcast();
++  Stream<void> get cancelledAll => _cancelCtrl.stream;
++
+   /// 等回执的对话框请求，键 = 引擎侧 UUID。
+   final Map<String, ExtUiRequest> pending = {};
+ 
+   /// fire-and-forget 的落点状态，供引擎页/聊天页稍后呈现。
+   final Map<String, String> statusText = {};
+-  final Map<String, List<String>> widgets = {};
++
++  /// 扩展 widget：键 = 帧里的 widgetKey（不是 placement）。
++  final Map<String, ExtWidget> widgets = {};
+   String? lastTitle;
+-  String? editorText;
++
++  /// 最近一次 set_editor_text 的**未消费**文本；只能经 takeEditorText 取走。
++  String? _editorText;
++  String? get editorText => _editorText;
++  bool get hasEditorText => _editorText != null;
++
++  /// 一次性消费：取走即清空，页面重挂载不会再用旧值覆盖新草稿。
++  String? takeEditorText() {
++    final t = _editorText;
++    _editorText = null;
++    return t;
++  }
++
++  /// 丢弃未消费文本（会话/引擎切换时不得把上一会话的草稿带过去）。
++  void discardEditorText() => _editorText = null;
+ 
+   /// 解析并登记一帧。非本协议帧返回 null（调用方继续走 events 广播）。
+-  /// 未知 method 返回 unknown 也吞掉不崩 —— 升级后 pi 加新 method 不能把 App 拖死。
++  /// 未知 method 返回 null 也吞掉不崩 —— 升级后 pi 加新 method 不能把 App 拖死。
+   ExtUiRequest? handle(Map<String, dynamic> obj) {
+     if (obj['type'] != 'extension_ui_request') return null;
+     final r = parse(obj);
+@@ -149,11 +218,14 @@ class ExtensionUiBridge {
+     switch (obj['method']) {
+       case 'select':
+         return SelectRequest(id, obj, obj['title'] as String?,
+-            (obj['options'] as List?)?.map((e) => e.toString()).toList() ?? const []);
++            (obj['options'] as List?)?.map((e) => e.toString()).toList() ?? const [],
++            _timeoutMs(obj));
+       case 'confirm':
+-        return ConfirmRequest(id, obj, obj['title'] as String?, obj['message'] as String?);
++        return ConfirmRequest(id, obj, obj['title'] as String?, obj['message'] as String?,
++            _timeoutMs(obj));
+       case 'input':
+-        return InputRequest(id, obj, obj['title'] as String?, obj['placeholder'] as String?);
++        return InputRequest(id, obj, obj['title'] as String?, obj['placeholder'] as String?,
++            _timeoutMs(obj));
+       case 'editor':
+         return EditorRequest(id, obj, obj['title'] as String?, obj['prefill'] as String?);
+       case 'notify':
+@@ -166,6 +238,7 @@ class ExtensionUiBridge {
+         return SetWidgetRequest(
+             id,
+             obj,
++            obj['widgetKey'] as String? ?? '(no-key)',
+             (obj['widgetLines'] as List?)?.map((e) => e.toString()).toList(),
+             obj['widgetPlacement'] as String? ?? 'aboveEditor');
+       case 'setTitle':
+@@ -187,20 +260,20 @@ class ExtensionUiBridge {
+         }
+       case SetWidgetRequest w:
+         if (w.widgetLines == null) {
+-          widgets.remove(w.widgetPlacement);
++          widgets.remove(w.widgetKey);
+         } else {
+-          widgets[w.widgetPlacement] = w.widgetLines!;
++          widgets[w.widgetKey] = ExtWidget(w.widgetLines!, w.widgetPlacement);
+         }
+       case SetTitleRequest t:
+         lastTitle = t.title;
+       case SetEditorTextRequest e:
+-        editorText = e.text;
++        _editorText = e.text;
+       default:
+         break; // notify 无状态，流上呈现即可
+     }
+   }
+ 
+-  /// 组一帧 `extension_ui_response`；请求不存在（已答/已取消）返回 null。
++  /// 组一帧 extension_ui_response；请求不存在（已答/已取消/已超时）返回 null。
+   Map<String, dynamic>? reply(String id, Map<String, dynamic> payload) {
+     if (pending.remove(id) == null) return null;
+     return {'type': 'extension_ui_response', 'id': id, ...payload};
+@@ -209,6 +282,10 @@ class ExtensionUiBridge {
+   Map<String, dynamic>? cancel(String id) =>
+       reply(id, {'cancelled': true});
+ 
++  /// 宿主已本地判定该请求失效（超时/被重启清理），**不发迟到回执**；
++  /// 引擎侧 timeout 已自行 resolve 缺省值并从 pending 删除（rpc-mode.js:47-79）。
++  void forget(String id) => pending.remove(id);
++
+   /// 引擎停止/崩溃自愈前调用：所有未答对话框统一回 cancelled，
+   /// 否则扩展侧的 await 永远挂着（协议文档明示 input/editor 无超时会永久等）。
+   /// ISSUE-059 #4：同时清掉落点状态 —— 新引擎还没跑，卡片不能还显示上一轮
+@@ -219,9 +296,13 @@ class ExtensionUiBridge {
+     statusText.clear();
+     widgets.clear();
+     lastTitle = null;
+-    editorText = null;
++    _editorText = null;
++    if (!_cancelCtrl.isClosed) _cancelCtrl.add(null);
+     return out;
+   }
+ 
+-  void dispose() => _ctrl.close();
++  void dispose() {
++    _ctrl.close();
++    _cancelCtrl.close();
++  }
+ }
+diff --git a/app/lib/extension_ui_dialogs.dart b/app/lib/extension_ui_dialogs.dart
+new file mode 100644
+index 0000000..86133c0
+--- /dev/null
++++ b/app/lib/extension_ui_dialogs.dart
+@@ -0,0 +1,56 @@
++/// ISSUE-056 / W4：扩展对话框宿主的生命周期状态机（纯逻辑，无 Flutter 依赖）。
++///
++/// 为什么需要它：pi 1.5.0 的 RPC 对话框帧可能带 timeout（rpc-mode.js:47-79），到点
++/// 引擎自行 resolve 缺省值并从引擎 pending 删除；App 若照旧把弹层留在屏幕上，用户
++/// 此后点击会生成**迟到回执**（引擎查不到 id 直接忽略，但宿主状态与日志都会误导）。
++/// 引擎停止/重启时同样要关掉旧代弹层。
++///
++/// 本类只判「弹层是否还该存在 / 还该不该回执」；真实弹层关闭由宿主层执行。
++/// 时间统一用毫秒时间戳注入，测试可完全离线、确定性地推进。
++library;
++
++class ExtDialogTracker {
++  /// id -> 截止时间（null = 协议未给 timeout，永久等待，如 editor 帧）。
++  final Map<String, int?> _deadline = {};
++
++  int get openCount => _deadline.length;
++  Iterable<String> get openIds => _deadline.keys;
++  bool isOpen(String id) => _deadline.containsKey(id);
++
++  /// 登记一个即将弹出的对话框。timeoutMs 为 null/<=0 表示无超时。
++  void open(String id, {int? deadlineMs}) {
++    _deadline[id] = deadlineMs;
++  }
++
++  /// 到点应关闭的对话框 id（升序稳定）；同时从打开表移除 —— 之后 canReply=false。
++  List<String> expireAt(int nowMs) {
++    final expired = <String>[];
++    for (final entry in _deadline.entries.toList()) {
++      final d = entry.value;
++      if (d != null && d <= nowMs) expired.add(entry.key);
++    }
++    for (final id in expired) {
++      _deadline.remove(id);
++    }
++    expired.sort();
++    return expired;
++  }
++
++  /// 用户已答/宿主正常关闭：从打开表移除。
++  void close(String id) => _deadline.remove(id);
++
++  /// 引擎停止/重启：所有打开中的对话框都失效，返回给宿主逐个关闭。
++  List<String> cancelAll() {
++    final ids = _deadline.keys.toList()..sort();
++    _deadline.clear();
++    return ids;
++  }
++
++  /// 是否仍可回执给引擎；true 会同时消费该 id（一帧只回一次）。
++  /// 注意不能用 remove(id) != null 判断：无 timeout 的对话框 deadline 值就是 null。
++  bool canReply(String id) {
++    if (!_deadline.containsKey(id)) return false;
++    _deadline.remove(id);
++    return true;
++  }
++}
+diff --git a/app/lib/extension_ui_host.dart b/app/lib/extension_ui_host.dart
+index b3d504b..3867d09 100644
+--- a/app/lib/extension_ui_host.dart
++++ b/app/lib/extension_ui_host.dart
+@@ -2,6 +2,14 @@
+ /// 为什么不能挂在页面级订阅：对话框是引擎侧阻塞等待应答的，用户此刻可能停在
+ /// 会话页/设置页/引擎页 —— 页面没建 → 没人回 → agent 原地挂死。
+ /// 应答统一走 EngineService.replyExtensionUi（独立 stdin 帧，不套 rpc()）。
++///
++/// W4（pi 1.5.0）对话框生命周期：
++/// - 帧可带 timeout（rpc-mode.js:47-79）；到点引擎自行 resolve 缺省值并删除引擎
++///   pending。宿主用 ExtDialogTracker 本地关掉弹层并 forget，**不发迟到回执**。
++/// - 引擎停止/重启 → ExtensionUiBridge.cancelAll 广播；宿主关掉所有旧代弹层
++///   （App 旧实现会让弹层留在屏幕上，用户之后点击就是发给新代的迟到帧）。
++/// - 并发对话框各自计时，互不覆盖；reply 是否真正写出以引擎接收帧为准
++///   （见 tools/evidence：replyExtensionUi 只在 pending 仍有该 id 时写 stdin）。
+ library;
+ 
+ import 'dart:async';
+@@ -10,6 +18,7 @@ import 'package:flutter/material.dart';
+ 
+ import 'engine_service.dart';
+ import 'extension_ui.dart';
++import 'extension_ui_dialogs.dart';
+ import 'widgets.dart';
+ 
+ /// 根 Navigator 的 key：宿主与引擎侧事件共用，全 Tab 可达。
+@@ -25,16 +34,32 @@ class ExtensionUiHost extends StatefulWidget {
+ 
+ class _ExtensionUiHostState extends State<ExtensionUiHost> {
+   late final StreamSubscription<ExtUiRequest> _sub;
++  late final StreamSubscription<void> _cancelSub;
++
++  /// 对话框是否仍该存在/仍该回执（纯逻辑，可离线测）。
++  final _dialogs = ExtDialogTracker();
++  final _timers = <String, Timer>{};
++  final _closers = <String, StreamController<void>>{};
+ 
+   @override
+   void initState() {
+     super.initState();
+     _sub = EngineService.instance.extensionUi.listen(_onRequest);
++    _cancelSub = EngineService.instance.extUi.cancelledAll.listen((_) => _dismissAll());
+   }
+ 
+   @override
+   void dispose() {
+     _sub.cancel();
++    _cancelSub.cancel();
++    for (final t in _timers.values) {
++      t.cancel();
++    }
++    _timers.clear();
++    for (final c in _closers.values) {
++      unawaited(c.close());
++    }
++    _closers.clear();
+     super.dispose();
+   }
+ 
+@@ -63,34 +88,92 @@ class _ExtensionUiHostState extends State<ExtensionUiHost> {
+ 
+   NavigatorState? get _nav => rootNavigatorKey.currentState;
+ 
++  /// 登记对话框并返回关闭信号流；带 timeout 时起本地计时器。
++  Stream<void> _arm(String id, int? timeoutMs) {
++    final deadline = timeoutMs == null || timeoutMs <= 0
++        ? null
++        : DateTime.now().millisecondsSinceEpoch + timeoutMs;
++    _dialogs.open(id, deadlineMs: deadline);
++    final closer = StreamController<void>();
++    _closers[id] = closer;
++    if (deadline != null) {
++      _timers[id] = Timer(Duration(milliseconds: timeoutMs!), _expireDue);
++    }
++    return closer.stream;
++  }
++
++  /// 弹层正常结束：返回它是否仍在打开表中（false = 已超时/已被重启清理）。
++  bool _settle(String id) {
++    final wasOpen = _dialogs.isOpen(id);
++    _dialogs.close(id);
++    _timers.remove(id)?.cancel();
++    final closer = _closers.remove(id);
++    if (closer != null && !closer.isClosed) {
++      unawaited(closer.close());
++    }
++    return wasOpen;
++  }
++
++  /// 到点关闭（可能一次关多个并发对话框）。关弹层 + 从 bridge pending 移除，
++  /// 但**不写 extension_ui_response** —— 引擎侧 timeout 已 resolve，迟到帧无意义。
++  void _expireDue() {
++    final now = DateTime.now().millisecondsSinceEpoch;
++    for (final id in _dialogs.expireAt(now)) {
++      _timers.remove(id)?.cancel();
++      final closer = _closers.remove(id);
++      if (closer != null && !closer.isClosed) {
++        closer.add(null);
++        unawaited(closer.close());
++      }
++      EngineService.instance.extUi.forget(id);
++    }
++  }
++
++  /// 引擎停止/重启：关掉所有仍打开的旧代弹层（bridge.pending 已由 cancelAll 清）。
++  void _dismissAll() {
++    for (final id in _dialogs.cancelAll()) {
++      _timers.remove(id)?.cancel();
++      final closer = _closers.remove(id);
++      if (closer != null && !closer.isClosed) {
++        closer.add(null);
++        unawaited(closer.close());
++      }
++    }
++  }
++
+   Future<void> _select(SelectRequest r) async {
+     final nav = _nav;
+     if (nav == null) return;
++    final stream = _arm(r.id, r.timeoutMs);
+     final ctx = nav.context;
+     final value = await showModalBottomSheet<String>(
+       context: ctx,
+-      builder: (bc) => SafeArea(
+-        child: Column(
+-          mainAxisSize: MainAxisSize.min,
+-          children: [
+-            if (r.title != null)
+-              Padding(
+-                padding: const EdgeInsets.all(14),
+-                child: Text(r.title!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+-              ),
+-            for (final opt in r.options)
++      builder: (bc) => _DismissOn(
++        stream: stream,
++        child: SafeArea(
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            children: [
++              if (r.title != null)
++                Padding(
++                  padding: const EdgeInsets.all(14),
++                  child: Text(r.title!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
++                ),
++              for (final opt in r.options)
++                ListTile(
++                  title: Text(opt, style: const TextStyle(fontSize: 14)),
++                  onTap: () => Navigator.pop(bc, opt),
++                ),
+               ListTile(
+-                title: Text(opt, style: const TextStyle(fontSize: 14)),
+-                onTap: () => Navigator.pop(bc, opt),
++                title: Text('取消', style: TextStyle(fontSize: 14, color: PaletteScope.of(ctx).onSurfaceDim)),
++                onTap: () => Navigator.pop(bc),
+               ),
+-            ListTile(
+-              title: Text('取消', style: TextStyle(fontSize: 14, color: PaletteScope.of(ctx).onSurfaceDim)),
+-              onTap: () => Navigator.pop(bc),
+-            ),
+-          ],
++            ],
++          ),
+         ),
+       ),
+     );
++    if (!_settle(r.id)) return; // 已超时/已被重启清理：不回执
+     await EngineService.instance
+         .replyExtensionUi(r.id, value == null ? r.cancelPayload : {'value': value});
+   }
+@@ -98,17 +181,22 @@ class _ExtensionUiHostState extends State<ExtensionUiHost> {
+   Future<void> _confirm(ConfirmRequest r) async {
+     final nav = _nav;
+     if (nav == null) return;
++    final stream = _arm(r.id, r.timeoutMs);
+     final ok = await showDialog<bool>(
+       context: nav.context,
+-      builder: (bc) => AlertDialog(
+-        title: r.title == null ? null : Text(r.title!, style: const TextStyle(fontSize: 15.5)),
+-        content: r.message == null ? null : Text(r.message!, style: const TextStyle(fontSize: 14)),
+-        actions: [
+-          TextButton(onPressed: () => Navigator.pop(bc, false), child: const Text('否')),
+-          FilledButton(onPressed: () => Navigator.pop(bc, true), child: const Text('是')),
+-        ],
++      builder: (bc) => _DismissOn(
++        stream: stream,
++        child: AlertDialog(
++          title: r.title == null ? null : Text(r.title!, style: const TextStyle(fontSize: 15.5)),
++          content: r.message == null ? null : Text(r.message!, style: const TextStyle(fontSize: 14)),
++          actions: [
++            TextButton(onPressed: () => Navigator.pop(bc, false), child: const Text('否')),
++            FilledButton(onPressed: () => Navigator.pop(bc, true), child: const Text('是')),
++          ],
++        ),
+       ),
+     );
++    if (!_settle(r.id)) return;
+     await EngineService.instance
+         .replyExtensionUi(r.id, {'confirmed': ok == true});
+   }
+@@ -116,25 +204,30 @@ class _ExtensionUiHostState extends State<ExtensionUiHost> {
+   Future<void> _input(InputRequest r, {bool multiline = false, String? prefill}) async {
+     final nav = _nav;
+     if (nav == null) return;
++    final stream = _arm(r.id, r.timeoutMs);
+     final ctrl = TextEditingController(text: prefill ?? '');
+     final value = await showDialog<String>(
+       context: nav.context,
+-      builder: (bc) => AlertDialog(
+-        title: r.title == null ? null : Text(r.title!, style: const TextStyle(fontSize: 15.5)),
+-        content: TextField(
+-          controller: ctrl,
+-          autofocus: true,
+-          maxLines: multiline ? 8 : 1,
+-          minLines: multiline ? 4 : 1,
+-          decoration: InputDecoration(hintText: r.placeholder),
++      builder: (bc) => _DismissOn(
++        stream: stream,
++        child: AlertDialog(
++          title: r.title == null ? null : Text(r.title!, style: const TextStyle(fontSize: 15.5)),
++          content: TextField(
++            controller: ctrl,
++            autofocus: true,
++            maxLines: multiline ? 8 : 1,
++            minLines: multiline ? 4 : 1,
++            decoration: InputDecoration(hintText: r.placeholder),
++          ),
++          actions: [
++            TextButton(onPressed: () => Navigator.pop(bc), child: const Text('取消')),
++            FilledButton(onPressed: () => Navigator.pop(bc, ctrl.text), child: const Text('发送')),
++          ],
+         ),
+-        actions: [
+-          TextButton(onPressed: () => Navigator.pop(bc), child: const Text('取消')),
+-          FilledButton(onPressed: () => Navigator.pop(bc, ctrl.text), child: const Text('发送')),
+-        ],
+       ),
+     );
+     ctrl.dispose();
++    if (!_settle(r.id)) return;
+     await EngineService.instance.replyExtensionUi(
+         r.id, value == null ? r.cancelPayload : {'value': value});
+   }
+@@ -157,3 +250,37 @@ class _ExtensionUiHostState extends State<ExtensionUiHost> {
+     ));
+   }
+ }
++
++/// 监听宿主关闭信号并关闭自身所在的弹层路由。
++/// 用单订阅 StreamController（事件会缓冲）：宿主可能在弹层构建前就判定失效。
++class _DismissOn extends StatefulWidget {
++  const _DismissOn({required this.stream, required this.child});
++  final Stream<void> stream;
++  final Widget child;
++
++  @override
++  State<_DismissOn> createState() => _DismissOnState();
++}
++
++class _DismissOnState extends State<_DismissOn> {
++  StreamSubscription<void>? _sub;
++
++  @override
++  void initState() {
++    super.initState();
++    _sub = widget.stream.listen((_) {
++      if (!mounted) return;
++      final route = ModalRoute.of(context);
++      if (route != null && route.isCurrent) Navigator.of(context).pop();
++    });
++  }
++
++  @override
++  void dispose() {
++    _sub?.cancel();
++    super.dispose();
++  }
++
++  @override
++  Widget build(BuildContext context) => widget.child;
++}
+diff --git a/app/lib/local_commands.dart b/app/lib/local_commands.dart
+index 53526bd..d27b134 100644
+--- a/app/lib/local_commands.dart
++++ b/app/lib/local_commands.dart
+@@ -103,3 +103,43 @@ String helpText() {
+   b.writeln('\n把 `/` 开头的文字当普通消息发给模型：在最前面加一个空格。');
+   return b.toString();
+ }
++
++/// W4：从 pi `get_commands` 条目取扩展命令实现路径（纯函数，可离线断言）。
++///
++/// 真实形状（pi 1.5.0 rpc-mode.js 的 get_commands 返回；W4 证据
++/// W4/packages/evidence/logs/p0-load-raw.json 实测）：{name, description, source,
++/// sourceInfo:{path, source, scope, origin, baseDir, ...}}，**没有顶层 path**。
++/// 顶层 path 仅作旧夹具/前向兼容兜底。
++String? commandPathOf(Map<String, dynamic> cmd) {
++  final info = cmd['sourceInfo'];
++  if (info is Map) {
++    final p = info['path'];
++    if (p is String && p.trim().isNotEmpty) return p;
++  }
++  final top = cmd['path'];
++  return top is String && top.trim().isNotEmpty ? top : null;
++}
++
++/// W4：pi-web-access 0.46.0 的 Android 降级判定（纯函数，可离线断言）。
++///
++/// 依据（固定包/版本源码 + W4-PACKAGES §3.1/§5）：只对 **/websearch** 提示——它打开
++/// 终端 curator 搜索界面（RPC 下 custom() 返回 undefined ⇒ App 不可用），且非 win32/
++/// darwin 分支会 spawn xdg-open（Android 无此通道）。
++/// 注意：/curator 是 workflow 配置读写（pi-web-access index.ts:2573-2613：saveConfig +
++/// sendMessage），无浏览器/TUI 依赖 ⇒ 不降级；它与 web_search 的 curator 浏览器视图
++/// 不是同一路径（W1:108 的过度外推已由 W4-PACKAGES 纠正）。
++/// 工具本体仍可经模型直接调用；提示不替代主功能验收。
++String? webAccessAndroidHint({
++  required bool isAndroid,
++  required String? commandPath,
++  required String commandName,
++}) {
++  if (!isAndroid) return null;
++  final path = commandPath ?? '';
++  if (!path.contains('pi-web-access')) return null;
++  if (commandName != 'websearch') return null;
++  return 'Android 降级提示：本机没有系统浏览器/终端交互通道（pi-web-access 0.46.0 的 '
++      '/websearch 打开终端 curator 搜索界面，非桌面分支用 xdg-open/open/cmd），'
++      '/websearch 的终端界面在 App 内不可用；联网检索请让模型直接调用 web_search / '
++      'fetch_content 工具。命令仍会转发给引擎。';
++}
+diff --git a/app/lib/settings_manager.dart b/app/lib/settings_manager.dart
+index 99f2f4b..7de6138 100644
+--- a/app/lib/settings_manager.dart
++++ b/app/lib/settings_manager.dart
+@@ -41,8 +41,9 @@ class SettingsManager {
+   }
+ 
+   /// 合并写回 settings.json（浅层合并顶层键；嵌套对象整体替换）。
++  /// 读-改-写经 [mergeSettingsPatch]（W4：保留扩展直接写入的未知键，如 powerline）。
+   Future<void> writeSettings(Map<String, dynamic> patch) =>
+-      _updateSettings((cur) => cur.addAll(patch));
++      _updateSettings((cur) => mergeSettingsPatch(cur, patch));
+ 
+   // ---------- 通用键值读写（ISSUE-013 设置页） ----------
+ 
+diff --git a/app/lib/settings_merge.dart b/app/lib/settings_merge.dart
+index edc83e8..36cb93c 100644
+--- a/app/lib/settings_merge.dart
++++ b/app/lib/settings_merge.dart
+@@ -10,6 +10,17 @@
+ ///   而不是像旧实现那样 `as Map` 抛 TypeError（会导致 UI 静默丢保存）。
+ library;
+ 
++/// 把 App 的顶层补丁**合并**进 settings 内存表示（浅合并顶层键，未提及的键原样保留）。
++///
++/// W4 / W4-PACKAGES §E：settings.json 是多写者文件 —— pi-powerline-footer 等扩展会直接
++/// 写入 `powerline` 等键。App 侧写入必须是读-改-写（`{...cur, ...patch}`），不能整体替换，
++/// 否则扩展刚写的键会被 App 的一次设置操作抹掉。
++Map<String, dynamic> mergeSettingsPatch(
++    Map<String, dynamic> cur, Map<String, dynamic> patch) {
++  cur.addAll(patch);
++  return cur;
++}
++
+ /// 把嵌套键应用到 settings 的内存表示并返回同一 Map（原地修改，便于设屏调用）。
+ Map<String, dynamic> applyNested(
+     Map<String, dynamic> cur, String parent, String key, dynamic value) {
+diff --git a/app/lib/ui/engine_page.dart b/app/lib/ui/engine_page.dart
+index c0bf0f9..e173ae4 100644
+--- a/app/lib/ui/engine_page.dart
++++ b/app/lib/ui/engine_page.dart
+@@ -19,6 +19,7 @@ import '../engine_log.dart';
+ import '../engine_service.dart';
+ import '../engine_setup.dart';
+ import '../engine_test.dart';
++import '../extension_ui.dart' show stripAnsi;
+ import '../mcp_manager.dart';
+ import '../session_manager.dart';
+ import '../settings_manager.dart';
+@@ -895,24 +896,46 @@ class _EnginePageState extends State<EnginePage> {
+         if (vm.extensions.isEmpty)
+           Text('（未配置扩展；在设置「扩展与技能」里添加）',
+               style: piText(t, size: 11.5, color: t.text3)),
++        // W4：静态提示只依据 pi 1.5.0 RPC 能力（rpc-mode.js:137-142/152-155/197-199
++        // no-op）与 W1 §4.2 固定包清单 —— 不能凭 clear 帧推断某个组件是工厂。
++        // W4：静态能力说明只依据**固定包/版本**源码清单（W1 §4.2 + W4-PACKAGES §C3），
++        // 不凭 clear 帧推断工厂/终端组件（R3）；逐包一条，避免“加载即通过”。
++        if (vm.extensions.isNotEmpty)
++          Padding(
++            padding: const EdgeInsets.only(top: 6),
++            child: Text(
++                '终端组件限制（固定版本能力清单，非运行时检测）：\n'
++                '· powerline-footer 0.22.0：footer/header/editor/custom 不随 RPC 发帧，状态见本页与会话统计\n'
++                '· rpiv-todo 2.15.0：编辑区 overlay 为工厂组件，RPC 只发清除帧；任务见工具卡\n'
++                '· pi-lens 4.4.8：图形诊断 widget 在 RPC 模式被自身门禁抑制，仅显示 pi-lens-lsp 状态\n'
++                '· web-access 0.46.0：web-activity 为字符串数组 widget，按 widgetKey 显示\n'
++                '· subagents 0.84：异步快照以 PI_SUBAGENT_ASYNC_JSON 前缀帧传输',
++                style: piText(t, size: 10.5, color: t.text3)),
++          ),
+         // ISSUE-065：扩展的 fire-and-forget 落点回显（v1 `_ExtCommandsCard` 的行为，v2 丢过一次）。
+         if (bridge.lastTitle != null ||
+             bridge.statusText.isNotEmpty ||
+             bridge.widgets.isNotEmpty) ...[
+           const SizedBox(height: 9),
+           if (bridge.lastTitle != null)
+-            Text('标题：${bridge.lastTitle}',
++            Text('标题：${stripAnsi(bridge.lastTitle!)}',
+                 maxLines: 1, overflow: TextOverflow.ellipsis,
+                 style: piText(t, size: 11.5, color: t.text3)),
+           for (final e in bridge.statusText.entries)
+-            Text('状态 ${e.key}：${e.value}',
++            Text('状态 ${e.key}：${stripAnsi(e.value)}',
+                 maxLines: 1, overflow: TextOverflow.ellipsis,
+                 style: piText(t, size: 11.5, color: t.text3)),
+-          for (final w in bridge.widgets.entries)
+-            for (final line in w.value)
+-              Text(line,
++          // W4：widget 按 widgetKey 隔离渲染（不同 key 同 placement 可并存，清除只清
++          // 对应 key）；显示层清 ANSI，原始帧仍由 EngineService 落盘（协议证据不变）。
++          for (final w in bridge.widgets.entries) ...[
++            Text('组件 ${w.key}（${w.value.placement}）',
++                maxLines: 1, overflow: TextOverflow.ellipsis,
++                style: piText(t, size: 11.5, color: t.text3)),
++            for (final line in w.value.lines)
++              Text(stripAnsi(line),
+                   maxLines: 1, overflow: TextOverflow.ellipsis,
+                   style: piText(t, size: 11.5, mono: true, color: t.text3)),
++          ],
+         ],
+         const SizedBox(height: 8),
+         Wrap(spacing: 6, runSpacing: 6, children: chips),
+diff --git a/app/test/logic/async_runs_084_test.dart b/app/test/logic/async_runs_084_test.dart
+new file mode 100644
+index 0000000..18b699f
+--- /dev/null
++++ b/app/test/logic/async_runs_084_test.dart
+@@ -0,0 +1,79 @@
++// W4 纯逻辑测试：pi-subagents 0.84 run 目录状态判定
++// （夹具 = w4-pack 真实后台 run 产物副本，见 test/logic/fixtures/subagents084/ 与
++//  W4-PACKAGES §D；失败 run 的 process-terminal.json 仍写 exitCode=0）。
++//
++// 运行：dart run app/test/logic/async_runs_084_test.dart
++
++import 'dart:io' show File, Platform, exit;
++
++import '../../lib/async_runs.dart';
++
++int failures = 0;
++void check(bool ok, String label, [String extra = '']) {
++  if (ok) {
++    print('  PASS  $label');
++  } else {
++    failures++;
++    print('  FAIL  $label $extra');
++  }
++}
++
++/// 夹具路径相对**本测试脚本**解析（tools/run-logic-tests.ps1 的 cwd 可能是仓库根，
++/// 不能依赖进程 cwd；W4 真实错误：套件跑时 7 个夹具断言曾因此失败）。
++String? read(String name) {
++  final uri = Platform.script.resolve('fixtures/subagents084/$name');
++  final f = File.fromUri(uri);
++  return f.existsSync() ? f.readAsStringSync() : null;
++}
++
++void main() {
++  final statusText = read('status.json');
++  final terminalText = read('process-terminal.json');
++  final logText = read('subagent-log-c8b83287-8c3e-4068-9299-6a0c0c394e30.md');
++  final outputText = read('output-0.log');
++  check(statusText != null && terminalText != null && logText != null,
++      '真实 0.84 run 夹具齐全');
++
++  // ① 复现旧判据缺陷：只用日志/exitCode（0）⇒ 误判「已完成」。
++  final legacy = parseAsyncRun(
++    runId: 'c8b83287-8c3e-4068-9299-6a0c0c394e30',
++    logText: logText,
++    terminalText: terminalText,
++    outputText: outputText,
++    ageSeconds: 10,
++  );
++  check(legacy?.state == '已完成', '对照：不看 status.json 时失败 run 被误判为已完成');
++
++  // ② 修复：status.json 的 state=failed 优先 ⇒ 异常。
++  final fixed = parseAsyncRun(
++    runId: 'c8b83287-8c3e-4068-9299-6a0c0c394e30',
++    logText: logText,
++    terminalText: terminalText,
++    statusText: statusText,
++    outputText: outputText,
++    ageSeconds: 10,
++  );
++  check(fixed?.state == '异常', 'status.json=failed ⇒ 异常（不再显示已完成）');
++  check(fixed?.running == false && fixed?.live == false, '失败 run 不显示为运行中');
++
++  // ③ 其他权威状态（内联最小 JSON，不依赖外部夹具）。
++  String st(String s) => '{"lifecycleArtifactVersion":3,"state":"$s"}';
++  AsyncRun? p(String? status) => parseAsyncRun(runId: 'x', statusText: status, ageSeconds: 5);
++  check(p(st('queued'))?.state == '启动中', 'status=queued ⇒ 启动中');
++  check(p(st('running'))?.state == '运行中', 'status=running ⇒ 运行中');
++  final completed = parseAsyncRun(runId: 'x', statusText: st('completed'), logText: logText, ageSeconds: 5);
++  check(completed?.state == '已完成', 'status=completed + 日志 Ended ⇒ 已完成');
++  check(p('not-json')?.state == '状态未知', 'status 损坏但无其他文件 ⇒ 状态未知（不抛异常，同 terminal 半写入口径）');
++  check(parseAsyncRun(runId: 'x', statusText: 'not-json', logText: logText)?.state == '已完成',
++      'status 损坏时回退日志判据（不抛异常）');
++
++  // ④ 兼容旧 run：没有 status.json 时行为不变。
++  final old = parseAsyncRun(runId: 'old', logText: logText, terminalText: terminalText);
++  check(old?.state == '已完成', '无 status.json 的旧 run 保持旧行为');
++
++  if (failures > 0) {
++    print('\nasync_runs_084_test: $failures 个失败');
++    exit(1);
++  }
++  print('\nasync_runs_084_test: 全部通过');
++}
+diff --git a/app/test/logic/extension_ui_dialogs_test.dart b/app/test/logic/extension_ui_dialogs_test.dart
+new file mode 100644
+index 0000000..d728d7f
+--- /dev/null
++++ b/app/test/logic/extension_ui_dialogs_test.dart
+@@ -0,0 +1,75 @@
++// W4 纯逻辑测试：扩展对话框宿主生命周期（超时 / 迟到回复 / 并发 / 重启）。
++//
++// 为什么单测这一层：Flutter 弹层本机起不来（AGENTS §5.3），宿主代码无法在纯 dart
++// 下运行；把「是否还该存在 / 是否还该回执」的判定抽成 ExtDialogTracker 后可用
++// 确定性时钟离线断言。引擎侧的真实接收行为另见 W4-PROTOCOL P-E（Node RPC 探针）。
++//
++// 运行：dart run app/test/logic/extension_ui_dialogs_test.dart
++
++import 'dart:io' show exit;
++
++import '../../lib/extension_ui_dialogs.dart';
++
++int failures = 0;
++void check(bool ok, String label, [String extra = '']) {
++  if (ok) {
++    print('  PASS  $label');
++  } else {
++    failures++;
++    print('  FAIL  $label $extra');
++  }
++}
++
++void main() {
++  // ── 无 timeout（editor 帧）：永久等待，不到点 ─────────────────────
++  final a = ExtDialogTracker();
++  a.open('editor-1');
++  check(a.expireAt(999999999).isEmpty, '无 deadline 的对话框不到点');
++  check(a.canReply('editor-1'), '无超时对话框可回执一次');
++  check(!a.canReply('editor-1'), '回执后不可重复回执');
++
++  // ── 超时：到点前不关，到点关；之后迟到点击不回执 ─────────────────
++  final b = ExtDialogTracker();
++  b.open('input-1', deadlineMs: 1000);
++  check(b.expireAt(999).isEmpty && b.isOpen('input-1'), '未到点保持打开');
++  check(b.expireAt(1000).join() == 'input-1', '到点（含边界）返回应关闭 id');
++  check(!b.isOpen('input-1'), '超时后从打开表移除（宿主状态）');
++  check(!b.canReply('input-1'), '超时后迟到回复不再回执（不写迟到帧）');
++
++  // ── 并发：各自计时，互不覆盖 ─────────────────────────────────────
++  final c = ExtDialogTracker();
++  c.open('dlg-a', deadlineMs: 100);
++  c.open('dlg-b', deadlineMs: 300);
++  check(c.expireAt(150).join() == 'dlg-a' && c.isOpen('dlg-b'), '只过期到点的那个');
++  check(c.canReply('dlg-b'), '另一个仍可正常回执');
++  check(!c.canReply('dlg-a'), '已超时那个不可回执');
++
++  // ── 并发同刻：稳定升序返回，宿主逐个关闭 ─────────────────────────
++  final d = ExtDialogTracker();
++  d.open('z', deadlineMs: 50);
++  d.open('a', deadlineMs: 50);
++  check(d.expireAt(60).join(',') == 'a,z', '同刻过期稳定升序');
++
++  // ── 引擎停止/重启：所有旧代弹层失效，之后新代可再打开 ────────────
++  final e = ExtDialogTracker();
++  e.open('old-1', deadlineMs: 5000);
++  e.open('old-2');
++  final closed = e.cancelAll();
++  check(closed.join(',') == 'old-1,old-2', '重启清理返回全部旧代对话框');
++  check(!e.canReply('old-1') && !e.canReply('old-2') && e.openCount == 0,
++      '重启后旧代 id 一律不可回执');
++  e.open('new-1', deadlineMs: 5000);
++  check(e.canReply('new-1'), '新代对话框不受旧代清理影响');
++
++  // ── 正常答完：close 后不可再回执（重复点击丢弃）──────────────────
++  final f = ExtDialogTracker();
++  f.open('select-1');
++  f.close('select-1');
++  check(!f.canReply('select-1'), '用户已答/取消后重复点击不再回执');
++
++  if (failures > 0) {
++    print('\nextension_ui_dialogs_test: $failures 个失败');
++    exit(1);
++  }
++  print('\nextension_ui_dialogs_test: 全部通过');
++}
+diff --git a/app/test/logic/extension_ui_test.dart b/app/test/logic/extension_ui_test.dart
+index 4764bfb..2cb5621 100644
+--- a/app/test/logic/extension_ui_test.dart
++++ b/app/test/logic/extension_ui_test.dart
+@@ -1,4 +1,5 @@
+-// ISSUE-056 纯逻辑测试：extension_ui 桥（帧解析 / 应答 / 取消 / 状态语义）。
++// ISSUE-056 / W4 纯逻辑测试：extension_ui 桥
++// （帧解析 / widgetKey 隔离 / ANSI 清理 / editorText 一次性消费 / 应答 / 取消 / 状态语义）。
+ //
+ // 运行：dart run app/test/logic/extension_ui_test.dart（或 tools/run-logic-tests.ps1）
+ 
+@@ -19,7 +20,7 @@ void check(bool ok, String label, [String extra = '']) {
+ Map<String, dynamic> frame(String method, [Map<String, dynamic> extra = const {}]) =>
+     {'type': 'extension_ui_request', 'id': 'x-$method', 'method': method, ...extra};
+ 
+-void main() {
++Future<void> main() async {
+   // ── 9 种 method 全解析 ────────────────────────────────────────────
+   final b = ExtensionUiBridge();
+   final sel = b.handle(frame('select', {'title': 'T', 'options': ['A', 'B']}));
+@@ -32,10 +33,21 @@ void main() {
+   check(n.notifyType == 'info' && !n.needsReply, 'notify 缺省 info + 免回执');
+   check(b.handle(frame('setStatus', {'statusKey': 'k1', 'statusText': 'v1'})) is SetStatusRequest,
+       'setStatus 解析');
+-  check(b.handle(frame('setWidget', {'widgetLines': ['a', 'b']})) is SetWidgetRequest, 'setWidget 解析');
++  check(b.handle(frame('setWidget', {'widgetKey': 'wk', 'widgetLines': ['a', 'b']})) is SetWidgetRequest,
++      'setWidget 解析');
+   check(b.handle(frame('setTitle', {'title': 'pi - p'})) is SetTitleRequest, 'setTitle 解析');
+   check(b.handle(frame('set_editor_text', {'text': 't'})) is SetEditorTextRequest, 'set_editor_text 解析');
+ 
++  // ── W4：对话框 timeout 字段（rpc-mode.js:47-79 会带 timeout 毫秒数）────
++  final selT = ExtensionUiBridge.parse({'type': 'extension_ui_request', 'id': 'sel-t',
++      'method': 'select', 'options': <String>[], 'timeout': 500}) as SelectRequest;
++  check(selT.timeoutMs == 500, 'select 透传 timeout');
++  final inpT = ExtensionUiBridge.parse({'type': 'extension_ui_request', 'id': 'inp-t',
++      'method': 'input', 'timeout': 1500}) as InputRequest;
++  check(inpT.timeoutMs == 1500, 'input 透传 timeout');
++  check(ExtensionUiBridge.parse({'type': 'extension_ui_request', 'id': 'ed-t',
++      'method': 'editor', 'prefill': 'p'}) is EditorRequest, 'editor 解析（协议无 timeout）');
++
+   // ── 容错：未知 method / 非本帧 / 无 id ────────────────────────────
+   check(b.handle(frame('telepathy')) == null, '未知 method 返回 null 不抛');
+   check(b.handle({'type': 'message_update'}) == null, '非 extension_ui 帧返回 null');
+@@ -50,32 +62,80 @@ void main() {
+   check(rep != null && rep['type'] == 'extension_ui_response' && rep['id'] == 'x-select' &&
+       rep['value'] == 'A', 'select 应答组帧正确');
+   check(b.reply('x-select', {'value': 'B'}) == null, '重复应答幂等丢弃');
++  // W4：宿主本地判定失效（超时）时 forget 只清 pending，不发迟到回执帧。
++  check(b.pending.containsKey('x-confirm'), '超时前 pending 存在');
++  b.forget('x-confirm');
++  check(!b.pending.containsKey('x-confirm') && b.reply('x-confirm', {'confirmed': false}) == null,
++      'forget 清 pending 且之后 reply 不再出帧（迟到回执被丢弃）');
++  final cancelEvents = <int>[];
++  final cancelSub = b.cancelledAll.listen((_) => cancelEvents.add(1));
+   final all = b.cancelAll();
+-  check(all.length == 3 && all.every((f) => f['cancelled'] == true) && b.pending.isEmpty,
++  await Future<void>.delayed(Duration.zero);
++  // 此时仍 pending：x-input、x-editor（x-select 已答、x-confirm 已 forget）
++  check(all.length == 2 && all.every((f) => f['cancelled'] == true) && b.pending.isEmpty,
+       'cancelAll 全部回 cancelled 且清表');
++  check(cancelEvents.length == 1, 'cancelAll 广播一次（宿主据此关闭旧弹层）');
++  await cancelSub.cancel();
+   // ISSUE-059 #4：引擎停止/重启 = 新会话，落点状态不能跨会话残留。
+   check(b.statusText.isEmpty && b.widgets.isEmpty && b.lastTitle == null && b.editorText == null,
+       'cancelAll 同时清落点状态（status/widget/title/editorText）');
+   check(b.cancelAll().isEmpty, '二次 cancelAll 空转');
+ 
+-  // ── setStatus / setWidget 的「缺省 = 清除」语义 ───────────────────
++  // ── setStatus 的「缺省 = 清除」语义 ───────────────────────────────
+   b.handle(frame('setStatus', {'statusKey': 'k1', 'statusText': 'v1'}));
+   check(b.statusText['k1'] == 'v1', 'setStatus 写入');
+   b.handle(frame('setStatus', {'statusKey': 'k1'}));
+   check(!b.statusText.containsKey('k1'), 'statusText 缺省 = 清除该键');
+-  b.handle(frame('setWidget', {'widgetLines': ['a'], 'widgetPlacement': 'belowEditor'}));
+-  check(b.widgets['belowEditor']?.join() == 'a', 'setWidget 按 placement 存');
+-  b.handle(frame('setWidget', {'widgetPlacement': 'belowEditor'}));
+-  check(!b.widgets.containsKey('belowEditor'), 'widgetLines 缺省 = 清除');
+-  check(b.handle(frame('setWidget', {'widgetLines': ['z']})) is SetWidgetRequest &&
+-      (b.handle(frame('setWidget', {'widgetLines': ['z']})) as SetWidgetRequest).widgetPlacement ==
+-          'aboveEditor', 'widgetPlacement 缺省 aboveEditor');
++
++  // ── W4：setWidget 按 widgetKey 存/清（不是 placement）──────────────
++  b.handle(frame('setWidget',
++      {'widgetKey': 'web-activity', 'widgetLines': ['\u001b[32msearching\u001b[39m'], 'widgetPlacement': 'aboveEditor'}));
++  b.handle(frame('setWidget',
++      {'widgetKey': 'powerline-top', 'widgetLines': ['model: x'], 'widgetPlacement': 'aboveEditor'}));
++  check(b.widgets['web-activity']!.lines.single == '\u001b[32msearching\u001b[39m',
++      'widget 原始文本保留 ANSI（证据不被清）');
++  check(b.widgets['web-activity']!.placement == 'aboveEditor', 'widget 记 placement');
++  check(b.widgets['powerline-top'] != null && b.widgets.length == 2,
++      '不同 key 同 placement 并存，不互相覆盖');
++  check(stripAnsi(b.widgets['web-activity']!.lines.single) == 'searching', 'stripAnsi 清 CSI 颜色');
++  b.handle(frame('setWidget', {'widgetKey': 'web-activity'}));
++  check(!b.widgets.containsKey('web-activity') && b.widgets.containsKey('powerline-top'),
++      '清除只清该 key，不误清同 placement 的其他 key');
++  check(b.widgets['powerline-top']!.lines.join() == 'model: x', '未清 key 内容不变');
++  b.handle(frame('setWidget', {'widgetKey': 'k', 'widgetLines': ['z']}));
++  check(b.widgets['k']!.placement == 'aboveEditor', 'widgetPlacement 缺省 aboveEditor');
++
++  // ── W4：ANSI 清理器（显示层专用）──────────────────────────────────
++  check(stripAnsi('\u001b[39m\u001b[2mLSP Inactive\u001b[22;39m') == 'LSP Inactive',
++      'stripAnsi 清 pi-lens statusText 实测形态');
++  check(stripAnsi('a\u001b]0;title\u0007b') == 'ab', 'stripAnsi 清 OSC 标题');
++  check(stripAnsi('plain text') == 'plain text', '无转义原样返回');
++  check(stripAnsi('\u001b[38;5;196m红\u001b[0m') == '红', 'stripAnsi 清 256 色');
++
++  // ── W4：editorText 一次性消费 ─────────────────────────────────────
++  // ① 延迟挂载：页面未挂载时收到 → 挂载时 take 一次拿到。
++  b.handle(frame('set_editor_text', {'text': 'delayed'}));
++  check(b.hasEditorText && b.editorText == 'delayed', '未消费前可读');
++  check(b.takeEditorText() == 'delayed' && !b.hasEditorText, '挂载时一次性消费');
++  check(b.takeEditorText() == null, '二次消费为空（重挂载不覆盖新草稿）');
++  // ② 已挂载实时接收：监听方取走后同样不留缓存。
++  b.handle(frame('set_editor_text', {'text': 'live'}));
++  check(b.takeEditorText() == 'live', '实时接收后可消费');
++  // ③ 空字符串 = 协议清空，必须与「没有事件」区分。
++  b.handle(frame('set_editor_text', {'text': ''}));
++  check(b.hasEditorText && b.takeEditorText() == '', '空字符串是一次清空事件，不是无事件');
++  // ④ 引擎切换：cancelAll 清未消费文本。
++  b.handle(frame('set_editor_text', {'text': 'stale-engine'}));
++  b.cancelAll();
++  check(b.takeEditorText() == null, '引擎切换清掉未消费的草稿');
++  // ⑤ 会话切换：discardEditorText 丢弃，不带给新会话。
++  b.handle(frame('set_editor_text', {'text': 'old-session'}));
++  b.discardEditorText();
++  check(b.takeEditorText() == null, '会话切换丢弃未消费的草稿');
+ 
+   // ── 落点状态 ─────────────────────────────────────────────────────
+   b.handle(frame('setTitle', {'title': 'hello'}));
+   check(b.lastTitle == 'hello', 'setTitle 存 lastTitle');
+-  b.handle(frame('set_editor_text', {'text': 'draft'}));
+-  check(b.editorText == 'draft', 'set_editor_text 存 editorText');
+ 
+   if (failures > 0) {
+     print('\nextension_ui_test: $failures 个失败');
+diff --git a/app/test/logic/fixtures/subagents084/process-terminal.json b/app/test/logic/fixtures/subagents084/process-terminal.json
+new file mode 100644
+index 0000000..0b1cbe5
+--- /dev/null
++++ b/app/test/logic/fixtures/subagents084/process-terminal.json
+@@ -0,0 +1,17 @@
++{
++  "version": 1,
++  "state": "observed",
++  "runId": "c8b83287-8c3e-4068-9299-6a0c0c394e30",
++  "runnerProcessInstanceId": "44f27662-384a-4aac-a302-c036c2150a19",
++  "observedAt": 1793805152456,
++  "instances": [
++    {
++      "kind": "runner",
++      "processInstanceId": "44f27662-384a-4aac-a302-c036c2150a19",
++      "closeObservedAt": 1793805152456,
++      "exitCode": 0,
++      "signal": null
++    }
++  ],
++  "resumeDisposition": "unavailable"
++}
+\ No newline at end of file
+diff --git a/app/test/logic/fixtures/subagents084/status.json b/app/test/logic/fixtures/subagents084/status.json
+new file mode 100644
+index 0000000..f578222
+--- /dev/null
++++ b/app/test/logic/fixtures/subagents084/status.json
+@@ -0,0 +1,193 @@
++{
++  "lifecycleArtifactVersion": 3,
++  "runId": "c8b83287-8c3e-4068-9299-6a0c0c394e30",
++  "toolCallId": "tool:1793805139419:q7fz6zrp9at",
++  "sessionId": "01a1a71e-3d73-74cb-ac37-32843bab402f",
++  "completionOwnerId": "91517a92-3b50-4503-a0ef-51d4a90368fa",
++  "completionOwnerProcess": {
++    "pid": 36040
++  },
++  "mode": "single",
++  "state": "failed",
++  "steering": {
++    "requested": 0,
++    "scheduled": 0,
++    "pending": 0,
++    "delivered": 0,
++    "failed": 0,
++    "recovered": 0,
++    "recent": []
++  },
++  "lastActivityAt": 1793805151921,
++  "startedAt": 1793805151914,
++  "lastUpdate": 1793805152363,
++  "timeoutMs": 1800000,
++  "deadlineAt": 1793806941292,
++  "pid": 27424,
++  "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\w4-pack-224340-4939\\cwd",
++  "currentStep": 0,
++  "chainStepCount": 1,
++  "parallelGroups": [],
++  "launchContractDigest": "e44c938d85fe39b6ca1c96e8bd74a214e7d50951166beef4f3d4beade3e0796c",
++  "launchResolvedExtensions": {
++    "version": 1,
++    "source": "launch-resolved",
++    "disableAmbientExtensions": false,
++    "runtime": [
++      "sha256:2d6dd43d76fc07c6"
++    ],
++    "configured": [],
++    "required": [],
++    "effective": [
++      "sha256:2d6dd43d76fc07c6"
++    ],
++    "omitted": {
++      "runtime": 0,
++      "configured": 0,
++      "required": 0,
++      "effective": 0
++    }
++  },
++  "runFanoutBudget": {
++    "used": 1,
++    "limit": 64,
++    "remaining": 63
++  },
++  "processTerminal": {
++    "version": 1,
++    "state": "observed",
++    "runId": "c8b83287-8c3e-4068-9299-6a0c0c394e30",
++    "runnerProcessInstanceId": "44f27662-384a-4aac-a302-c036c2150a19",
++    "observedAt": 1793805152456,
++    "instances": [
++      {
++        "kind": "runner",
++        "processInstanceId": "44f27662-384a-4aac-a302-c036c2150a19",
++        "closeObservedAt": 1793805152456,
++        "exitCode": 0,
++        "signal": null
++      }
++    ],
++    "resumeDisposition": "unavailable"
++  },
++  "steps": [
++    {
++      "agent": "scout",
++      "sessionName": "scout: Background probe: reply OK --- **Output:** Write your fin...",
++      "description": "[prompt redacted]",
++      "context": "fresh",
++      "launchContractDigest": "e44c938d85fe39b6ca1c96e8bd74a214e7d50951166beef4f3d4beade3e0796c",
++      "launchResolvedExtensions": {
++        "version": 1,
++        "source": "launch-resolved",
++        "disableAmbientExtensions": false,
++        "runtime": [
++          "sha256:2d6dd43d76fc07c6"
++        ],
++        "configured": [],
++        "required": [],
++        "effective": [
++          "sha256:2d6dd43d76fc07c6"
++        ],
++        "omitted": {
++          "runtime": 0,
++          "configured": 0,
++          "required": 0,
++          "effective": 0
++        }
++      },
++      "status": "failed",
++      "sessionFile": "C:\\Users\\12648\\AppData\\Local\\Temp\\w4-pack-224340-4939\\tmp\\pi-subagent-session-OnFwNe\\c8b83287-8c3e-4068-9299-6a0c0c394e30\\run-0\\session.jsonl",
++      "transcriptPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\w4-pack-224340-4939\\tmp\\pi-subagents-user-12648\\artifacts\\c8b83287-8c3e-4068-9299-6a0c0c394e30_scout_transcript.jsonl",
++      "skills": [],
++      "model": "w1faux/w1-model:low",
++      "contextLimit": 128000,
++      "thinking": "low",
++      "recentTools": [],
++      "recentOutput": [],
++      "processTerminal": {
++        "version": 1,
++        "runId": "c8b83287-8c3e-4068-9299-6a0c0c394e30",
++        "childIndex": 0,
++        "runnerProcessInstanceId": "44f27662-384a-4aac-a302-c036c2150a19",
++        "resumeDisposition": "unavailable",
++        "state": "not-started"
++      },
++      "startedAt": 1793805151921,
++      "lastActivityAt": 1793805151921,
++      "endedAt": 1793805152358,
++      "durationMs": 437,
++      "exitCode": 1,
++      "error": "Model \"w1faux/w1-model:low\" not found. Use --list-models to see available models.",
++      "effects": {
++        "settlementDiagnostic": {
++          "finalTextPresent": false,
++          "mutation": {
++            "attempted": false,
++            "observed": false
++          },
++          "afterCompactionSettlement": false
++        }
++      },
++      "acceptance": {
++        "status": "rejected",
++        "evidenceStatus": "rejected",
++        "explicit": false,
++        "effectiveAcceptance": {
++          "level": "attested",
++          "explicit": false,
++          "inferredReason": [
++            "default lightweight attestation"
++          ],
++          "criteria": [
++            {
++              "id": "criterion-1",
++              "must": "Return a concise result and residual risks when applicable",
++              "evidence": [
++                "manual-notes",
++                "residual-risks"
++              ],
++              "severity": "required"
++            }
++          ],
++          "evidence": [
++            "manual-notes",
++            "residual-risks"
++          ],
++          "verify": [],
++          "stopRules": []
++        },
++        "inferredReason": [
++          "default lightweight attestation"
++        ],
++        "criteria": [
++          {
++            "id": "criterion-1",
++            "must": "Return a concise result and residual risks when applicable",
++            "evidence": [
++              "manual-notes",
++              "residual-risks"
++            ],
++            "severity": "required"
++          }
++        ],
++        "runtimeChecks": [
++          {
++            "id": "attestation",
++            "status": "failed",
++            "message": "Structured acceptance report not found."
++          }
++        ],
++        "verifyRuns": [],
++        "childReportParseError": "Structured acceptance report not found."
++      }
++    }
++  ],
++  "artifactsDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\w4-pack-224340-4939\\tmp\\pi-subagents-user-12648\\artifacts",
++  "sessionDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\w4-pack-224340-4939\\tmp\\pi-subagent-session-OnFwNe\\c8b83287-8c3e-4068-9299-6a0c0c394e30\\async-c8b83287-8c3e-4068-9299-6a0c0c394e30",
++  "outputFile": "C:\\Users\\12648\\AppData\\Local\\Temp\\w4-pack-224340-4939\\tmp\\pi-subagents-user-12648\\async-subagent-runs\\c8b83287-8c3e-4068-9299-6a0c0c394e30\\output-0.log",
++  "outputs": {},
++  "endedAt": 1793805152363,
++  "sessionFile": "C:\\Users\\12648\\AppData\\Local\\Temp\\w4-pack-224340-4939\\tmp\\pi-subagent-session-OnFwNe\\c8b83287-8c3e-4068-9299-6a0c0c394e30\\run-0\\session.jsonl",
++  "error": "Model \"w1faux/w1-model:low\" not found. Use --list-models to see available models."
++}
+\ No newline at end of file
+diff --git a/app/test/logic/fixtures/subagents084/subagent-log-c8b83287-8c3e-4068-9299-6a0c0c394e30.md b/app/test/logic/fixtures/subagents084/subagent-log-c8b83287-8c3e-4068-9299-6a0c0c394e30.md
+new file mode 100644
+index 0000000..736db0e
+--- /dev/null
++++ b/app/test/logic/fixtures/subagents084/subagent-log-c8b83287-8c3e-4068-9299-6a0c0c394e30.md
+@@ -0,0 +1,18 @@
++# Subagent run c8b83287-8c3e-4068-9299-6a0c0c394e30
++
++- **Mode:** single
++- **CWD:** C:\Users\12648\AppData\Local\Temp\w4-pack-224340-4939\cwd
++- **Started:** 2026-11-04T15:12:31.914Z
++- **Ended:** 2026-11-04T15:12:32.363Z
++- **Duration:** 449ms
++- **Session:** C:\Users\12648\AppData\Local\Temp\w4-pack-224340-4939\tmp\pi-subagent-session-OnFwNe\c8b83287-8c3e-4068-9299-6a0c0c394e30\run-0\session.jsonl
++- **Artifacts:** C:\Users\12648\AppData\Local\Temp\w4-pack-224340-4939\tmp\pi-subagents-user-12648\artifacts
++
++## Steps
++| Step | Agent | Status | Duration |
++| --- | --- | --- | --- |
++| 1 | scout | failed | 437ms |
++
++## Summary
++scout:
++Model "w1faux/w1-model:low" not found. Use --list-models to see available models.
+diff --git a/app/test/logic/local_commands_test.dart b/app/test/logic/local_commands_test.dart
+new file mode 100644
+index 0000000..55f7a19
+--- /dev/null
++++ b/app/test/logic/local_commands_test.dart
+@@ -0,0 +1,102 @@
++// W4 v2 纯逻辑测试：本地命令的 Android 降级判定 + get_commands 路径契约
++// （复核 MAJOR-1：必须用 pi 1.5.0 真实 get_commands 形状 sourceInfo.path，无顶层 path；
++//  MAJOR-2：/curator 是配置读写、不是浏览器降级项，必须返回 null）。
++//
++// 真实条目样本取自 W4/packages/evidence/logs/p0-load-raw.json（target pi 1.5.0 实测）。
++//
++// 运行：dart run app/test/logic/local_commands_test.dart
++
++import 'dart:io' show exit;
++
++import '../../lib/local_commands.dart';
++
++int failures = 0;
++void check(bool ok, String label, [String extra = '']) {
++  if (ok) {
++    print('  PASS  $label');
++  } else {
++    failures++;
++    print('  FAIL  $label $extra');
++  }
++}
++
++/// 与 p0-load-raw.json 同形状的真实 get_commands 扩展条目（sourceInfo.path，无顶层 path）。
++Map<String, dynamic> realEntry(String name, String path) => <String, dynamic>{
++      'name': name,
++      'description': 'probe description',
++      'source': 'extension',
++      'sourceInfo': <String, dynamic>{
++        'path': path,
++        'source': 'npm:pi-web-access',
++        'scope': 'user',
++        'origin': 'package',
++        'baseDir': path.substring(0, path.lastIndexOf(r'\')),
++        'changelogPath': path.substring(0, path.lastIndexOf(r'\')) + r'\CHANGELOG.md',
++      },
++    };
++
++void main() {
++  const webAccessDist =
++      r'C:\Users\12648\AppData\Local\Temp\w4-pack-224340-4939\agent\npm\node_modules\pi-web-access\dist\index.js';
++  final webEntry = realEntry('websearch', webAccessDist);
++
++  // ① 契约：真实条目无顶层 path，路径必须从 sourceInfo.path 读到。
++  check(!webEntry.containsKey('path'), '真实条目没有顶层 path（防夹具恒真）');
++  check(commandPathOf(webEntry) == webAccessDist, 'commandPathOf 读 sourceInfo.path');
++  check(commandPathOf(const <String, dynamic>{}) == null, '空条目路径为 null');
++  check(commandPathOf({'path': webAccessDist}) == webAccessDist, '顶层 path 兼容兜底');
++
++  // ② MAJOR-1 修复后：真实 /websearch 条目必须触发提示。
++  check(
++      webAccessAndroidHint(
++              isAndroid: true,
++              commandPath: commandPathOf(webEntry),
++              commandName: 'websearch') !=
++          null,
++      '真实 /websearch 条目在 Android 触发降级提示');
++  final hint = webAccessAndroidHint(
++      isAndroid: true, commandPath: commandPathOf(webEntry), commandName: 'websearch')!;
++  check(hint.contains('Android') && hint.contains('web_search'),
++      '提示包含降级原因与替代主功能入口');
++  check(hint.contains('xdg-open'), '提示回源到固定包实现（系统浏览器打开通道）');
++
++  // ③ MAJOR-2：/curator 只做 workflow 配置读写，无浏览器依赖 ⇒ 不降级。
++  check(
++      webAccessAndroidHint(
++              isAndroid: true,
++              commandPath: commandPathOf(realEntry('curator', webAccessDist)),
++              commandName: 'curator') ==
++          null,
++      '/curator 不显示浏览器降级提示（与 web_search curator 视图不是同一路径）');
++  check(
++      webAccessAndroidHint(
++              isAndroid: true,
++              commandPath: commandPathOf(realEntry('google-account', webAccessDist)),
++              commandName: 'google-account') ==
++          null,
++      '/google-account 不在本提示范围（P2 未实现本地拦截，故不提示）');
++
++  // ④ 非 web-access 包 / 桌面 / 无路径 不误报。
++  const lensPath = r'C:\agent\npm\node_modules\pi-lens\dist\index.js';
++  check(
++      webAccessAndroidHint(
++              isAndroid: true, commandPath: commandPathOf(realEntry('websearch', lensPath)), commandName: 'websearch') ==
++          null,
++      '非 web-access 包不按命令名误判');
++  check(
++      webAccessAndroidHint(
++              isAndroid: false,
++              commandPath: commandPathOf(webEntry),
++              commandName: 'websearch') ==
++          null,
++      '桌面不显示 Android 降级提示');
++  check(
++      webAccessAndroidHint(isAndroid: true, commandPath: null, commandName: 'websearch') == null,
++      '无路径信息时不猜');
++
++  if (failures > 0) {
++    print('\nlocal_commands_test: $failures 个失败');
++    exit(1);
++  }
++  print('\nlocal_commands_test: 全部通过');
++}
+diff --git a/app/test/logic/settings_preserve_test.dart b/app/test/logic/settings_preserve_test.dart
+new file mode 100644
+index 0000000..86d4e1b
+--- /dev/null
++++ b/app/test/logic/settings_preserve_test.dart
+@@ -0,0 +1,55 @@
++// W4 纯逻辑测试：settings.json 读-改-写必须保留未知键
++// （powerline 等扩展直接写 settings.json；App 写入不得整体替换，见 W4-PACKAGES §E）。
++//
++// 运行：dart run app/test/logic/settings_preserve_test.dart
++
++import 'dart:io' show exit;
++
++import '../../lib/settings_merge.dart';
++
++int failures = 0;
++void check(bool ok, String label, [String extra = '']) {
++  if (ok) {
++    print('  PASS  $label');
++  } else {
++    failures++;
++    print('  FAIL  $label $extra');
++  }
++}
++
++void main() {
++  // ① App 只改自己的键：扩展写的 powerline + 用户哨兵键必须原样保留。
++  final cur = <String, dynamic>{
++    'thinkingLevel': 'off',
++    'powerline': {'preset': 'default', 'placement': 'above'},
++    'w4Sentinel': {'keep': true},
++  };
++  final merged = mergeSettingsPatch(cur, {'defaultModel': 'm1', 'thinkingLevel': 'high'});
++  check(identical(merged, cur), '合并返回同一 Map（原地，供 SettingsManager 复用）');
++  check(merged['powerline'] is Map &&
++      (merged['powerline'] as Map)['placement'] == 'above', 'powerline 键保留');
++  check(merged['w4Sentinel'] is Map && (merged['w4Sentinel'] as Map)['keep'] == true,
++      '未知哨兵键保留');
++  check(merged['defaultModel'] == 'm1' && merged['thinkingLevel'] == 'high', '补丁生效');
++
++  // ② 空补丁不改变任何键。
++  final before = Map<String, dynamic>.from(merged);
++  mergeSettingsPatch(merged, const <String, dynamic>{});
++  check(before.length == merged.length && merged['powerline'] != null, '空补丁无副作用');
++
++  // ③ 嵌套键写入不应影响同级其他未知键（applyNested 现有语义回归）。
++  final nested = <String, dynamic>{
++    'compaction': {'reserveTokens': 1},
++    'powerline': {'preset': 'minimal'},
++  };
++  applyNested(nested, 'compaction', 'keepRecentTokens', 2);
++  check((nested['compaction'] as Map)['reserveTokens'] == 1 &&
++      (nested['compaction'] as Map)['keepRecentTokens'] == 2, '嵌套合并不丢兄弟键');
++  check((nested['powerline'] as Map)['preset'] == 'minimal', '嵌套写入不动 powerline');
++
++  if (failures > 0) {
++    print('\nsettings_preserve_test: $failures 个失败');
++    exit(1);
++  }
++  print('\nsettings_preserve_test: 全部通过');
++}

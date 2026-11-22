@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\12648\AppData\Local\Temp\pipocket-r1-review-o7_0p1m3\ds3\tools\ds3r1\cli.py", line 81, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\12648\AppData\Local\Temp\pipocket-r1-review-o7_0p1m3\ds3\tools\ds3r1\cli.py", line 75, in main
+    return archived_probe.main(args.out)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\12648\AppData\Local\Temp\pipocket-r1-review-o7_0p1m3\ds3\tools\ds3r1\archived_probe.py", line 65, in main
+    rec = probe_file(name)
+  File "C:\Users\12648\AppData\Local\Temp\pipocket-r1-review-o7_0p1m3\ds3\tools\ds3r1\archived_probe.py", line 40, in probe_file
+    data, nodes = nodes_of(path)
+                  ~~~~~~~~^^^^^^
+  File "C:\Users\12648\AppData\Local\Temp\pipocket-r1-review-o7_0p1m3\ds3\tools\ds3r1\archived_probe.py", line 31, in nodes_of
+    with open(path, encoding="utf8") as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\12648\\AppData\\docs\\pi-1.5-handoff\\lead\\direct-fixes\\phone\\sequence-error-final.json'

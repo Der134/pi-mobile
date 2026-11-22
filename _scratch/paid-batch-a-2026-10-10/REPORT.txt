@@ -1,0 +1,653 @@
+=== PA1 2026-10-10 12:13:57 ===
+新建会话 -> (2895, 127, 3145, 212)
+模型键 -> (908, 223, 1458, 276) 'deepseek · deepseek-v4-pro'
+选模型 deepseek-flash -> picked:deepseek/deepseek-flash DeepSeek V4.1 Flash
+pa1_00_model                           size=(3200, 2136) nonwhite=0.3252 OK
+[① 对话] 命中 PA1OK = True
+   reply with exactly PA1OK 今天 12:14 · 3 条 · &lt;$0.01
+pa1_01_chat                            size=(3200, 2136) nonwhite=0.3253 OK
+   统计: 1 轮 · 1 步 · 9 tok/s 1.8k tok · 缓存命中 86.6%
+   统计: 1 轮 · 1 步 · 9 tok/s 1.8k tok · 缓存命中 86.6%
+[② 工具] 命中 PA1TOOLOK = False | 工具卡 = True
+   Use the bash tool to run: echo pane-check 10-08 · 5 条 · &lt;$0.01
+   Use the bash tool to run :echo design-gap-ok 10-08 · 5 条 · &lt;$0.01
+pa1_02_tool                            size=(3200, 2136) nonwhite=0.3252 OK
+   统计: 1 轮 · 1 步 · 9 tok/s 1.8k tok · 缓存命中 86.6%
+   统计: 1 轮 · 1 步 · 9 tok/s 1.8k tok · 缓存命中 86.6%
+done
+=== PA2 2026-10-10 12:15:39 ===
+发送前统计: ['1 轮 · 1 步 · 9 tok/s 1.8k tok · 缓存命中 86.6%']
+[工具轮] 命中哨兵 PA2TOOLOK = True ; 命中工具卡/入参 = True
+   Run this exact bash command and reply with only its output: echo PA2TOOLOK
+   bash 执行成功 · 0.0s ✓
+   PA2TOOLOK
+pa2_01_tool                            size=(3200, 2136) nonwhite=0.3958 OK
+   统计: 2 轮 · 3 步 · 57 tok/s 5.5k tok · 缓存命中 89.3%
+done
+=== PA3 2026-10-10 12:17:46 ===
+focus=Window{3f1ea43 u0 com.android.fileexplorer/com.android.fileexplorer.picker.PickMainNavigatorActivity}
+   search-hit (0, 0, 3200, 2136) ''
+   search-hit (1141, 508, 2239, 589) ''
+   search-hit (960, 616, 1589, 757) '文档'
+   search-hit (1609, 616, 2239, 757) '图片'
+   search-hit (960, 777, 1589, 918) '视频'
+   search-hit (1609, 777, 2239, 918) '音乐'
+   search-hit (930, 1031, 2269, 1213) ''
+   search-hit (930, 1213, 2269, 1395) ''
+   search-hit (930, 1395, 2269, 1577) ''
+   search-hit (930, 1577, 2269, 1759) ''
+   search-hit (930, 1759, 2269, 1765) ''
+   search-hit (910, 214, 2289, 486) ''
+   search-hit (961, 254, 1062, 355) '取消'
+   search-hit (2016, 254, 2238, 355) ''
+   search-hit (2016, 254, 2117, 355) '搜索'
+   search-hit (2137, 254, 2238, 355) '功能设置'
+   search-hit (1600, 385, 2145, 466) ''
+   search-hit (1054, 385, 1600, 466) '最近'
+   search-hit (1512, 1816, 1688, 1861) '预览(0/100)'
+   search-hit (2066, 1793, 2238, 1884) '确定'
+!! 搜索结果里没有 pa3pic（可能需要先滚动/换相册）
+focus after ok=Window{3f1ea43 u0 com.android.fileexplorer/com.android.fileexplorer.picker.PickMainNavigatorActivity}
+   chip: 浸会HKBU
+附件芯片出现 = False
+=== PA3b 2026-10-10 12:18:28 ===
+focus=Window{702772c u0 com.android.fileexplorer/com.android.fileexplorer.picker.PickMainNavigatorActivity}
+进「最近」(1054, 385, 1600, 466)
+  命中 'pa3pic.png' @(1142, 834, 2102, 892)
+找到 pa3pic = True
+focus after ok=Window{1cbb80c u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}
+  chip: pa3pic.png · 5KB
+回复含哨兵 = False
+   v1.2.15
+done
+=== PA4 2026-10-10 12:19:58 ===
+当前提示词条: ['（附件：图片 pa3pic.png，已作为视觉输入） Transcribe all text in this image. Reply with only that text. 今天 12:19 · 3 条 · &lt;$0.01', '（附件：图片 pa3pic.png，已作为视觉输入） Transcribe all text in this image. Reply with only that text.']
+切模型: before='deepseek · deepseek-v4-pro' -> picked:deepseek/deepseek-flash DeepSeek V4.1 Fl
+  picker focus=Window{7ad9983 u0 com.android.fileexplorer/com.android.fileexplorer.picker.PickMainNavigatorActivity}
+附着 pa3pic = True
+附件芯片: ['（附件：图片 pa3pic.png，已作为视觉输入） Transcribe all text in this image. Reply with only that text. 今天 12:19 · 3 条 · &lt;$0.01', '（附件：图片 pa3pic.png，已作为视觉输入） Transcribe all text in this image. Reply with only that text.', '（附件：图片 pa3pic.png，已作为视觉输入）  Transcribe all text in this image. Reply with only that text.']
+回复含哨兵 PA3VISIONOK = True
+   v1.2.15
+   I'm sorry, but I can't read the image—the image wasn't actually included in a form I can access. Please re-attach it as 
+   PA3VISIONOK
+   v1.2.15 / deepseek flash
+done
+=== PA5 2026-10-10 12:21:23 ===
+  [0] (2985, 211, 3105, 331) checked=true
+  [1] (2985, 576, 3105, 696) checked=true
+  [2] (2985, 751, 3105, 871) checked=false
+  [3] (2985, 1846, 3105, 1966) checked=true
+拨后诊断开关 checked=true
+pa5_00_diag_on                         size=(3200, 2136) nonwhite=0.2559 OK
+停止引擎 -> True (2702, 647, 2890, 732)
+启动引擎 -> True (2702, 647, 2890, 732)
+pa5_01_engine_restarted                size=(3200, 2136) nonwhite=0.3548 OK
+done
+=== PA6 2026-10-10 12:22:34 ===
+上下文 = ?
+pa6_00_imported                        size=(3200, 2136) nonwhite=0.5503 OK
+模型 -> picked:deepseek/deepseek-flash DeepSeek V4.1 Fl
+更多菜单 -> (2303, 95, 2423, 215)
+立即压缩上下文 -> True (2003, 665, 2423, 770)
+确认「压缩」-> True (1852, 1223, 2042, 1343)
+回执等待 7 秒；命中='压缩完成'
+pa6_01_after_compact                   size=(3200, 2136) nonwhite=0.5501 OK
+  ui: 上下文 —
+导出诊断包 -> True (2495, 1775, 3165, 1855)
+diagnostics listing: diagnostics-2026-10-10T12-23-46-743427.txt | diagnostics-2026-09-29T14-43-49-335773.txt | diagnostics-2026-09-29T14-41-25-758937.txt | diagnostics-2026-09-29T14-36-44-396184.txt | diagnostics-2026
+诊断包=diag_a3_diagnostics-2026-10-10T12-23-46-743427.txt（47539 B）
+  02:49:46 [diag →] t=2026-10-10T02:49:46.384008 type=compact frame={"type":"compact","id":"r22"}
+  02:49:46 [diag ←] t=2026-10-10T02:49:46.396688 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  02:49:53 [diag ←] t=2026-10-10T02:49:53.590222 type=compaction_end frame={"type":"compaction_end","reason":"manual","result":{"summary":"## Goal\nThe user is tr
+  02:49:53 [diag ←] t=2026-10-10T02:49:53.590800 type=response elapsedMs=7206 frame={"id":"r22","type":"response","command":"compact","success":true,"data":{"summ
+  03:00:37 [diag →] t=2026-10-10T03:00:37.855942 type=compact frame={"type":"compact","id":"r24"}
+  03:00:37 [diag ←] t=2026-10-10T03:00:37.866661 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:00:38 [diag ←] t=2026-10-10T03:00:38.662241 type=compaction_end frame={"type":"compaction_end","reason":"manual","aborted":false,"willRetry":false,"errorMess
+  03:00:38 [diag ←] t=2026-10-10T03:00:38.663430 type=response elapsedMs=807 frame={"id":"r24","type":"response","command":"compact","success":false,"error":"Summ
+  03:03:06 [diag →] t=2026-10-10T03:03:06.558246 type=compact frame={"type":"compact","id":"r28"}
+  03:03:06 [diag ←] t=2026-10-10T03:03:06.560468 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:03:07 [diag ←] t=2026-10-10T03:03:07.565399 type=compaction_end frame={"type":"compaction_end","reason":"manual","aborted":false,"willRetry":false,"errorMess
+  03:03:07 [diag ←] t=2026-10-10T03:03:07.566013 type=response elapsedMs=1007 frame={"id":"r28","type":"response","command":"compact","success":false,"error":"Sum
+  03:05:09 [diag →] t=2026-10-10T03:05:09.926936 type=compact frame={"type":"compact","id":"r30"}
+  03:05:09 [diag ←] t=2026-10-10T03:05:09.928764 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:05:10 [diag ←] t=2026-10-10T03:05:10.966603 type=compaction_end frame={"type":"compaction_end","reason":"manual","aborted":false,"willRetry":false,"errorMess
+  03:05:10 [diag ←] t=2026-10-10T03:05:10.966806 type=response elapsedMs=1039 frame={"id":"r30","type":"response","command":"compact","success":false,"error":"Sum
+  03:07:20 [diag →] t=2026-10-10T03:07:20.898510 type=compact frame={"type":"compact","id":"r34"}
+  03:07:20 [diag ←] t=2026-10-10T03:07:20.900386 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:07:27 [diag ←] t=2026-10-10T03:07:27.976924 type=compaction_end frame={"type":"compaction_end","reason":"manual","aborted":true,"willRetry":false}
+  03:07:27 [diag ←] t=2026-10-10T03:07:27.977110 type=response elapsedMs=7078 frame={"id":"r34","type":"response","command":"compact","success":false,"error":"Com
+  03:14:04 [diag →] t=2026-10-10T03:14:04.496539 type=compact frame={"type":"compact","id":"r10"}
+  03:14:04 [diag ←] t=2026-10-10T03:14:04.501355 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:14:04 [diag ←] t=2026-10-10T03:14:04.501560 type=compaction_end frame={"type":"compaction_end","reason":"manual","aborted":false,"willRetry":false,"errorMess
+  03:14:04 [diag ←] t=2026-10-10T03:14:04.501729 type=response elapsedMs=5 frame={"id":"r10","type":"response","command":"compact","success":false,"error":"Nothin
+  03:16:17 [diag →] t=2026-10-10T03:16:17.359709 type=compact frame={"type":"compact","id":"r18"}
+  03:16:17 [diag ←] t=2026-10-10T03:16:17.369004 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:16:23 [diag ←] t=2026-10-10T03:16:23.907036 type=compaction_end frame={"type":"compaction_end","reason":"manual","result":{"summary":"## Goal\nProcess the A3
+  03:16:23 [diag ←] t=2026-10-10T03:16:23.908111 type=response elapsedMs=6548 frame={"id":"r18","type":"response","command":"compact","success":true,"data":{"summ
+  12:23:32 [diag →] t=2026-10-10T12:23:32.225383 type=compact frame={"type":"compact","id":"r18"}
+  12:23:32 [diag ←] t=2026-10-10T12:23:32.235982 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  12:23:36 [diag ←] t=2026-10-10T12:23:36.707180 type=compaction_end frame={"type":"compaction_end","reason":"manual","result":{"summary":"## Goal\nThe user is su
+  12:23:36 [diag ←] t=2026-10-10T12:23:36.708066 type=response elapsedMs=4482 frame={"id":"r18","type":"response","command":"compact","success":true,"data":{"summ
+  "compaction": {
+  "diagCompactFrames": true
+done
+=== PA7 2026-10-10 12:24:35 ===
+上下文 = ?
+pa7_00_imported                        size=(3200, 2136) nonwhite=0.551 OK
+模型 -> picked:deepseek/deepseek-flash DeepSeek V4.1 Fl
+更多菜单 -> (2303, 95, 2423, 215)
+立即压缩上下文 -> True (2003, 665, 2423, 770)
+确认「压缩」-> True (1852, 1223, 2042, 1343)
+回执等待 7 秒；命中='压缩完成'
+pa7_01_after_compact                   size=(3200, 2136) nonwhite=0.5508 OK
+  ui: 上下文 —
+导出诊断包 -> True (2495, 1775, 3165, 1855)
+diagnostics listing: diagnostics-2026-10-10T12-25-47-527408.txt | diagnostics-2026-10-10T12-23-46-743427.txt | diagnostics-2026-09-29T14-43-49-335773.txt | diagnostics-2026-09-29T14-41-25-758937.txt | diagnostics-2026
+诊断包=diag_a3x2_diagnostics-2026-10-10T12-25-47-527408.txt（54404 B）
+  02:49:46 [diag →] t=2026-10-10T02:49:46.384008 type=compact frame={"type":"compact","id":"r22"}
+  02:49:46 [diag ←] t=2026-10-10T02:49:46.396688 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  02:49:53 [diag ←] t=2026-10-10T02:49:53.590222 type=compaction_end frame={"type":"compaction_end","reason":"manual","result":{"summary":"## Goal\nThe user is tr
+  02:49:53 [diag ←] t=2026-10-10T02:49:53.590800 type=response elapsedMs=7206 frame={"id":"r22","type":"response","command":"compact","success":true,"data":{"summ
+  03:00:37 [diag →] t=2026-10-10T03:00:37.855942 type=compact frame={"type":"compact","id":"r24"}
+  03:00:37 [diag ←] t=2026-10-10T03:00:37.866661 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:00:38 [diag ←] t=2026-10-10T03:00:38.662241 type=compaction_end frame={"type":"compaction_end","reason":"manual","aborted":false,"willRetry":false,"errorMess
+  03:00:38 [diag ←] t=2026-10-10T03:00:38.663430 type=response elapsedMs=807 frame={"id":"r24","type":"response","command":"compact","success":false,"error":"Summ
+  03:03:06 [diag →] t=2026-10-10T03:03:06.558246 type=compact frame={"type":"compact","id":"r28"}
+  03:03:06 [diag ←] t=2026-10-10T03:03:06.560468 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:03:07 [diag ←] t=2026-10-10T03:03:07.565399 type=compaction_end frame={"type":"compaction_end","reason":"manual","aborted":false,"willRetry":false,"errorMess
+  03:03:07 [diag ←] t=2026-10-10T03:03:07.566013 type=response elapsedMs=1007 frame={"id":"r28","type":"response","command":"compact","success":false,"error":"Sum
+  03:05:09 [diag →] t=2026-10-10T03:05:09.926936 type=compact frame={"type":"compact","id":"r30"}
+  03:05:09 [diag ←] t=2026-10-10T03:05:09.928764 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:05:10 [diag ←] t=2026-10-10T03:05:10.966603 type=compaction_end frame={"type":"compaction_end","reason":"manual","aborted":false,"willRetry":false,"errorMess
+  03:05:10 [diag ←] t=2026-10-10T03:05:10.966806 type=response elapsedMs=1039 frame={"id":"r30","type":"response","command":"compact","success":false,"error":"Sum
+  03:07:20 [diag →] t=2026-10-10T03:07:20.898510 type=compact frame={"type":"compact","id":"r34"}
+  03:07:20 [diag ←] t=2026-10-10T03:07:20.900386 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:07:27 [diag ←] t=2026-10-10T03:07:27.976924 type=compaction_end frame={"type":"compaction_end","reason":"manual","aborted":true,"willRetry":false}
+  03:07:27 [diag ←] t=2026-10-10T03:07:27.977110 type=response elapsedMs=7078 frame={"id":"r34","type":"response","command":"compact","success":false,"error":"Com
+  03:14:04 [diag →] t=2026-10-10T03:14:04.496539 type=compact frame={"type":"compact","id":"r10"}
+  03:14:04 [diag ←] t=2026-10-10T03:14:04.501355 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:14:04 [diag ←] t=2026-10-10T03:14:04.501560 type=compaction_end frame={"type":"compaction_end","reason":"manual","aborted":false,"willRetry":false,"errorMess
+  03:14:04 [diag ←] t=2026-10-10T03:14:04.501729 type=response elapsedMs=5 frame={"id":"r10","type":"response","command":"compact","success":false,"error":"Nothin
+  03:16:17 [diag →] t=2026-10-10T03:16:17.359709 type=compact frame={"type":"compact","id":"r18"}
+  03:16:17 [diag ←] t=2026-10-10T03:16:17.369004 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  03:16:23 [diag ←] t=2026-10-10T03:16:23.907036 type=compaction_end frame={"type":"compaction_end","reason":"manual","result":{"summary":"## Goal\nProcess the A3
+  03:16:23 [diag ←] t=2026-10-10T03:16:23.908111 type=response elapsedMs=6548 frame={"id":"r18","type":"response","command":"compact","success":true,"data":{"summ
+  12:23:32 [diag →] t=2026-10-10T12:23:32.225383 type=compact frame={"type":"compact","id":"r18"}
+  12:23:32 [diag ←] t=2026-10-10T12:23:32.235982 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  12:23:36 [diag ←] t=2026-10-10T12:23:36.707180 type=compaction_end frame={"type":"compaction_end","reason":"manual","result":{"summary":"## Goal\nThe user is su
+  12:23:36 [diag ←] t=2026-10-10T12:23:36.708066 type=response elapsedMs=4482 frame={"id":"r18","type":"response","command":"compact","success":true,"data":{"summ
+  12:25:32 [diag →] t=2026-10-10T12:25:32.916620 type=compact frame={"type":"compact","id":"r18"}
+  12:25:32 [diag ←] t=2026-10-10T12:25:32.927120 type=compaction_start frame={"type":"compaction_start","reason":"manual"}
+  12:25:37 [diag ←] t=2026-10-10T12:25:37.618533 type=compaction_end frame={"type":"compaction_end","reason":"manual","result":{"summary":"## Goal\nThe user is pr
+  12:25:37 [diag ←] t=2026-10-10T12:25:37.619405 type=response elapsedMs=4702 frame={"id":"r18","type":"response","command":"compact","success":true,"data":{"summ
+  "compaction": {
+  "diagCompactFrames": true
+done
+=== PA8 2026-10-10 12:26:10 ===
+--- 本轮相关会话与花费 ---
+  Part 1 of the A3 context document. A3FILL-1-1 the quick brown fox jumps over the lazy dog near the river bank at marker 
+  （附件：图片 pa3pic.png，已作为视觉输入） Transcribe all text in this image. Reply with only that text. 今天 12:20 · 5 条 · &lt;$0.01
+  reply with exactly PA1OK 今天 12:15 · 7 条 · &lt;$0.01
+  please show a 5-line dart code example in a fenced code block 昨天 04:40 · 3 条 · &lt;$0.01
+  say a few phrases of greetings in 100 languages in world 昨天 04:23 · 20 条 · $0.04
+  Use the bash tool to run: echo pane-check 10-08 · 5 条 · &lt;$0.01
+  Use the bash tool to run :echo design-gap-ok 10-08 · 5 条 · &lt;$0.01
+  reply with exactly: ok104. 10-08 · 9 条 · &lt;$0.01
+pa8_00_costs                           size=(3200, 2136) nonwhite=0.2865 OK
+--- 清理探针会话 ---
+  删 'a3big' -> not-found
+  删 'a3big2' -> not-found
+  删 'pa3pic' -> deleted
+  删 'reply with exactly PA1OK' -> deleted
+pa8_01_after_delete                    size=(3200, 2136) nonwhite=0.2913 OK
+--- 清理后会话 ---
+  Part 1 of the A3 context document. A3FILL-1-1 the quick brown fox jumps over the lazy dog near the river bank at marker 
+  please show a 5-line dart code example in a fenced code block 昨天 04:40 · 3 条 · &lt;$0.01
+  say a few phrases of greetings in 100 languages in world 昨天 04:23 · 20 条 · $0.04
+  Use the bash tool to run: echo pane-check 10-08 · 5 条 · &lt;$0.01
+  Use the bash tool to run :echo design-gap-ok 10-08 · 5 条 · &lt;$0.01
+  reply with exactly: ok104. 10-08 · 9 条 · &lt;$0.01
+  hi 10-05 · 128 条 · $0.05
+  开关[0] (2985, 211, 3105, 331) checked=true
+  开关[1] (2985, 576, 3105, 696) checked=true
+  开关[2] (2985, 751, 3105, 871) checked=true
+  开关[3] (2985, 1846, 3105, 1966) checked=true
+  诊断开关已还原 -> checked=false
+sdcard 残留 = 0
+done
+=== PA9 2026-10-10 12:27:41 ===
+--- a3big: 打开 'Part 1 of the A3 context document. A3FILL-1-1 the quick brown fox jumps over the'
+pa9_a3big_panel                        size=(3200, 2136) nonwhite=0.5508 OK
+   chat: 50 轮 · 50 步 · — 0 tok · 缓存命中 —
+   chat: Enter 发送 · Shift+Enter 换行 · 「/」本地命令零费用，永不发送给模型
+   panel: Enter 发送 · Shift+Enter 换行 · 「/」本地命令零费用，永不发送给模型
+--- a3big2: 打开 None
+pa9_a3big2_panel                       size=(3200, 2136) nonwhite=0.9918 OK
+删 A3 探针 0 -> not-found
+删 A3 探针 1 -> not-found
+pa9_after_delete                       size=(3200, 2136) nonwhite=0.9918 OK
+残留 A3 探针 = 0
+done
+=== PA10 2026-10-10 12:28:52 ===
+A3 卡片 2 张：
+  (245, 460, 3145, 612) | 尾部: '100 条 · $0.01'
+  (245, 612, 3145, 765) | 尾部: '50 条 · &lt;$0.01'
+pa10_00_cards                          size=(3200, 2136) nonwhite=0.2263 OK
+删第 0 张 -> menu=True confirm=True
+删第 1 张 -> menu=True confirm=True
+pa10_01_after                          size=(3200, 2136) nonwhite=0.1856 OK
+残留 A3 卡片 = 0
+done
+=== PB1 2026-10-10 12:36:50 ===
+当前模型 = deepseek · deepseek-v4-pro
+① 选择文件 = True
+pb1_01_dialog                          size=(3200, 2136) nonwhite=0.8431 OK
+① 弹窗出现=True 含一键切换=True 含仍然添加=True
+   ui: 当前模型不支持图像输入
+   ui: 「deepseek · deepseek-v4-pro」只接受文本输入。附图仍会发出，但**模型看不到图**（真机实测只会回「读不到图片」）。 「pa3pic.png」已选好，切模型后会继续添加。
+   ui: 切换到 deepseek/deepseek-flash（支持图像）
+   ui: 仍然添加（模型可能读不到）
+② 点取消 = True；附件芯片=[]
+pb1_02_cancelled                       size=(3200, 2136) nonwhite=0.3253 OK
+③ 再次选择文件 = True
+③ 点「切换到 …」= True (800, 1716, 2400, 1836)
+③ 切换后模型 = deepseek · deepseek-flash
+③ 附件芯片 = ['pa3pic.png · 5KB']
+pb1_03_switched                        size=(3200, 2136) nonwhite=0.3259 OK
+④ 回复含哨兵 PA3VISIONOK = True（1 次真实视觉调用）
+   PA3VISIONOK
+pb1_04_reply                           size=(3200, 2136) nonwhite=0.3677 OK
+done
+=== PB2 2026-10-10 12:39:05 ===
+切到 moonshotai-cn/kimi-k3 -> picked:moonshotai-cn/kimi-k3 Kimi K3
+  模型键: ['工作区 · /storage/emulated/0/pi agent/default']
+① 429 路径文本：
+   reply with exactly B429PROBE 今天 12:39 · 3 条 · $0.00
+   reply with exactly B429PROBE
+   reply with exactly B429PROBE
+   402 · 余额不足 对应供应商账户余额不足，请充值或更换供应商。 前往供应商设置 →
+pb2_01_429                             size=(3200, 2136) nonwhite=0.3608 OK
+切回 deepseek/deepseek-flash -> picked:deepseek/deepseek-flash DeepSeek V4.1 Flash
+=== PB3 2026-10-10 12:41:01 ===
+切模型 -> picked:deepseek/deepseek-flash DeepSeek V4.1 Flash
+发送后输入区控件: [((1060, 1891, 2270, 1996), ''), ((955, 1899, 1045, 1989), ''), ((933, 2036, 1758, 2086), '3 轮 · 3 步 · 144 tok/s 6.1k tok · 缓存命中 88'), ((2495, 1872, 3165, 1952), '停止引擎')]
+pb3_01_streaming                       size=(3200, 2136) nonwhite=0.3422 OK
+停止键 = ((2495, 1872, 3165, 1952), '停止引擎')
+已点停止
+中止后文本：
+   引擎 已停止
+pb3_02_aborted                         size=(3200, 2136) nonwhite=0.3596 OK
+done
+=== PB4 2026-10-10 12:42:33 ===
+启动引擎 -> True (2702, 647, 2890, 732)
+pb4_00_engine                          size=(3200, 2136) nonwhite=0.3577 OK
+=== PB5 2026-10-10 12:43:31 ===
+pb5_01_streaming                       size=(3200, 2136) nonwhite=0.3331 OK
+发送后 1.6s 截图完毕 —— 现在点停止键 (2300, 1940)
+pb5_02_after                           size=(3200, 2136) nonwhite=0.3777 OK
+中止后相关文本：
+   已中止 请求失败。  原始错误：Request was aborted
+   停止引擎
+done
+=== PC1 2026-10-10 12:44:21 ===
+删除 'B429PROBE' -> 1 张
+删除 'Write a very long 2000' -> 2 张
+删除 'Write a very long 2000' -> 0 张
+删除 '（附件：图片 pa3pic' -> 1 张
+删除 '（无文本消息）' -> 1 张
+pc1_after_delete                       size=(3200, 2136) nonwhite=0.1622 OK
+残留探针 = 0 []
+sdcard pa3pic 残留 = 0
+accel=1 user=1
+done
+=== PB6 2026-10-10 12:59:24 ===
+模型 -> picked:deepseek/deepseek-flash DeepSeek V4.1 Fl
+pb6_01_streaming                       size=(3200, 2136) nonwhite=0.3978 OK
+已点停止键（流式中）
+pb6_02_aborted                         size=(3200, 2136) nonwhite=0.4097 OK
+中止后错误卡相关文本：
+   已中止 已按你的要求中止，本次回复不完整 → 可直接重发，或继续提问从当前上下文接着走。  原始错误：Request was aborted
+判定：含可执行正文=True 含兜底「请求失败。」=False
+done
+=== PB7 2026-10-10 13:00:30 ===
+打开超时选择器 -> False None
+  选项: '引擎' @(58, 255, 133, 390)
+  选项: '会话' @(58, 405, 133, 540)
+  选项: '聊天' @(58, 555, 133, 690)
+  选项: '设置' @(58, 705, 133, 840)
+  选项: '模型 4' @(228, 220, 843, 310)
+  选项: '内置工具 10' @(228, 310, 843, 400)
+  选项: 'Shell 2' @(228, 400, 843, 490)
+  选项: '会话 2' @(228, 565, 843, 655)
+  选项: '压缩与重试 5' @(228, 655, 843, 745)
+  选项: '消息队列 2' @(228, 745, 843, 835)
+  选项: '上下文与信任 3' @(228, 835, 843, 925)
+  选项: '扩展与技能 5' @(228, 1000, 843, 1090)
+  选项: 'MCP 协议生态 NEW (1.0.4)' @(228, 1090, 843, 1212)
+  选项: '扩展（启动）' @(228, 1212, 843, 1302)
+  选项: '供应商凭证 3' @(228, 1302, 843, 1392)
+  选项: '网络 6' @(228, 1467, 843, 1557)
+  选项: '图片 2' @(228, 1557, 843, 1647)
+  选项: '外观 2' @(228, 1647, 843, 1737)
+  选项: '关于 2' @(228, 1737, 843, 1827)
+  选项: 'HTTP 代理（httpProxy） 默认' @(940, 208, 3105, 303)
+  选项: '5 分钟（默认）' @(2821, 313, 3105, 433)
+  选项: 'shell 路径（shellPath） /data/app/~~dH9BM9q5' @(940, 1153, 3105, 1248)
+  选项: '命令前缀（shellCommandPrefix） 默认' @(940, 1248, 3105, 1343)
+  选项: 'npm 命令（npmCommand） /data/app/~~dH9BM9q5W' @(940, 1343, 3105, 1438)
+  选项: 'App 主题（当前：PiPoC 暖白典雅） pi 主题（theme） 仅桌面 T' @(900, 2096, 3145, 2096)
+!! 未找到秒级选项（记录为缺口）
+pb7_00_timeout_set                     size=(3200, 2136) nonwhite=1.0 OK
+重启引擎 -> (False, False)
+已发送；等待 25s 观察
+pb7_01_timeout                         size=(3200, 2136) nonwhite=0.9991 OK
+超时后相关文本：
+重启引擎（还原后）-> (False, False)
+done
+=== PC2 2026-10-10 13:04:15 ===
+开 codemode -> ['true', 'true', 'true', 'true', 'true', 'false', 'false', 'false', 'true', 'false']
+开 tool_search -> ['true', 'true', 'true', 'true', 'true', 'false', 'false', 'false', 'true', 'true']
+pc2_00_tools_on                        size=(3200, 2136) nonwhite=0.2593 OK
+开关前=['true', 'true', 'true', 'true', 'true', 'false', 'false', 'false', 'false', 'false']
+重启引擎 -> (True, True)
+模型 -> picked:deepseek/deepseek-flash DeepSeek V4.1 Fl
+codemode 文本：
+   Use the codemode tool: write a script that calls the bash tool to run echo CODEOK and returns its output. Then reply with only tha
+   Use the bash tool to run: echo pane-check 10-08 · 5 条 · &lt;$0.01
+   Use the bash tool to run :echo design-gap-ok 10-08 · 5 条 · &lt;$0.01
+   Use the codemode tool: write a script that calls the bash tool to run echo CODEOK and returns its output. Then reply with only tha
+   Use the codemode tool: write a script that calls the bash tool to run echo CODEOK and returns its output. Then reply with only tha
+   codemode 执行成功 · 0.0s ✓
+   CODEOK
+pc2_01_codemode                        size=(3200, 2136) nonwhite=0.4017 OK
+tool_search 文本：
+   Use the codemode tool: write a script that calls the bash tool to run echo CODEOK and returns its output. Then reply with only tha
+   Use the bash tool to run: echo pane-check 10-08 · 5 条 · &lt;$0.01
+   Use the bash tool to run :echo design-gap-ok 10-08 · 5 条 · &lt;$0.01
+   Use the codemode tool: write a script that calls the bash tool to run echo CODEOK and returns its output. Then reply with only tha
+   Use the codemode tool: write a script that calls the bash tool to run echo CODEOK and returns its output. Then reply with only tha
+   Use the tool_search tool to find tools whose name or description contains bash.
+   tool_search 执行成功 · 0.0s ✓
+   No matching tools found. The bash tool is already loaded (available directly as bash), so tool_search has nothing new to return fo
+pc2_02_toolsearch                      size=(3200, 2136) nonwhite=0.446 OK
+还原后开关=['true', 'true', 'true', 'true', 'true', 'false', 'false', 'false', 'false', 'false']
+重启引擎（还原）-> (True, True)
+done
+=== PE1 2026-10-10 13:09:52 ===
+网络页文本: ['HTTP 空闲超时（httpIdleTimeoutMs） 单次 HTTP 请求多久收不到数据就判超时（重启引擎生效）。默认 5 分钟；调小可让卡住的请求更快失败，但太短可能误杀网络慢或长响应的模型调用 离线模式（--offline） 禁用启动时网络操作（启动参数，重启引擎生效） 跳过版本检查（PI_SKIP_VERSION_CHECK） 安装遥测（enableInstallTelemetry） 匿名安装/更新 ping；关闭不影响更新检查 分析数据共享（enableAnalytics）', 'HTTP 代理（httpProxy） 默认', '5 分钟（默认）']
+超时选项：['5 分钟（默认）', '30 秒', '1 分钟', '2 分钟', '禁用（不限）', 'Dismiss']
+已选超时 = '30 秒'
+pe1_01_timeout                         size=(3200, 2136) nonwhite=0.2585 OK
+pe1_02_proxy_dialog                    size=(3200, 2136) nonwhite=0.9475 OK
+代理对话框文本：['HTTP 代理', '取消', '保存']
+代理确定 -> True (1735, 711, 1926, 831)
+网络页回读：['HTTP 代理（httpProxy） http://127.0.0.1:9']
+pe1_03_proxy_set                       size=(3200, 2136) nonwhite=0.2587 OK
+重启引擎 -> (True, True)
+已发送，等待 25s
+pe1_04_timeout_result                  size=(3200, 2136) nonwhite=0.3508 OK
+超时后相关文本：
+   网络连接失败或超时 检查网络、代理（httpProxy）与空闲超时（httpIdleTimeoutMs）。 查看网络设置 →
+超时还原 = '5 分钟（默认）'
+还原后网络页：['HTTP 空闲超时（httpIdleTimeoutMs） 单次 HTTP 请求多久收不到数据就判超时（重启引擎生效）。默认 5 分钟；调小可让卡住的请求更快失败，但太短可能误杀网络慢或长响应的模型调用 离线模式（--offline） 禁用启动时网络操作（启动参数，重启引擎生效） 跳过版本检查（PI_SKIP_VERSION_CHECK） 安装遥测（enableInstallTelemetry） 匿名安装/更新 ping；关闭不影响更新检查 分析数据共享（enableAnalytics）', 'HTTP 代理（httpProxy） 默认', '5 分钟（默认）']
+重启引擎（还原）-> (True, True)
+done
+=== PD1 2026-10-10 13:12:56 ===
+① 导出 HTML 按钮 -> True (2495, 1677, 3165, 1757)
+① 回执：['导出 HTML']
+pd1_01_export                          size=(3200, 2136) nonwhite=0.3035 OK
+② 目标卡片 = (245, 460, 3145, 612)
+② 打开重命名 -> True (800, 1476, 2400, 1596)
+② 改名生效 = False（命中 []）
+pd1_02_rename                          size=(3200, 2136) nonwhite=0.2663 OK
+③ 克隆 -> True (800, 1596, 2400, 1716)
+③ 克隆后同名/同源卡片数 = 4
+pd1_03_clone                           size=(3200, 2136) nonwhite=0.2767 OK
+④ 分叉 -> True (800, 1716, 2400, 1836)
+④ 分叉面板：['选择分叉起点']
+④ 选择起点后文本：[]
+pd1_04_fork                            size=(3200, 2136) nonwhite=0.2766 OK
+done
+=== PD2 2026-10-10 13:15:16 ===
+① t+0.4s: ['导出失败：Bad state: 当前没有会话文件', '导出 HTML']
+① t+1.6s: ['导出 HTML']
+② 目标卡片 = [245, 460, 3145, 612]
+② 对话框文本：['重命名会话', 'reply', '取消', '保存']
+② 对话框可点项：[]
+pd2_01_rename_dialog                   size=(3200, 2136) nonwhite=0.9487 OK
+done
+=== PD3 2026-10-10 13:16:54 ===
+A 冷启动直点导出: '导出失败：Bad state: 当前没有会话文件'
+A 会话页高亮文本: []
+B 已切到: 'Use the codemode tool: write a script th'
+B 切会话后导出: '已导出：/data/user/0/com.pipocket.pipoc/files/pihome/exports/2026-10-10T05-05-02-700Z_01a12433-46ea-71fd-b3f7-0fbefcb1ce16.html'
+C 更多菜单: [1981, 95, 2101, 215]
+C 菜单项 -> True (1681, 560, 2101, 665)
+C 聊天菜单导出: None
+done
+=== PD3 2026-10-10 13:20:20 ===
+A 冷启动直点导出: '导出失败：export_html 被引擎拒绝：Nothing to export yet - start a conversation first'
+A 会话页高亮文本: []
+B 已切到: 'Use the codemode tool: write a script th'
+B 切会话后导出: '已导出：/data/user/0/com.pipocket.pipoc/files/pihome/exports/2026-10-10T05-05-02-700Z_01a12433-46ea-71fd-b3f7-0fbefcb1ce16.html'
+C 更多菜单: [2303, 95, 2423, 215]
+C 菜单项 -> True (2003, 560, 2423, 665)
+C 聊天菜单导出: None
+done
+=== PE2 2026-10-10 13:21:34 ===
+pe2_00_sent                            size=(3200, 2136) nonwhite=0.3071 OK
+回复含 EXPORTOK = True
+冷启动 + 有消息 → 导出回执: '已导出：/data/user/0/com.pipocket.pipoc/files/pihome/exports/2026-10-10T05-21-45-119Z_01a12442-929d-73ba-845b-af9fcada627a.html'
+pe2_01_exported                        size=(3200, 2136) nonwhite=0.3071 OK
+会话卡：['reply with exactly EXPORTOK 今天 13:21 · 3 条 · &lt;$0.01 工作区 ·']
+done
+=== PD4 2026-10-10 13:22:28 ===
+起始会话数 = 15；前 3: ['引擎', '会话', '聊天']
+① 重命名入口: opened
+① 对话框: [([1310, 389, 1890, 446], '重命名会话'), ([1310, 486, 1890, 606], 'reply with exactly EXPOR'), ([1730, 666, 1890, 786], '取消'), ([1310, 786, 1890, 876], '保存')]
+① 输入框=[1310, 486, 1890, 606] 确定=[1310, 786, 1890, 876]
+① 改名后: ['新建会话', '引擎', '会话', '聊天']（命中 False）
+pd4_01_renamed                         size=(3200, 2136) nonwhite=0.2011 OK
+② 克隆入口=card-not-found 前=16 后=16（同名数 0）
+pd4_02_cloned                          size=(3200, 2136) nonwhite=0.2011 OK
+③ 分叉入口=card-not-found 面板: [([78, 131, 112, 198], 'π'), ([245, 127, 331, 187], '会话'), ([245, 195, 1275, 235], '按工作区（cwd）分组 · 与「在该目录新开 pi」等价 · 列表与聊天页统计同'), ([2895, 127, 3145, 212], '新建会话'), ([58, 255, 133, 390], '引擎'), ([58, 405, 133, 540], '会话')]
+③ 面板可点: [([2895, 127, 3145, 212], '新建会话'), ([58, 255, 133, 390], '引擎'), ([58, 405, 133, 540], '会话'), ([58, 555, 133, 690], '聊天'), ([58, 705, 133, 840], '设置'), ([328, 267, 3143, 347], '')]
+③ 已选起点 [2895, 127, 3145, 212]
+③ 分叉后会话数=16 前 3: ['新建会话', '引擎', '会话']
+③ 聊天页可见: ['引擎已就绪：deepseek-v4-pro · off 输入问题开始对话。', '已加载 信任已开启 扩展命令 ×2 工具 ×10 上次自检 1.7s ✓']
+pd4_03_forked                          size=(3200, 2136) nonwhite=0.2827 OK
+done
+=== PD5 2026-10-10 13:24:08 ===
+起始第一张卡: 'reply with exactly EXPORTOK 今天 13:23 · 3'
+① 菜单 -> 重命名: True
+① 输入框: 'reply with exactly EXPORTOK' [1310, 486, 1890, 606]
+① 确定(新坐标): '保存' [1310, 786, 1890, 876]
+① 改名后第一张卡: 'reply with exactly EXPORTOK 今天 13:24 · 3'（含 PD-RENAMED = False）
+pd5_01_renamed                         size=(3200, 2136) nonwhite=0.2011 OK
+② 当前第一张卡: 'reply with exactly EXPORTOK 今天 13:24 · 3'
+② 菜单 -> 克隆: True
+② 克隆前 11 → 后 11；同名 2
+pd5_02_cloned                          size=(3200, 2136) nonwhite=0.2692 OK
+③ 菜单 -> 分叉: True
+③ 面板: [([800, 1856, 2400, 1976], '选择分叉起点'), ([800, 1976, 2400, 2096], 'reply with exactly EXPORTOK'), ([0, 0, 3200, 1856], 'Scrim')]
+=== PD6 2026-10-10 13:25:45 ===
+卡片 = 'reply with exactly EXPORTOK 今天 13:25 · 3 条 ·'
+分叉面板 = [([800, 1856, 2400, 1976], '选择分叉起点'), ([800, 1976, 2400, 2096], 'reply with exactly EXPORTOK'), ([0, 0, 3200, 1856], 'Scrim')]
+选中项 = [800, 1976, 2400, 2096]
+① 分叉后聊天页文本 = ['新会话', '已加载 信任已开启 扩展命令 ×2 工具 ×10 上次自检 1.7s ✓']
+① 分叉后会话数 = 11
+pd6_01_forked                          size=(3200, 2136) nonwhite=0.2018 OK
+② 字段前 = 'reply with exactly EXPORTOK'
+② 点击后 IME shown 计数 = 1
+② 清空后字段 = ['', '保存']
+② 输入后字段 = ['PD-RENAMED3', '保存']
+② 改名后第一张卡 = 'reply with exactly EXPORTOK 今天 13:27 · 3 条 ·'（含 PD-RENAMED3 = False）
+pd6_02_renamed                         size=(3200, 2136) nonwhite=0.2018 OK
+done
+=== PD7 2026-10-10 13:30:58 ===
+起始第一张卡 = 'PD-RENAMED3 今天 13:27 · 3 条 · &lt;$0.01'
+菜单命中重命名 = True
+字段='保存' 确认按钮=保存
+确认(新坐标)=None
+回执 = []
+列表第一张卡 = 'PD-RENAMED3 今天 13:31 · 3 条 · &lt;$0.01'（含 PD-NAMED = False）
+pd7_01_list_renamed                    size=(3200, 2136) nonwhite=0.2017 OK
+聊天页顶栏含新名 = []
+pd7_02_chat_header                     size=(3200, 2136) nonwhite=0.3079 OK
+done
+=== PD8 2026-10-10 13:32:03 ===
+找到命名会话卡 = True
+① 聊天页顶栏含 PD-RENAMED3 = ['PD-RENAMED3 今天 13:31 · 3 条 · &lt;$0.01 工作区 · /storage/emulat', 'PD-RENAMED3']
+pd8_01_header                          size=(3200, 2136) nonwhite=0.3079 OK
+② 删除计数 = {'reply with exactly EXPORTOK': 0, 'reply with exactly PA1OK': 0, 'PD-': 4, 'Use the codemode tool': 1, 'Write a very long 2000': 1, 'reply with exactly B429PROBE': 0, 'reply': 1, '（无文本消息）': 0}
+② 剩余会话数 = 5；前 4: ['please show a 5-line dart code example i', 'say a few phrases of greetings in 100 la', 'Use the bash tool to run: echo pane-chec', 'Use the bash tool to run :echo design-ga']
+pd8_02_cleaned                         size=(3200, 2136) nonwhite=0.1516 OK
+done
+=== PM1 2026-10-10 13:37:21 ===
+=== PM1 2026-10-10 13:37:41 ===
+设置页 MCP 入口 = ([228, 1090, 843, 1212], 'MCP 协议生态 NEW (1.0.4)')
+pm1_01_mcp                             size=(3200, 2136) nonwhite=0.2603 OK
+页面文本（前 12）:
+可点项:
+done
+=== PM2 2026-10-10 13:38:15 ===
+pm2_01_manage                          size=(3200, 2136) nonwhite=0.2603 OK
+管理页文本:
+可点项:
+done
+=== PM3 2026-10-10 13:38:33 ===
+找到「管理」节点 = None
+done
+=== PM4 2026-10-10 13:39:08 ===
+MCP 卡片节点 = ([900, 179, 3145, 491], 'MCP 服务器（pi 1.0.4 内建） 新增/删除 stdio 与 HTTP ')
+pm4_01_after                           size=(3200, 2136) nonwhite=0.0298 OK
+点后文本（前 14）:
+点后可点项:
+done
+=== PM5 2026-10-10 13:39:29 ===
+「添加 Server」= ([2904, 108, 3200, 196], '添加 Server')
+pm5_01_form                            size=(3200, 2136) nonwhite=0.0287 OK
+表单文本:
+表单可点项:
+done
+=== PM6 2026-10-10 13:39:47 ===
+表单文本:
+表单可点项:
+pm6_01_httpform                        size=(3200, 2136) nonwhite=0.8084 OK
+done
+=== PM7 2026-10-10 13:40:07 ===
+pm7_01_filled                          size=(3200, 2136) nonwhite=0.8073 OK
+填写后表单文本: ['Dismiss', '添加 MCP 服务器（HTTP）', '服务器标识：', 'probe-httpbhttp://127.0.0.1:8899/mcp', 'URL（Streamable HTTP）：', '工具暴露等级：']
+提交按钮 = None
+pm7_02_after_submit                    size=(3200, 2136) nonwhite=0.8073 OK
+提交后页面文本（前 10）:
+服务器日志（末 6 行）:
+done
+=== PM8 2026-10-10 13:40:45 ===
+① 标识字段 = ([845, 446, 1036, 491], '服务器标识：')
+② URL 字段 = ([845, 628, 1266, 673], 'URL（Streamable HTTP）：')
+③ 当前表单文本 = ['Dismiss', '添加 MCP 服务器（HTTP）', '服务器标识：', 'http://127.0.0.1:8899/mcp', 'URL（Streamable HTTP）：', '工具暴露等级：', 'direct（直接作为模型工具可用）', '保存并重启引擎生效']
+pm8_01_filled                          size=(3200, 2136) nonwhite=0.8071 OK
+④ 保存按钮 = ([845, 1018, 2355, 1138], '保存并重启引擎生效')
+pm8_02_submitted                       size=(3200, 2136) nonwhite=0.7938 OK
+⑤ 提交后页面文本 = ['Dismiss', '添加 MCP 服务器（HTTP）', '服务器标识：', 'http://127.0.0.1:8899/mcp', 'URL（Streamable HTTP）：', '工具暴露等级：', 'direct（直接作为模型工具可用）', '请填写 URL', '保存并重启引擎生效', 'Scrim']
+⑥ MCP 服务器日志（末 8 行）:
+done
+=== PM9 2026-10-10 13:41:32 ===
+弹层宽可点框: [[845, 441, 2355, 541], [845, 623, 2355, 723], [845, 806, 2355, 916], [845, 1018, 2355, 1138]]
+重 dump 后: [[845, 441, 2355, 541], [845, 623, 2355, 723], [845, 806, 2355, 916], [845, 1018, 2355, 1138]]
+填后表单 = ['Dismiss', '添加 MCP 服务器（HTTP）', '服务器标识：', 'probe-http', 'URL（Streamable HTTP）：', 'http://127.0.0.1:8899/mcp', '工具暴露等级：', 'direct（直接作为模型工具可用）', '请填写 URL']
+pm9_01_filled                          size=(3200, 2136) nonwhite=0.7921 OK
+保存按钮 = ([845, 1018, 2355, 1138], '保存并重启引擎生效')
+pm9_02_after                           size=(3200, 2136) nonwhite=0.1021 OK
+提交后文本 = ['Back', 'MCP 服务器管理', '刷新', '添加 Server', 'probe-http http 已连接 URL: http://127.0.0.1:8899/mcp 暴露策略: direct · 运行态工具 ×1', '登录 OAuth', '退出登录', '删除', 'Collapsed', '诊断信息（项目级配置 · CLI 原文）, Collapsed']
+Scrim 仍在（弹层未关） = False
+MCP 服务器日志（末 6 行）:
+done
+=== PM10 2026-10-10 13:42:19 ===
+重启引擎 = (False, False)
+pm10_01_engine                         size=(3200, 2136) nonwhite=0.0343 OK
+引擎页相关文本:
+MCP 服务器日志（末 6 行，应出现设备侧再次 tools/list）:
+MCP 管理页文本: ['Back', 'MCP 服务器管理', '刷新', '添加 Server', 'probe-http http 已连接 URL: http://127.0.0.1:8899/mcp 暴露策略: direct · 运行态工具 ×1', '登录 OAuth', '退出登录', '删除', 'Expanded', '诊断信息（项目级配置 · CLI 原文）, Expanded']
+可点项: [([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], '')]
+pm10_02_mcp_list                       size=(3200, 2136) nonwhite=0.3859 OK
+done
+=== PM11 2026-10-10 13:43:11 ===
+退回首层后标题 = ['π', '引擎', '会话', '聊天']
+引擎页按钮文本 = ['引擎', '引擎 EngineService 只管进程生命周', '引擎运行中 前台 Service · speci', '停止引擎']
+停止引擎 -> ([2702, 647, 2890, 732], '停止引擎')
+启动引擎 -> ([2702, 647, 2890, 732], '启动引擎')
+pm11_01_after_restart                  size=(3200, 2136) nonwhite=0.359 OK
+引擎页相关文本:
+pm12_01_engine                         size=(3200, 2136) nonwhite=0.3589 OK
+pm13_01_diag                           size=(3200, 2136) nonwhite=0.3858 OK
+pm13_02_row                            size=(3200, 2136) nonwhite=0.8281 OK
+pm14_03_engine                         size=(3200, 2136) nonwhite=0.3859 OK
+pm15_01_confirm                        size=(3200, 2136) nonwhite=0.9291 OK
+pm15_02_deleted                        size=(3200, 2136) nonwhite=0.1597 OK
+pm16_01_engine                         size=(3200, 2136) nonwhite=0.3578 OK
+pm17_01_clone                          size=(3200, 2136) nonwhite=0.2421 OK
+pm17_02_fork_panel                     size=(3200, 2136) nonwhite=0.9367 OK
+pm17_03_forked                         size=(3200, 2136) nonwhite=0.3861 OK
+pm18_01_cleaned                        size=(3200, 2136) nonwhite=0.1516 OK
+pm19_01_panel                          size=(3200, 2136) nonwhite=0.5527 OK
+pm19_02_after_fork                     size=(3200, 2136) nonwhite=0.5907 OK
+pm20_01_panel                          size=(3200, 2136) nonwhite=0.5527 OK
+pm20_02_after                          size=(3200, 2136) nonwhite=0.5798 OK
+pm21_01_clean                          size=(3200, 2136) nonwhite=0.1516 OK
+ps2_01_streaming                       size=(3200, 2136) nonwhite=0.4155 OK
+ps2_02_ask                             size=(3200, 2136) nonwhite=0.8869 OK
+ps2_03_after_steer                     size=(3200, 2136) nonwhite=0.8869 OK
+ps3_01_steer                           size=(3200, 2136) nonwhite=0.3906 OK
+ps3_02_queued                          size=(3200, 2136) nonwhite=0.3806 OK
+ps3_03_followup_done                   size=(3200, 2136) nonwhite=0.3806 OK
+ps4_01_clean                           size=(3200, 2136) nonwhite=0.1516 OK
+pa9_01_default_off                     size=(3200, 2136) nonwhite=0.1529 OK
+pa10_01_off                            size=(3200, 2136) nonwhite=0.2557 OK
+pa10_02_on                             size=(3200, 2136) nonwhite=0.2327 OK
+pa10_03_persist                        size=(2136, 3200) nonwhite=0.1619 OK
+pa10_04_final                          size=(2136, 3200) nonwhite=0.1702 OK
+pa11_01_clean                          size=(3200, 2136) nonwhite=0.3555 OK
+pa12_01_grouped                        size=(3200, 2136) nonwhite=0.2564 OK
+pa12_02_filtered                       size=(3200, 2136) nonwhite=0.2326 OK
+pa12_03_empty                          size=(3200, 2136) nonwhite=0.2326 OK
+pa12_04_after_action                   size=(3200, 2136) nonwhite=0.2326 OK
+pa13_01_empty                          size=(3200, 2136) nonwhite=0.5043 OK
+pa13_02_after                          size=(3200, 2136) nonwhite=0.5043 OK
+pa13_03_final                          size=(3200, 2136) nonwhite=0.5546 OK
+pa14_01_empty                          size=(3200, 2136) nonwhite=0.5043 OK
+pa14_02_after_action                   size=(3200, 2136) nonwhite=0.5043 OK
+pa14_03_final                          size=(3200, 2136) nonwhite=0.5547 OK
+pa15_01_empty_with_ime                 size=(3200, 2136) nonwhite=0.5045 OK
+pa15_02_after_esc                      size=(3200, 2136) nonwhite=0.5045 OK
+pa15_03_after_action                   size=(3200, 2136) nonwhite=0.5045 OK
+pa15_04_final                          size=(3200, 2136) nonwhite=0.5548 OK
+pa16_01_after_hide_ime                 size=(3200, 2136) nonwhite=0.0871 OK
+pa16_02_after_action                   size=(3200, 2136) nonwhite=0.0866 OK
+pa16_03_final                          size=(3200, 2136) nonwhite=0.1529 OK
+pb3_01_fail                            size=(3200, 2136) nonwhite=0.514 OK
+pb4_01_fail                            size=(3200, 2136) nonwhite=0.5026 OK
+pb4_02_exported                        size=(3200, 2136) nonwhite=0.3577 OK
+pb4_01_fail                            size=(3200, 2136) nonwhite=0.3288 OK
+pb4_02_exported                        size=(3200, 2136) nonwhite=0.358 OK
+pb5_01_stopped                         size=(3200, 2136) nonwhite=0.3581 OK
+pb5_02_after_kill                      size=(3200, 2136) nonwhite=0.3578 OK
+pb5_03_autoresume                      size=(2136, 3200) nonwhite=0.3508 OK
+pb6_01_selfheal                        size=(3200, 2136) nonwhite=0.358 OK
+pb6_02_autoresume                      size=(3200, 2136) nonwhite=0.3576 OK
+pb7_01_nonpm                           size=(2136, 3200) nonwhite=0.1204 OK
+pb8_01_after_fix                       size=(2136, 3200) nonwhite=0.1204 OK
+pb9_01_shell                           size=(3200, 2136) nonwhite=0.3064 OK
+pa17_engine                            size=(3200, 2136) nonwhite=0.3575 OK
+pa17_sessions                          size=(3200, 2136) nonwhite=0.1529 OK
+pa17_chat                              size=(3200, 2136) nonwhite=0.3485 OK
+pa17_settings                          size=(3200, 2136) nonwhite=0.3556 OK
+a13_01_picker                          size=(3200, 2136) nonwhite=0.6455 OK
+pw2_00_imported                        size=(3200, 2136) nonwhite=0.9827 OK
+pw2_01_compacting                      size=(3200, 2136) nonwhite=0.9827 OK
+pw2_02_after_stop                      size=(3200, 2136) nonwhite=0.9827 OK
+pw3_after_cleanup                      size=(3200, 2136) nonwhite=0.9998 OK
+pw4_sessions_after                     size=(3200, 2136) nonwhite=0.9997 OK
+pw7_export_empty                       size=(3200, 2136) nonwhite=0.9995 OK
+pw8_export_empty                       size=(3200, 2136) nonwhite=0.999 OK

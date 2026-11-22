@@ -1,0 +1,51 @@
+{
+  "goal": "measure lens_diagnostic_mark (defer + suppress + refresh + restore) on device",
+  "fixture": {
+    "path": "D:\\PiAndroidTemp\\workspaces\\DS2-20261106-1247k3m9\\work\\device-config\\mark-matrix.ts",
+    "sha256": "d29b90ec964ed5a9bf0f235c030c5a86c0d33592685deabb3a94ab40d3782944",
+    "toolCalls": [
+      "lens_diagnostics",
+      "lens_diagnostics",
+      "lens_diagnostic_mark",
+      "lens_diagnostics",
+      "lens_diagnostic_mark",
+      "lens_diagnostics",
+      "lens_diagnostics"
+    ]
+  },
+  "engineStartFACT": {
+    "engineLogTail": [
+      "08:31:59 ════ 引擎启动（cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.ds2r4.debug/files/project-ds2r4）════",
+      "08:32:30 [ext-ui setStatus] {\"type\":\"extension_ui_request\",\"id\":\"1e0361b8-7a9e-4694-b5d9-2eff06ea3e4a\",\"method\":\"setStatus\",\"statusKey\":\"pi-lens-lsp\",\"statusText\":\"\\u001b[39m\\u001b[2mLSP Inactive\\u001b[22;39m\"}"
+    ],
+    "lspSpawnFACT": [
+      "pi-lens sessionstart.log 08:32:33: 'auto-install ensure typescript-language-server: probe cache hit' and 'auto-install ensure typescript: probe cache hit' (v4 Android 120 s verify floor works)",
+      "08:32:34: 'lsp launch: command=.../libnode.so args=[.../typescript-language-server,--stdio] pid=6487' (real LSP server spawned)"
+    ],
+    "sessionId": "2026-11-06T08-32-11-206Z_01a1affc-9fab-7402-a89c-f1a50af87fde"
+  },
+  "blockerFACT": "The fixture's first lens_diagnostics call (assistant toolCall at 2026-11-06T08:32:36Z, id tool:1793953946094:o794nbb9p2) produced NO toolResult for >12 minutes; the project event log stopped at pre_activation (2,102 bytes) and no lsp_retry/mark events appeared. typescript LSP was spawned but did not answer the diagnostics request (slow-fs/tsserver startup on ndk_translation).",
+  "result": "UNMEASURED",
+  "whyNotGreen": "lens_diagnostic_mark requires an exact TS6133 identity reported by lens_diagnostics; without a diagnostics response there is no identity to mark. Row kept UNMEASURED; expected matrix unchanged.",
+  "related": {
+    "lspFix": {
+      "file": "work\\lens-source\\package\\npm\\node_modules\\pi-lens\\dist\\index.js",
+      "beforeSha256": "8aadb707c25b8e1e8a2fd8548a67bb807443d31978787dd43726126d98068d9a",
+      "afterSha256": "686c2aa950fabde708be278b8f05a7f66230b12430cc571f6b5a579f804558c9",
+      "change": "process.platform === 'android' ? Math.max(base, 12e4) : base",
+      "appliedTo": "candidate lens asset v4 (pi-lens dist/index.js inside npm tree)",
+      "nodeSyntaxCheck": {
+        "ran": true,
+        "exit": 0,
+        "stderr": ""
+      }
+    },
+    "lspStabilityItem": "OPEN-ITEMS LSP-TSSERVER-STABILITY"
+  },
+  "artifacts": {
+    "events": "checks/P10-mark-events.json",
+    "markRun": "checks/P10-mark-run.json (engine start attempts)",
+    "uiStart": "checks/P10-ui-start.json (banner navigation + start confirmation)",
+    "eventsRawSha256": "04bf2a6aaf5fd20c32f30bc060b7675f34bb0229e9fe2cadfd3a5f3276250251"
+  }
+}

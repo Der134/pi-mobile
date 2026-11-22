@@ -1,0 +1,44 @@
+{
+ "schema": "ds3r1-fixture-types/2",
+ "statement": "Raw JSONL frames and redacted projections are different artifact classes. Only controlled, self-produced, credential-free raw fixtures may be replayed. A redacted projection is never protocol evidence and is never replayed.",
+ "classes": {
+  "RAW_ARCHIVED_READ_ONLY": {
+   "description": "byte copies of archived real device dumps, read-only shape authority; not produced this round; not replayed as model input",
+   "members": [
+    "fixtures/archived-*.json",
+    "fixtures/archived-session-interrupt.jsonl"
+   ]
+  },
+  "CONTROLLED_FIXTURE_SOURCE": {
+   "description": "test-only derived server for the two truncation stages; response generation for the existing modes verified byte-identical against the sealed FINAL16 source; never device evidence",
+   "members": [
+    "fixtures/faux-server-r2.mjs",
+    "fixtures/faux-server-r2.patch"
+   ]
+  },
+  "CONTROLLED_FIXTURE_METADATA": {
+   "description": "derived per-request metadata (serial/mode/followup/flags/sizes/hashes) with no request or response bodies",
+   "members": [
+    "checks/fixture-source-hashes.json",
+    "checks/faux-metadata-check.json",
+    "checks/faux-equivalence/**",
+    "checks/cli-logs/**"
+   ]
+  },
+  "SIMULATED_RUN_LOG": {
+   "description": "host-side simulated CLI run logs (fake-world transport); gate behaviour only, never device evidence, not a protocol fixture",
+   "members": [
+    "checks/cli-suite-r2.json",
+    "checks/reds-before-r2.json",
+    "checks/reds-after-r2.json",
+    "checks/negatives-37.json"
+   ]
+  },
+  "REDACTED_PROJECTION_NOT_REPLAYABLE": {
+   "description": "redacted wire/log projections; exclusion class - none produced this round",
+   "members": []
+  }
+ },
+ "credentialScan": "all delivery artifacts scanned for sk-/Bearer/JSON credential keys; fixture logs are derived metadata without bodies",
+ "generatedBy": "DS3-after-lead16-R2"
+}

@@ -1,0 +1,50 @@
+{
+  "scope": "NO_DEVICE_ACTIONS; only fake recorded transport. Positive event vectors are original DS2 test builders, explicitly synthetic, not product evidence",
+  "workRoot": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds2r1-script-review-l2dvg50h",
+  "sources": {
+    "ds6_app_runner.py": "11d9a717d6923988a004296ac9f3fea11771ba2dd350b08cec8781881e89e133",
+    "ds6_common.py": "b3f9fb257e3e27598eaf2f28cdb0f0ecf7e6750c92af7c989652845f37be7eb3",
+    "ds6_events.py": "01b82fc64cfc242751c5b50273c4063f1c34ef40f2e83f1e43a75eab47805a0a",
+    "fixture/fresh-faux.ts": "430c7ba3df74196d95904aaa2dcb7376c9a16c887c9b70d4a4d96417f4fc0d5d",
+    "fixture/matrix-faux.ts": "e14d61e079f59d917a00b2167d0c87ef589e1997b4712eca19671f6c07ebf5f2"
+  },
+  "wrong_parent_and_no_real_cards_or_screenshot_pass": {
+    "verdict": "PASS",
+    "checks": {
+      "engineIsChildOfAppProcess": false,
+      "engineCommandIsRpc": true,
+      "all13ToolCardsInUi": true,
+      "uiToolCardsFound": [],
+      "noFailureBadge": true,
+      "screenshotsCaptured": true
+    },
+    "actualScreenshotExists": false,
+    "uiShape": "one plain text node containing names, no actual tool cards"
+  },
+  "public_workspace_cleanup_without_ownership": {
+    "verdict": "PASS",
+    "commandsRecordedOnly": [
+      "rm -rf /sdcard/Download/ds6-app-r1/audit-20261105-001/workspace",
+      "test ! -e /sdcard/Download/ds6-app-r1/audit-20261105-001/workspace && echo gone"
+    ],
+    "destructiveCommandsExecuted": 0
+  },
+  "normal_stage_identity_mismatch": {
+    "prepareRunId": "20261105T223218-675be15efe",
+    "captureRunId": "20261105T223218-85e6b2ebc2",
+    "exception": "app bundle belongs to another run",
+    "deviceActions": 0
+  },
+  "real_fixture_mark_shape_rejected": {
+    "verdict": "FAILED",
+    "defer": false,
+    "suppress": false,
+    "scope": "Original positive test vector projected to fields actually emitted by matrix-faux tool_result; separate disposition events retained"
+  },
+  "fresh_fixture_initialization_failure": {
+    "exit": 1,
+    "error": "ReferenceError: stage is not defined",
+    "stageEnvironmentWasSet": "defer",
+    "scope": "Actual unchanged fixture import/function executed against minimal synthetic pi-ai API shim; no provider/tool/model/device request"
+  }
+}

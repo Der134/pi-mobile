@@ -1,0 +1,11 @@
+--- a/app/lib/session_manager.dart
++++ b/app/lib/session_manager.dart
+@@ -717,7 +717,7 @@
+     }
+ 
+     final home = await EngineSetup.piHome();
+-    final rootDir = Directory(canonicalNoLinks('${home.path}/sessions'));
++    final rootDir = Directory(WorkspaceManager.canonicalOwned('${home.path}/sessions'));
+     rootDir.createSync(recursive: true);
+     final root = rootDir.resolveSymbolicLinksSync();
+     String target;

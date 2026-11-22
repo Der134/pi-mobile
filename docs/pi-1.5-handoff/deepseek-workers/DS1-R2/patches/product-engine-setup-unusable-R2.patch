@@ -1,0 +1,152 @@
+diff --git a/app/lib/engine_service.dart b/app/lib/engine_service.dart
+index 17cb027..783fa19 100644
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -1554,8 +1554,11 @@ fi
+         cwd: cwdOverride ?? supportPath,
+       );
+     } on EngineAssetsNotInstalledException {
+-      // 安装前保存需要区分“资产未安装”（可证无第二写者）与“已安装但锁依赖损坏”；
+-      // 前者保留类型直接上抛，后者仍按路径/环境错误包装。
++      // 安装前保存需要区分“从未安装”（可证无第二写者）与“已有资产但不可用”；
++      // 前者保留类型直接上抛，后者也保留类型（不按路径/环境错误包装），
++      // 由 settingsTransaction 明确拒绝无锁写。
++      rethrow;
++    } on EngineAssetsUnusableException {
+       rethrow;
+     } catch (e) {
+       // 把 trace 一起抛出去：这是排查这类"路径拼接"问题的唯一有效线索。
+@@ -1571,10 +1574,11 @@ fi
+   /// 失败语义（leader 复审 R1）：
+   /// - 锁/辅助进程/协议/写入失败一律**保持原字节**并把错误抛给调用方；绝不以“本实例当前空闲”
+   ///   推断外部没有写者，也绝不裸写；启动期两处写入没有任何本地 idle 退路。
+-  /// - 唯一的进程内写例外是**可证的“引擎资产未安装”**：EngineSetup.piCli 明确抛
+-  ///   EngineAssetsNotInstalledException 时，提供 proper-lockfile 的同一份资产不存在，
+-  ///   pi/powerline 无法从该 support 目录启动 ⇒ 安装前设置保存保持可用
+-  ///   （_preInstallSettingsWrite）。已安装但 helper 依赖损坏不属于此列，必须让错误可见。
++  /// - 唯一的进程内写例外是**可证的“引擎资产从未安装”**：EngineSetup.piCli 只有在
++  ///   support 目录没有任何运行资产时才抛 EngineAssetsNotInstalledException；此时提供
++  ///   proper-lockfile 的同一份资产与可达的旧 pi/powerline 都不存在 ⇒ 安装前设置保存保持可用
++  ///   （_preInstallSettingsWrite）。已有资产但版本不匹配/不完整/清单不可读属于
++  ///   EngineAssetsUnusableException：必须让错误可见并保持原字节，绝不裸写。
+   Future<void> settingsTransaction(
+       File file, String? Function(String? text) change) async {
+     final override = settingsTransactionOverride ?? debugSettingsTransactionOverride;
+@@ -1592,13 +1596,18 @@ fi
+       ConfigStore.rejectCorrupt(file);
+     } on EngineAssetsNotInstalledException {
+       await _preInstallSettingsWrite(file, change);
++    } on EngineAssetsUnusableException catch (e) {
++      // 已有资产但版本不匹配/不完整/清单不可读：不能证明外部旧 pi/powerline 不在持锁，
++      // 明确失败并保持原字节（不回退到进程内裸写）。
++      throw RpcException(e.toString());
+     }
+   }
+ 
+-  /// 引擎资产尚未安装时的设置保存（首装前配置入口）。
+-  /// 可证性：锁能力（proper-lockfile）与 pi/powerline 都来自同一份未安装的 pi 资产，
+-  /// 该 support 目录下不存在已安装 bundle；但若本实例仍可能有引擎代/一次性 CLI 在写，
+-  /// 一律拒绝，不做任何裸写猜测。
++  /// 引擎资产**从未安装**时的设置保存（首装前配置入口）。
++  /// 可证性：只有 [EngineSetup.hasRuntimeAssets] 为 false —— support 目录里没有任何运行
++  /// 资产（marker/pi-apk/npm/安装残留）—— 才会走到这里；没有 pi-apk 就没有 proper-lockfile，
++  /// 也没有可达的旧 pi/powerline 写者。已有资产但不可用走 EngineAssetsUnusableException，
++  /// 不会进入本方法。若本实例仍可能有引擎代/一次性 CLI 在写，一律拒绝，不做任何裸写猜测。
+   Future<void> _preInstallSettingsWrite(
+       File file, String? Function(String? text) change) async {
+     if (_current != null ||
+diff --git a/app/lib/engine_setup.dart b/app/lib/engine_setup.dart
+index a80f8d8..d881e0f 100644
+--- a/app/lib/engine_setup.dart
++++ b/app/lib/engine_setup.dart
+@@ -43,14 +43,28 @@ class EngineAssetsStatus {
+   bool get partial => markerExists && !cliExists;
+ }
+ 
+-/// 引擎资产尚未安装 / 版本不匹配（DS1-R1）。
++/// 引擎资产**从未安装**（DS1-R2 分类）。
+ ///
+-/// 调用方据此区分“安装前设置保存”（可证没有第二写者）与“已安装但 helper/锁依赖损坏”
+-/// （后者不得退回裸写）。由 [EngineSetup.piCli] 在 bundle 未安装/不完整时抛出。
++/// 仅当该 support 目录里没有任何运行资产（无 marker、无 pi-apk/npm、无安装残留）时抛出：
++/// 没有 pi-apk 就没有 proper-lockfile，也没有可达的旧 pi/powerline 写者，因此
++/// “安装前设置保存”才有可复核的无第二写者论据。已有的资产即使版本不匹配/不完整/
++/// 清单不可读，一律抛 [EngineAssetsUnusableException]，不得归入本类型。
+ class EngineAssetsNotInstalledException implements Exception {
+   const EngineAssetsNotInstalledException();
+   @override
+-  String toString() => '引擎资产版本不匹配或不完整，请重新安装引擎资产';
++  String toString() => '引擎资产尚未安装，请先在「引擎」页安装引擎资产';
++}
++
++/// 已有引擎资产但不可用（版本不匹配 / 文件不完整 / marker 或清单不可读）。
++///
++/// **不构成“无第二写者”的证明**：该 support 目录下仍可能有可运行的旧 pi / powerline
++/// （它们自带 proper-lockfile，会写同一 settings.json）。因此设置写入必须参加共同锁，
++/// 或在无锁时明确失败并保持原字节——绝不退回进程内裸写。
++class EngineAssetsUnusableException implements Exception {
++  const EngineAssetsUnusableException(this.reason);
++  final String reason;
++  @override
++  String toString() => '引擎资产不可用（$reason），请重新安装引擎资产';
+ }
+ 
+ class EngineSetup {
+@@ -92,16 +106,54 @@ class EngineSetup {
+   static Future<Directory> supportDir() => getApplicationSupportDirectory();
+   static Future<Directory> piHome() async =>
+       Directory('${(await supportDir()).path}/pihome');
++  /// 引擎入口。失败分类决定设置写入能否在无锁条件下进行（DS1-R2）：
++  /// - 资产可用 → 返回 cli；
++  /// - 已有任何运行资产但不可用 → [EngineAssetsUnusableException]（不得无锁写）；
++  /// - 从未有过任何运行资产 → [EngineAssetsNotInstalledException]（可证无第二写者）。
+   static Future<File> piCli() async {
+     final support = await supportDir();
+     await _installer.recoverBundle(support);
+     final want = await manifestAssetVersion();
+     final piVersion = await manifestPiVersion();
+-    if (want == null || piVersion == null ||
+-        !_installer.isBundleInstalled(support, want, piVersion, _piRequired, _npmRequired)) {
++    if (want != null && piVersion != null &&
++        _installer.isBundleInstalled(support, want, piVersion, _piRequired, _npmRequired)) {
++      return File('${support.path}/pi-apk/dist/bundle/cli.js');
++    }
++    if (!hasRuntimeAssets(support)) {
+       throw const EngineAssetsNotInstalledException();
+     }
+-    return File('${support.path}/pi-apk/dist/bundle/cli.js');
++    throw EngineAssetsUnusableException(
++        want == null || piVersion == null ? '引擎资产清单不可读' : '资产版本不匹配或文件不完整');
++  }
++
++  /// 该 support 是否曾经解出过任何引擎运行资产（含安装残留）。
++  ///
++  /// 判据取“存在性”而不是“可用性”：版本不匹配、缺 marker、缺 required 文件时仍为 true。
++  /// 它只用于否决“从未安装”分类，本身不是任何写权限证明。
++  static bool hasRuntimeAssets(Directory support) {
++    if (!support.existsSync()) return false;
++    bool exists(String name) =>
++        FileSystemEntity.typeSync('${support.path}/$name', followLinks: false) !=
++        FileSystemEntityType.notFound;
++    if (exists('.engine-assets-active.json') ||
++        exists('.engine-assets-journal.json') ||
++        exists('pi-apk') ||
++        exists('npm')) {
++      return true;
++    }
++    try {
++      for (final entry in support.listSync(followLinks: false)) {
++        final name = entry.path.split(Platform.pathSeparator).last;
++        if (name.startsWith('.engine-assets-') ||
++            name.startsWith('.pi-apk-') ||
++            name.startsWith('.npm-')) {
++          return true;
++        }
++      }
++    } on FileSystemException {
++      return true; // 无法确认目录内容 => 保守视为已有资产，不允许无锁写。
++    }
++    return false;
+   }
+ 
+   /// O8：内置 npm 的入口（`_injectNpmCommand` 与安装流程共用同一路径口径）。

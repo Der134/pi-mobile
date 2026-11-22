@@ -1,0 +1,68 @@
+107:     public void connect(IAccessibilityServiceClient client, int flags) {
+108:         if (client == null) {
+109:             throw new IllegalArgumentException("Client cannot be null!");
+110:         }
+111:         synchronized (mLock) {
+112:             throwIfShutdownLocked();
+113:             if (isConnectedLocked()) {
+114:                 throw new IllegalStateException("Already connected.");
+115:             }
+116:             mOwningUid = Binder.getCallingUid();
+117:             registerUiTestAutomationServiceLocked(client,
+118:                     Binder.getCallingUserHandle().getIdentifier(), flags);
+119:             storeRotationStateLocked();
+120:         }
+121:     }
+122: 
+123:     @Override
+124:     public void disconnect() {
+125:         synchronized (mLock) {
+126:             throwIfCalledByNotTrustedUidLocked();
+127:             throwIfShutdownLocked();
+128:             if (!isConnectedLocked()) {
+129:                 throw new IllegalStateException("Already disconnected.");
+130:             }
+131:             mOwningUid = -1;
+132:             unregisterUiTestAutomationServiceLocked();
+133:             restoreRotationStateLocked();
+134:         }
+
+670:     private void registerUiTestAutomationServiceLocked(IAccessibilityServiceClient client,
+671:             @UserIdInt int userId, int flags) {
+672:         IAccessibilityManager manager = IAccessibilityManager.Stub.asInterface(
+673:                 ServiceManager.getService(Context.ACCESSIBILITY_SERVICE));
+674:         final AccessibilityServiceInfo info = new AccessibilityServiceInfo();
+675:         info.eventTypes = AccessibilityEvent.TYPES_ALL_MASK;
+676:         info.feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC;
+677:         info.flags |= AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
+678:                 | AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+679:                 | AccessibilityServiceInfo.FLAG_FORCE_DIRECT_BOOT_AWARE;
+680:         info.setCapabilities(AccessibilityServiceInfo.CAPABILITY_CAN_RETRIEVE_WINDOW_CONTENT
+681:                 | AccessibilityServiceInfo.CAPABILITY_CAN_REQUEST_TOUCH_EXPLORATION
+682:                 | AccessibilityServiceInfo.CAPABILITY_CAN_REQUEST_FILTER_KEY_EVENTS);
+683:         if ((flags & UiAutomation.FLAG_NOT_ACCESSIBILITY_TOOL) == 0) {
+684:             info.setAccessibilityTool(true);
+685:         }
+686:         try {
+687:             // Calling out with a lock held is fine since if the system
+688:             // process is gone the client calling in will be killed.
+689:             manager.registerUiTestAutomationService(mToken, client, info, userId, flags);
+690:             mClient = client;
+691:         } catch (RemoteException re) {
+692:             throw new IllegalStateException("Error while registering UiTestAutomationService for "
+693:                     + "user " + userId + ".", re);
+694:         }
+695:     }
+696: 
+697:     private void unregisterUiTestAutomationServiceLocked() {
+698:         IAccessibilityManager manager = IAccessibilityManager.Stub.asInterface(
+699:               ServiceManager.getService(Context.ACCESSIBILITY_SERVICE));
+700:         try {
+701:             // Calling out with a lock held is fine since if the system
+702:             // process is gone the client calling in will be killed.
+703:             manager.unregisterUiTestAutomationService(mClient);
+704:             mClient = null;
+705:         } catch (RemoteException re) {
+706:             throw new IllegalStateException("Error while unregistering UiTestAutomationService",
+707:                     re);
+708:         }

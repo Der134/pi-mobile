@@ -1,0 +1,177 @@
+packages/ai/src/utils/transcript.ts sha256=1a99597907e03b3716de601e3beff5b97698f8b1d5ba67f71f37eeea57b92218 total_lines=263
+230: export type TranscriptToolSupport = "none" | "additions" | "changes";
+231: 
+232: export interface TranscriptTools {
+233: 	/** Tools sent in the top-level request field. */
+234: 	requestTools: Tool[];
+235: 	/**
+236: 	 * Number of leading system messages whose tool changes `requestTools` already holds. Every
+237: 	 * later system message carries its own tool changes in place.
+238: 	 */
+239: 	foldedSystemMessages: number;
+240: }
+241: 
+242: /**
+243:  * Split tool declarations between the top-level request field and in-place changes.
+244:  *
+245:  * With `"changes"`, the top-level list stays empty and every system message, including the
+246:  * leading one, declares its tools in place: an in-place declaration can replace an earlier
+247:  * in-place one, but not a top-level one. With `"additions"`, a removal or redefinition cannot be
+248:  * expressed in place, so the top-level list becomes the tool state after the last such change;
+249:  * later additions stay anchored, and the cached prefix is invalidated once per removal instead
+250:  * of on every later addition. With `"none"`, the top-level list is the current tool set.
+251:  */
+252: export function resolveTranscriptTools(messages: TranscriptMessages, support: TranscriptToolSupport): TranscriptTools {
+253: 	const systemMessages = messages.filter(isSystemMessage);
+254: 	if (support === "none") {
+255: 		return { requestTools: getCurrentTools(systemMessages), foldedSystemMessages: systemMessages.length };
+256: 	}
+257: 	if (support === "changes") return { requestTools: [], foldedSystemMessages: 0 };
+258: 	const folded = Math.max(
+259: 		getInitialSystemMessage(messages) ? 1 : 0,
+260: 		findLastNonAdditiveToolChange(systemMessages) + 1,
+261: 	);
+262: 	return { requestTools: getCurrentTools(systemMessages.slice(0, folded)), foldedSystemMessages: folded };
+263: }
+packages/coding-agent/src/core/compaction/compaction.ts sha256=32714966eb644da31cd84e8eb172965256160626b3d26ae9752c3894300f2b0b total_lines=1104
+980: 	if (isSplitTurn && turnPrefixMessages.length > 0) {
+981: 		let historyText = previousSummary ?? "No prior history.";
+982: 		let historyUsage: Usage | undefined;
+983: 		if (messagesToSummarize.length > 0) {
+984: 			const historyResult = await generateSummaryWithUsage(
+985: 				messagesToSummarize,
+986: 				model,
+987: 				undefined,
+988: 				apiKey,
+989: 				headers,
+990: 				signal,
+991: 				customInstructions,
+992: 				previousSummary,
+993: 				thinkingLevel,
+994: 				streamFn,
+995: 				env,
+996: 				retry,
+997: 				callbacks,
+998: 				sessionId,
+999: 			);
+1000: 			historyText = historyResult.text;
+1001: 			historyUsage = historyResult.usage;
+1002: 		}
+1003: 		const turnPrefixResult = await generateTurnPrefixSummary(
+1004: 			turnPrefixMessages,
+1005: 			model,
+1006: 			apiKey,
+1007: 			headers,
+1008: 			env,
+1009: 			signal,
+1010: 			thinkingLevel,
+1011: 			streamFn,
+1012: 			retry,
+1013: 			callbacks,
+1014: 			sessionId,
+1015: 			customInstructions,
+1016: 		);
+1017: 		// Merge into single summary
+1018: 		summary = `${historyText}\n\n---\n\n**Turn Context (split turn):**\n\n${turnPrefixResult.text}`;
+1019: 		summaryUsage = historyUsage ? combineUsage(historyUsage, turnPrefixResult.usage) : turnPrefixResult.usage;
+1020: 	} else {
+1021: 		// Just generate history summary
+1022: 		const result = await generateSummaryWithUsage(
+1023: 			messagesToSummarize,
+1024: 			model,
+1025: 			undefined,
+1026: 			apiKey,
+1027: 			headers,
+1028: 			signal,
+1029: 			customInstructions,
+1030: 			previousSummary,
+1031: 			thinkingLevel,
+1032: 			streamFn,
+1033: 			env,
+1034: 			retry,
+1035: 			callbacks,
+1036: 			sessionId,
+1037: 		);
+1038: 		summary = result.text;
+1039: 		summaryUsage = result.usage;
+1040: 	}
+packages/coding-agent/src/core/agent-session.ts sha256=b7c24bf1c1366e931083100d921a80d390d66bacde4acf7472a7b57af1bb69aa total_lines=4479
+1947: 	private async _prepareRun(trigger: BeforeAgentStartTrigger): Promise<AgentMessage[]> {
+1948: 		// Check if we need to compact before sending (catches aborted responses).
+1949: 		// The starting message is sent below, so do not call agent.continue() here.
+1950: 		const lastAssistant = this._findLastAssistantMessage();
+1951: 		if (lastAssistant) {
+1952: 			await this._checkCompaction(lastAssistant, false);
+1953: 		}
+3178: 	private async _runAutoCompaction(reason: "overflow" | "threshold", willRetry: boolean): Promise<boolean> {
+3179: 		const model = this.model;
+3180: 		const settings = this.settingsManager.getCompactionSettings(model);
+3181: 		let abortController: AbortController | undefined;
+3182: 		let started = false;
+3183: 		let fromExtension = false;
+3184: 		let cancelledByExtension = false;
+3185: 
+3186: 		try {
+3187: 			if (!model) {
+3188: 				return false;
+3189: 			}
+3190: 
+3191: 			const pathEntries = this.sessionManager.getBranch();
+3192: 			const preparation = prepareCompaction(pathEntries, settings);
+3193: 			if (!preparation) {
+3194: 				return false;
+3195: 			}
+3196: 
+3197: 			abortController = new AbortController();
+3198: 			this._autoCompactionAbortController = abortController;
+3199: 			started = true;
+3200: 			this._emit({ type: "compaction_start", reason });
+3201: 			abortController.signal.throwIfAborted();
+3202: 
+3203: 			let extensionCompaction: CompactionResult | undefined;
+3204: 
+3205: 			if (this._extensionRunner.hasHandlers("session_before_compact")) {
+3206: 				const extensionResult = (await this._extensionRunner.emit({
+3207: 					type: "session_before_compact",
+3208: 					preparation,
+3209: 					branchEntries: pathEntries,
+3210: 					customInstructions: undefined,
+3211: 					reason,
+3212: 					willRetry,
+3213: 					signal: abortController.signal,
+3214: 				})) as SessionBeforeCompactResult | undefined;
+3215: 
+3216: 				if (extensionResult?.cancel) {
+3217: 					cancelledByExtension = true;
+3218: 					throw new Error("Compaction cancelled");
+3219: 				}
+3220: 
+3221: 				if (extensionResult?.compaction) {
+3222: 					extensionCompaction = extensionResult.compaction;
+3223: 					fromExtension = true;
+3224: 				}
+3225: 			}
+3226: 			abortController.signal.throwIfAborted();
+3227: 
+3228: 			let summary: string;
+3229: 			let firstKeptEntryId: string;
+3230: 			let tokensBefore: number;
+3231: 			let usage: Usage | undefined;
+3232: 			let details: unknown;
+3233: 
+3234: 			if (extensionCompaction) {
+3235: 				// Extension provided compaction content
+3236: 				summary = extensionCompaction.summary;
+3237: 				firstKeptEntryId = extensionCompaction.firstKeptEntryId;
+3238: 				tokensBefore = extensionCompaction.tokensBefore;
+3239: 				usage = extensionCompaction.usage;
+3240: 				details = extensionCompaction.details;
+3241: 			} else {
+3242: 				// Shared default summary generator, also used by manual compaction.
+3243: 				const compactResult = await this._runDefaultCompaction(
+3244: 					preparation,
+3245: 					model,
+3246: 					undefined,
+3247: 					abortController.signal,
+3248: 					reason,
+3249: 				);

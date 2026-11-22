@@ -1,0 +1,34 @@
+--- a/p4c-lens.mjs
++++ b/p4c-lens.mjs
+@@ -3,12 +3,13 @@
+ import { beginSession } from "./w4-rpc.mjs";
+ const root = process.env.W4_ROOT;
+ const script = [
++  { toolCall: { name: "pi_lens_activate_tools", arguments: { tools: ["ast_grep_replace", "lsp_navigation", "lens_diagnostic_mark"] } } },
+   { toolCall: { name: "read_symbol", arguments: { symbol: "alpha", path: "sample.ts" } } },
+   { toolCall: { name: "read_enclosing", arguments: { path: "sample.ts", line: 2 } } },
+   { toolCall: { name: "module_report", arguments: { path: "sample.ts" } } },
+-  { toolCall: { name: "ast_grep_replace", arguments: { lang: "typescript", paths: ["sample.ts"], pattern: "alpha($$$ARGS)", replacement: "alpha2($$$ARGS)", dryRun: true } } },
+-  { toolCall: { name: "lsp_navigation", arguments: { action: "definition", path: "sample.ts", line: 1, character: 10 } } },
+-  { toolCall: { name: "lens_diagnostic_mark", arguments: { id: "w4-missing", disposition: "defer" } } },
++  { toolCall: { name: "ast_grep_replace", arguments: { lang: "typescript", paths: ["sample.ts"], pattern: "alpha($$$ARGS)", rewrite: "alpha2($$$ARGS)", apply: false } } },
++  { toolCall: { name: "lsp_navigation", arguments: { operation: "definition", path: "sample.ts", line: 1, character: 10 } } },
++  { toolCall: { name: "lens_diagnostic_mark", arguments: { path: "sample.ts", line: 2, message: "C2 fixture: not a real diagnostic", disposition: "defer" } } },
+   { text: "lens3 done." },
+ ];
+ const s = beginSession({ args: ["-e", path.join(root, "repro", "w1-faux.ts")], env: { W1_FAUX_SCRIPT: JSON.stringify(script) } });
+--- a/p4d-lens.mjs
++++ b/p4d-lens.mjs
+@@ -5,9 +5,9 @@
+ fs.writeFileSync(path.join(root, "cwd", "sample2.ts"), "export function alpha(x: number) {\n  return x + 1;\n}\nconst y = alpha(1);\n");
+ const script = [
+   { toolCall: { name: "pi_lens_activate_tools", arguments: { tools: ["ast_grep_replace", "lsp_navigation", "lens_diagnostic_mark"] } } },
+-  { toolCall: { name: "ast_grep_replace", arguments: { lang: "typescript", paths: ["sample2.ts"], pattern: "alpha($$$ARGS)", replacement: "alphaRenamed($$$ARGS)" } } },
+-  { toolCall: { name: "lsp_navigation", arguments: { action: "definition", path: "sample2.ts", line: 1, character: 9 } } },
+-  { toolCall: { name: "lens_diagnostic_mark", arguments: { id: "w4-missing", disposition: "defer" } } },
++  { toolCall: { name: "ast_grep_replace", arguments: { lang: "typescript", paths: ["sample2.ts"], pattern: "alpha($$$ARGS)", rewrite: "alphaRenamed($$$ARGS)", apply: false } } },
++  { toolCall: { name: "lsp_navigation", arguments: { operation: "definition", path: "sample2.ts", line: 1, character: 9 } } },
++  { toolCall: { name: "lens_diagnostic_mark", arguments: { path: "sample2.ts", line: 2, message: "C2 fixture: not a real diagnostic", disposition: "defer" } } },
+   { text: "lens4 done." },
+ ];
+ const s = beginSession({ args: ["-e", path.join(root, "repro", "w1-faux.ts")], env: { W1_FAUX_SCRIPT: JSON.stringify(script) } });

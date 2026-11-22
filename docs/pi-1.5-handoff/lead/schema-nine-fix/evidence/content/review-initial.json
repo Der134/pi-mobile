@@ -1,0 +1,98 @@
+{
+  "node": "v24.21.0",
+  "count": 8,
+  "cases": [
+    {
+      "name": "2020 annotating reference to draft7 ref ignores content sibling",
+      "expected": true,
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "schema",
+          "message": "invalid"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "2020 ordinary reference to draft7 ref ignores content sibling",
+      "expected": true,
+      "actual": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "2020 annotating reference to draft7 plain content asserts",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentMediaType",
+          "message": "invalid application/json content"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "draft7 direct bare content asserts",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentMediaType",
+          "message": "invalid application/json content"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "draft7 annotated type content asserts",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentMediaType",
+          "message": "invalid application/json content"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "draft7 anyOf content const branch asserts",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentMediaType",
+          "message": "invalid application/json content"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "draft7 oneOf content const branch asserts",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentMediaType",
+          "message": "invalid application/json content"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "2020 unevaluated string content remains annotation",
+      "expected": true,
+      "actual": true,
+      "errors": [],
+      "pass": true
+    }
+  ]
+}

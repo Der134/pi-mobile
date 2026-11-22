@@ -1,0 +1,3795 @@
+--- /dev/null
++++ b/app/test/asset/lens_assets_test.dart
+@@ -0,0 +1,133 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++import '../../lib/engine_asset_transaction.dart';
++import '../../lib/lens_assets.dart';
++
++void check(bool value, String message) {
++  if (!value) throw StateError(message);
++}
++
++Future<void> refuses(Future<Object?> Function() action, String message) async {
++  var failed = false;
++  try { await action(); } catch (_) { failed = true; }
++  check(failed, message);
++}
++
++class AbortCommit extends EngineAssetTransaction {
++  @override
++  Future<void> install(Directory support, String name, List<int> tgz, int version,
++      List<String> requiredPaths, {void Function(int)? onProgress,
++      void Function()? beforeMarker, void Function()? beforeCommit,
++      void Function(Directory)? validateStage}) =>
++    super.install(support, name, tgz, version, requiredPaths,
++      validateStage: validateStage, beforeCommit: () => throw StateError('commit fault'));
++}
++
++Future<void> main(List<String> args) async {
++  if (args.length != 3) throw ArgumentError('previous tgz, previous manifest, native lib required');
++  final previous = File(args[0]).readAsBytesSync();
++  final previousManifest = File(args[1]).readAsStringSync();
++  final archive = File('assets/engine/lens-assets.tgz').readAsBytesSync();
++  final manifestText = File('assets/engine/lens-assets-manifest.json').readAsStringSync();
++  final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
++  check(jsonDecode(previousManifest)['version'] != manifest['version'], 'two real versions required');
++  check(sha256.convert(previous) != sha256.convert(archive), 'two distinct archives required');
++  final root = Directory.systemTemp.createTempSync('pipocket-lens-assets-test-');
++  final nativeDir = Directory('${root.path}/native')..createSync();
++  final native = File(args[2]).copySync('${nativeDir.path}/libast_grep.so');
++  final support = Directory('${root.path}/support')..createSync();
++  final canaries = <File, String>{};
++  for (final path in ['pihome/settings.json', 'pihome/npm/node_modules/rpiv-todo/canary',
++      'pihome/extensions/local.ts', '.pi-lens/state/canary']) {
++    final file = File('${support.path}/$path')..parent.createSync(recursive: true);
++    file.writeAsStringSync('preserve:$path');
++    canaries[file] = file.readAsStringSync();
++  }
++  final assets = LensAssets(EngineAssetTransaction());
++  final marker = File('${support.path}/${LensAssets.name}/.installed');
++  final assetRoot = '${support.path}/${LensAssets.name}';
++  final binRoot = '${support.path}/pipocket-lens-bin';
++  var windowsLinkDenied = false;
++  Future<void> apply(List<int> bytes, String text) async {
++    try { await assets.ensure(support, bytes, text, nativeDir.path); }
++    on FileSystemException catch (error) {
++      if (!Platform.isWindows || error.osError?.errorCode != 1314) rethrow;
++      windowsLinkDenied = true;
++    }
++  }
++  try {
++    await apply(previous, previousManifest);
++    final firstMarker = marker.readAsStringSync();
++    final firstIndex = File('$assetRoot/npm/node_modules/pi-lens/dist/index.js').readAsBytesSync();
++    await apply(previous, previousManifest);
++    check(marker.readAsStringSync() == firstMarker, 'repeat install changed marker');
++    if (!windowsLinkDenied) check(Link('$binRoot/ast-grep').targetSync() == native.path, 'native executable link');
++    stdout.writeln('FACT initial real v1 / repeat asset bytes verified');
++
++    await refuses(() => LensAssets(AbortCommit()).ensure(support, archive, manifestText, nativeDir.path), 'commit must fail');
++    check(marker.readAsStringSync() == firstMarker, 'failed commit changed previous marker');
++    check(sha256.convert(File('$assetRoot/npm/node_modules/pi-lens/dist/index.js').readAsBytesSync()) ==
++        sha256.convert(firstIndex), 'failed commit changed previous source');
++    stdout.writeln('FACT real v2 failed commit preserved real v1');
++
++    await apply(archive, manifestText);
++    check(jsonDecode(marker.readAsStringSync())['assetVersion'] == manifest['version'], 'upgrade marker');
++    check(sha256.convert(File('$assetRoot/npm/node_modules/pi-lens/dist/index.js').readAsBytesSync()) !=
++        sha256.convert(firstIndex), 'real source upgrade missing');
++    final lsp = File('$assetRoot/tools/node_modules/.bin/typescript-language-server');
++    check(lsp.readAsStringSync().contains('cli.mjs'), 'LSP entry missing');
++    stdout.writeln('FACT real v1 to v2 upgraded changed source and LSP entry');
++
++    final files = (manifest['files'] as Map).cast<String, String>();
++    final wasmPath = files.keys.firstWhere((p) => p.endsWith('.wasm'));
++    final grammar = File('$assetRoot/$wasmPath');
++    grammar.writeAsStringSync('corrupt grammar');
++    lsp.deleteSync();
++    await apply(archive, manifestText);
++    check(sha256.convert(grammar.readAsBytesSync()).toString() == files[wasmPath], 'grammar not repaired');
++    check(lsp.existsSync(), 'missing entry not repaired');
++    stdout.writeln('FACT corrupt grammar and missing LSP entry repaired');
++
++    final beforeReject = marker.readAsStringSync();
++    final corrupt = List<int>.of(archive)..[10] ^= 1;
++    await refuses(() => assets.ensure(support, corrupt, manifestText, nativeDir.path), 'corrupt archive accepted');
++    final wrongAbi = native.readAsBytesSync()..[18] = 62;
++    native.writeAsBytesSync(wrongAbi, flush: true);
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path), 'wrong native ABI accepted');
++    File(args[2]).copySync(native.path);
++    final badManifest = Map<String, dynamic>.of(manifest)..['nativeSha256'] = '0' * 64;
++    await refuses(() => assets.ensure(support, archive, jsonEncode(badManifest), nativeDir.path), 'wrong native hash accepted');
++    check(marker.readAsStringSync() == beforeReject, 'rejected input changed active assets');
++    stdout.writeln('FACT archive digest / native ABI / native digest rejection preserved active assets');
++
++    final link = Link('$binRoot/ast-grep');
++    if (FileSystemEntity.typeSync(link.path, followLinks: false) == FileSystemEntityType.link) link.deleteSync();
++    final occupied = File(link.path)..writeAsStringSync('occupied');
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path), 'occupied executable accepted');
++    check(occupied.readAsStringSync() == 'occupied', 'occupied file overwritten');
++    occupied.deleteSync();
++    await apply(archive, manifestText);
++    if (!windowsLinkDenied) {
++      check(Link(link.path).targetSync() == native.path, 'native link not restored');
++      grammar.deleteSync();
++      Link(grammar.path).createSync(canaries.keys.first.path);
++      await assets.ensure(support, archive, manifestText, nativeDir.path);
++      check(FileSystemEntity.typeSync(grammar.path, followLinks: false) == FileSystemEntityType.file,
++          'linked asset not replaced by owned regular file');
++      stdout.writeln('FACT native links / linked asset repair verified');
++    } else {
++      stdout.writeln('UNKNOWN Windows errno1314: successful native links and linked asset repair require a symlink-capable environment; complete ensure is not passed');
++    }
++    for (final entry in canaries.entries) {
++      check(entry.key.readAsStringSync() == entry.value, 'user canary changed: ${entry.key.path}');
++    }
++    stdout.writeln('FACT executable collision refused / all user canaries preserved');
++  } finally {
++    root.deleteSync(recursive: true);
++    check(!root.existsSync(), 'test root cleanup');
++  }
++  stdout.writeln('FACT real asset transaction checks completed; native link result is stated separately');
++}
+--- /dev/null
++++ b/app/test/asset/lens_recovery_linux_test.dart
+@@ -0,0 +1,125 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++import '../../lib/engine_asset_transaction.dart';
++import '../../lib/lens_assets.dart';
++
++/// DS2 Linux-only extended recovery probe for the managed lens asset tree.
++/// Args: lens-assets.tgz, lens-assets-manifest.json, libast_grep.so
++void check(bool value, String message) {
++  if (!value) throw StateError('CHECK FAILED: $message');
++  stdout.writeln('PASS $message');
++}
++
++Future<void> refuses(Future<Object?> Function() action, String message) async {
++  var failed = false;
++  try {
++    await action();
++  } catch (_) {
++    failed = true;
++  }
++  check(failed, message);
++}
++
++Future<void> main(List<String> args) async {
++  if (!Platform.isLinux) throw StateError('Linux-only recovery probe');
++  if (args.length != 3) throw ArgumentError('archive, manifest, native lib required');
++  final archive = File(args[0]).readAsBytesSync();
++  final manifestText = File(args[1]).readAsStringSync();
++  final files = ((jsonDecode(manifestText) as Map<String, dynamic>)['files'] as Map)
++      .cast<String, String>();
++  final root = Directory.systemTemp.createTempSync('ds2-lens-recovery-');
++  final nativeDir = Directory('${root.path}/native')..createSync();
++  final native = File(args[2]).copySync('${nativeDir.path}/libast_grep.so');
++  final support = Directory('${root.path}/support')..createSync();
++  final canaryA = File('${support.path}/pihome/settings.json')
++    ..parent.createSync(recursive: true)
++    ..writeAsStringSync('{"user":true}');
++  final assetRoot = Directory('${support.path}/${LensAssets.name}');
++  final binRoot = Directory('${support.path}/pipocket-lens-bin');
++  final assets = LensAssets(EngineAssetTransaction());
++  try {
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Directory(assetRoot.path).existsSync(), 'fresh install creates managed asset dir');
++    check(File('${assetRoot.path}/.installed').existsSync(), 'fresh install writes marker');
++    check(Link('${binRoot.path}/ast-grep').targetSync() == native.path,
++        'fresh install links ast-grep to nativeLibraryDir path');
++    var sw = Stopwatch()..start();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    stdout.writeln('MEASURE warm ensure (hash native+archive+1678 files): ${sw.elapsedMilliseconds} ms');
++
++    // 1. post-commit crash residuals must not accumulate
++    final oldLeft = Directory('${support.path}/.${LensAssets.name}-old-999-1')
++      ..createSync(recursive: true);
++    File('${oldLeft.path}/leftover.txt').writeAsStringSync('residual');
++    final stageLeft = Directory('${support.path}/.${LensAssets.name}-staging-999-1')
++      ..createSync(recursive: true);
++    File('${stageLeft.path}/partial.txt').writeAsStringSync('partial');
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(!oldLeft.existsSync(), 'stale committed backup dir is reclaimed on ensure');
++    check(!stageLeft.existsSync(), 'stale staging dir is reclaimed on ensure');
++
++    // 2. crash window: old tree moved aside, new tree not committed yet
++    final crashBackup = Directory('${support.path}/.${LensAssets.name}-old-777-1');
++    assetRoot.renameSync(crashBackup.path);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Directory(assetRoot.path).existsSync(), 'crash window with one backup recovers managed dir');
++    check(File('${assetRoot.path}/.installed').existsSync(), 'crash window recovery restores marker');
++    check(!crashBackup.existsSync(), 'crash window leftover backup is removed after recovery');
++
++    // 3. damaged managed tree is repaired from packaged archive, not from network
++    File('${assetRoot.path}/${files.keys.first}').writeAsStringSync('damaged');
++    File('${assetRoot.path}/tools/node_modules/.bin/typescript-language-server').deleteSync();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(sha256.convert(File('${assetRoot.path}/${files.keys.first}').readAsBytesSync()).toString() ==
++        files[files.keys.first], 'damaged manifest file restored byte-exact');
++    check(File('${assetRoot.path}/tools/node_modules/.bin/typescript-language-server').existsSync(),
++        'missing LSP entry restored');
++
++    // 4. ambiguous residuals are a documented hard stop, never guessed away
++    final b1 = Directory('${support.path}/.${LensAssets.name}-old-888-1')
++      ..createSync(recursive: true);
++    final b2 = Directory('${support.path}/.${LensAssets.name}-old-888-2')
++      ..createSync(recursive: true);
++    File('${b1.path}/x').writeAsStringSync('a');
++    File('${b2.path}/x').writeAsStringSync('b');
++    assetRoot.deleteSync(recursive: true);
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'ambiguous double-backup with missing tree refuses instead of guessing');
++    stdout.writeln('KNOWN LIMITATION ambiguous double-backup requires explicit reset; left untouched');
++
++    // 5. managed dir replaced by symlink is refused
++    b1.deleteSync(recursive: true);
++    b2.deleteSync(recursive: true);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    assetRoot.deleteSync(recursive: true);
++    Link(assetRoot.path).createSync(support.path);
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'managed dir symlink is refused');
++    Link(assetRoot.path).deleteSync();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++
++    // 6. hijacked tool link is rebuilt to the verified native binary
++    final link = Link('${binRoot.path}/sg');
++    link.deleteSync();
++    link.createSync('/bin/sh');
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Link('${binRoot.path}/sg').targetSync() == native.path,
++        'hijacked tool link rebuilt to verified native path');
++
++    // 7. missing native binary is a hard failure before install
++    native.deleteSync();
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'missing native binary refuses');
++    check(sha256.convert(File('${assetRoot.path}/${files.keys.first}').readAsBytesSync()).toString() ==
++        files[files.keys.first], 'failed native verification leaves managed tree untouched');
++    File(args[2]).copySync(native.path);
++
++    check(canaryA.readAsStringSync() == '{"user":true}', 'user canary preserved');
++    stdout.writeln('DONE linux recovery probe');
++  } finally {
++    root.deleteSync(recursive: true);
++  }
++}
+--- /dev/null
++++ b/app/test/asset/lens_reset_recovery_test.dart
+@@ -0,0 +1,315 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++import '../../lib/engine_asset_transaction.dart';
++import '../../lib/lens_assets.dart';
++
++/// DS2-R1: 真实公开恢复路线（reset）与并发/时序的 Linux-only 探针。
++/// Args: v2 tgz, manifest, native so, v1 tgz, v1 manifest
++///
++/// 覆盖：真实 v1→v2、有效 dest+残留、无 dest+两备份、失败后重置再装、损坏/缺失、
++/// 符号链接、用户 canary、同进程准备合并、reset 与 ensure 的串行（不得回收在用 stage）。
++void check(bool value, String message) {
++  if (!value) throw StateError('CHECK FAILED: $message');
++  stdout.writeln('PASS $message');
++}
++
++Future<void> refuses(Future<Object?> Function() action, String message,
++    {String? contains}) async {
++  Object? error;
++  try {
++    await action();
++  } catch (e) {
++    error = e;
++  }
++  check(error != null, message);
++  if (contains != null) {
++    check(error.toString().contains(contains), '$message (error mentions $contains)');
++  }
++}
++
++class AbortCommit extends EngineAssetTransaction {
++  @override
++  Future<void> install(Directory support, String name, List<int> tgz,
++          int version, List<String> requiredPaths,
++          {void Function(int)? onProgress,
++          void Function()? beforeMarker,
++          void Function()? beforeCommit,
++          void Function(Directory)? validateStage}) =>
++      super.install(support, name, tgz, version, requiredPaths,
++          onProgress: onProgress,
++          beforeMarker: beforeMarker,
++          beforeCommit: () => throw StateError('commit fault'),
++          validateStage: validateStage);
++}
++
++class GatedInstaller extends EngineAssetTransaction {
++  GatedInstaller(this.gate);
++  final Completer<void> gate;
++  final installEntered = Completer<void>();
++  int installCalls = 0;
++  String? simulatedStage;
++
++  @override
++  Future<void> install(Directory support, String name, List<int> tgz,
++      int version, List<String> requiredPaths,
++      {void Function(int)? onProgress,
++      void Function()? beforeMarker,
++      void Function()? beforeCommit,
++      void Function(Directory)? validateStage}) async {
++    installCalls++;
++    if (installCalls == 1) {
++      // Simulate an in-flight staging tree: reset must not reclaim it while
++      // this ensure call is still running.
++      simulatedStage = '${support.path}/.$name-staging-codex';
++      Directory(simulatedStage!).createSync(recursive: true);
++      File('${simulatedStage!}/partial.txt').writeAsStringSync('partial');
++    }
++    if (!installEntered.isCompleted) installEntered.complete();
++    if (installCalls == 1 && !gate.isCompleted) await gate.future;
++    return super.install(support, name, tgz, version, requiredPaths,
++        onProgress: onProgress,
++        beforeMarker: beforeMarker,
++        beforeCommit: beforeCommit,
++        validateStage: validateStage);
++  }
++}
++
++
++Future<void> main(List<String> args) async {
++  if (!Platform.isLinux) throw StateError('Linux-only recovery probe');
++  if (args.length != 5) {
++    throw ArgumentError('need: v2 tgz, manifest, native so, v1 tgz, v1 manifest');
++  }
++  final archive = File(args[0]).readAsBytesSync();
++  final manifestText = File(args[1]).readAsStringSync();
++  final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
++  final files = (manifest['files'] as Map<String, dynamic>).cast<String, String>();
++  final v1Archive = File(args[3]).readAsBytesSync();
++  final v1Manifest = File(args[4]).readAsStringSync();
++  final root = Directory.systemTemp.createTempSync('ds2r1-reset-');
++  final nativeDir = Directory('${root.path}/native')..createSync();
++  final native = File(args[2]).copySync('${nativeDir.path}/libast_grep.so');
++  final support = Directory('${root.path}/support')..createSync();
++  final assetRoot = Directory('${support.path}/${LensAssets.name}');
++  final binRoot = Directory('${support.path}/${LensAssets.binName}');
++  final canaries = <String, String>{};
++  void canary(String rel) {
++    final f = File('${support.path}/$rel')
++      ..parent.createSync(recursive: true)
++      ..writeAsStringSync('user-canary:$rel');
++    canaries[rel] = f.readAsStringSync();
++  }
++  canary('pihome/settings.json');
++  canary('pihome/sessions/s1.jsonl');
++  canary('.pi-lens/state/canary');
++  canary('user-extensions/local.ts');
++  Directory('${support.path}/.pipocket-lens-assets-other')
++      .createSync(recursive: true);
++  File('${support.path}/.pipocket-lens-assets-other/keep.txt')
++      .writeAsStringSync('foreign-entry');
++
++  void checkCanaries() {
++    for (final entry in canaries.entries) {
++      check(
++          File('${support.path}/${entry.key}').readAsStringSync() ==
++              entry.value,
++          'user canary preserved: ${entry.key}');
++    }
++    check(
++        File('${support.path}/.pipocket-lens-assets-other/keep.txt')
++                .readAsStringSync() ==
++            'foreign-entry',
++        'foreign non-lens entry preserved');
++  }
++
++  try {
++    final assets = LensAssets(EngineAssetTransaction());
++    // 1) 真实 v1 -> v2
++    await assets.ensure(support, v1Archive, v1Manifest, nativeDir.path);
++    final v1Marker = jsonDecode(
++        File('${assetRoot.path}/.installed').readAsStringSync()) as Map<String, dynamic>;
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    final v2Marker = jsonDecode(
++        File('${assetRoot.path}/.installed').readAsStringSync()) as Map<String, dynamic>;
++    check(v1Marker['assetVersion'] != v2Marker['assetVersion'],
++        'real v1 to v2 upgrade changed marker version');
++    check(
++        File('${assetRoot.path}/tools/node_modules/.bin/typescript-language-server')
++            .existsSync(),
++        'v2 LSP entry present');
++
++    // 2) 有效 dest + 崩溃残留：ensure 自己回收，不需要 reset
++    final residueOld =
++        Directory('${support.path}/.${LensAssets.name}-old-999-1')
++          ..createSync(recursive: true);
++    final residueStage =
++        Directory('${support.path}/.${LensAssets.name}-staging-999-1')
++          ..createSync(recursive: true);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(!residueOld.existsSync() && !residueStage.existsSync(),
++        'valid dest + crash residue cleaned by ensure');
++
++    // 3) 损坏/缺失：ensure 按 manifest 修复
++    final damagedRel = files.keys.first;
++    File('${assetRoot.path}/$damagedRel').writeAsStringSync('damaged');
++    File('${assetRoot.path}/tools/node_modules/.bin/typescript-language-server')
++        .deleteSync();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(
++        sha256
++                .convert(
++                    File('${assetRoot.path}/$damagedRel').readAsBytesSync())
++                .toString() ==
++            files[damagedRel],
++        'damaged manifest file repaired byte-exact');
++    check(
++        File('${assetRoot.path}/tools/node_modules/.bin/typescript-language-server')
++            .existsSync(),
++        'missing LSP entry repaired');
++
++    // 4) 符号链接/占用：ensure 拒绝；reset 后可以重新安装
++    assetRoot.deleteSync(recursive: true);
++    Link(assetRoot.path).createSync(support.path);
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'managed dir symlink refused');
++    await assets.reset(support);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Directory(assetRoot.path).existsSync(),
++        'reset recovered managed-dir symlink and reinstalled');
++    binRoot.deleteSync(recursive: true);
++    Link(binRoot.path).createSync(support.path);
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'tool dir symlink refused');
++    await assets.reset(support);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Link('${binRoot.path}/ast-grep').targetSync() == native.path,
++        'reset recovered tool-dir symlink and rebuilt native link');
++    File('${binRoot.path}/sg')
++      ..deleteSync()
++      ..writeAsStringSync('occupied');
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'occupied tool entry refused');
++    await assets.reset(support);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Link('${binRoot.path}/sg').targetSync() == native.path,
++        'reset recovered occupied tool entry');
++    checkCanaries();
++
++    // 5) P1：无 dest + 两份旧备份 -> ensure 仍拒绝；reset 后必须能重装
++    assetRoot.deleteSync(recursive: true);
++    final backupA = Directory('${support.path}/.${LensAssets.name}-old-A')
++      ..createSync(recursive: true);
++    final backupB = Directory('${support.path}/.${LensAssets.name}-old-B')
++      ..createSync(recursive: true);
++    File('${backupA.path}/owned-canary').writeAsStringSync('A');
++    File('${backupB.path}/owned-canary').writeAsStringSync('B');
++    await refuses(
++        () => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'ambiguous two-backup + missing dest still refuses',
++        contains: '旧资产恢复状态不明');
++    final quarantine = await assets.reset(support);
++    check(quarantine.existsSync(), 'reset created quarantine directory');
++    check(
++        Directory('${quarantine.path}/.${LensAssets.name}-old-A').existsSync() &&
++            Directory('${quarantine.path}/.${LensAssets.name}-old-B').existsSync(),
++        'reset quarantined both old trees instead of deleting them');
++    check(!backupA.existsSync() && !backupB.existsSync(),
++        'old trees no longer block the install path');
++    checkCanaries();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    final reinstalled = jsonDecode(
++        File('${assetRoot.path}/.installed').readAsStringSync()) as Map<String, dynamic>;
++    check(reinstalled['assetVersion'] == manifest['version'],
++        'lens reinstalled after reset (marker version)');
++    check('${reinstalled['files']}' == '${files.length}',
++        'lens reinstall file count matches manifest');
++    checkCanaries();
++
++    // 6) 失败安装 -> reset -> 重装
++    final abort = LensAssets(AbortCommit());
++    await refuses(() => abort.ensure(support, v1Archive, v1Manifest, nativeDir.path),
++        'failed commit refused (old tree preserved)');
++    check(
++        jsonDecode(File('${assetRoot.path}/.installed').readAsStringSync())[
++                'assetVersion'] ==
++            manifest['version'],
++        'failed commit kept previous active tree');
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    checkCanaries();
++
++    // 7) 同进程准备合并：并发 ensure 只安装一次
++    final support2 = Directory('${root.path}/support2')..createSync();
++    final mergeGate = Completer<void>();
++    final mergeInstaller = GatedInstaller(mergeGate);
++    final mergeAssets = LensAssets(mergeInstaller);
++    final first =
++        mergeAssets.ensure(support2, archive, manifestText, nativeDir.path);
++    final second =
++        mergeAssets.ensure(support2, archive, manifestText, nativeDir.path);
++    await mergeInstaller.installEntered.future;
++    mergeGate.complete();
++    final results = await Future.wait([first, second]);
++    check(mergeInstaller.installCalls == 1,
++        'concurrent ensure calls merged into one install');
++    check(results[0].root == results[1].root,
++        'concurrent ensure returned the same managed root');
++
++    // 8) reset 与 ensure 串行：安装中不得回收 stage；reset 在 ensure 之后执行
++    final support3 = Directory('${root.path}/support3')..createSync();
++    final raceGate = Completer<void>();
++    final raceInstaller = GatedInstaller(raceGate);
++    final raceEnsure = LensAssets(raceInstaller);
++    final raceReset = LensAssets(EngineAssetTransaction());
++    final ensureFuture =
++        raceEnsure.ensure(support3, archive, manifestText, nativeDir.path);
++    await raceInstaller.installEntered.future;
++    final duringReset = raceReset.reset(support3);
++    var resetRanDuringInstall = false;
++    await Future<void>.delayed(const Duration(milliseconds: 100));
++    if (Directory(support3.path).listSync().any((e) =>
++        e.path
++            .split(Platform.pathSeparator)
++            .last
++            .startsWith('asset-quarantine-'))) {
++      resetRanDuringInstall = true;
++    }
++    final liveStages = Directory(support3.path).listSync().where((e) => e.path
++        .split(Platform.pathSeparator)
++        .last
++        .startsWith('.${LensAssets.name}-staging-')).toList();
++    check(!resetRanDuringInstall,
++        'reset waits for in-flight ensure (no interleaved quarantine)');
++    check(liveStages.isNotEmpty, 'in-flight staging dir is not reclaimed by reset');
++    check(raceInstaller.simulatedStage != null &&
++            Directory(raceInstaller.simulatedStage!).existsSync(),
++        'in-flight staging dir still exists while ensure is blocked');
++    raceGate.complete();
++    await ensureFuture;
++    await duringReset;
++    final quarantines = Directory(support3.path).listSync().where((e) => e.path
++        .split(Platform.pathSeparator)
++        .last
++        .startsWith('asset-quarantine-')).toList();
++    check(quarantines.isNotEmpty, 'reset executed after ensure completed');
++    check(!Directory('${support3.path}/${LensAssets.name}').existsSync(),
++        'reset-after-ensure leaves a clean reinstall state');
++    await LensAssets(EngineAssetTransaction())
++        .ensure(support3, archive, manifestText, nativeDir.path);
++    check(File('${support3.path}/${LensAssets.name}/.installed').existsSync(),
++        'lens reinstall succeeds after serialized reset');
++
++    // 9) reset 前后用户目录完全不变
++    checkCanaries();
++    await assets.reset(support);
++    checkCanaries();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    checkCanaries();
++    stdout.writeln('DONE ds2-r1 reset/recovery probe');
++  } finally {
++    root.deleteSync(recursive: true);
++  }
++}
+--- /dev/null
++++ b/app/test/host/ds1_r1_contract_host.dart
+@@ -0,0 +1,418 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/config_store.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_setup.dart';
++import 'package:pipocket/settings_file_lock.dart';
++
++// DS1-R1 合约回归（真实边界）：
++// - EngineService 真实入口（start / settingsTransaction）；
++// - 真实 pi 1.5.0 FileSettingsStorage 作为外部 holder（写 realPiWriter 后持锁 9s）；
++// - 真实 proper-lockfile 原始 holder（写 holderProbe 后持锁）；
++// - 真实 Node 辅助进程（settingsLockProgram）。
++// 需要 env：DS1_NODE、DS1_PI_CLI（含 proper-lockfile 的 pi 入口）、DS1_PI_SM（settings-manager.js）。
++// leader 的两个反例判据未改动；这里补充“时序 / 锁现场 / 字节 / 恢复”断言。
++
++Future<void> tick([int ms = 20]) => Future<void>.delayed(Duration(milliseconds: ms));
++
++class InputConsumer implements StreamConsumer<List<int>> {
++  InputConsumer(this.receive);
++  final void Function(List<int>) receive;
++  @override
++  Future<void> addStream(Stream<List<int>> stream) async {
++    await for (final bytes in stream) { receive(bytes); }
++  }
++
++  @override
++  Future<void> close() async {}
++}
++
++class LocalProcess implements Process {
++  LocalProcess(this.pid) {
++    stdin = IOSink(InputConsumer((bytes) {
++      buffer += utf8.decode(bytes);
++      while (buffer.contains('\n')) {
++        final split = buffer.indexOf('\n');
++        final command = jsonDecode(buffer.substring(0, split)) as Map<String, dynamic>;
++        buffer = buffer.substring(split + 1);
++        if (command['id'] == null) continue;
++        emit({'type': 'response', 'id': command['id'], 'success': true,
++          'data': {'commands': <dynamic>[], 'value': 'fixed'}});
++      }
++    }));
++  }
++  String buffer = '';
++  final out = StreamController<List<int>>();
++  final err = StreamController<List<int>>();
++  final exited = Completer<int>();
++  @override final int pid;
++  @override late IOSink stdin;
++  @override Stream<List<int>> get stdout => out.stream;
++  @override Stream<List<int>> get stderr => err.stream;
++  @override Future<int> get exitCode => exited.future;
++  void emit(Map<String, dynamic> frame) {
++    if (!out.isClosed) out.add(utf8.encode('${jsonEncode(frame)}\n'));
++  }
++  void finish() {
++    if (!exited.isCompleted) exited.complete(0);
++    if (!out.isClosed) unawaited(out.close());
++    if (!err.isClosed) unawaited(err.close());
++  }
++  @override bool kill([ProcessSignal signal = ProcessSignal.sigterm]) { finish(); return true; }
++  Future<void> dispose() async { finish(); await stdin.close(); }
++}
++
++class FakeStartup extends EngineStartupIo {
++  FakeStartup(this.support, this.piCliPath, this.npmCliPath, {this.assetsMissing = false});
++  final Directory support;
++  final String piCliPath;
++  final String npmCliPath;
++  final bool assetsMissing;
++  bool settingsRuntimePrepared = false;
++  @override Future<void> prepareSettingsRuntime() async { settingsRuntimePrepared = true; }
++  @override Future<Directory> supportDir() async => support;
++  @override Future<File> piCli() async {
++    if (assetsMissing && !settingsRuntimePrepared) throw const EngineAssetsNotInstalledException();
++    return File(piCliPath);
++  }
++  @override Future<File> npmCli() async => File(npmCliPath);
++  @override Future<void> ensureLibs() async {}
++  @override Future<void> extractNpm() async {}
++}
++
++class FakeNative extends EnginePlatform {
++  FakeNative(this.nativeDir);
++  final String nativeDir;
++  @override Future<String> nativeLibraryDir() async => nativeDir;
++  @override Future<void> notificationPermission() async {}
++  @override Future<void> startForeground() async {}
++  @override Future<void> stopForeground() async {}
++}
++
++class FakeLauncher extends EngineProcessLauncher {
++  final processes = <LocalProcess>[];
++  @override Future<Process> start(String executable, List<String> arguments,
++      {required String workingDirectory, required Map<String, String> environment}) async {
++    final p = LocalProcess(400 + processes.length);
++    processes.add(p);
++    return p;
++  }
++}
++
++String piHolderProgram() => r"""
++import fs from 'node:fs';
++import path from 'node:path';
++import {pathToFileURL} from 'node:url';
++const [sm, target, flag, holdMsArg, field] = process.argv.slice(2);
++const mod = await import(pathToFileURL(sm).href);
++const storage = new mod.FileSettingsStorage(path.dirname(target), path.dirname(target));
++storage.withLock('global', (text) => {
++  const data = JSON.parse(text);
++  data[field] = 1;
++  fs.writeFileSync(flag, String(Date.now()));
++  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(holdMsArg));
++  return JSON.stringify(data);
++});
++""";
++
++String rawHolderProgram() => r"""
++const fs = require('node:fs');
++const path = require('node:path');
++const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');
++const file = process.argv[2];
++const holdMs = Number(process.argv[3]);
++const flagDir = process.argv[4] || '';
++const tag = process.argv[5] || 'raw';
++const release = lockfile.lockSync(file, { realpath: false, stale: 10000 });
++try {
++  const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
++  settings.holderProbe = 1;
++  fs.writeFileSync(file, JSON.stringify(settings, null, 2));
++  if (flagDir) fs.writeFileSync(path.join(flagDir, 'holder-locked-' + tag + '.flag'), String(Date.now()));
++  const until = Date.now() + holdMs;
++  while (Date.now() < until) {}
++} finally {
++  release();
++  if (flagDir) fs.writeFileSync(path.join(flagDir, 'holder-released-' + tag + '.flag'), String(Date.now()));
++}
++""";
++
++Directory sharedNative = Directory('');
++String node = '', piCli = '', piSm = '';
++
++class Harness {
++  Harness(this.name, {this.assetsMissing = false, this.piCliOverride = ''}) {
++    root = Directory('${Directory.systemTemp.path}/ds1r1-$name-${DateTime.now().microsecondsSinceEpoch}')
++      ..createSync(recursive: true);
++    support = Directory('${root.path}/support')..createSync(recursive: true);
++    flags = Directory('${root.path}/flags')..createSync(recursive: true);
++    invalidCli = File('${root.path}/invalid-cli.js')
++      ..writeAsStringSync('// exists, but cannot resolve proper-lockfile');
++    npmCli = File('${support.path}/npm/bin/npm-cli.js')
++      ..createSync(recursive: true)..writeAsStringSync('// own fixture');
++    settings = File('${support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync('{"sentinel":42}');
++  }
++  final String name;
++  final bool assetsMissing;
++  final String piCliOverride;
++  late final Directory root;
++  late final Directory support;
++  late final Directory flags;
++  late final File invalidCli;
++  late final File npmCli;
++  late final File settings;
++
++  EngineService service() => EngineService(
++        launcher: FakeLauncher(),
++        startupIo: FakeStartup(support,
++            piCliOverride.isNotEmpty ? piCliOverride : piCli, npmCli.path,
++            assetsMissing: assetsMissing),
++        platform: FakeNative(sharedNative.path),
++      );
++
++  Future<Process> startPiHolder({int holdMs = 9000}) async {
++    final program = File('${root.path}/pi-holder.mjs')..writeAsStringSync(piHolderProgram());
++    final flag = File('${root.path}/pi-holding.flag');
++    final holder = await Process.start(node,
++        [program.path, piSm, settings.path, flag.path, holdMs.toString(), 'realPiWriter']);
++    final deadline = DateTime.now().add(const Duration(seconds: 10));
++    while (!flag.existsSync() && DateTime.now().isBefore(deadline)) { await tick(20); }
++    if (!flag.existsSync()) { holder.kill(); throw StateError('real pi never locked'); }
++    return holder;
++  }
++
++  Future<Process> startRawHolder({int holdMs = 9000, String tag = 'raw'}) async {
++    final holder = await Process.start(node, [
++      '-e', rawHolderProgram(), piCli, settings.path, holdMs.toString(), flags.path, tag,
++    ]);
++    final flag = File('${flags.path}/holder-locked-$tag.flag');
++    final deadline = DateTime.now().add(const Duration(seconds: 10));
++    while (!flag.existsSync() && DateTime.now().isBefore(deadline)) { await tick(20); }
++    if (!flag.existsSync()) { holder.kill(); throw StateError('raw holder never locked'); }
++    return holder;
++  }
++
++  int lockedAtMs(String tag) =>
++      int.parse(File('${flags.path}/holder-locked-$tag.flag').readAsStringSync().trim());
++
++  Map<String, dynamic> read() =>
++      jsonDecode(settings.readAsStringSync()) as Map<String, dynamic>;
++
++  void dispose() {
++    if (root.existsSync()) root.deleteSync(recursive: true);
++  }
++}
++
++Future<Object?> capture(Future<dynamic> future) async {
++  try {
++    await future;
++    return null;
++  } catch (error) {
++    return error;
++  }
++}
++
++Future<void> main() async {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  node = Platform.environment['DS1_NODE'] ?? '';
++  piCli = Platform.environment['DS1_PI_CLI'] ?? '';
++  piSm = Platform.environment['DS1_PI_SM'] ?? '';
++  if (node.isEmpty || piCli.isEmpty || piSm.isEmpty) {
++    test('DS1-R1 contract cases skipped (DS1_NODE/DS1_PI_CLI/DS1_PI_SM unset)', () {}, skip: true);
++    return;
++  }
++  sharedNative = Directory.systemTemp.createTempSync('ds1r1-native-');
++  File(node).copySync('${sharedNative.path}/libnode.so');
++
++  tearDownAll(() {
++    if (sharedNative.existsSync()) sharedNative.deleteSync(recursive: true);
++  });
++
++  test('R1: startup never bare-writes while a real pi writer holds the lock', () async {
++    final h = Harness('r1');
++    try {
++      final holder = await h.startPiHolder();
++      final lockAtMs = int.parse(File('${h.root.path}/pi-holding.flag').readAsStringSync().trim());
++      final before = h.settings.readAsBytesSync();
++      final service = h.service();
++      final startFailure = await capture(service.start());
++      // 等到真实 pi 持锁第 7 秒（原 leader 反例的检查点）
++      while (DateTime.now().millisecondsSinceEpoch - lockAtMs < 7000) { await tick(20); }
++      final at7 = DateTime.now().millisecondsSinceEpoch - lockAtMs;
++      expect(at7, greaterThanOrEqualTo(7000));
++      expect(Directory('${h.settings.path}.lock').existsSync(), true,
++          reason: 'real pi 在该检查点仍持有 settings.lock');
++      expect(h.settings.readAsBytesSync(), before,
++          reason: '另一个真实写者持锁期间 settings 必须逐字节不变');
++      expect(startFailure, isNotNull, reason: 'helper 依赖故障必须抛出，不得裸写后继续 running');
++      expect(service.status.value, isNot(EngineStatus.running));
++      await holder.exitCode;
++      final afterPi = h.read();
++      expect(afterPi['realPiWriter'], 1);
++      expect(afterPi.containsKey('shellPath'), false);
++      expect(afterPi.containsKey('npmCommand'), false);
++      // 恢复：真实 holder 提交后，有效 helper 的新事务保留两方字段
++      final retry = h.service();
++      await retry.start();
++      await retry.stop();
++      final recovered = h.read();
++      expect(recovered['realPiWriter'], 1);
++      expect(recovered['shellPath'], isNotNull);
++      expect(recovered['npmCommand'], isNotNull);
++    } finally {
++      h.dispose();
++    }
++  });
++
++  test('R2: startup lock wait is bounded and never bare-writes', () async {
++    final h = Harness('r2');
++    try {
++      final holder = await h.startPiHolder();
++      final lockAtMs = int.parse(File('${h.root.path}/pi-holding.flag').readAsStringSync().trim());
++      final before = h.settings.readAsBytesSync();
++      final service = h.service();
++      final startedAt = DateTime.now();
++      final startFailure = await capture(service.start());
++      final failMs = DateTime.now().difference(startedAt).inMilliseconds;
++      final failSinceLock = DateTime.now().millisecondsSinceEpoch - lockAtMs;
++      expect(startFailure, isNotNull);
++      expect(failMs, lessThan(8000),
++          reason: '失败应在 helper 的 5s 锁预算内返回，而不是父端 30s 看门狗');
++      expect(failSinceLock, lessThan(8000), reason: '失败发生在真实 pi 释放锁之前');
++      expect(await isStillRunning(holder), isTrue, reason: '失败时真实 pi 仍持锁');
++      expect(h.settings.readAsBytesSync(), before);
++      expect(service.status.value, isNot(EngineStatus.running));
++      await holder.exitCode;
++      final retry = h.service();
++      await retry.start();
++      await retry.stop();
++      final recovered = h.read();
++      expect(recovered['realPiWriter'], 1);
++      expect(recovered['shellPath'], isNotNull);
++      expect(recovered['npmCommand'], isNotNull);
++    } finally {
++      h.dispose();
++    }
++  });
++
++  test('R2: helper exits within its own lock budget without parent closing stdin', () async {
++    final h = Harness('helper');
++    try {
++      final holder = await h.startRawHolder(holdMs: 9000, tag: 'hb');
++      final snapshot = h.settings.readAsBytesSync();
++      final helper = await Process.start(node, ['-e', settingsLockProgram, piCli, h.settings.path]);
++      final errCollect = helper.stderr.fold<List<int>>(<int>[], (acc, c) => acc..addAll(c));
++      final startedAt = DateTime.now();
++      final code = await helper.exitCode.timeout(const Duration(seconds: 8));
++      final elapsedMs = DateTime.now().difference(startedAt).inMilliseconds;
++      final stderrText = utf8.decode(await errCollect);
++      expect(code, 2, reason: '抢锁失败必须非零退出');
++      expect(elapsedMs, greaterThanOrEqualTo(4000));
++      expect(elapsedMs, lessThan(8000), reason: '5s 锁预算后及时退出，不等父端看门狗');
++      expect(stderrText.contains('already being held') || stderrText.contains('ELOCKED'), true);
++      expect(h.settings.readAsBytesSync(), snapshot);
++      expect(Directory('${h.settings.path}.lock').existsSync(), true);
++      expect(await isStillRunning(holder), isTrue, reason: 'helper 失败时 holder 仍持锁');
++      await holder.exitCode;
++      final service = h.service();
++      await service.settingsTransaction(h.settings, (String? text) {
++        final current = ConfigStore.decode(h.settings, text);
++        current['afterHelperBudget'] = 1;
++        return jsonEncode(current);
++      });
++      final data = h.read();
++      expect(data['holderProbe'], 1);
++      expect(data['afterHelperBudget'], 1);
++    } finally {
++      h.dispose();
++    }
++  });
++
++  test('settings entry: lock budget fails before holder release and recovers', () async {
++    final h = Harness('entry');
++    try {
++      final holder = await h.startRawHolder(holdMs: 9000, tag: 'en');
++      final snapshot = h.settings.readAsBytesSync();
++      final service = h.service();
++      final startedAt = DateTime.now();
++      final failure = await capture(service.settingsTransaction(h.settings, (String? text) {
++        final current = ConfigStore.decode(h.settings, text);
++        current['mustNotLand'] = 1;
++        return jsonEncode(current);
++      }));
++      final failMs = DateTime.now().difference(startedAt).inMilliseconds;
++      expect(failure, isA<SettingsLockException>());
++      expect(failMs, greaterThanOrEqualTo(4000));
++      expect(failMs, lessThan(8000));
++      expect(File('${h.flags.path}/holder-released-en.flag').existsSync(), false,
++          reason: '失败时 holder 尚未释放');
++      expect(h.settings.readAsBytesSync(), snapshot);
++      await holder.exitCode;
++      await service.settingsTransaction(h.settings, (String? text) {
++        final current = ConfigStore.decode(h.settings, text);
++        current['afterReleaseProbe'] = 1;
++        return jsonEncode(current);
++      });
++      final data = h.read();
++      expect(data['holderProbe'], 1);
++      expect(data['afterReleaseProbe'], 1);
++    } finally {
++      h.dispose();
++    }
++  });
++
++  test('pre-install save prepares runtime boundary then uses the actual helper', () async {
++    final h = Harness('preinstall', assetsMissing: true);
++    try {
++      final service = h.service();
++      await service.settingsTransaction(h.settings, (String? text) {
++        final current = ConfigStore.decode(h.settings, text);
++        current['preInstallProbe'] = 1;
++        return jsonEncode(current);
++      });
++      final data = h.read();
++      expect((service.startupIo as FakeStartup).settingsRuntimePrepared, true);
++      expect(data['preInstallProbe'], 1);
++      expect(data['sentinel'], 42);
++      expect(Directory('${h.settings.path}.lock').existsSync(), false);
++    } finally {
++      h.dispose();
++    }
++  });
++
++  test('idle helper dependency failure must not fall back to bare write', () async {
++    final h = Harness('nofallback');
++    try {
++      final invalid = h.invalidCli.path;
++      final service = EngineService(
++        launcher: FakeLauncher(),
++        startupIo: FakeStartup(h.support, invalid, h.npmCli.path),
++        platform: FakeNative(sharedNative.path),
++      );
++      final before = h.settings.readAsBytesSync();
++      final failure = await capture(service.settingsTransaction(h.settings, (String? text) {
++        final current = ConfigStore.decode(h.settings, text);
++        current['mustNotLand'] = 1;
++        return jsonEncode(current);
++      }));
++      expect(failure, isA<SettingsLockException>());
++      expect(h.settings.readAsBytesSync(), before);
++      expect(Directory('${h.settings.path}.lock').existsSync(), false);
++    } finally {
++      h.dispose();
++    }
++  });
++}
++
++Future<bool> isStillRunning(Process p) async {
++  final result = await Future.any<Object>([
++    p.exitCode.then<Object>((code) => true),
++    Future<Object>.delayed(const Duration(milliseconds: 50), () => false),
++  ]);
++  return result == false;
++}
+--- /dev/null
++++ b/app/test/host/ds1_r2_exception_host.dart
+@@ -0,0 +1,354 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++// ignore: depend_on_referenced_packages
++import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/engine_asset_transaction.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_setup.dart';
++
++// DS1-R2 反例回归（真实边界）：
++// - 真实 EngineSetup.piCli / 真实 EngineService.settingsTransaction / 真实 EngineService.start；
++// - 真实旧 pi 1.5.0 FileSettingsStorage（W3 归档）作为外部 holder，持锁期间观察原字节；
++// - path_provider / nativeLibraryDir / APK manifest 是明确假平台边界（host 环境限制）；
++// - 每个 case 独占目录与独立 holder 时序，flag/lock 不复用。
++// 需要 env：DS1R2_ROOT（cases.json 所在根）、DS1R2_NODE（node.exe 绝对路径）。
++// 判据来自 leader 复审：已有资产（版本不匹配/坏 manifest/缺 marker/不完整）不得成为
++// “无第二写者”的证明；持锁路径不得裸写、不得释放别人锁、不得丢字段。
++
++class Paths extends PathProviderPlatform {
++  Paths(this.path);
++  final String path;
++  @override
++  Future<String?> getApplicationSupportPath() async => path;
++}
++
++class Native extends EnginePlatform {
++  Native(this.path);
++  final String path;
++  @override
++  Future<String> nativeLibraryDir() async => path;
++}
++
++const piRequired = [
++  'dist/bundle/cli.js', 'dist/core/agent-session.js',
++  'dist/modes/rpc/rpc-mode.js', 'package.json',
++  'node_modules/jiti/package.json',
++];
++const npmRequired = ['bin/npm-cli.js', 'lib/cli.js', 'package.json'];
++
++Future<void> until(bool Function() predicate, Duration timeout) async {
++  final deadline = DateTime.now().add(timeout);
++  while (!predicate() && DateTime.now().isBefore(deadline)) {
++    await Future<void>.delayed(const Duration(milliseconds: 10));
++  }
++}
++
++String? typeName(Object? error) => error?.runtimeType.toString();
++
++Map<String, dynamic>? tryDecode(String text) {
++  try {
++    final value = jsonDecode(text);
++    return value is Map<String, dynamic> ? value : null;
++  } catch (_) {
++    return null;
++  }
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  final rootPath = Platform.environment['DS1R2_ROOT']!;
++  final node = Platform.environment['DS1R2_NODE']!;
++  final config =
++      jsonDecode(File('$rootPath/cases.json').readAsStringSync())
++          as Map<String, dynamic>;
++  final piVersion = config['piVersion'] as String;
++  final cases = (config['cases'] as List).cast<Map<String, dynamic>>();
++  final checks = Directory('$rootPath/checks')..createSync(recursive: true);
++  final messenger =
++      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++  final originalPaths = PathProviderPlatform.instance;
++  String? manifest;
++
++  messenger.setMockMessageHandler('flutter/assets', (data) async {
++    final key =
++        utf8.decode(data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
++    if (key == 'assets/engine/pi.tgz' || key == 'assets/engine/npm.tgz') {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++    if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++    if (key != 'assets/engine/engine_manifest.json') return null;
++    final text = manifest;
++    if (text == null) return null;
++    final bytes = Uint8List.fromList(utf8.encode(text));
++    return ByteData.view(bytes.buffer);
++  });
++
++  tearDownAll(() {
++    messenger.setMockMessageHandler('flutter/assets', null);
++    PathProviderPlatform.instance = originalPaths;
++  });
++
++  void setManifest(String text) {
++    manifest = text;
++    (rootBundle as CachingAssetBundle)
++        .evict('assets/engine/engine_manifest.json');
++  }
++
++  void writeProof(String name, Map<String, Object?> proof) {
++    File('${checks.path}/case-$name.json').writeAsStringSync(jsonEncode(proof));
++  }
++
++  Future<Map<String, Object?>> runHeld(Map<String, dynamic> c) async {
++    final name = c['name'] as String;
++    final caseDir = c['dir'] as String;
++    final support = Directory(c['support'] as String);
++    final settings = File(c['settings'] as String);
++    final lockDir = Directory('${settings.path}.lock');
++    final flag = File('$caseDir/held.flag');
++    if (flag.existsSync()) flag.deleteSync();
++    setManifest(c['manifest'] as String);
++    PathProviderPlatform.instance = Paths(support.path);
++
++    final proof = <String, Object?>{
++      'case': name,
++      'scope': 'actual EngineSetup.piCli + actual EngineService.settingsTransaction; '
++          'real old pi FileSettingsStorage holder; fake path/native/manifest host boundary',
++      'support': support.path,
++      'settings': settings.path,
++      'manifest': manifest,
++      'beforeLock': settings.readAsStringSync(),
++    };
++
++    final holder = await Process.start(node, [
++      '$rootPath/holder.mjs',
++      '${support.path}/pi-apk/dist/core/settings-manager.js',
++      settings.path,
++      flag.path,
++      '3000',
++    ], workingDirectory: caseDir);
++    final holderOut = holder.stdout.drain<void>();
++    final holderErr = holder.stderr.transform(utf8.decoder).join();
++    var holderExited = false;
++    final exitFuture = holder.exitCode.then((code) {
++      holderExited = true;
++      return code;
++    });
++    try {
++      await until(() => flag.existsSync(), const Duration(seconds: 8));
++      proof['holderFlagSeen'] = flag.existsSync();
++      proof['lockPresentBefore'] = lockDir.existsSync();
++      final before = settings.readAsStringSync();
++      proof['before'] = before;
++      proof['holderAliveBeforeApp'] = !holderExited;
++
++      Object? piError;
++      try {
++        await EngineSetup.piCli();
++      } catch (e) {
++        piError = e;
++      }
++      proof['piErrorType'] = typeName(piError);
++      proof['piError'] = piError?.toString();
++
++      final service = EngineService(platform: Native('$rootPath/native'));
++      Object? saveError;
++      try {
++        await service.settingsTransaction(settings, (text) {
++          final value = jsonDecode(text!) as Map<String, dynamic>;
++          value['appProbe'] = 1;
++          return jsonEncode(value);
++        });
++      } catch (e) {
++        saveError = e;
++      }
++      final lockDuring = lockDir.existsSync();
++      final holderAliveDuring = !holderExited;
++      final during = settings.readAsStringSync();
++      proof['saveError'] = saveError?.toString();
++      proof['saveFailed'] = saveError != null;
++      proof['lockPresentDuring'] = lockDuring;
++      proof['holderAliveDuring'] = holderAliveDuring;
++      proof['duringLock'] = during;
++      proof['bytesUnchangedDuringLock'] = during == before;
++      proof['unlockedWriteObserved'] =
++          lockDuring && (tryDecode(during)?['appProbe'] == 1);
++
++      // 版本/完整性失败时 start() 必须明确失败，不得假报 running。
++      Object? startError;
++      try {
++        await service.start(userInitiated: true);
++      } catch (e) {
++        startError = e;
++      }
++      proof['startError'] = startError?.toString();
++      proof['startStatus'] = service.status.value.name;
++      proof['lastError'] = service.lastError.value;
++
++      final exit = await exitFuture.timeout(const Duration(seconds: 20));
++      await holderOut;
++      final holderStderr =
++          await holderErr.timeout(const Duration(seconds: 5));
++      final after = settings.readAsStringSync();
++      final afterMap = tryDecode(after);
++      proof['oldPiExit'] = exit;
++      proof['oldPiStderr'] = holderStderr;
++      proof['afterPiCommit'] = after;
++      proof['afterPiCommitKeepsRealField'] = afterMap?['realPiWriter'] == 1;
++      proof['afterPiCommitHasAppField'] = afterMap?['appProbe'] != null;
++      proof['appFieldLostAfterPiCommit'] =
++          proof['unlockedWriteObserved'] == true && afterMap?['appProbe'] == null;
++      proof['lockReleasedAfterHolder'] = !lockDir.existsSync();
++
++      // 恢复：修复该 case 的资产缺陷后，App 应在真实共同锁内保存且保留双方字段。
++      final repairManifest = c['repairManifest'] as String?;
++      if (repairManifest != null) setManifest(repairManifest);
++      final repair = c['repair'] as String?;
++      if (repair == 'marker-missing') {
++        File('${support.path}/.engine-assets-active.json').writeAsStringSync(
++            File('$rootPath/pristine/marker-valid.json').readAsStringSync());
++      }
++      if (repair == 'jiti') {
++        final dst = File('${support.path}/pi-apk/node_modules/jiti/package.json');
++        dst.parent.createSync(recursive: true);
++        dst.writeAsBytesSync(
++            File('$caseDir/jiti-restore.json').readAsBytesSync());
++      }
++      proof['installedAfterRepair'] = EngineAssetTransaction().isBundleInstalled(
++          support, 13, piVersion, piRequired, npmRequired);
++
++      Object? recoveryError;
++      try {
++        await service.settingsTransaction(settings, (text) {
++          final value = jsonDecode(text!) as Map<String, dynamic>;
++          value['appProbe'] = 1;
++          return jsonEncode(value);
++        });
++      } catch (e) {
++        recoveryError = e;
++      }
++      final recoveryMap = tryDecode(settings.readAsStringSync());
++      proof['recoverySaveFailed'] = recoveryError != null;
++      proof['recoverySaveError'] = recoveryError?.toString();
++      proof['recoveryText'] = settings.readAsStringSync();
++      proof['recoveryHasSentinel'] = recoveryMap?['sentinel'] == 42;
++      proof['recoveryHasRealField'] = recoveryMap?['realPiWriter'] == 1;
++      proof['recoveryHasAppField'] = recoveryMap?['appProbe'] == 1;
++      proof['recoveryLockReleased'] = !lockDir.existsSync();
++    } finally {
++      if (!holderExited) holder.kill();
++      PathProviderPlatform.instance = originalPaths;
++    }
++    writeProof(name, proof);
++    return proof;
++  }
++
++  Future<Map<String, Object?>> runFresh(Map<String, dynamic> c) async {
++    final name = c['name'] as String;
++    final support = Directory(c['support'] as String);
++    final settings = File(c['settings'] as String);
++    final lockDir = Directory('${settings.path}.lock');
++    setManifest(c['manifest'] as String);
++    PathProviderPlatform.instance = Paths(support.path);
++    final proof = <String, Object?>{
++      'case': name,
++      'scope': 'actual EngineSetup.piCli + actual EngineService.settingsTransaction; '
++          'fresh support with no runtime assets; fake path/native/manifest host boundary',
++      'support': support.path,
++      'settings': settings.path,
++      'manifest': manifest,
++      'before': settings.readAsStringSync(),
++    };
++    try {
++      Object? piError;
++      try {
++        await EngineSetup.piCli();
++      } catch (e) {
++        piError = e;
++      }
++      proof['piErrorType'] = typeName(piError);
++      final service = EngineService(platform: Native('$rootPath/native'));
++      Object? saveError;
++      try {
++        await service.settingsTransaction(settings, (text) {
++          final value = jsonDecode(text!) as Map<String, dynamic>;
++          value['appProbe'] = 1;
++          return jsonEncode(value);
++        });
++      } catch (e) {
++        saveError = e;
++      }
++      final afterMap = tryDecode(settings.readAsStringSync());
++      proof['saveError'] = saveError?.toString();
++      proof['saveFailed'] = saveError != null;
++      proof['after'] = settings.readAsStringSync();
++      proof['keptSentinel'] = afterMap?['sentinel'] == 42;
++      proof['wroteAppProbe'] = afterMap?['appProbe'] == 1;
++      proof['lockCreated'] = lockDir.existsSync();
++      proof['runtimePrepared'] = EngineSetup.hasRuntimeAssets(support);
++    } finally {
++      PathProviderPlatform.instance = originalPaths;
++    }
++    writeProof(name, proof);
++    return proof;
++  }
++
++  for (final c in cases) {
++    final name = c['name'] as String;
++    final kind = c['kind'] as String;
++    test('$kind case $name keeps the common settings lock contract', () async {
++      final proof = kind == 'held' ? await runHeld(c) : await runFresh(c);
++      if (kind == 'held') {
++        expect(proof['holderFlagSeen'], true, reason: 'holder never signalled');
++        expect(proof['lockPresentBefore'], true, reason: 'holder did not hold lock');
++        expect(proof['holderAliveBeforeApp'], true);
++        expect(proof['piErrorType'], 'EngineAssetsUnusableException',
++            reason: 'existing-but-unusable assets must not be classified as never-installed');
++        expect(proof['saveFailed'], true,
++            reason: 'unlocked write must be refused visibly');
++        expect(proof['unlockedWriteObserved'], false,
++            reason: 'no write while a real external pi holds the lock');
++        expect(proof['bytesUnchangedDuringLock'], true,
++            reason: 'settings bytes must not change while another writer holds the lock');
++        expect(proof['lockPresentDuring'], true,
++            reason: 'app must not release a lock it does not own');
++        expect(proof['holderAliveDuring'], true);
++        expect(proof['startStatus'], isNot('running'),
++            reason: 'unusable assets must not be reported as running');
++        expect(proof['startError'], isNotNull);
++        expect(proof['oldPiExit'], 0);
++        expect(proof['afterPiCommitKeepsRealField'], true);
++        expect(proof['afterPiCommitHasAppField'], false);
++        expect(proof['appFieldLostAfterPiCommit'], false,
++            reason: 'app field must not be written-then-lost');
++        expect(proof['lockReleasedAfterHolder'], true);
++        expect(proof['installedAfterRepair'], true,
++            reason: 'repair fixture must restore the real install predicate');
++        expect(proof['recoverySaveFailed'], false);
++        expect(proof['recoveryHasSentinel'], true);
++        expect(proof['recoveryHasRealField'], true);
++        expect(proof['recoveryHasAppField'], true,
++            reason: 'recovery save under the shared lock must keep both writers fields');
++        expect(proof['recoveryLockReleased'], true);
++      } else {
++        expect(proof['piErrorType'], 'EngineAssetsNotInstalledException',
++            reason: 'fresh support with no runtime assets is genuinely pre-install');
++        final cannotPrepare = name == 'fresh-bad-manifest';
++        expect(proof['saveFailed'], cannotPrepare,
++            reason: 'first save prepares the real helper, otherwise fails closed');
++        expect(proof['keptSentinel'], true);
++        expect(proof['wroteAppProbe'], !cannotPrepare);
++        expect(proof['runtimePrepared'], !cannotPrepare);
++        expect(proof['lockCreated'], false,
++            reason: 'completed or refused transaction leaves no owned lock behind');
++      }
++    }, timeout: const Timeout(Duration(seconds: 120)));
++  }
++}
+--- /dev/null
++++ b/app/test/host/leader_auth_first_create_test.dart
+@@ -0,0 +1,123 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++// ignore: depend_on_referenced_packages
++import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++
++class InitPaths extends PathProviderPlatform {
++  InitPaths(this.path);
++  final String path;
++  @override Future<String?> getApplicationSupportPath() async => path;
++}
++class InitNative extends EnginePlatform {
++  InitNative(this.path);
++  final String path;
++  @override Future<String> nativeLibraryDir() async => path;
++}
++
++void copyRuntime(Directory from, Directory to) {
++  to.createSync(recursive:true);
++  for(final entry in from.listSync(recursive:true,followLinks:false)) {
++    final path='${to.path}${entry.path.substring(from.path.length)}';
++    if(entry is Directory) Directory(path).createSync(recursive:true);
++    if(entry is File) {File(path).parent.createSync(recursive:true);entry.copySync(path);}
++  }
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  for(final mode in ['sync','async']) {
++    test('auth $mode creates missing file only after acquiring its own lock', () async {
++      final root=Directory(Platform.environment['DS1_CLOSEOUT_ROOT']!);
++      final phase=Platform.environment['DS1_AUTH_CREATE_PHASE']!;
++      final base=Directory('${root.path}/auth-init-$phase-$mode')..createSync(recursive:true);
++      final support=Directory('${base.path}/runtime-support');
++      copyRuntime(Directory('${root.path}/fixtures/pristine/pi-apk'),Directory('${support.path}/pi-apk'));
++      copyRuntime(Directory('${root.path}/fixtures/pristine/npm'),Directory('${support.path}/npm'));
++      File('${root.path}/fixtures/pristine/marker-valid.json').copySync('${support.path}/.engine-assets-active.json');
++      final auth=File('${base.path}/auth.json');
++      expect(auth.existsSync(),false);
++      final start=File('${base.path}/begin.flag');
++      final entered=File('${base.path}/entry-returned.flag');
++      final result=File('${base.path}/actor.json');
++      final actor=File('${base.path}/actor.mjs')..writeAsStringSync(r'''
++import fs from 'node:fs';
++import {pathToFileURL} from 'node:url';
++const [module,target,start,entered,result,mode]=process.argv.slice(2);
++const {FileAuthStorageBackend}=await import(pathToFileURL(module).href);
++while(!fs.existsSync(start)) await new Promise(resolve=>setTimeout(resolve,10));
++const store=new FileAuthStorageBackend(target);
++let callbackCalled=false,errorCode=null;
++const update=text=>{
++  callbackCalled=true;
++  const value=text===undefined?{}:JSON.parse(text);value.probePi=1;
++  return {result:null,next:JSON.stringify(value)};
++};
++if(mode==='sync'){
++  try{store.withLock(update);}catch(e){errorCode=e.code??e.name;}
++  fs.writeFileSync(entered,'sync-entry-returned');
++}else{
++  const pending=store.withLockAsync(update);
++  fs.writeFileSync(entered,'async-entry-returned');
++  try{await pending;}catch(e){errorCode=e.code??e.name;}
++}
++fs.writeFileSync(result,JSON.stringify({callbackCalled,errorCode}));
++''');
++      final config=jsonDecode(File('${root.path}/fixtures/cases.json').readAsStringSync()) as Map;
++      final messenger=TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++      final original=PathProviderPlatform.instance;
++      PathProviderPlatform.instance=InitPaths(support.path);
++      messenger.setMockMessageHandler('flutter/assets',(data) async{
++        final key=utf8.decode(data!.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
++    if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++        if(key!='assets/engine/engine_manifest.json')return null;
++        final bytes=Uint8List.fromList(utf8.encode(jsonEncode({'assetVersion':13,'piVersion':config['piVersion']})));
++        return ByteData.view(bytes.buffer);
++      });
++      final holder=await Process.start(Platform.environment['DS1_CLOSEOUT_NODE']!,[
++        actor.path,'${root.path}/engine-module/pi-apk/dist/core/auth-storage.js',auth.path,
++        start.path,entered.path,result.path,mode]);
++      final outDone=holder.stdout.drain<void>();final errDone=holder.stderr.transform(utf8.decoder).join();
++      var finished=false;final exitFuture=holder.exitCode.then((code){finished=true;return code;});
++      var fileAbsentDuringLock=false;var entrySeen=false;
++      try{
++        final service=EngineService(platform:InitNative('${root.path}/fixtures/native'));
++        await service.settingsTransaction(auth,(text){
++          expect(text,null);
++          start.writeAsStringSync('app-has-actual-common-lock');
++          final limit=DateTime.now().add(const Duration(seconds:6));
++          while(!entered.existsSync()&&DateTime.now().isBefore(limit)){sleep(const Duration(milliseconds:10));}
++          entrySeen=entered.existsSync();
++          fileAbsentDuringLock=!auth.existsSync();
++          return '{"probeApp":1}';
++        });
++        final exit=await exitFuture;await outDone;final stderr=await errDone;
++        final actorResult=jsonDecode(result.readAsStringSync()) as Map;
++        final content=jsonDecode(auth.readAsStringSync()) as Map;
++        final proof={
++          'mode':mode,'entryReturnedWhileAppHeldLock':entrySeen,
++          'fileRemainedMissingBeforeOwnerCommit':fileAbsentDuringLock,
++          'actorExit':exit,'actorStderr':stderr,'actorCallbackCalled':actorResult['callbackCalled'],
++          'actorErrorCode':actorResult['errorCode'],'appEntryKept':content['probeApp']==1,
++          'piEntryPresent':content['probePi']==1,
++          'scope':'Actual FileAuthStorageBackend sync/async entry while actual App helper owns missing target lock; self-created fake auth document outside user data, no credential content logged',
++        };
++        File('${root.path}/auth-init-$phase-$mode-proof.json').writeAsStringSync(jsonEncode(proof));
++        print('OBSERVATION ${jsonEncode(proof)}');
++        expect(exit,0);expect(entrySeen,true);expect(fileAbsentDuringLock,true);expect(content['probeApp'],1);
++        if(mode=='async') expect(content['probePi'],1);
++      }finally{
++        if(!finished)holder.kill();
++        messenger.setMockMessageHandler('flutter/assets',null);
++        PathProviderPlatform.instance=original;
++      }
++    },timeout:const Timeout(Duration(seconds:60)));
++  }
++}
+--- /dev/null
++++ b/app/test/host/leader_auth_lock_test.dart
+@@ -0,0 +1,149 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++// ignore: depend_on_referenced_packages
++import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/settings_manager.dart';
++
++class AuthPaths extends PathProviderPlatform {
++  AuthPaths(this.path);
++  final String path;
++  @override Future<String?> getApplicationSupportPath() async => path;
++}
++
++void copyTree(Directory from, Directory to) {
++  to.createSync(recursive: true);
++  for (final entry in from.listSync(recursive: true, followLinks: false)) {
++    final path = '${to.path}${entry.path.substring(from.path.length)}';
++    if (entry is Directory) Directory(path).createSync(recursive: true);
++    if (entry is File) {
++      File(path).parent.createSync(recursive: true);
++      entry.copySync(path);
++    }
++  }
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  final root = Directory(Platform.environment['DS1_CLOSEOUT_ROOT']!);
++  final phase = Platform.environment['DS1_AUTH_PHASE']!;
++  final fixtures = Directory('${root.path}/fixtures');
++  final node = Platform.environment['DS1_CLOSEOUT_NODE']!;
++  final config = jsonDecode(File('${fixtures.path}/cases.json').readAsStringSync()) as Map;
++  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++  final originalPaths = PathProviderPlatform.instance;
++  messenger.setMockMethodCallHandler(const MethodChannel('pipocket/native'),
++      (call) async => '${fixtures.path}/native');
++  messenger.setMockMessageHandler('flutter/assets', (data) async {
++    final key = utf8.decode(data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
++    if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++    if (key != 'assets/engine/engine_manifest.json') return null;
++    final bytes = Uint8List.fromList(utf8.encode(jsonEncode({'assetVersion':13,'piVersion':config['piVersion']})));
++    return ByteData.view(bytes.buffer);
++  });
++  tearDownAll(() {
++    messenger.setMockMessageHandler('flutter/assets', null);
++    messenger.setMockMethodCallHandler(const MethodChannel('pipocket/native'), null);
++    PathProviderPlatform.instance = originalPaths;
++  });
++
++  for (final action in ['save', 'delete', 'async-stale']) {
++    test('auth $action shares the actual FileAuthStorageBackend lock', () async {
++      final support = Directory('${root.path}/auth-$phase-$action/support');
++      copyTree(Directory('${fixtures.path}/pristine/pi-apk'), Directory('${support.path}/pi-apk'));
++      copyTree(Directory('${fixtures.path}/pristine/npm'), Directory('${support.path}/npm'));
++      File('${fixtures.path}/pristine/marker-valid.json').copySync('${support.path}/.engine-assets-active.json');
++      PathProviderPlatform.instance = AuthPaths(support.path);
++      final auth = File('${support.path}/pihome/auth.json')..createSync(recursive: true);
++      auth.writeAsStringSync(jsonEncode({'probe-original': {'type':'api_key','key':'LOCAL_FAUX_VALUE'}}));
++      final actor = File('${support.parent.path}/auth-holder.mjs')..writeAsStringSync(r'''
++import fs from 'node:fs';
++import {pathToFileURL} from 'node:url';
++const [modulePath,target,flag,hold,mode]=process.argv.slice(2);
++const {FileAuthStorageBackend}=await import(pathToFileURL(modulePath).href);
++const store=new FileAuthStorageBackend(target);
++const update=async(text)=>{
++  const value=JSON.parse(text); value['probe-real-pi']={type:'api_key',key:'LOCAL_FAUX_PI_VALUE'};
++  fs.writeFileSync(flag,'held');
++  await new Promise(resolve=>setTimeout(resolve,Number(hold)));
++  return {result:null,next:JSON.stringify(value)};
++};
++if(mode==='async') await store.withLockAsync(update);
++else store.withLock(text=>{
++  const value=JSON.parse(text);value['probe-real-pi']={type:'api_key',key:'LOCAL_FAUX_PI_VALUE'};
++  fs.writeFileSync(flag,'held');
++  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,Number(hold));
++  return {result:null,next:JSON.stringify(value)};
++});
++''');
++      final flag = File('${support.parent.path}/auth-held.flag');
++      final holder = await Process.start(node,[actor.path,
++        '${support.path}/pi-apk/dist/core/auth-storage.js', auth.path, flag.path,
++        action == 'async-stale' ? '14000' : '4000', action == 'async-stale' ? 'async' : 'sync']);
++      final outDone = holder.stdout.drain<void>();
++      final errDone = holder.stderr.transform(utf8.decoder).join();
++      var exited = false;
++      final exitFuture = holder.exitCode.then((code) { exited=true;return code; });
++      try {
++        final limit = DateTime.now().add(const Duration(seconds:8));
++        while (!flag.existsSync() && !exited && DateTime.now().isBefore(limit)) {
++          await Future<void>.delayed(const Duration(milliseconds:10));
++        }
++        expect(flag.existsSync(),true);
++        if(action=='async-stale') await Future<void>.delayed(const Duration(milliseconds:11200));
++        final before = auth.readAsStringSync();
++        var completed=false;
++        Object? error;
++        Future<void> operation;
++        if(action=='save') {
++          operation=SettingsManager.instance.saveProviderCredential('probe-app','LOCAL_FAUX_APP_VALUE');
++        } else if(action=='delete') {
++          operation=SettingsManager.instance.deleteProviderCredential('probe-original');
++        } else {
++          operation=EngineService.instance.settingsTransaction(auth,(text) {
++            final value=jsonDecode(text!) as Map<String,dynamic>;
++            value['probe-app']={'type':'api_key','key':'LOCAL_FAUX_APP_VALUE'};
++            return jsonEncode(value);
++          });
++        }
++        final work=operation.then((_) {completed=true;},onError:(Object e,StackTrace _) {error=e;completed=true;});
++        await Future<void>.delayed(const Duration(milliseconds:500));
++        final unchanged=auth.readAsStringSync()==before;
++        final alive=!exited;
++        final locked=Directory('${auth.path}.lock').existsSync();
++        final completedDuring=completed;
++        await work;
++        final exit=await exitFuture;
++        await outDone;
++        final stderr=await errDone;
++        final after=jsonDecode(auth.readAsStringSync()) as Map;
++        final proof={
++          'action':action,'holderStillAliveDuringObservation':alive,'lockStillExistsDuringObservation':locked,
++          'bytesUnchangedDuringLock':unchanged,'completedDuringLock':completedDuring,
++          'operationFailed':error!=null,'errorType':error?.runtimeType.toString(),
++          'holderExit':exit,'holderStderr':stderr,
++          'preservedRealPiEntry':after.containsKey('probe-real-pi'),
++          'preservedOriginalEntry':after.containsKey('probe-original'),
++          'savedAppEntry':after.containsKey('probe-app'),
++          'scope':'Actual FileAuthStorageBackend sync/async holder + actual SettingsManager/EngineService, self-created fake credentials; no credential content logged, no device/model/network',
++        };
++        File('${root.path}/auth-$phase-$action-proof.json').writeAsStringSync(jsonEncode(proof));
++        print('OBSERVATION ${jsonEncode(proof)}');
++        expect(exit,0);
++        expect(error,null);
++        expect(unchanged,true);
++        expect(after.containsKey('probe-real-pi'),true);
++        expect(after.containsKey('probe-original'),action!='delete');
++        if(action!='delete') expect(after.containsKey('probe-app'),true);
++      } finally {
++        if(!exited) holder.kill();
++      }
++    }, timeout: const Timeout(Duration(seconds:90)));
++  }
++}
+--- /dev/null
++++ b/app/test/host/leader_engine_first_create_test.dart
+@@ -0,0 +1,110 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++// ignore: depend_on_referenced_packages
++import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++
++class FirstPaths extends PathProviderPlatform {
++  FirstPaths(this.path);
++  final String path;
++  @override Future<String?> getApplicationSupportPath() async => path;
++}
++class FirstNative extends EnginePlatform {
++  FirstNative(this.path);
++  final String path;
++  @override Future<String> nativeLibraryDir() async => path;
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  test('actual pi first creation locks before reading and applying change', () async {
++    final root = Directory(Platform.environment['DS1_CLOSEOUT_ROOT']!);
++    final phase = Platform.environment['DS1_CREATE_PHASE']!;
++    final support = Directory('${root.path}/engine-create-$phase/support');
++    final pristine = Directory('${root.path}/fixtures/pristine');
++    support.createSync(recursive:true);
++    for(final name in ['pi-apk','npm']) {
++      final from=Directory('${pristine.path}/$name');
++      for(final entry in from.listSync(recursive:true,followLinks:false)) {
++        final path='${support.path}/$name${entry.path.substring(from.path.length)}';
++        if(entry is Directory) Directory(path).createSync(recursive:true);
++        if(entry is File) { File(path).parent.createSync(recursive:true);entry.copySync(path); }
++      }
++    }
++    File('${pristine.path}/marker-valid.json').copySync('${support.path}/.engine-assets-active.json');
++    final home=Directory('${support.path}/pihome')..createSync(recursive:true);
++    final settings=File('${home.path}/settings.json');
++    expect(settings.existsSync(),false);
++    final config=jsonDecode(File('${root.path}/fixtures/cases.json').readAsStringSync()) as Map;
++    final messenger=TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++    final original=PathProviderPlatform.instance;
++    PathProviderPlatform.instance=FirstPaths(support.path);
++    messenger.setMockMessageHandler('flutter/assets',(data) async {
++      final key=utf8.decode(data!.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
++      if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++    if(key!='assets/engine/engine_manifest.json') return null;
++      final bytes=Uint8List.fromList(utf8.encode(jsonEncode({'assetVersion':13,'piVersion':config['piVersion']})));
++      return ByteData.view(bytes.buffer);
++    });
++    final flag=File('${support.parent.path}/first-held.flag');
++    final script=File('${support.parent.path}/first-holder.mjs')..writeAsStringSync(r'''
++import fs from 'node:fs';
++import path from 'node:path';
++import {pathToFileURL} from 'node:url';
++const [module,target,flag]=process.argv.slice(2);
++const {FileSettingsStorage}=await import(pathToFileURL(module).href);
++new FileSettingsStorage(path.dirname(target),path.dirname(target)).withLock('global',text=>{
++  const value=text===undefined?{}:JSON.parse(text);value.realPiFirst=1;
++  fs.writeFileSync(flag,'callback-started');
++  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,3000);
++  return JSON.stringify(value);
++});
++''');
++    final holder=await Process.start(Platform.environment['DS1_CLOSEOUT_NODE']!,[
++      script.path,'${root.path}/engine-module/pi-apk/dist/core/settings-manager.js',settings.path,flag.path]);
++    final outDone=holder.stdout.drain<void>();final errDone=holder.stderr.transform(utf8.decoder).join();
++    var exited=false;
++    final exitFuture=holder.exitCode.then((code){exited=true;return code;});
++    try {
++      final deadline=DateTime.now().add(const Duration(seconds:8));
++      while(!flag.existsSync()&&!exited&&DateTime.now().isBefore(deadline)) {
++        await Future<void>.delayed(const Duration(milliseconds:10));
++      }
++      expect(flag.existsSync(),true);
++      final lockBefore=Directory('${settings.path}.lock').existsSync();
++      final service=EngineService(platform:FirstNative('${root.path}/fixtures/native'));
++      var complete=false;Object? error;
++      final work=service.settingsTransaction(settings,(text) {
++        final value=text==null?<String,dynamic>{}:jsonDecode(text) as Map<String,dynamic>;
++        value['appFirst']=1;return jsonEncode(value);
++      }).then((_) {complete=true;},onError:(Object e,StackTrace _) {complete=true;error=e;});
++      await Future<void>.delayed(const Duration(milliseconds:500));
++      final unchanged=!settings.existsSync();final alive=!exited;final completedDuring=complete;
++      await work;
++      final code=await exitFuture;await outDone;final stderr=await errDone;
++      final after=jsonDecode(settings.readAsStringSync()) as Map;
++      final proof={
++        'fileInitiallyMissing':true,'lockBeforeApp':lockBefore,'holderAliveDuringObservation':alive,
++        'bytesUnchangedDuringCallback':unchanged,'appCompletedDuringCallback':completedDuring,
++        'holderExit':code,'holderStderr':stderr,'appErrorType':error?.runtimeType.toString(),
++        'hasPiField':after['realPiFirst']==1,'hasAppField':after['appFirst']==1,
++        'scope':'Actual FileSettingsStorage module first-create path plus actual EngineService/proper-lockfile helper; fake path/native boundary, no device/model/user configuration',
++      };
++      File('${root.path}/engine-create-$phase-proof.json').writeAsStringSync(jsonEncode(proof));
++      print('OBSERVATION ${jsonEncode(proof)}');
++      expect(code,0);expect(error,null);expect(lockBefore,true);expect(unchanged,true);
++      expect(after['realPiFirst']==1,true);expect(after['appFirst']==1,true);
++    } finally {
++      if(!exited) holder.kill();
++      messenger.setMockMessageHandler('flutter/assets',null);
++      PathProviderPlatform.instance=original;
++    }
++  },timeout:const Timeout(Duration(seconds:90)));
++}
+--- /dev/null
++++ b/app/test/host/leader_exception_classification_test.dart
+@@ -0,0 +1,113 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++// ignore: depend_on_referenced_packages
++import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/engine_asset_transaction.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_setup.dart';
++
++class Paths extends PathProviderPlatform {
++ Paths(this.path); final String path;
++ @override Future<String?> getApplicationSupportPath() async => path;
++}
++class Native extends EnginePlatform {
++ Native(this.path); final String path;
++ @override Future<String> nativeLibraryDir() async => path;
++}
++String hash(List<int> bytes) {
++ var value=0xcbf29ce484222325;
++ for(final byte in bytes) {value=((value^byte)*0x100000001b3)&0xffffffffffffffff;}
++ return value.toRadixString(16).padLeft(16,'0');
++}
++void main() {
++ TestWidgetsFlutterBinding.ensureInitialized();
++ test('version-mismatched existing bundle cannot justify unlocked settings write', () async {
++  final root=Directory(Platform.environment['DS1_EXCEPTION_ROOT']!);
++  final support=Directory('${root.path}/case/support');
++  final native=Directory('${root.path}/case/native')..createSync(recursive:true);
++  File(Platform.environment['DS1_EXCEPTION_NODE']!).copySync('${native.path}/libnode.so');
++  final pi=Directory('${support.path}/pi-apk');
++  final npm=Directory('${support.path}/npm');
++  final piVersion=jsonDecode(File('${pi.path}/package.json').readAsStringSync())['version'];
++  final npmVersion=jsonDecode(File('${npm.path}/package.json').readAsStringSync())['version'];
++  final settings=File('${support.path}/pihome/settings.json')..createSync(recursive:true);
++  settings.writeAsStringSync('{"sentinel":42}');
++  File('${support.path}/.engine-assets-active.json').writeAsStringSync(jsonEncode({
++    'assetVersion':13,'piVersion':piVersion,'npmVersion':npmVersion,
++    'piArchiveHash':'real-W3-runtime-used-for-holder','npmArchiveHash':'archived-npm-required-entry-fixture',
++    'piCliHash':hash(File('${pi.path}/dist/bundle/cli.js').readAsBytesSync()),
++    'npmCliHash':hash(File('${npm.path}/bin/npm-cli.js').readAsBytesSync()),
++  }));
++  final installer=EngineAssetTransaction();
++  final oldInstalled=installer.isBundleInstalled(support,13,piVersion as String,
++   ['dist/bundle/cli.js','dist/core/agent-session.js','dist/modes/rpc/rpc-mode.js','package.json','node_modules/jiti/package.json'],
++   ['bin/npm-cli.js','lib/cli.js','package.json']);
++  expect(oldInstalled,true);
++  final original=PathProviderPlatform.instance;
++  PathProviderPlatform.instance=Paths(support.path);
++  final messenger=TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++  messenger.setMockMessageHandler('flutter/assets',(data) async {
++   final key=utf8.decode(data!.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
++    if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++   if(key!='assets/engine/engine_manifest.json') return null;
++   final bytes=Uint8List.fromList(utf8.encode(jsonEncode({'assetVersion':14,'piVersion':piVersion})));
++   return ByteData.view(bytes.buffer);
++  });
++  final holderScript=File('${root.path}/case/holder.mjs')..writeAsStringSync(r"""
++import fs from 'node:fs';
++import path from 'node:path';
++import {pathToFileURL} from 'node:url';
++const [modulePath,target,flag]=process.argv.slice(2);
++const {FileSettingsStorage}=await import(pathToFileURL(modulePath).href);
++new FileSettingsStorage(path.dirname(target),path.dirname(target)).withLock('global',(text)=>{
++ const settings=JSON.parse(text); settings.realPiWriter=1;
++ fs.writeFileSync(flag,'held');
++ Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,3500);
++ return JSON.stringify(settings);
++});
++""");
++  final flag=File('${root.path}/case/held');
++  final holder=await Process.start(Platform.environment['DS1_EXCEPTION_NODE']!,
++    [holderScript.path,'${pi.path}/dist/core/settings-manager.js',settings.path,flag.path]);
++  final holderOut=holder.stdout.drain<void>(); final holderErr=holder.stderr.transform(utf8.decoder).join();
++  try {
++   final deadline=DateTime.now().add(const Duration(seconds:5));
++   while(!flag.existsSync()&&DateTime.now().isBefore(deadline)) {await Future<void>.delayed(const Duration(milliseconds:10));}
++   expect(flag.existsSync(),true);
++   Object? piCliError;
++   try {await EngineSetup.piCli();} catch(e) {piCliError=e;}
++   expect(piCliError,isA<EngineAssetsUnusableException>());
++   final before=settings.readAsStringSync();
++   final service=EngineService(platform:Native(native.path));
++   Object? saveError;
++   try {await service.settingsTransaction(settings,(text) {
++     final value=jsonDecode(text!) as Map<String,dynamic>; value['appProbe']=1;return jsonEncode(value);
++   });} catch(e) {saveError=e;}
++   final lockStillExists=Directory('${settings.path}.lock').existsSync();
++   final during=settings.readAsStringSync();
++   final exit=await holder.exitCode.timeout(const Duration(seconds:6));
++   await holderOut;final stderr=await holderErr;
++   final after=settings.readAsStringSync();
++   final result={'validOldBundleBefore':oldInstalled,'oldVersion':13,'apkWantsVersion':14,
++     'actualPiCliException':piCliError.toString(),'saveError':saveError?.toString(),
++     'lockStillExists':lockStillExists,'before':before,'duringLock':during,'afterPiCommit':after,
++     'oldPiExit':exit,'oldPiStderr':stderr,
++     'unlockedWriteObserved':lockStillExists&&jsonDecode(during)['appProbe']==1,
++     'appFieldLost':jsonDecode(after)['appProbe']==null,
++     'scope':'Actual archived EngineSetup.piCli + actual EngineService.settingsTransaction; fake path/native/asset-manifest boundary, real old pi FileSettingsStorage actor; no device/user data'};
++   File(Platform.environment['DS1_EXCEPTION_RESULT']!).writeAsStringSync(jsonEncode(result));
++   print('OBSERVATION ${jsonEncode(result)}');
++   expect(result['unlockedWriteObserved'],false,reason:'Invalid version does not prove an old real pi writer absent');
++  } finally {
++   holder.kill();
++   messenger.setMockMessageHandler('flutter/assets',null);
++   PathProviderPlatform.instance=original;
++  }
++ });
++}
+--- /dev/null
++++ b/app/test/host/leader_settings_closeout_test.dart
+@@ -0,0 +1,240 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++// ignore: depend_on_referenced_packages
++import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/engine_asset_transaction.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_setup.dart';
++import 'package:pipocket/settings_manager.dart';
++
++class Paths extends PathProviderPlatform {
++  Paths(this.path);
++  final String path;
++  @override Future<String?> getApplicationSupportPath() async => path;
++}
++
++class Native extends EnginePlatform {
++  Native(this.path);
++  final String path;
++  @override Future<String> nativeLibraryDir() async => path;
++}
++
++void copyTree(Directory from, Directory to) {
++  to.createSync(recursive: true);
++  for (final entry in from.listSync(recursive: true, followLinks: false)) {
++    final path = '${to.path}${entry.path.substring(from.path.length)}';
++    if (entry is Directory) Directory(path).createSync(recursive: true);
++    if (entry is File) {
++      File(path).parent.createSync(recursive: true);
++      entry.copySync(path);
++    }
++  }
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  final root = Directory(Platform.environment['DS1_CLOSEOUT_ROOT']!);
++  final fixtures = Directory('${root.path}/fixtures');
++  final node = Platform.environment['DS1_CLOSEOUT_NODE']!;
++  final phase = Platform.environment['DS1_CLOSEOUT_PHASE']!;
++  final config = jsonDecode(File('${fixtures.path}/cases.json').readAsStringSync()) as Map;
++  final validManifest = jsonEncode({'assetVersion': 13, 'piVersion': config['piVersion']});
++  var manifest = validManifest;
++  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++  final originalPaths = PathProviderPlatform.instance;
++  final originalNative = const MethodChannel('pipocket/native');
++  messenger.setMockMethodCallHandler(originalNative,
++      (call) async => '${fixtures.path}/native');
++  messenger.setMockMessageHandler('flutter/assets', (data) async {
++    final key = utf8.decode(data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
++    if (key == 'assets/engine/pi.tgz' || key == 'assets/engine/npm.tgz') {
++      final bytes = File('${root.path}/repo/app/$key').readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++    if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++    final value = switch (key) {
++      'assets/engine/engine_manifest.json' => manifest,
++      'assets/engine/settings.json' => '{"thinkingLevel":"off"}',
++      'assets/engine/models-store.json' => '{}',
++      _ => null,
++    };
++    if (value == null) return null;
++    final bytes = Uint8List.fromList(utf8.encode(value));
++    return ByteData.view(bytes.buffer);
++  });
++  tearDownAll(() {
++    messenger.setMockMessageHandler('flutter/assets', null);
++    messenger.setMockMethodCallHandler(originalNative, null);
++    PathProviderPlatform.instance = originalPaths;
++  });
++
++  Directory prepare(String name, String settings) {
++    final support = Directory('${root.path}/$phase-$name/support');
++    copyTree(Directory('${fixtures.path}/pristine/pi-apk'), Directory('${support.path}/pi-apk'));
++    copyTree(Directory('${fixtures.path}/pristine/npm'), Directory('${support.path}/npm'));
++    File('${fixtures.path}/pristine/marker-valid.json')
++        .copySync('${support.path}/.engine-assets-active.json');
++    final home = Directory('${support.path}/pihome')..createSync(recursive: true);
++    File('${home.path}/models-store.json').writeAsStringSync('{}');
++    File('${home.path}/settings.json').writeAsStringSync(settings);
++    PathProviderPlatform.instance = Paths(support.path);
++    return support;
++  }
++
++  Future<void> held(String name, String initial,
++      Future<Map<String, Object?>> Function(Directory, File, bool Function()) action) async {
++    final support = prepare(name, initial);
++    final settings = File('${support.path}/pihome/settings.json');
++    final flag = File('${support.parent.path}/holder.flag');
++    final holder = await Process.start(node, [
++      '${fixtures.path}/holder.mjs', '${support.path}/pi-apk/dist/core/settings-manager.js',
++      settings.path, flag.path, '4000',
++    ]);
++    final stdoutDone = holder.stdout.drain<void>();
++    final stderrDone = holder.stderr.transform(utf8.decoder).join();
++    var exited = false;
++    final exitFuture = holder.exitCode.then((value) { exited = true; return value; });
++    final limit = DateTime.now().add(const Duration(seconds: 8));
++    try {
++      while (!flag.existsSync() && !exited && DateTime.now().isBefore(limit)) {
++        await Future<void>.delayed(const Duration(milliseconds: 10));
++      }
++      expect(flag.existsSync(), true);
++      expect(Directory('${settings.path}.lock').existsSync(), true);
++      final proof = await action(support, settings, () => !exited);
++      proof['holderExit'] = await exitFuture;
++      await stdoutDone;
++      proof['holderStderr'] = await stderrDone;
++      proof['after'] = settings.readAsStringSync();
++      proof['scope'] = 'Actual archived pi holder, actual public EngineSetup/EngineService APIs; fake path/native/APK manifest host boundary; no device or user files';
++      File('${root.path}/$phase-$name-proof.json').writeAsStringSync(jsonEncode(proof));
++      print('OBSERVATION ${jsonEncode(proof)}');
++      expect(proof['holderExit'], 0);
++      expect(proof['bytesUnchangedDuringLock'], true);
++      if (name == 'migration') {
++        final after = jsonDecode(settings.readAsStringSync()) as Map;
++        expect(after['realPiWriter'], 1);
++        expect(after.containsKey('defaultProvider'), false);
++        expect(after.containsKey('defaultModel'), false);
++      }
++    } finally {
++      if (!exited) holder.kill();
++    }
++  }
++
++  test('reset quarantine is existing runtime, never first installation', () async {
++    await held('quarantine', '{"sentinel":42}', (support, settings, alive) async {
++      final quarantine = await EngineAssetTransaction().forceResetBundle(support);
++      final before = settings.readAsStringSync();
++      Object? error;
++      final service = EngineService(platform: Native('${fixtures.path}/native'));
++      try {
++        await service.settingsTransaction(settings, (text) {
++          final value = jsonDecode(text!) as Map<String, dynamic>;
++          value['appProbe'] = 1;
++          return jsonEncode(value);
++        });
++      } catch (e) { error = e; }
++      return {
++        'quarantineExists': quarantine.existsSync(),
++        'runtimeDetected': EngineSetup.hasRuntimeAssets(support),
++        'saveError': error?.toString(),
++        'holderStillAlive': alive(),
++        'lockStillExists': Directory('${settings.path}.lock').existsSync(),
++        'bytesUnchangedDuringLock': before == settings.readAsStringSync(),
++        'during': settings.readAsStringSync(),
++      };
++    });
++  }, timeout: const Timeout(Duration(seconds: 90)));
++
++  test('legacy factory migration joins the actual pi settings lock', () async {
++    await held('migration', '{"sentinel":42,"defaultProvider":"deepseek","defaultModel":"deepseek-v4-flash"}',
++        (support, settings, alive) async {
++      final before = settings.readAsStringSync();
++      Object? error;
++      var completed = false;
++      final work = EngineSetup.extractPi().then((_) { completed = true; },
++          onError: (Object e, StackTrace _) { error = e; completed = true; });
++      await Future<void>.delayed(const Duration(milliseconds: 450));
++      final during = settings.readAsStringSync();
++      final proof = <String, Object?>{
++        'holderStillAlive': alive(), 'lockStillExists': Directory('${settings.path}.lock').existsSync(),
++        'bytesUnchangedDuringLock': before == during,
++        'migrationCompletedDuringLock': completed, 'during': during,
++      };
++      await work;
++      proof['migrationError'] = error?.toString();
++      expect(error, null);
++      return proof;
++    });
++  }, timeout: const Timeout(Duration(seconds: 90)));
++
++  test('initial settings and preservation use the same actual helper', () async {
++    final support = prepare('initial-settings', '{"sentinel":42}');
++    final settings = File('${support.path}/pihome/settings.json');
++    await settings.delete();
++    await SettingsManager.instance.ensureInitialSettings('{"thinkingLevel":"off"}');
++    expect(jsonDecode(settings.readAsStringSync()), {'thinkingLevel': 'off'});
++    settings.writeAsStringSync('{"sentinel":42,"defaultProvider":"user","defaultModel":"chosen"}');
++    final user = settings.readAsStringSync();
++    await SettingsManager.instance.ensureInitialSettings('{"thinkingLevel":"off"}');
++    expect(settings.readAsStringSync(), user);
++    settings.writeAsStringSync('{broken');
++    await SettingsManager.instance.ensureInitialSettings('{"thinkingLevel":"off"}');
++    expect(settings.readAsStringSync(), '{broken');
++  }, timeout: const Timeout(Duration(seconds: 90)));
++
++  test('first save prepares bundled runtime then takes the common lock', () async {
++    final support = Directory('${root.path}/$phase-first-save/support')..createSync(recursive: true);
++    final settings = File('${support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync('{"sentinel":42}');
++    PathProviderPlatform.instance = Paths(support.path);
++    final service = EngineService(platform: Native('${fixtures.path}/native'));
++    expect(EngineSetup.hasRuntimeAssets(support), false);
++    await service.settingsTransaction(settings, (text) {
++      final value = jsonDecode(text!) as Map<String, dynamic>;
++      value['appProbe'] = 1;
++      return jsonEncode(value);
++    });
++    expect(jsonDecode(settings.readAsStringSync()), {'sentinel': 42, 'appProbe': 1});
++    expect((await EngineSetup.assetsStatus()).installed, true);
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++    expect(File('${support.path}/pihome/models-store.json').existsSync(), false,
++        reason: 'settings helper preparation must not recursively initialize home');
++    File('${root.path}/$phase-first-save-proof.json').writeAsStringSync(jsonEncode({
++      'runtimePrepared': EngineSetup.hasRuntimeAssets(support),
++      'installed': (await EngineSetup.assetsStatus()).installed,
++      'text': settings.readAsStringSync(),
++      'engineStatus': service.status.value.name,
++      'lockReleased': !Directory('${settings.path}.lock').existsSync(),
++      'modelsStoreWritten': File('${support.path}/pihome/models-store.json').existsSync(),
++      'scope': 'Actual bundled archives installed and actual proper-lockfile helper; fake path/native boundary; no resident engine/device/model request',
++    }));
++  }, timeout: const Timeout(Duration(seconds: 120)));
++
++  test('first save fails closed if bundled runtime cannot be prepared', () async {
++    final support = Directory('${root.path}/$phase-first-save-bad/support')..createSync(recursive: true);
++    final settings = File('${support.path}/pihome/settings.json')..createSync(recursive: true);
++    const before = '{"sentinel":42}';
++    settings.writeAsStringSync(before);
++    PathProviderPlatform.instance = Paths(support.path);
++    manifest = '{not-json';
++    (rootBundle as CachingAssetBundle).evict('assets/engine/engine_manifest.json');
++    final service = EngineService(platform: Native('${fixtures.path}/native'));
++    try {
++      await expectLater(service.settingsTransaction(settings, (_) => '{"unsafe":true}'),
++          throwsA(isA<StateError>()));
++      expect(settings.readAsStringSync(), before);
++    } finally {
++      manifest = validManifest;
++      (rootBundle as CachingAssetBundle).evict('assets/engine/engine_manifest.json');
++    }
++  });
++}
+--- /dev/null
++++ b/app/test/host/settings_lock_host.dart
+@@ -0,0 +1,369 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/config_store.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_setup.dart';
++import 'package:pipocket/settings_file_lock.dart';
++
++Future<void> tick([int ms = 20]) => Future<void>.delayed(Duration(milliseconds: ms));
++
++class InputConsumer implements StreamConsumer<List<int>> {
++  InputConsumer(this.receive);
++  final void Function(List<int>) receive;
++  @override
++  Future<void> addStream(Stream<List<int>> stream) async {
++    await for (final bytes in stream) { receive(bytes); }
++  }
++
++  @override
++  Future<void> close() async {}
++}
++
++class LocalProcess implements Process {
++  LocalProcess(this.pid) {
++    stdin = IOSink(InputConsumer((bytes) {
++      buffer += utf8.decode(bytes);
++      while (buffer.contains('\n')) {
++        final split = buffer.indexOf('\n');
++        final command = jsonDecode(buffer.substring(0, split)) as Map<String, dynamic>;
++        buffer = buffer.substring(split + 1);
++        if (command['id'] == null) continue;
++        emit({'type': 'response', 'id': command['id'], 'success': true,
++          'data': {'commands': <dynamic>[], 'value': 'fixed'}});
++      }
++    }));
++  }
++  String buffer = '';
++  final out = StreamController<List<int>>();
++  final err = StreamController<List<int>>();
++  final exited = Completer<int>();
++  @override final int pid;
++  @override late IOSink stdin;
++  @override Stream<List<int>> get stdout => out.stream;
++  @override Stream<List<int>> get stderr => err.stream;
++  @override Future<int> get exitCode => exited.future;
++  void emit(Map<String, dynamic> frame) {
++    if (!out.isClosed) out.add(utf8.encode('${jsonEncode(frame)}\n'));
++  }
++  void finish() {
++    if (!exited.isCompleted) exited.complete(0);
++    if (!out.isClosed) unawaited(out.close());
++    if (!err.isClosed) unawaited(err.close());
++  }
++  @override bool kill([ProcessSignal signal = ProcessSignal.sigterm]) { finish(); return true; }
++  Future<void> dispose() async { finish(); await stdin.close(); }
++}
++
++class FakeStartup extends EngineStartupIo {
++  FakeStartup(this.support, this.piCliPath, this.npmCliPath);
++  final Directory support;
++  final String piCliPath;
++  final String npmCliPath;
++  @override Future<Directory> supportDir() async => support;
++  @override Future<File> piCli() async => File(piCliPath);
++  @override Future<File> npmCli() async => File(npmCliPath);
++  @override Future<void> ensureLibs() async {}
++  @override Future<void> extractNpm() async {}
++}
++
++/// 模拟“引擎资产尚未安装”：真实 EngineSetup.piCli 在 bundle 未安装时抛的类型化错误。
++class MissingAssetsStartup extends FakeStartup {
++  MissingAssetsStartup(super.support, super.piCliPath, super.npmCliPath);
++  bool settingsRuntimePrepared = false;
++  @override
++  Future<void> prepareSettingsRuntime() async { settingsRuntimePrepared = true; }
++  @override
++  Future<File> piCli() async {
++    if (!settingsRuntimePrepared) throw const EngineAssetsNotInstalledException();
++    return super.piCli();
++  }
++}
++
++class FakeNative extends EnginePlatform {
++  FakeNative(this.nativeDir);
++  final String nativeDir;
++  @override Future<String> nativeLibraryDir() async => nativeDir;
++  @override Future<void> notificationPermission() async {}
++  @override Future<void> startForeground() async {}
++  @override Future<void> stopForeground() async {}
++}
++
++class FakeLauncher extends EngineProcessLauncher {
++  final processes = <LocalProcess>[];
++  @override Future<Process> start(String executable, List<String> arguments,
++      {required String workingDirectory, required Map<String, String> environment}) async {
++    final p = LocalProcess(300 + processes.length);
++    processes.add(p);
++    return p;
++  }
++}
++
++String holderProgram() => r"""
++const fs = require('node:fs');
++const path = require('node:path');
++const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');
++const file = process.argv[2];
++const holdMs = Number(process.argv[3]);
++const flagDir = process.argv[4] || '';
++const tag = process.argv[5] || 'h';
++const release = lockfile.lockSync(file, { realpath: false, stale: 10000 });
++try {
++  const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
++  settings.holderProbe = 1;
++  fs.writeFileSync(file, JSON.stringify(settings, null, 2));
++  if (flagDir) fs.writeFileSync(path.join(flagDir, 'holder-locked-' + tag + '.flag'), new Date().toISOString());
++  const until = Date.now() + holdMs;
++  while (Date.now() < until) {}
++} finally {
++  release();
++  if (flagDir) fs.writeFileSync(path.join(flagDir, 'holder-released-' + tag + '.flag'), new Date().toISOString());
++}
++""";
++
++Future<void> main() async {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  final nodePath = Platform.environment['DS1_NODE'];
++  final piCli = Platform.environment['DS1_PI_CLI'];
++  if (nodePath == null || piCli == null) {
++    test('DS1 host lock cases skipped (DS1_NODE/DS1_PI_CLI unset)', () {}, skip: true);
++    return;
++  }
++  final root = Directory.systemTemp.createTempSync('ds1-settings-lock-');
++
++  ({EngineService service, Directory support, FakeLauncher launcher}) build({
++      String? piCliOverride,
++      String nativeDirOverride = '',
++      bool assetsMissing = false}) {
++    final support = Directory('${root.path}/support')..createSync(recursive: true);
++    final native = Directory('${root.path}/native-${DateTime.now().microsecondsSinceEpoch}')
++      ..createSync(recursive: true);
++    File(nodePath).copySync('${native.path}/libnode.so');
++    final npm = File('${support.path}/npm/bin/npm-cli.js')
++      ..createSync(recursive: true)..writeAsStringSync('// fixed fake npm cli');
++    final launcher = FakeLauncher();
++    final service = EngineService(
++      launcher: launcher,
++      startupIo: assetsMissing
++          ? MissingAssetsStartup(support, piCli, npm.path)
++          : FakeStartup(support, piCliOverride ?? piCli, npm.path),
++      platform: FakeNative(nativeDirOverride.isEmpty ? native.path : nativeDirOverride),
++    );
++    return (service: service, support: support, launcher: launcher);
++  }
++
++  Future<Map<String, dynamic>> readJson(File f) async =>
++      jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
++
++  tearDownAll(() async {
++    if (root.existsSync()) root.deleteSync(recursive: true);
++  });
++
++  test('startup writes use the common lock and preserve unrelated keys', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({
++      'userCustom': {'keep': 'DS1'},
++      'powerline': {'placement': 'below'},
++      'sentinel': 42,
++    }));
++    // 外部持锁 700ms：启动期写入必须等同把进程放进同一互斥域（等待 + 重新读）。
++    final holder = await Process.start(nodePath, ['-e', holderProgram(), piCli, settings.path, '700']);
++    await tick(120);
++    final startedAt = DateTime.now();
++    await built.service.start();
++    final startupMs = DateTime.now().difference(startedAt).inMilliseconds;
++    await holder.exitCode;
++    expect(startupMs, greaterThanOrEqualTo(300));
++    expect(built.service.status.value, EngineStatus.running);
++    final data = await readJson(settings);
++    expect((data['shellPath'] as String).endsWith('libbash.so'), true);
++    expect(data['npmCommand'], isA<List<dynamic>>());
++    expect((data['npmCommand'] as List).last, endsWith('npm-cli.js'));
++    expect(data['userCustom'], {'keep': 'DS1'});
++    expect(data['powerline'], {'placement': 'below'});
++    expect(data['sentinel'], 42);
++    expect(data['holderProbe'], 1);
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++    await built.service.stop();
++  });
++
++  test('custom shell/npm values are preserved byte-for-byte', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    final original = jsonEncode({
++      'shellPath': '/data/custom/zsh',
++      'npmCommand': ['/custom/node', '/custom/npm.js', '--flag'],
++      'sentinel': 7,
++    });
++    settings.writeAsStringSync(original);
++    await built.service.start();
++    expect(settings.readAsStringSync(), original);
++    await built.service.stop();
++  });
++
++  test('bad settings JSON is rejected during startup and bytes kept', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    final malformed = utf8.encode('{ broken DS1 settings');
++    settings.writeAsBytesSync(malformed);
++    Object? error;
++    try { await built.service.start(); } catch (e) { error = e; }
++    expect(error, isNotNull);
++    expect(settings.readAsBytesSync(), malformed);
++    final backups = built.support.listSync(recursive: true)
++        .whereType<File>()
++        .where((f) => f.path.contains('.corrupt-')).length;
++    expect(backups, greaterThanOrEqualTo(1));
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    final retry = build();
++    await retry.service.start();
++    expect(retry.service.status.value, EngineStatus.running);
++    expect((await readJson(File('${retry.support.path}/pihome/settings.json')))['sentinel'], 1);
++    await retry.service.stop();
++  });
++
++  test('pre-install config save works when the installed bundle is absent', () async {
++    // 真实安装前：nativeLibraryDir 的 libnode.so 仍在（APK 下发），但 pi bundle 未安装。
++    // EngineSetup.piCli 抛 EngineAssetsNotInstalledException，是唯一允许进程内写的可证场景。
++    final built = build(assetsMissing: true);
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    await built.service.settingsTransaction(settings, (String? text) {
++      final current = ConfigStore.decode(settings, text);
++      current['preInstallProbe'] = 1;
++      return jsonEncode(current);
++    });
++    final data = await readJson(settings);
++    expect(data['preInstallProbe'], 1);
++    expect(data['sentinel'], 1);
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++  });
++
++  test('idle helper dependency failure must not fall back to bare write', () async {
++    // R1 修正：helper 依赖损坏（CLI 存在但 proper-lockfile 不可解析）时，
++    // 即使本实例空闲也不得进程内写。安装前保存只允许 EngineAssetsNotInstalledException 场景。
++    final invalidCli = File('${root.path}/invalid-cli.js')
++      ..writeAsStringSync('// not loadable for proper-lockfile');
++    final built = build(piCliOverride: invalidCli.path);
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    final before = settings.readAsBytesSync();
++    await expectLater(
++      built.service.settingsTransaction(settings, (String? text) {
++        final current = ConfigStore.decode(settings, text);
++        current['mustNotLand'] = 1;
++        return jsonEncode(current);
++      }),
++      throwsA(isA<SettingsLockException>()),
++    );
++    expect(settings.readAsBytesSync(), before);
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++  });
++
++  test('running engine lock failure keeps bytes and reports before holder release', () async {
++    final built = build();
++    final flags = Directory('${root.path}/flags-run')..createSync(recursive: true);
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    await built.service.start();
++    expect(built.service.status.value, EngineStatus.running);
++    final holder = await Process.start(nodePath,
++        ['-e', holderProgram(), piCli, settings.path, '6000', flags.path, 'run']);
++    final lockedFlag = File('${flags.path}/holder-locked-run.flag');
++    final releasedFlag = File('${flags.path}/holder-released-run.flag');
++    final waitStart = DateTime.now();
++    while (!lockedFlag.existsSync() &&
++        DateTime.now().difference(waitStart) < const Duration(seconds: 10)) { await tick(20); }
++    expect(lockedFlag.existsSync(), true);
++    final duringBytes = settings.readAsBytesSync();
++    final startedAt = DateTime.now();
++    await expectLater(
++      built.service.settingsTransaction(settings, (String? text) {
++        final current = ConfigStore.decode(settings, text);
++        current['mustNotLand'] = 1;
++        return jsonEncode(current);
++      }),
++      throwsA(isA<SettingsLockException>()),
++    );
++    final failMs = DateTime.now().difference(startedAt).inMilliseconds;
++    expect(failMs, lessThan(8000));            // 失败来自 helper 的 5s 锁预算，不是父端 30s 看门狗
++    expect(releasedFlag.existsSync(), false);  // 失败时 holder 仍持锁
++    expect(settings.readAsBytesSync(), duringBytes);
++    await holder.exitCode;
++    expect(releasedFlag.existsSync(), true);
++    await built.service.settingsTransaction(settings, (String? text) {
++      final current = ConfigStore.decode(settings, text);
++      current['afterReleaseProbe'] = 1;
++      return jsonEncode(current);
++    });
++    final data = await readJson(settings);
++    expect(data['holderProbe'], 1);
++    expect(data['afterReleaseProbe'], 1);
++    await built.service.stop();
++  });
++
++  test('running engine write waits for the real cross-process lock', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    await built.service.start();
++    final holder = await Process.start(nodePath, ['-e', holderProgram(), piCli, settings.path, '700']);
++    await tick(120);
++    final started = DateTime.now();
++    await built.service.settingsTransaction(settings, (String? text) {
++      final current = ConfigStore.decode(settings, text);
++      current['runningProbe'] = 1;
++      return jsonEncode(current);
++    });
++    final elapsed = DateTime.now().difference(started).inMilliseconds;
++    await holder.exitCode;
++    final data = await readJson(settings);
++    expect(data['runningProbe'], 1);
++    expect(data['holderProbe'], 1);
++    expect(elapsed, greaterThanOrEqualTo(300));
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++    await built.service.stop();
++  });
++
++  test('helper protocol success/truncation/timeout through runLockedSettingsTransaction', () async {
++    final dir = Directory('${root.path}/protocol')..createSync(recursive: true);
++    final helper = File('${dir.path}/fake_helper.mjs')
++      ..writeAsStringSync(r"""
++import fs from 'node:fs';
++import readline from 'node:readline';
++
++const target = process.argv[2];
++const mode = process.argv[3];
++const input = readline.createInterface({ input: process.stdin });
++const messages = input[Symbol.asyncIterator]();
++process.stdout.write(JSON.stringify({ text: fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null }) + String.fromCharCode(10));
++if (mode === 'truncate') { process.exit(0); }
++if (mode === 'timeout') { setTimeout(() => process.exit(0), 30000); } else {
++  const message = await messages.next();
++  const frame = JSON.parse(message.value);
++  fs.writeFileSync(target, 'frame:' + (frame.next === null ? 'null' : 'next'));
++  process.stdout.write(JSON.stringify({ committed: true }) + String.fromCharCode(10));
++  input.close();
++}
++""");
++    final target = File('${dir.path}/target.json')..writeAsStringSync('{"a":1}');
++    final ok = await Process.start(nodePath, [helper.path, target.path, 'ok']);
++    await runLockedSettingsTransaction(ok, (text) => '{"next":2}');
++    expect(target.readAsStringSync(), 'frame:next');
++
++    final truncated = await Process.start(nodePath, [helper.path, target.path, 'truncate']);
++    await expectLater(runLockedSettingsTransaction(truncated, (text) => '{"x":1}'),
++        throwsA(isA<SettingsLockException>()));
++
++    final hanging = await Process.start(nodePath, [helper.path, target.path, 'timeout']);
++    await expectLater(
++      runLockedSettingsTransaction(hanging, (text) => '{"x":1}',
++          timeout: const Duration(milliseconds: 400)),
++      throwsA(isA<SettingsLockException>()),
++    );
++  });
++}
+--- a/app/test/host/settings_manager_host.dart
++++ b/app/test/host/settings_manager_host.dart
+@@ -4,7 +4,9 @@
+ // Uses the already pinned transitive platform interface only to isolate the support directory.
+ // ignore: depend_on_referenced_packages
+ import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import '../../lib/engine_service.dart';
+ import '../../lib/settings_manager.dart';
++import '../runtime/settings_override.dart';
+ 
+ class ProbePaths extends PathProviderPlatform {
+   String path = '';
+@@ -16,6 +18,8 @@
+   final root=Platform.environment['C1_R2_SUPPORT']!;
+   final evidence=Directory(Platform.environment['C1_R2_EVIDENCE']!)..createSync(recursive:true);
+   PathProviderPlatform.instance=paths;
++  EngineService.debugSettingsTransactionOverride = passthroughSettingsTransaction;
++  tearDownAll(() => EngineService.debugSettingsTransactionOverride = null);
+   for (final bom in [false,true]) {
+     test('actual SettingsManager ${bom ? "BOM" : "plain"} write and refusal paths', () async {
+       paths.path='$root/${bom ? "bom" : "plain"}';
+--- a/app/test/logic/local_commands_test.dart
++++ b/app/test/logic/local_commands_test.dart
+@@ -58,7 +58,10 @@
+       isAndroid: true, commandPath: commandPathOf(webEntry), commandName: 'websearch')!;
+   check(hint.contains('Android') && hint.contains('web_search'),
+       '提示包含降级原因与替代主功能入口');
+-  check(hint.contains('xdg-open'), '提示回源到固定包实现（系统浏览器打开通道）');
++  check(hint.contains('curator 浏览器页面') && hint.contains('App 尚未提供自动打开入口'),
++      '提示说明本地浏览器页面与 App 自动打开入口边界');
++  check(hint.contains('命令仍会转发给引擎，可能触发模型回复'),
++      '提示明确转发行为与可能触发模型回复');
+ 
+   // ③ MAJOR-2：/curator 只做 workflow 配置读写，无浏览器依赖 ⇒ 不降级。
+   check(
+--- a/app/test/logic/npm_degrade_test.dart
++++ b/app/test/logic/npm_degrade_test.dart
+@@ -74,14 +74,26 @@
+   final tail = iMissing < 0 ? '' : fn.substring(iMissing);
+   check(tail.contains("conf.remove('npmCommand')"), '入口缺失时**移除** npmCommand（不是留着）');
+   check(tail.contains("endsWith('npm-cli.js')"), '只清自己写过的那条（用户自定义命令不动）');
+-  check(tail.contains('writeAsString'), '清理要落盘');
+-  check(tail.indexOf('return;') > tail.indexOf('conf.remove'), '清完才 return');
++  // DS1-R1：清理与注入改为 ConfigStore.update(…, transaction: settingsTransaction) 的锁内
++  // 读-改-写，落盘由 return jsonEncode(conf) 交给严格共同锁事务（不再是裸 writeAsString，
++  // 也没有 allowIdleFallback 的启动期退路）。
++  check(tail.contains('return jsonEncode(conf)'), '清理交给锁内读-改-写落盘');
++  check(tail.indexOf('return jsonEncode(conf)') > tail.indexOf('conf.remove'), '清完才 return');
+ 
+   print('== 入口存在的分支：口径不回归 ==');
+-  final iExists = fn.indexOf("final cur = conf['npmCommand'];");
+-  check(iExists > iMissing, '入口存在时才会走到注入逻辑');
++  final iInject = fn.indexOf("conf['npmCommand'] = ['\$nativeDir/libnode.so', cli];");
++  check(iInject > iMissing, '入口存在时才会走到注入逻辑');
+   check(fn.contains("conf['npmCommand'] = ['\$nativeDir/libnode.so', cli];"), '注入形态不变');
+-  check(fn.contains("endsWith('npm-cli.js')"), '用户自定义 npmCommand 仍被尊重（判据存在）');
++  check(fn.contains("if (cur is List && cur.isNotEmpty && !'"),
++      '用户自定义 npmCommand 仍被尊重（原字节不改写）');
++
++  print('== DS1：共同锁接线不回归 ==');
++  check(fn.contains('ConfigStore.decode(f, text)'), '写入仍以严格解码开始（坏 JSON 拒绝）');
++  check(fn.contains('transaction: settingsTransaction'), '启动期写入接入严格共同锁事务');
++  check(!svc.contains('_startupSettingsTransaction') &&
++      !svc.contains('_settingsIdleNoWriter') &&
++      !svc.contains('allowIdleFallback'),
++      '已删除旧启动裸写退路（allowIdleFallback/_settingsIdleNoWriter/_startupSettingsTransaction）');
+ 
+   print('== 3B.3：npm 缺失时拒绝混合资产，提示整组重装 ==');
+   final iStart = svc.indexOf("await _prepare(attempt, startupIo.extractNpm());");
+--- /dev/null
++++ b/app/test/logic/settings_lock_protocol_test.dart
+@@ -0,0 +1,255 @@
++// DS1 纯逻辑测试：共同 settings 锁协作的 Dart 侧协议 + ConfigStore 事务钩子。
++//
++// 覆盖：
++// ① ConfigStore.update(transaction:) 把读-改-写交给注入事务；change 返回 null 表示放弃写入；
++// ② 事务内坏 JSON 仍按 ConfigCorruptException 拒绝且原字节不变（锁事务不绕过解码）；
++// ③ 同一文件的事务仍然串行（进程内队列不被注入破坏）；
++// ④ runLockedSettingsTransaction 的协议成功、截断、畸形帧、超时、change 抛错路径。
++//
++// 运行：dart run app/test/logic/settings_lock_protocol_test.dart（或 tools/run-logic-tests.ps1）
++
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import '../../lib/config_store.dart';
++import '../../lib/settings_file_lock.dart';
++
++int failures = 0;
++void check(bool ok, String label, [String extra = '']) {
++  if (ok) {
++    print('  PASS  $label');
++  } else {
++    failures++;
++    print('  FAIL  $label $extra');
++  }
++}
++
++Future<String> readOrMissing(File f) async =>
++    f.existsSync() ? f.readAsStringSync() : '<missing>';
++
++class LineConsumer implements StreamConsumer<List<int>> {
++  LineConsumer(this.onLine, this.onClose);
++  final void Function(String) onLine;
++  final void Function() onClose;
++  String buffer = '';
++  @override
++  Future<void> addStream(Stream<List<int>> stream) async {
++    await for (final bytes in stream) {
++      buffer += utf8.decode(bytes);
++      while (buffer.contains('\n')) {
++        final split = buffer.indexOf('\n');
++        final line = buffer.substring(0, split);
++        buffer = buffer.substring(split + 1);
++        onLine(line);
++      }
++    }
++  }
++
++  @override
++  Future<void> close() async => onClose();
++}
++
++class FakeHelper implements Process {
++  FakeHelper({this.frame, this.mode = 'ok'});
++  final String? frame;
++  final String mode;
++  final received = <String>[];
++  final out = StreamController<List<int>>();
++  final err = StreamController<List<int>>();
++  final exited = Completer<int>();
++  @override final int pid = 4242;
++  @override
++  late final IOSink stdin = IOSink(LineConsumer((line) {
++    received.add(line);
++    if (mode == 'silent') return;
++    if (mode == 'throw-on-commit') { finish(3); return; }
++    out.add(utf8.encode('${jsonEncode({'committed': true})}\n'));
++    finish(0);
++  }, () {
++    if (!exited.isCompleted) finish(0);
++  }));
++
++  FakeHelper start() {
++    scheduleMicrotask(() {
++      if (mode == 'garbage') {
++        out.add(utf8.encode('not-json\n'));
++        finish(0);
++        return;
++      }
++      out.add(utf8.encode('${jsonEncode({'text': frame})}\n'));
++      if (mode == 'truncated') finish(0);
++    });
++    return this;
++  }
++
++  void finish(int code) {
++    if (!exited.isCompleted) exited.complete(code);
++    if (!out.isClosed) unawaited(out.close());
++    if (!err.isClosed) unawaited(err.close());
++  }
++
++  @override Stream<List<int>> get stdout => out.stream;
++  @override Stream<List<int>> get stderr => err.stream;
++  @override Future<int> get exitCode => exited.future;
++  @override bool kill([ProcessSignal signal = ProcessSignal.sigterm]) {
++    finish(9);
++    return true;
++  }
++}
++
++Future<void> main() async {
++  final root = Directory.systemTemp.createTempSync('ds1-logic-lock-');
++  try {
++    // ① 注入事务：读-改-写在事务内完成，after 为事务写出的结果。
++    final f1 = File('${root.path}/a/settings.json');
++    String? handedText;
++    var calls = 0;
++    await ConfigStore.update(f1, (text) {
++      calls++;
++      handedText = text;
++      final cur = ConfigStore.decode(f1, text);
++      cur['app'] = 1;
++      return jsonEncode(cur);
++    }, transaction: (file, change) async {
++      final text = await ConfigStore.readText(file);
++      final next = change(text);
++      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++    });
++    check(calls == 1, 'transaction change runs exactly once');
++    check(handedText == null, 'missing file is handed to change as null');
++    check(await readOrMissing(f1) == '{"app":1}', 'transaction write landed',
++        await readOrMissing(f1));
++
++    // ② change 返回 null：事务放弃写入，原字节不变。
++    final f2 = File('${root.path}/b/settings.json')..createSync(recursive: true);
++    f2.writeAsStringSync('{"keep":true}');
++    await ConfigStore.update(f2, (text) => null, transaction: (file, change) async {
++      final text = await ConfigStore.readText(file);
++      final next = change(text);
++      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++    });
++    check(await readOrMissing(f2) == '{"keep":true}', 'null change keeps original bytes');
++
++    // ③ 事务内坏 JSON：仍抛 ConfigCorruptException 且原字节保持、有备份。
++    final f3 = File('${root.path}/c/settings.json')..createSync(recursive: true);
++    final malformed = '{ broken ds1';
++    f3.writeAsStringSync(malformed);
++    Object? error;
++    try {
++      await ConfigStore.update(f3, (text) {
++        final cur = ConfigStore.decode(f3, text);
++        cur['x'] = 1;
++        return jsonEncode(cur);
++      }, transaction: (file, change) async {
++        final text = await ConfigStore.readText(file);
++        final next = change(text);
++        if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++      });
++    } catch (e) {
++      error = e;
++    }
++    final backups = Directory('${root.path}/c')
++        .listSync()
++        .where((e) => e.path.contains('.corrupt-'))
++        .length;
++    check(error is ConfigCorruptException, 'corrupt JSON rejected inside transaction',
++        error.toString());
++    check(await readOrMissing(f3) == malformed, 'corrupt bytes preserved');
++    check(backups >= 1, 'corrupt backup created');
++
++    // ④ 进程内队列仍然串行：第二个事务必须等第一个事务完成。
++    final f4 = File('${root.path}/d/settings.json')..createSync(recursive: true);
++    f4.writeAsStringSync('{}');
++    final events = <String>[];
++    Future<void> slowUpdate(String name) => ConfigStore.update(f4, (text) {
++      final cur = ConfigStore.decode(f4, text);
++      cur[name] = true;
++      return jsonEncode(cur);
++    }, transaction: (file, change) async {
++      events.add('start-$name');
++      await Future<void>.delayed(const Duration(milliseconds: 30));
++      final text = await ConfigStore.readText(file);
++      final next = change(text);
++      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++      events.add('end-$name');
++    });
++    await Future.wait([slowUpdate('one'), slowUpdate('two')]);
++    check(events.join(',') == 'start-one,end-one,start-two,end-two',
++        'in-process queue serializes transactions', events.join(','));
++    final data4 = jsonDecode(f4.readAsStringSync()) as Map<String, dynamic>;
++    check(data4['one'] == true && data4['two'] == true,
++        'both serialized transactions landed');
++
++    // ⑤ 协议成功路径。
++    final ok = FakeHelper(frame: '{"a":1}').start();
++    await runLockedSettingsTransaction(ok, (text) => '{"a":2}');
++    check(ok.received.length == 1 &&
++            (jsonDecode(ok.received.single) as Map<String, dynamic>)['next'] == '{"a":2}',
++        'success: next frame delivered to helper');
++
++    // ⑥ next=null 表示放弃写入，仍按协议传递。
++    final skip = FakeHelper(frame: null).start();
++    await runLockedSettingsTransaction(skip, (text) => null);
++    check((jsonDecode(skip.received.single) as Map<String, dynamic>)['next'] == null,
++        'null next is transmitted as abandon');
++
++    // ⑦ 截断：辅助进程只发 text 帧就退出 ⇒ SettingsLockException。
++    final truncated = FakeHelper(frame: '{"a":1}', mode: 'truncated').start();
++    Object? truncatedError;
++    try {
++      await runLockedSettingsTransaction(truncated, (text) => '{"a":2}');
++    } catch (e) {
++      truncatedError = e;
++    }
++    check(truncatedError is SettingsLockException, 'truncated protocol rejected',
++        truncatedError.toString());
++
++    // ⑧ 畸形帧：非 JSON 行 ⇒ SettingsLockException。
++    final garbage = FakeHelper(frame: null, mode: 'garbage').start();
++    Object? garbageError;
++    try {
++      await runLockedSettingsTransaction(garbage, (text) => '{"a":2}');
++    } catch (e) {
++      garbageError = e;
++    }
++    check(garbageError is SettingsLockException, 'malformed frame rejected',
++        garbageError.toString());
++
++    // ⑨ 超时：辅助进程不提交 ⇒ SettingsLockException 且进程被终止。
++    final silent = FakeHelper(frame: '{"a":1}', mode: 'silent').start();
++    Object? timeoutError;
++    try {
++      await runLockedSettingsTransaction(silent, (text) => '{"a":2}',
++          timeout: const Duration(milliseconds: 300));
++    } catch (e) {
++      timeoutError = e;
++    }
++    check(timeoutError is SettingsLockException, 'timeout rejected with lock exception',
++        timeoutError.toString());
++    check(await silent.exitCode.timeout(const Duration(seconds: 2),
++            onTimeout: () => -1) == 9,
++        'timeout kills the helper process');
++
++    // ⑩ change 抛错：原异常透出（不被吞），辅助进程收到 EOF 后退出。
++    final throwing = FakeHelper(frame: '{"a":1}').start();
++    Object? changeError;
++    try {
++      await runLockedSettingsTransaction(throwing, (text) => throw StateError('change-failed'));
++    } catch (e) {
++      changeError = e;
++    }
++    check(changeError is StateError && changeError.toString().contains('change-failed'),
++        'change error propagates unchanged', changeError.toString());
++    check(await throwing.exitCode.timeout(const Duration(seconds: 2),
++            onTimeout: () => -1) == 0,
++        'helper exits after stdin EOF on change error');
++  } finally {
++    if (root.existsSync()) root.deleteSync(recursive: true);
++  }
++  if (failures > 0) {
++    print('DS1 锁协议逻辑测试：$failures 项失败');
++    exit(1);
++  }
++  print('DS1 锁协议逻辑测试：全部通过');
++}
+--- a/app/test/runtime/c3_abort_wiring_test.dart
++++ b/app/test/runtime/c3_abort_wiring_test.dart
+@@ -9,6 +9,7 @@
+ import 'package:pipocket/engine_runtime_deps.dart';
+ import 'engine_lifecycle_test.dart' show Fixture, LocalProcess, tick;
+ import 'session_runtime_test.dart' show Workspaces, reply;
++import 'settings_override.dart';
+ 
+ class AbortTimeout extends EngineScheduler {
+   @override Timer timer(Duration delay, void Function() action) =>
+@@ -26,7 +27,7 @@
+   late StreamSubscription<Map<String, dynamic>> events;
+   setUp(() async {
+     fixture = Fixture();
+-    engine = EngineService(launcher: fixture.launcher, startupIo: fixture.startup, platform: fixture.native, scheduler: AbortTimeout());
++    engine = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: fixture.launcher, startupIo: fixture.startup, platform: fixture.native, scheduler: AbortTimeout());
+     sessions = SessionManager(service: engine, workspace: Workspaces(fixture.root));
+     reducer = ChatReducer();
+     consumer = sessions.attachConsumer();
+--- a/app/test/runtime/data_safety_test.dart
++++ b/app/test/runtime/data_safety_test.dart
+@@ -5,6 +5,7 @@
+ import 'package:flutter_test/flutter_test.dart';
+ // ignore: depend_on_referenced_packages
+ import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/engine_service.dart';
+ import 'package:pipocket/settings_manager.dart';
+ import 'package:pipocket/session_manager.dart';
+ import 'package:pipocket/session_files.dart';
+@@ -13,6 +14,7 @@
+ import 'package:pipocket/config_store.dart';
+ import 'package:pipocket/safe_paths.dart';
+ import 'engine_lifecycle_test.dart' show Fixture, outcome;
++import 'settings_override.dart';
+ 
+ class Paths extends PathProviderPlatform {
+   Paths(this.path);
+@@ -63,8 +65,13 @@
+     f = Fixture(); original = PathProviderPlatform.instance;
+     PathProviderPlatform.instance = Paths(f.root.path);
+     home = Directory('${f.root.path}/pihome')..createSync();
+-  });
+-  tearDown(() async { await f.dispose(); PathProviderPlatform.instance = original; });
++    EngineService.debugSettingsTransactionOverride = passthroughSettingsTransaction;
++  });
++  tearDown(() async {
++    EngineService.debugSettingsTransactionOverride = null;
++    await f.dispose();
++    PathProviderPlatform.instance = original;
++  });
+   final settings = SettingsManager.instance;
+   test('backup_failure_still_reports_corrupt_and_preserves_original', () async {
+     final file = File('${home.path}/settings.json')..writeAsStringSync('{broken');
+--- /dev/null
++++ b/app/test/runtime/debug_state_snapshot_test.dart
+@@ -0,0 +1,104 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/session_manager.dart';
++import 'engine_lifecycle_test.dart' show Fixture, LocalProcess;
++import 'session_runtime_test.dart' show Workspaces, reply;
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  late Fixture f;
++  late SessionManager sessions;
++  late LocalProcess process;
++  late File target;
++  late Map<String, dynamic> state;
++  setUp(() async {
++    f = Fixture();
++    sessions = SessionManager(service: f.service, workspace: Workspaces(f.root));
++    await f.service.start();
++    process = f.launcher.processes.single;
++    target = File('${f.root.path}/ds6-current-state.json');
++    state = {'sessionFile': '/data/user/0/com.pipocket.pipoc.debug/files/pihome/sessions/probe.jsonl',
++      'sessionId': 'probe-test-session',
++      'model': {'provider': 'probe-local', 'id': 'probe-faux', 'apiKey': 'FAKE-NOT-FOR-OUTPUT'},
++      'isStreaming': false, 'isCompacting': false,
++      'messages': ['FAKE-PRIVATE-CONTENT']};
++    process.receive = (command) => reply(process, command,
++        data: command['type'] == 'get_tree' ? {'leafId': 'leaf-1', 'tree': ['FAKE-TREE']} : state);
++  });
++  tearDown(() async { await f.dispose(); });
++
++  Future<void> query(String nonce) async => (sessions as dynamic).writeDebugStateSnapshot(nonce);
++  const nonce = 'probe_nonce_20261106_a';
++
++  test('actual session state query publishes only whitelisted identity and no prompt', () async {
++    Object? failure;
++    try { await query(nonce); } catch (error) { failure = error; }
++    expect(failure, isNull);
++    expect(target.existsSync(), isTrue);
++    final data = jsonDecode(target.readAsStringSync()) as Map;
++    expect(data['ok'], isTrue);
++    expect(data['requestNonce'], nonce);
++    expect(data['sessionId'], state['sessionId']);
++    expect(data['sessionFile'], state['sessionFile']);
++    expect(data['leafId'], 'leaf-1');
++    expect(data['model'], {'provider': 'probe-local', 'id': 'probe-faux'});
++    expect(data['enginePid'], process.pid);
++    expect(data['generationId'], f.service.sessionToken.generationId);
++    expect(data['completedAtMs'], isA<int>());
++    final proof = Platform.environment['DEBUG_STATE_PROOF'];
++    if (proof != null) File(proof).writeAsBytesSync(target.readAsBytesSync());
++    expect(target.readAsStringSync(), isNot(contains('FAKE-')));
++    expect(process.commands.where((c) => c['type'] == 'prompt'), isEmpty);
++  });
++
++  test('model change during query replaces old success with failure', () async {
++    await query(nonce);
++    var calls = 0;
++    process.receive = (command) {
++      if (command['type'] == 'get_tree') { reply(process, command, data: {'leafId': 'leaf-1'}); return; }
++      calls++;
++      reply(process, command, data: {...state, if (calls > 1) 'model': {'provider': 'probe-other', 'id': 'other'}});
++    };
++    await expectLater(query('probe_nonce_20261106_b'), throwsA(anything));
++    final data = jsonDecode(target.readAsStringSync()) as Map;
++    expect(data['ok'], isFalse);
++    expect(data['requestNonce'], 'probe_nonce_20261106_b');
++    expect(data.containsKey('model'), isFalse);
++  });
++
++  test('branch changes and failed RPC cannot publish success', () async {
++    var trees = 0;
++    process.receive = (command) {
++      if (command['type'] == 'get_tree') { reply(process, command, data: {'leafId': 'leaf-${++trees}'}); }
++      else { reply(process, command, data: state); }
++    };
++    await expectLater(query(nonce), throwsA(anything));
++    expect((jsonDecode(target.readAsStringSync()) as Map)['ok'], isFalse);
++    process.receive = (command) => reply(process, command, success: false);
++    await expectLater(query('probe_nonce_20261106_c'), throwsA(anything));
++    expect((jsonDecode(target.readAsStringSync()) as Map)['ok'], isFalse);
++  });
++
++  test('stop during query invalidates identity and preserves failure response', () async {
++    final waiting = Completer<void>();
++    process.receive = (command) { if (!waiting.isCompleted) waiting.complete(); };
++    final result = query(nonce);
++    final expectation = expectLater(result, throwsA(anything));
++    await waiting.future;
++    await f.service.stop();
++    await expectation;
++    expect((jsonDecode(target.readAsStringSync()) as Map)['ok'], isFalse);
++  });
++
++  test('invalid nonce and malformed engine state fail closed', () async {
++    final before = process.commands.length;
++    await expectLater(query('../unsafe'), throwsA(anything));
++    expect(process.commands.length, before);
++    expect(target.existsSync(), isFalse);
++    state['isStreaming'] = 'false';
++    await expectLater(query(nonce), throwsA(anything));
++    expect((jsonDecode(target.readAsStringSync()) as Map)['ok'], isFalse);
++  });
++}
+--- a/app/test/runtime/engine_lifecycle_test.dart
++++ b/app/test/runtime/engine_lifecycle_test.dart
+@@ -7,6 +7,7 @@
+ import 'package:pipocket/engine_service.dart';
+ import 'package:pipocket/engine_runtime_deps.dart';
+ import 'package:pipocket/ui/engine_page.dart';
++import 'settings_override.dart';
+ 
+ Future<void> tick([int ms = 20]) => Future<void>.delayed(Duration(milliseconds: ms));
+ Future<Object?> outcome(Future<dynamic> future) async {
+@@ -225,7 +226,7 @@
+     File('${root.path}/libnode.so').writeAsStringSync('fake process boundary');
+     startup = Startup(root);
+     native = Native(root);
+-    service = EngineService(launcher: launcher, startupIo: startup, platform: native);
++    service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: launcher, startupIo: startup, platform: native);
+   }
+   final root = Directory.systemTemp.createTempSync('pipocket-lifecycle-case-');
+   final launcher = Launcher();
+@@ -471,7 +472,7 @@
+   });
+ 
+   test('marker_failure_does_not_roll_back_running', () async {
+-    final service = EngineService(launcher: f.launcher, startupIo: f.startup,
++    final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, marker: FailingMarker());
+     try {
+       await service.start();
+@@ -487,7 +488,7 @@
+         (_) async => f.root.path);
+     messenger.setMockMethodCallHandler(const MethodChannel('pipocket/engine_fg'),
+         (call) async => call.method != 'startForeground');
+-    final service = EngineService(launcher: f.launcher, startupIo: f.startup);
++    final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup);
+     try {
+       await service.start();
+       expect(service.isRunning, isTrue);
+@@ -516,7 +517,7 @@
+     test('real_pipe_tail_${reset ? 'force_reset' : 'stop'}', () async {
+       final launcher = PipeLauncher();
+       final marker = RetryMarker();
+-      final service = EngineService(launcher: launcher, startupIo: f.startup,
++      final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: launcher, startupIo: f.startup,
+           platform: f.native, marker: marker);
+       try {
+         await service.start();
+@@ -550,7 +551,7 @@
+ 
+   test('real_fixed_process_eof_tail_and_cleanup', () async {
+     final launcher = RealLauncher();
+-    final service = EngineService(launcher: launcher, startupIo: f.startup, platform: f.native);
++    final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: launcher, startupIo: f.startup, platform: f.native);
+     try {
+       await service.start();
+       final state = await service.rpc({'type': 'get_state'});
+--- a/app/test/runtime/engine_temp_test.dart
++++ b/app/test/runtime/engine_temp_test.dart
+@@ -3,6 +3,7 @@
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:pipocket/engine_service.dart';
+ import 'engine_lifecycle_test.dart' as helpers;
++import 'settings_override.dart';
+ 
+ class TempProbeLauncher extends helpers.Launcher {
+   Map<String, dynamic>? observed;
+@@ -26,7 +27,7 @@
+     File('${support.path}/cli.js').writeAsStringSync('// test process boundary');
+     File('${support.path}/libnode.so').writeAsStringSync('test process boundary');
+     final launcher = TempProbeLauncher();
+-    final service = EngineService(launcher: launcher, startupIo: helpers.Startup(support), platform: helpers.Native(support));
++    final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: launcher, startupIo: helpers.Startup(support), platform: helpers.Native(support));
+     try {
+       await service.start();
+       expect(Directory(launcher.observed!['root'] as String).resolveSymbolicLinksSync(),
+--- a/app/test/runtime/foreground_resume_test.dart
++++ b/app/test/runtime/foreground_resume_test.dart
+@@ -3,6 +3,7 @@
+ import 'package:pipocket/engine_service.dart';
+ import 'package:pipocket/engine_runtime_deps.dart';
+ import 'engine_lifecycle_test.dart' show Fixture, tick, outcome;
++import 'settings_override.dart';
+ 
+ class DeniedPlatform extends EnginePlatform {
+   DeniedPlatform(this.path);
+@@ -54,7 +55,7 @@
+   });
+   for (final name in ['auto_resume_fgs_denied_stops_and_cleans_up', 'no_orphan_process_after_denied_fgs']) {
+     test(name, () async {
+-      final svc = EngineService(launcher: f.launcher, startupIo: f.startup,
++      final svc = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+           platform: DeniedPlatform(f.root.path));
+       await outcome(svc.start(userInitiated: false));
+       expect(svc.isRunning, false);
+--- /dev/null
++++ b/app/test/runtime/helper_bootstrap_test.dart
+@@ -0,0 +1,56 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/lens_assets.dart';
++
++class LockStartup extends EngineStartupIo {
++  LockStartup(this.root, this.cli);
++  final Directory root;
++  final String cli;
++  bool libsPrepared = false, lensRequested = false;
++  @override Future<Directory> supportDir() async => root;
++  @override Future<File> piCli() async => File(cli);
++  @override Future<void> ensureLibs() async { libsPrepared = true; }
++  @override Future<LensRuntime?> ensureLens(String nativeDir) async {
++    lensRequested = true;
++    throw StateError('LOCK_HELPER_MUST_NOT_PREPARE_LENS');
++  }
++}
++class LockNative extends EnginePlatform {
++  LockNative(this.path);
++  final String path;
++  @override Future<String> nativeLibraryDir() async => path;
++  @override Future<void> stopForeground() async {}
++}
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  test('settings helper prepares native dependencies and is independent of lens', () async {
++    final root = Directory.systemTemp.createTempSync('lock-bootstrap-');
++    final native = Directory('${root.path}/native')..createSync();
++    File(Platform.environment['LOCK_BOOTSTRAP_NODE']!).copySync('${native.path}/libnode.so');
++    final startup = LockStartup(root, Platform.environment['LOCK_BOOTSTRAP_ENGINE_CLI']!);
++    final service = EngineService(startupIo: startup, platform: LockNative(native.path));
++    final file = File('${root.path}/pihome/settings.json')..createSync(recursive: true);
++    file.writeAsStringSync('{"sentinel":42}');
++    try {
++      Object? error;
++      try {
++        await service.settingsTransaction(file, (text) {
++          final value = jsonDecode(text!) as Map<String, dynamic>;
++          value['probeApp'] = true;
++          return jsonEncode(value);
++        });
++      } catch (failure) { error = failure; }
++      expect(error, isNull);
++      expect(startup.libsPrepared, isTrue);
++      expect(startup.lensRequested, isFalse);
++      expect(jsonDecode(file.readAsStringSync()), {'sentinel':42, 'probeApp':true});
++      expect(service.isRunning, isFalse);
++    } finally {
++      await service.stop();
++      root.deleteSync(recursive: true);
++    }
++  });
++}
+--- /dev/null
++++ b/app/test/runtime/leader_lens_stack_test.dart
+@@ -0,0 +1,50 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++// ignore: depend_on_referenced_packages
++import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/engine_setup.dart';
++
++class StackProbePaths extends PathProviderPlatform {
++  StackProbePaths(this.path);
++  final String path;
++  @override Future<String?> getApplicationSupportPath() async => path;
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  test('public ensureLens keeps original asset failure stack with recovery hint', () async {
++    final oldPaths = PathProviderPlatform.instance;
++    final support = Directory(Platform.environment['R1_STACK_SUPPORT']!)..createSync(recursive: true);
++    PathProviderPlatform.instance = StackProbePaths(support.path);
++    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++    rootBundle.evict('assets/engine/lens-assets-manifest.json');
++    messenger.setMockMessageHandler('flutter/assets', (message) async {
++      final key = utf8.decode(message!.buffer.asUint8List(message.offsetInBytes, message.lengthInBytes));
++      if (key == 'assets/engine/lens-assets-manifest.json') {
++        return ByteData.sublistView(Uint8List.fromList(utf8.encode('{}')));
++      }
++      if (key == 'assets/engine/lens-assets.tgz') {
++        return ByteData.sublistView(File(key).readAsBytesSync());
++      }
++      return null;
++    });
++    Object? failure;
++    StackTrace? trace;
++    try {
++      await EngineSetup.ensureLens('${support.path}/unused-native');
++    } catch (error, stack) {
++      failure = error;
++      trace = stack;
++    } finally {
++      PathProviderPlatform.instance = oldPaths;
++      messenger.setMockMessageHandler('flutter/assets', null);
++      rootBundle.evict('assets/engine/lens-assets-manifest.json');
++    }
++    expect(failure, isA<StateError>());
++    expect('$failure', contains('重置引擎资产'));
++    print('ORIGINAL-STACK-FIRST ${trace.toString().split('\n').first}');
++    expect(trace.toString().split('\n').first, contains('LensAssets._ensureOnce'));
++  });
++}
+--- /dev/null
++++ b/app/test/runtime/lens_public_reset_test.dart
+@@ -0,0 +1,227 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:archive/archive.dart';
++import 'package:crypto/crypto.dart' as crypto;
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++// ignore: depend_on_referenced_packages
++import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/engine_setup.dart';
++import 'package:pipocket/engine_service.dart';
++import 'settings_override.dart';
++
++/// DS2-R2: public EngineSetup.resetEngineAssets combination test.
++///
++/// Exercises the *actual public entry* (not LensAssets.reset directly):
++/// bad lens residue -> resetEngineAssets -> real ensureLens -> final quarantine contents,
++/// with a fake pihome canary and a concurrent ensure/reset boundary.
++///
++/// It also records the real retainLatestAssetQuarantine scope: reset creates two
++/// quarantines (engine bundle first, lens second) and retainLatest keeps only the newest,
++/// i.e. the lens one; the pi/npm rollback material is trimmed. No retention policy is
++/// changed here - this is documented evidence for the leader.
++class _PublicResetPaths extends PathProviderPlatform {
++  _PublicResetPaths(this.path);
++  final String path;
++  @override
++  Future<String?> getApplicationSupportPath() async => path;
++}
++
++String _sha(List<int> bytes) => crypto.sha256.convert(bytes).toString();
++
++List<int> _tgz(Map<String, String> files, String top) {
++  final archive = Archive();
++  files.forEach((relative, content) {
++    final bytes = utf8.encode(content);
++    archive.addFile(ArchiveFile('$top/$relative', bytes.length, bytes));
++  });
++  final tar = TarEncoder().encode(archive);
++  return GZipEncoder().encode(tar);
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  final oldPaths = PathProviderPlatform.instance;
++  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++
++  test('public resetEngineAssets + real ensureLens keeps the documented quarantine scope',
++      () async {
++    final priorTransaction = EngineService.debugSettingsTransactionOverride;
++    EngineService.debugSettingsTransactionOverride = passthroughSettingsTransaction;
++    addTearDown(() => EngineService.debugSettingsTransactionOverride = priorTransaction);
++    final base = Directory.systemTemp.createTempSync('ds2r2-public-reset-');
++    final support = Directory('${base.path}/support')..createSync();
++    final nativeDir = Directory('${base.path}/native')..createSync();
++    final nativeBytes = Uint8List(64)..fillRange(0, 64, 0x41);
++    nativeBytes[0] = 0x7f;
++    nativeBytes[1] = 0x45;
++    nativeBytes[2] = 0x4c;
++    nativeBytes[3] = 0x46;
++    nativeBytes[4] = 2;
++    nativeBytes[5] = 1;
++    nativeBytes[18] = 183;
++    nativeBytes[19] = 0;
++    File('${nativeDir.path}/libast_grep.so').writeAsBytesSync(nativeBytes);
++
++    final lensFiles = <String, String>{
++      'package.json': '{"name":"pi-lens","version":"4.4.8"}',
++      'index.js': 'export default 1;',
++      'tools/node_modules/typescript/lib/tsserver.js': '// controlled tsserver stand-in',
++    };
++    final lensTgz = _tgz(lensFiles, 'pipocket-lens-assets');
++    final lensManifest = jsonEncode({
++      'version': 2,
++      'piLensVersion': '4.4.8',
++      'archiveSha256': _sha(lensTgz),
++      'nativeSha256': _sha(nativeBytes),
++      'files': {
++        for (final entry in lensFiles.entries) entry.key: _sha(utf8.encode(entry.value)),
++      },
++    });
++    final piTgz = _tgz({
++      'dist/bundle/cli.js': '// controlled cli',
++      'dist/core/agent-session.js': '// controlled session',
++      'dist/modes/rpc/rpc-mode.js': '// controlled rpc',
++      'package.json': '{"name":"pi","version":"1.0.4"}',
++      'node_modules/jiti/package.json': '{"name":"jiti","version":"0.0.0"}',
++    }, 'pi');
++    final npmTgz = _tgz({
++      'bin/npm-cli.js': '// controlled npm-cli',
++      'lib/cli.js': '// controlled npm lib',
++      'package.json': '{"name":"npm","version":"11.0.0"}',
++    }, 'npm');
++    final assets = <String, List<int>>{
++      'assets/engine/lens-assets.tgz': lensTgz,
++      'assets/engine/lens-assets-manifest.json': utf8.encode(lensManifest),
++      'assets/engine/engine_manifest.json': utf8.encode('{"assetVersion":2,"piVersion":"1.0.4"}'),
++      'assets/engine/pi.tgz': piTgz,
++      'assets/engine/npm.tgz': npmTgz,
++      'assets/engine/models-store.json': utf8.encode('{}'),
++      'assets/engine/settings.json': utf8.encode('{}'),
++    };
++    for (final key in assets.keys) {
++      rootBundle.evict(key);
++    }
++    PathProviderPlatform.instance = _PublicResetPaths(support.path);
++    messenger.setMockMessageHandler('flutter/assets', (message) async {
++      final key = utf8.decode(
++          message!.buffer.asUint8List(message.offsetInBytes, message.lengthInBytes));
++      final data = assets[key];
++      if (data == null) return null;
++      return ByteData.sublistView(Uint8List.fromList(data));
++    });
++
++    // Bad lens residue: no usable dest, two old backups, one staging dir, occupied tool dir.
++    Directory('${support.path}/pipocket-lens-assets').createSync();
++    File('${support.path}/pipocket-lens-assets/broken.js').writeAsStringSync('corrupt');
++    for (final name in ['.pipocket-lens-assets-old-111-1', '.pipocket-lens-assets-old-222-1',
++      '.pipocket-lens-assets-staging-333-1']) {
++      Directory('${support.path}/$name').createSync();
++      File('${support.path}/$name/left.txt').writeAsStringSync('residue:$name');
++    }
++    Directory('${support.path}/pipocket-lens-bin').createSync();
++    File('${support.path}/pipocket-lens-bin/ast-grep').writeAsStringSync('occupied');
++    // Engine bundle junk so forceResetBundle really creates the first quarantine.
++    Directory('${support.path}/pi-apk').createSync();
++    File('${support.path}/pi-apk/package.json').writeAsStringSync('{"version":"0.9.0"}');
++    Directory('${support.path}/npm').createSync();
++    File('${support.path}/npm/package.json').writeAsStringSync('{"version":"1.0.0"}');
++    File('${support.path}/.engine-assets-active.json')
++        .writeAsStringSync('{"assetVersion":1,"piVersion":"0.9.0"}');
++    // Fake user pihome canary: content must survive reset+ensure untouched.
++    final canaries = <String, List<int>>{
++      'pihome/settings.json': utf8.encode('{"userSetting":"canary-value"}'),
++      'pihome/sessions/s1.jsonl': utf8.encode('session-canary-line\n'),
++      'pihome/extensions/local.ts': utf8.encode('// user extension canary\n'),
++      'pihome/pi-lens-state/state.bin': [1, 2, 3, 4, 5],
++    };
++    canaries.forEach((relative, bytes) {
++      final file = File('${support.path}/$relative')..parent.createSync(recursive: true);
++      file.writeAsBytesSync(bytes);
++    });
++    void expectCanaries() {
++      for (final entry in canaries.entries) {
++        expect(File('${support.path}/${entry.key}').readAsBytesSync(), entry.value,
++            reason: 'fake pihome canary must be untouched: ${entry.key}');
++      }
++    }
++
++    try {
++      final quarantinesBefore = support
++          .listSync()
++          .whereType<Directory>()
++          .map((d) => d.path.split(Platform.pathSeparator).last)
++          .where((n) => n.startsWith('asset-quarantine-'))
++          .toList();
++      expect(quarantinesBefore, isEmpty);
++
++      // 1) Public reset entry (not LensAssets.reset).
++      final bytes = await EngineSetup.resetEngineAssets();
++      expect(bytes, isA<int>());
++      final quarantines = support
++          .listSync()
++          .whereType<Directory>()
++          .map((d) => d.path.split(Platform.pathSeparator).last)
++          .where((n) => n.startsWith('asset-quarantine-'))
++          .toList();
++      expect(quarantines.length, 1,
++          reason: 'retainLatestAssetQuarantine keeps exactly the newest quarantine');
++      final kept = Directory('${support.path}/${quarantines.single}');
++      final keptNames = kept.listSync().map((e) => e.path.split(Platform.pathSeparator).last).toList()
++        ..sort();
++      // Documented evidence: the lens quarantine is retained; the engine pi/npm quarantine
++      // (created moments earlier by forceResetBundle) is trimmed by retainLatestAssetQuarantine.
++      expect(keptNames.contains('pipocket-lens-assets'), isTrue);
++      expect(keptNames.contains('pipocket-lens-bin'), isTrue);
++      expect(keptNames.any((n) => n.startsWith('.pipocket-lens-assets-old-')), isTrue);
++      expect(keptNames.any((n) => n.startsWith('.pipocket-lens-assets-staging-')), isTrue);
++      expect(keptNames.contains('pi-apk'), isFalse,
++          reason: 'older engine quarantine is NOT retained as rollback material');
++      expect(keptNames.contains('npm'), isFalse);
++      print('R2-QUARANTINE-SCOPE kept=${keptNames.join(",")} trimmed=engine-pi-npm');
++      expect(File('${support.path}/pi-apk/dist/bundle/cli.js').existsSync(), isTrue);
++      expect(File('${support.path}/npm/bin/npm-cli.js').existsSync(), isTrue);
++      final marker = jsonDecode(File('${support.path}/.engine-assets-active.json').readAsStringSync())
++          as Map<String, dynamic>;
++      expect(marker['assetVersion'], 2);
++      expect(Directory('${support.path}/pipocket-lens-assets').existsSync(), isFalse,
++          reason: 'reset only quarantines lens assets; ensureLens reinstalls them');
++      expectCanaries();
++
++      // 2) Real public ensure entry reinstalls the lens assets from the mocked archive.
++      final runtime = await EngineSetup.ensureLens(nativeDir.path);
++      expect(runtime.root, '${support.path}/pipocket-lens-assets');
++      for (final entry in lensFiles.entries) {
++        expect(File('${runtime.root}/${entry.key}').readAsStringSync(), entry.value);
++      }
++      final lensMarker = jsonDecode(
++              File('${runtime.root}/.installed').readAsStringSync()) as Map<String, dynamic>;
++      expect(lensMarker['assetVersion'], 2);
++      expect(Link('${runtime.bin}/ast-grep').targetSync(), '${nativeDir.path}/libast_grep.so');
++      expect(Link('${runtime.bin}/sg').targetSync(), '${nativeDir.path}/libast_grep.so');
++      expectCanaries();
++
++      // 3) Concurrency boundary: ensure and reset share the LensAssets serial queue.
++      final ensureFuture = EngineSetup.ensureLens(nativeDir.path);
++      final resetFuture = EngineSetup.resetEngineAssets();
++      await Future.wait([ensureFuture, resetFuture]);
++      await EngineSetup.ensureLens(nativeDir.path);
++      expect(File('${support.path}/pipocket-lens-assets/package.json').existsSync(), isTrue);
++      final leftovers = support
++          .listSync()
++          .map((e) => e.path.split(Platform.pathSeparator).last)
++          .where((n) => n.startsWith('.pipocket-lens-assets-staging-'))
++          .toList();
++      expect(leftovers, isEmpty, reason: 'no in-flight lens stage was left behind');
++      expectCanaries();
++      print('R2-PUBLIC-RESET green: reset->ensure, quarantine scope recorded, canaries intact');
++    } finally {
++      messenger.setMockMessageHandler('flutter/assets', null);
++      PathProviderPlatform.instance = oldPaths;
++      for (final key in assets.keys) {
++        rootBundle.evict(key);
++      }
++      base.deleteSync(recursive: true);
++    }
++  }, timeout: const Timeout(Duration(minutes: 3)));
++}
+--- /dev/null
++++ b/app/test/runtime/lens_startup_test.dart
+@@ -0,0 +1,99 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/lens_assets.dart';
++
++import 'engine_lifecycle_test.dart' as helpers;
++import 'settings_override.dart';
++
++class LensStartup extends helpers.Startup {
++  LensStartup(super.root);
++  final lensEntered = Completer<void>();
++  Completer<void>? lensGate;
++  bool failLens = false;
++  @override
++  Future<LensRuntime?> ensureLens(String nativeDir) async {
++    if (!lensEntered.isCompleted) lensEntered.complete();
++    if (lensGate != null) await lensGate!.future;
++    if (failLens) throw StateError('lens asset failure');
++    return LensRuntime('${root.path}/managed', '${root.path}/managed-bin');
++  }
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  late Directory base, support;
++  late LensStartup startup;
++  late helpers.Launcher launcher;
++  late EngineService service;
++  setUp(() {
++    base = Directory.systemTemp.createTempSync('pipocket-lens-startup-');
++    support = Directory('${base.path}/support')..createSync();
++    File('${support.path}/libnode.so').writeAsStringSync('process boundary');
++    File('${support.path}/cli.js').writeAsStringSync('// process boundary');
++    startup = LensStartup(support);
++    launcher = helpers.Launcher();
++    service = EngineService(settingsTransactionOverride: passthroughSettingsTransaction, launcher: launcher, startupIo: startup, platform: helpers.Native(support));
++  });
++  tearDown(() async {
++    if (startup.lensGate != null && !startup.lensGate!.isCompleted) startup.lensGate!.complete();
++    await service.stop();
++    for (final process in launcher.processes) { await process.dispose(); }
++    base.deleteSync(recursive: true);
++  });
++
++  test('RPC uses verified managed package and tools while retaining user state and PATH', () async {
++    File('${support.path}/engine_args.json').writeAsStringSync(jsonEncode({
++      'env': {'PATH': '/user/bin', 'PI_LENS_HOME': '/user/state',
++        'PIPOCKET_LENS_PACKAGE_ROOT': '/unverified', 'CUSTOM_ENV': 'preserved'},
++    }));
++    await service.start();
++    final env = service.currentLaunchSpec!.env;
++    expect(env['PIPOCKET_LENS_PACKAGE_ROOT'], '${support.path}/managed/npm/node_modules/pi-lens');
++    expect(env['PIPOCKET_LENS_TOOLS_DIR'], '${support.path}/managed/tools');
++    expect(env['TSSERVER_PATH'], '${support.path}/managed/tools/node_modules/typescript/lib/tsserver.js');
++    expect(env['PI_LENS_DISABLE_TOOL_INSTALL'], '1');
++    expect(env['PI_LENS_HOME'], '/user/state');
++    expect(env['CUSTOM_ENV'], 'preserved');
++    expect(env['PATH'], '${support.path}/managed-bin:${support.path}/bin:/user/bin');
++    expect(service.currentLaunchSpec!.engineArgs.where((arg) => arg == '--extension'), isEmpty);
++  });
++
++  test('asset failure prevents any engine process', () async {
++    startup.failLens = true;
++    expect(await helpers.outcome(service.start()), isNotNull);
++    expect(launcher.processes, isEmpty);
++    expect(service.currentLaunchSpec, isNull);
++  });
++
++  test('stop retains unfinished asset preparation until explicit reset after it settles', () async {
++    startup.lensGate = Completer<void>();
++    final starting = helpers.outcome(service.start());
++    await startup.lensEntered.future;
++    final stopping = await helpers.outcome(service.stop()).timeout(const Duration(seconds: 4));
++    expect(stopping.toString(), contains('准备未完成'));
++    startup.lensGate!.complete();
++    expect(await starting, isNotNull);
++    expect(launcher.processes, isEmpty);
++    await service.forceReset();
++    expect(service.status.value.name, 'stopped');
++  });
++
++  test('one-shot CLI receives the same managed environment through a real host Node', () async {
++    final node = File(Platform.environment['C2_HOST_NODE'] ?? 'D:/Programs/nodejs/node.exe');
++    checkNode() => expect(node.existsSync(), isTrue, reason: 'C2_HOST_NODE must identify a real Node');
++    checkNode();
++    node.copySync('${support.path}/libnode.so');
++    File('${support.path}/cli.js').writeAsStringSync('console.log(JSON.stringify({root:process.env.PIPOCKET_LENS_PACKAGE_ROOT,tools:process.env.PIPOCKET_LENS_TOOLS_DIR,ts:process.env.TSSERVER_PATH,path:process.env.PATH,home:process.env.PI_LENS_HOME??null}));');
++    final result = await service.piVersion();
++    expect(result['error'], isNull);
++    final observed = jsonDecode(result['version']!) as Map<String, dynamic>;
++    expect(observed['root'], '${support.path}/managed/npm/node_modules/pi-lens');
++    expect(observed['tools'], '${support.path}/managed/tools');
++    expect(observed['ts'], '${support.path}/managed/tools/node_modules/typescript/lib/tsserver.js');
++    expect(observed['path'], startsWith('${support.path}/managed-bin:${support.path}/bin:'));
++  });
++}
+--- /dev/null
++++ b/app/test/runtime/model_picker_lifecycle_test.dart
+@@ -0,0 +1,112 @@
++import 'dart:convert';
++import 'dart:io';
++import 'settings_override.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++// ignore: depend_on_referenced_packages
++import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++import 'package:pipocket/chat_page.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_setup.dart';
++import 'package:pipocket/theme.dart';
++
++class _Paths extends PathProviderPlatform {
++  _Paths(this.path);
++  final String path;
++  @override Future<String?> getApplicationSupportPath() async => path;
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  testWidgets('actual chat model search selection survives sheet exit', (tester) async {
++    final priorTransaction = EngineService.debugSettingsTransactionOverride;
++    EngineService.debugSettingsTransactionOverride = passthroughSettingsTransaction;
++    addTearDown(() => EngineService.debugSettingsTransactionOverride = priorTransaction);
++    final root = Directory(Platform.environment['C4_MODEL_FIX_ROOT']!);
++    final support = Directory('${root.path}/widget-support')..createSync();
++    final original = PathProviderPlatform.instance;
++    PathProviderPlatform.instance = _Paths(support.path);
++    SharedPreferences.setMockInitialValues({});
++    addTearDown(() { PathProviderPlatform.instance = original; });
++    void put(String relative, String value) {
++      final f = File('${support.path}/$relative');
++      f.parent.createSync(recursive: true);
++      f.writeAsStringSync(value);
++    }
++    String markerHash(String text) {
++      var value = 0xcbf29ce484222325;
++      for (final byte in utf8.encode(text)) { value = ((value ^ byte) * 0x100000001b3) & 0xffffffffffffffff; }
++      return value.toRadixString(16).padLeft(16, '0');
++    }
++    final cli = File('${root.path}/fixture-engine.js').readAsStringSync();
++    put('pi-apk/dist/bundle/cli.js', cli);
++    for (final p in ['pi-apk/dist/core/agent-session.js', 'pi-apk/dist/modes/rpc/rpc-mode.js', 'pi-apk/node_modules/jiti/package.json', 'npm/lib/cli.js']) { put(p, '{}'); }
++    put('pi-apk/package.json', '{"version":"1.5.0"}');
++    put('npm/package.json', '{"version":"1.0.0"}');
++    put('npm/bin/npm-cli.js', '// isolated fake npm');
++    put('.engine-assets-active.json', jsonEncode({'assetVersion':13, 'piVersion':'1.5.0', 'npmVersion':'1.0.0',
++      'piArchiveHash':'synthetic-model-picker-fixture', 'npmArchiveHash':'synthetic-model-picker-fixture',
++      'piCliHash':markerHash(cli), 'npmCliHash':markerHash('// isolated fake npm')}));
++    for (final name in EngineSetup.engineAssets) { put('node_libs/$name', 'fixture'); }
++    final native = Directory('${support.path}/native')..createSync();
++    File('D:/Programs/nodejs/node.EXE').copySync('${native.path}/libnode.so');
++    const nativeChannel = MethodChannel('pipocket/native');
++    const foreground = MethodChannel('pipocket/engine_fg');
++    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(nativeChannel, (call) async => native.path);
++    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(foreground, (call) async => call.method=='notificationState' ? {'sdkInt':0,'granted':true} : true);
++    tester.binding.defaultBinaryMessenger.setMockMessageHandler('flutter/assets', (message) async {
++      final key = utf8.decode(message!.buffer.asUint8List(message.offsetInBytes, message.lengthInBytes));
++      if (key=='assets/engine/engine_manifest.json') {
++        return ByteData.sublistView(Uint8List.fromList(utf8.encode('{"assetVersion":13,"piVersion":"1.5.0"}')));
++      }
++      return null;
++    });
++    tester.view.physicalSize = const Size(1100, 1400);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++    addTearDown(tester.view.resetViewInsets);
++    addTearDown(() async { await EngineService.instance.stop(); });
++    await tester.runAsync(() => EngineService.instance.start());
++    expect(EngineService.instance.isRunning, isTrue);
++    await tester.pumpWidget(MaterialApp(theme: buildThemeData(PiTokens.fallback).copyWith(splashFactory: NoSplash.splashFactory), home: const Scaffold(body: ChatPage())));
++    for (var i=0;i<30 && find.text('openai · gpt-4o-mini').evaluate().isEmpty;i++) {
++      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds:20)));
++      await tester.pump();
++    }
++    await tester.pumpAndSettle();
++    await tester.tap(find.text('openai · gpt-4o-mini').first);
++    for (var i=0;i<30 && find.text('选择模型').evaluate().isEmpty;i++) {
++      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds:20)));
++      await tester.pump();
++    }
++    await tester.pumpAndSettle();
++    expect(find.text('C4 R2 preserved override'), findsOneWidget);
++    final search=find.descendant(of: find.byType(BottomSheet), matching: find.byType(TextField));
++    await tester.enterText(search, 'probe-c4');
++    tester.view.viewInsets=const FakeViewPadding(bottom:280);
++    await tester.pumpAndSettle();
++    expect(find.text('C4 R2 isolated fake model'), findsOneWidget);
++    await tester.runAsync(() async {
++      await tester.tap(find.text('openai/probe-c4-r2-model'));
++      await Future<void>.delayed(const Duration(milliseconds:100));
++    });
++    tester.view.viewInsets=FakeViewPadding.zero;
++    await tester.pump();
++    await tester.pumpAndSettle();
++    expect(tester.takeException(), isNull);
++    expect(find.byType(BottomSheet), findsNothing);
++    for (var i=0;i<30;i++) {
++      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds:20)));
++      await tester.pump();
++    }
++    final settings=jsonDecode(File('${support.path}/pihome/settings.json').readAsStringSync()) as Map;
++    expect(settings['defaultProvider'], 'openai');
++    expect(settings['defaultModel'], 'probe-c4-r2-model');
++    expect(File('${support.path}/commands.jsonl').readAsStringSync(), contains('"type":"set_model"'));
++    await tester.pumpWidget(const SizedBox.shrink());
++    await tester.pumpAndSettle();
++  });
++}
+--- /dev/null
++++ b/app/test/runtime/provider_form_lifecycle_test.dart
+@@ -0,0 +1,78 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:pipocket/engine_service.dart';
++import 'settings_override.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++// ignore: depend_on_referenced_packages
++import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/theme.dart';
++import 'package:pipocket/ui/providers_page.dart';
++
++class _Paths extends PathProviderPlatform {
++  _Paths(this.path);
++  final String path;
++  @override Future<String?> getApplicationSupportPath() async => path;
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  late Directory support;
++  late PathProviderPlatform original;
++  setUp(() {
++    final priorTransaction = EngineService.debugSettingsTransactionOverride;
++    EngineService.debugSettingsTransactionOverride = passthroughSettingsTransaction;
++    addTearDown(() => EngineService.debugSettingsTransactionOverride = priorTransaction);
++    final root = Platform.environment['C4_PROVIDER_FIX_ROOT']!;
++    support = Directory('$root/fixture-${DateTime.now().microsecondsSinceEpoch}')..createSync();
++    original = PathProviderPlatform.instance;
++    PathProviderPlatform.instance = _Paths(support.path);
++    final home = Directory('${support.path}/pihome')..createSync();
++    File('$root/models.seed.json').copySync('${home.path}/models.json');
++    File('${home.path}/auth.json').writeAsStringSync(jsonEncode({'openai': {'type': 'api_key', 'key': 'synthetic-c4-fixture'}}));
++  });
++  tearDown(() { PathProviderPlatform.instance = original; });
++
++  for (final clear in [false, true]) {
++    testWidgets('provider ${clear ? 'clear' : 'save'} survives keyboard and sheet exit', (tester) async {
++      tester.view.physicalSize = const Size(1100, 1200);
++      tester.view.devicePixelRatio = 1;
++      addTearDown(tester.view.resetPhysicalSize);
++      addTearDown(tester.view.resetDevicePixelRatio);
++      addTearDown(tester.view.resetViewInsets);
++      await tester.pumpWidget(MaterialApp(theme: buildThemeData(PiTokens.fallback).copyWith(splashFactory: NoSplash.splashFactory), home: const ProviderCatalogPage()));
++      for (var i = 0; i < 30 && find.text('更新').evaluate().isEmpty; i++) {
++        await tester.runAsync(() async { await Future<void>.delayed(const Duration(milliseconds: 20)); });
++        await tester.pump();
++      }
++      await tester.pumpAndSettle();
++      await tester.ensureVisible(find.text('更新'));
++      await tester.tap(find.text('更新'));
++      await tester.pumpAndSettle();
++      final sheet = find.byType(BottomSheet);
++      await tester.enterText(find.descendant(of: sheet, matching: find.byType(TextField)).first, 'synthetic-c4-form-save');
++      await tester.tap(find.text('高级设置（Base URL / 供应商参数）'));
++      await tester.pumpAndSettle();
++      final url = clear ? '' : 'http://127.0.0.1:1/c4-r2-ui';
++      await tester.enterText(find.descendant(of: sheet, matching: find.byType(TextField)).at(1), url);
++      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
++      await tester.pumpAndSettle();
++      await tester.runAsync(() async {
++        await tester.tap(find.text('保存'));
++        await Future<void>.delayed(const Duration(milliseconds: 100));
++      });
++      tester.view.viewInsets = FakeViewPadding.zero;
++      await tester.pump();
++      await tester.pumpAndSettle();
++      expect(tester.takeException(), isNull);
++      expect(sheet, findsNothing);
++      final actual = jsonDecode(File('${support.path}/pihome/models.json').readAsStringSync()) as Map<String, dynamic>;
++      final expected = jsonDecode(File('${Platform.environment['C4_PROVIDER_FIX_ROOT']}/models.seed.json').readAsStringSync()) as Map<String, dynamic>;
++      final provider = (expected['providers'] as Map)['openai'] as Map;
++      if (clear) { provider.remove('baseUrl'); } else { provider['baseUrl'] = url; }
++      expect(actual, expected);
++      await tester.pumpWidget(const SizedBox.shrink());
++      await tester.pumpAndSettle();
++    });
++  }
++}
+--- a/app/test/runtime/run_recovery_test.dart
++++ b/app/test/runtime/run_recovery_test.dart
+@@ -9,6 +9,7 @@
+ import 'engine_lifecycle_test.dart' show Fixture, LocalProcess, tick, outcome, RetryMarker;
+ import 'session_runtime_test.dart' show Workspaces, reply;
+ import 'settled_barrier_test.dart' show WatchClock, WatchTimer;
++import 'settings_override.dart';
+ 
+ class RecoveryClock extends WatchClock {
+   @override Timer timer(Duration delay, void Function() action) {
+@@ -41,7 +42,7 @@
+   final events = <Map<String, dynamic>>[];
+   setUp(() async {
+     f = Fixture(); clock = RecoveryClock();
+-    engine = EngineService(launcher: f.launcher, startupIo: f.startup,
++    engine = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, scheduler: clock);
+     final ws = Workspaces(f.root);
+     target = await ws.seedSession(f.root.path);
+@@ -166,7 +167,7 @@
+   test('stop_and_switch_stop_failure_does_not_spawn', () async {
+     await sub.cancel(); await engine.stop();
+     final marker = RetryMarker();
+-    engine = EngineService(launcher: f.launcher, startupIo: f.startup,
++    engine = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, scheduler: clock, marker: marker);
+     sessions = SessionManager(service: engine, workspace: Workspaces(f.root));
+     sub = engine.events.listen(events.add);
+--- a/app/test/runtime/session_guard_hardening_test.dart
++++ b/app/test/runtime/session_guard_hardening_test.dart
+@@ -6,6 +6,7 @@
+ import 'package:pipocket/session_manager.dart';
+ import 'engine_lifecycle_test.dart' show Fixture, LocalProcess, tick, outcome;
+ import 'session_runtime_test.dart' show Workspaces, reply;
++import 'settings_override.dart';
+ 
+ class CompactDeadline extends EngineScheduler {
+   bool expireCompact = false;
+@@ -25,7 +26,7 @@
+   setUp(() async {
+     f = Fixture();
+     deadlines = CompactDeadline();
+-    engine = EngineService(launcher: f.launcher, startupIo: f.startup,
++    engine = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, scheduler: deadlines);
+     sessions = SessionManager(service: engine, workspace: Workspaces(f.root));
+     sessions.detachConsumer(sessions.attachConsumer());
+--- /dev/null
++++ b/app/test/runtime/settings_override.dart
+@@ -0,0 +1,24 @@
++// DS1-R1 测试边界：runtime/lifecycle 用例使用受控替身（文本 cli.js / libnode.so 假资产），
++// 没有真实 pi 资产里的 proper-lockfile，共同锁事务在里面无法创建。
++// 这些用例不验证配置锁合同（由 test/host/settings_lock_host.dart 与
++// test/host/ds1_r1_contract_host.dart 用真实 helper 覆盖），因此只跳过启动期配置写入。
++import 'dart:io';
++
++import 'package:pipocket/config_store.dart';
++
++Future<void> skipSettingsTransaction(
++    File file, String? Function(String? text) change) async {}
++
++/// 单例入口（SettingsManager.instance）在假资产/无 Flutter 平台通道的用例里使用的进程内替身：
++/// 只跑 ConfigStore 的进程内队列 + 原子写，覆盖这些用例原本要验证的“配置写入安全”语义；
++/// 跨进程共同锁合同由 host/contract 用例用真实 helper 覆盖。
++Future<void> passthroughSettingsTransaction(
++    File file, String? Function(String? text) change) async {
++  // 这里已经在 ConfigStore.update 的进程内队列内被调用（SettingsManager 把它当作 transaction 传入），
++  // 因此直接读改写即可；再调 ConfigStore.update 会重入同一文件队列而死锁。
++  final text = await ConfigStore.readText(file);
++  final next = change(text);
++  if (next != null && next != text) {
++    await ConfigStore.atomicWrite(file, next);
++  }
++}
+--- a/app/test/runtime/settled_barrier_test.dart
++++ b/app/test/runtime/settled_barrier_test.dart
+@@ -5,6 +5,7 @@
+ import 'package:pipocket/session_manager.dart';
+ import 'engine_lifecycle_test.dart' show Fixture, LocalProcess, tick;
+ import 'session_runtime_test.dart' show Workspaces, reply;
++import 'settings_override.dart';
+ 
+ class WatchTimer implements Timer {
+   WatchTimer(this.delay, this.action);
+@@ -42,7 +43,7 @@
+   final events = <Map<String, dynamic>>[];
+   setUp(() async {
+     f = Fixture(); clock = WatchClock();
+-    engine = EngineService(launcher: f.launcher, startupIo: f.startup,
++    engine = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, scheduler: clock);
+     sessions = SessionManager(service: engine, workspace: Workspaces(f.root));
+     consumer = sessions.attachConsumer();

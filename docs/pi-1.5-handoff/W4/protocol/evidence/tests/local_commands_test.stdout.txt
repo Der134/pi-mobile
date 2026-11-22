@@ -1,0 +1,14 @@
+  PASS  真实条目没有顶层 path（防夹具恒真）
+  PASS  commandPathOf 读 sourceInfo.path
+  PASS  空条目路径为 null
+  PASS  顶层 path 兼容兜底
+  PASS  真实 /websearch 条目在 Android 触发降级提示
+  PASS  提示包含降级原因与替代主功能入口
+  PASS  提示回源到固定包实现（系统浏览器打开通道）
+  PASS  /curator 不显示浏览器降级提示（与 web_search curator 视图不是同一路径）
+  PASS  /google-account 不在本提示范围（P2 未实现本地拦截，故不提示）
+  PASS  非 web-access 包不按命令名误判
+  PASS  桌面不显示 Android 降级提示
+  PASS  无路径信息时不猜
+
+local_commands_test: 全部通过

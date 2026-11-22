@@ -1,0 +1,23 @@
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -86016,7 +86016,7 @@
+             // #5131 round 2: the config-declared flag gates the echo hold.
+             custom: server.custom,
+             onDiagnosticsPublished: (serverId) => {
+-              this.hooks.noteDiagnosticsPublished(serverId);
++              this.hooks.noteDiagnosticsPublished(serverId, key4);
+             }
+           });
+           if (this.isDestroyed) {
+@@ -87731,9 +87731,10 @@
+             this.state.diagnosticsUnsupported.delete(serverId);
+             this.firstContactWaits.delete(serverId);
+           },
+-          noteDiagnosticsPublished: (serverId) => {
++          noteDiagnosticsPublished: (serverId, key4) => {
+             this.state.diagnosticsPublished.add(serverId);
+             this.state.diagnosticsUnsupported.delete(serverId);
++            if (process.platform === "android") this.state.demonstratedCold.delete(key4);
+           }
+         }, generationHandoff, sessionCwd);
+         this.state = {

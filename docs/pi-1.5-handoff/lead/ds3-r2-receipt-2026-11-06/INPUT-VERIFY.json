@@ -1,0 +1,66 @@
+{
+  "earlierReceipts": {
+    "DS1-after-lead16-R3": {
+      "manifestSha256": "d7e62b7abad62c624c759705aa98373b9adc5efbeba5cc8094977c008bdcb38a",
+      "listed": 275,
+      "actual": 277,
+      "doubleReadMismatches": 0,
+      "excluded": {
+        "SHA256.json": "d7e62b7abad62c624c759705aa98373b9adc5efbeba5cc8094977c008bdcb38a",
+        "checks/SEAL-VERIFY-FINAL.json": "f35efc9c14cec71a8a3df2d3d45a93ca53366bc73c4d9e4f8e1c231b017e5649"
+      },
+      "hasReport": true
+    },
+    "DS2-after-lead16-R3": {
+      "manifestSha256": "0d6a34cd561e9112475560c27edeb513e93fbc18a7fe62ce5a01a83573da6427",
+      "listed": 11,
+      "actual": 13,
+      "doubleReadMismatches": 0,
+      "excluded": {
+        "SHA256.json": "0d6a34cd561e9112475560c27edeb513e93fbc18a7fe62ce5a01a83573da6427",
+        "checks/POST-SEAL-VERIFY.json": "a08a23554bf1b9c6ef71aceb293630646f067f4e4fa97e6aba8c59b9550673eb"
+      },
+      "hasReport": false
+    },
+    "DS4-after-lead16-R2": {
+      "manifestSha256": "6765d8ffbacc81e72914dfb8dee8d9b4f85bfe2cfd8c5acf008cff8b1355d313",
+      "listed": 124,
+      "actual": 127,
+      "doubleReadMismatches": 0,
+      "excluded": {
+        "DELIVERY-VALIDATION.json": "86731609f164d09ec529695fd12cb32675ccccc8d46fcd134147cf43efc12df8",
+        "FINAL-CHECKS.json": "4e27688721db9a7b66c807fbc63f10d50802cacf304a7e01e306601a32e3f620",
+        "SHA256.json": "6765d8ffbacc81e72914dfb8dee8d9b4f85bfe2cfd8c5acf008cff8b1355d313"
+      },
+      "hasReport": true
+    }
+  },
+  "DS3-R2": {
+    "source": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R2",
+    "manifestSha256": "17b33133c4e9947e8f5d0a30a179daf21f5c38d2e1518f4e64f1dac4d4484cea",
+    "listedFiles": 397,
+    "actualFiles": 398,
+    "doubleReadMismatches": [],
+    "patches": [
+      {
+        "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R2\\patches\\DS3-R2-baseline-narrow.patch",
+        "sha256": "9b5ab0e2dbb135ce2916ba43dbd5a8f0326122c289a35885eb9a13da980d0793",
+        "bytes": 95833
+      },
+      {
+        "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R2\\patches\\DS3-R2-lifecycle-additions.patch",
+        "sha256": "a167672a7bda356579dc060d63c5a50e8b3f0616cb7d5cfdf53f33789b77f3b5",
+        "bytes": 101935
+      }
+    ],
+    "claimedChecks": {
+      "checks": 12,
+      "passed": 12,
+      "failed": [],
+      "leaderReproExit": 0,
+      "negativesExit": 0,
+      "cliSuiteExit": 0
+    },
+    "scope": "Input byte verification and source review; no device or worker self-acceptance"
+  }
+}

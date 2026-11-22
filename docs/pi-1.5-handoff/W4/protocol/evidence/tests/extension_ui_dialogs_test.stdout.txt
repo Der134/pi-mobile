@@ -1,0 +1,17 @@
+  PASS  无 deadline 的对话框不到点
+  PASS  无超时对话框可回执一次
+  PASS  回执后不可重复回执
+  PASS  未到点保持打开
+  PASS  到点（含边界）返回应关闭 id
+  PASS  超时后从打开表移除（宿主状态）
+  PASS  超时后迟到回复不再回执（不写迟到帧）
+  PASS  只过期到点的那个
+  PASS  另一个仍可正常回执
+  PASS  已超时那个不可回执
+  PASS  同刻过期稳定升序
+  PASS  重启清理返回全部旧代对话框
+  PASS  重启后旧代 id 一律不可回执
+  PASS  新代对话框不受旧代清理影响
+  PASS  用户已答/取消后重复点击不再回执
+
+extension_ui_dialogs_test: 全部通过

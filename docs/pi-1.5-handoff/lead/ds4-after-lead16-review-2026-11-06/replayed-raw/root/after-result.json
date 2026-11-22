@@ -1,0 +1,193 @@
+{
+  "variant": "after",
+  "widgetsOff": false,
+  "queued": {
+    "id": "87dd8fc5",
+    "text": "probe-C4-queued-text",
+    "createdAt": 1793907503560,
+    "updatedAt": 1793907503560,
+    "source": {
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+    },
+    "target": {
+      "kind": "global"
+    },
+    "intent": "follow-up",
+    "status": "queued"
+  },
+  "queueResponse": {
+    "id": "w4-req-2",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+      "disposition": "handled"
+    }
+  },
+  "stashResponse": {
+    "id": "w4-req-3",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+      "disposition": "handled"
+    }
+  },
+  "dialogs": [
+    {
+      "type": "extension_ui_request",
+      "id": "7270d20e-98dd-4d95-89a1-0d4915a407d5",
+      "method": "select",
+      "title": "Powerline queue",
+      "options": [
+        "1. 87dd8fc5 follow-up probe-C4-queued-text · global"
+      ]
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "e34af3d6-abb0-4fe7-9d10-6ce22d1b1faf",
+      "method": "select",
+      "title": "Queue item 87dd8fc5",
+      "options": [
+        "1. Send to current session · Deliver as prompt/follow-up",
+        "2. Edit in prompt · Move text into the editor",
+        "3. Retry · Mark queued and deliver",
+        "4. Clear · Mark item done",
+        "5. Cancel"
+      ]
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "b69a900d-d00d-4ee4-81c6-dda0021b90af",
+      "method": "select",
+      "title": "Prompt history",
+      "options": [
+        "1. Stashed prompts · 1 saved",
+        "2. Recent project prompts · load on demand"
+      ]
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "b10480a6-db28-41fd-85f3-a03b010c8eb2",
+      "method": "select",
+      "title": "Stash history",
+      "options": [
+        "1. #1 probe-C4-stashed-text"
+      ]
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "e93512fa-1cf0-4943-9073-c555ffa7cfb4",
+      "method": "select",
+      "title": "Stashed prompt",
+      "options": [
+        "Insert",
+        "Cancel"
+      ]
+    }
+  ],
+  "editor": [
+    "probe-C4-queued-text",
+    "probe-C4-stashed-text"
+  ],
+  "queueAfter": {
+    "id": "87dd8fc5",
+    "text": "probe-C4-queued-text",
+    "createdAt": 1793907503560,
+    "updatedAt": 1793907503977,
+    "source": {
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+    },
+    "target": {
+      "kind": "global"
+    },
+    "intent": "follow-up",
+    "status": "sent"
+  },
+  "ended": {
+    "stderr": "",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "frames": 32,
+    "outPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\after-raw.json"
+  },
+  "statusWidgetFrames": [
+    {
+      "type": "extension_ui_request",
+      "id": "04f55b2c-00fd-4065-9edf-3f6a8d59127b",
+      "method": "setWidget",
+      "widgetKey": "powerline-status"
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "378e503b-b158-4b3a-81b0-1e73ec67534a",
+      "method": "setWidget",
+      "widgetKey": "powerline-status",
+      "widgetLines": [
+        "model unknown/unknown · thinking off",
+        "context 0/0 · cost $0 · subagents $0",
+        "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+        "git unavailable"
+      ],
+      "widgetPlacement": "aboveEditor"
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "c47dbec6-7c1c-4810-b83b-aa35f5d7a40d",
+      "method": "setWidget",
+      "widgetKey": "powerline-status",
+      "widgetLines": [
+        "model unknown/unknown · thinking off",
+        "context 0/0 · cost $0 · subagents $0",
+        "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+        "git unavailable"
+      ],
+      "widgetPlacement": "aboveEditor"
+    }
+  ],
+  "queueWidgetFrames": [
+    {
+      "type": "extension_ui_request",
+      "id": "d5f2d349-d995-40e5-8d96-dcddb300d10b",
+      "method": "setWidget",
+      "widgetKey": "powerline-queue-preview"
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "031919af-f00f-4a0c-915d-5250fd9e4670",
+      "method": "setWidget",
+      "widgetKey": "powerline-queue-preview",
+      "widgetLines": [
+        "87dd8fc5 follow-up probe-C4-queued-text · global"
+      ],
+      "widgetPlacement": "belowEditor"
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "eedd14ee-b840-49c4-8464-aca4cfd890e6",
+      "method": "setWidget",
+      "widgetKey": "powerline-queue-preview",
+      "widgetLines": [
+        "87dd8fc5 follow-up probe-C4-queued-text · global"
+      ],
+      "widgetPlacement": "belowEditor"
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "2523d5bc-0426-418e-8ae5-dcdc87836ccc",
+      "method": "setWidget",
+      "widgetKey": "powerline-queue-preview",
+      "widgetPlacement": "belowEditor"
+    }
+  ],
+  "expected": {
+    "dialogs": 5,
+    "editor": [
+      "probe-C4-queued-text",
+      "probe-C4-stashed-text"
+    ],
+    "queueStatus": "sent"
+  }
+}

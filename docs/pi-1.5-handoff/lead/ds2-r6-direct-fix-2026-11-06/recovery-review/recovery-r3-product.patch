@@ -1,0 +1,105 @@
+diff --git a/app/lib/engine_asset_transaction.dart b/app/lib/engine_asset_transaction.dart
+index d372917..7d0a6de 100644
+--- a/app/lib/engine_asset_transaction.dart
++++ b/app/lib/engine_asset_transaction.dart
+@@ -7,7 +7,10 @@ import 'package:archive/archive.dart';
+ class EngineAssetTransaction {
+   static const _active = '.engine-assets-active.json';
+   static const _journal = '.engine-assets-journal.json';
+-  bool _installing = false;
++  static bool _installing = false;
++  static bool _resetting = false;
++  static Future<void>? _recovering;
++  static String? _recoveringPath;
+ 
+   String _hash(List<int> bytes) {
+     var value = 0xcbf29ce484222325;
+@@ -136,6 +139,13 @@ class EngineAssetTransaction {
+     void Function(Directory)? validateStage,
+   }) async {
+     if (version <= 0) throw StateError('引擎资产清单版本无效');
++    if (_installing || _resetting) {
++      throw StateError('引擎资产操作正在进行');
++    }
++    final recovering = _recovering;
++    _installing = true;
++    try {
++    if (recovering != null) await recovering;
+     final dest = Directory('${support.path}/$name');
+     if (!dest.existsSync()) {
+       final backups = support
+@@ -202,6 +212,9 @@ class EngineAssetTransaction {
+         }
+       }
+     }
++    } finally {
++      _installing = false;
++    }
+   }
+ 
+   Future<void> installBundle(
+@@ -217,7 +230,9 @@ class EngineAssetTransaction {
+     void Function(int)? onPiProgress,
+   }) async {
+     if (assetVersion <= 0) throw StateError('引擎资产清单版本无效');
+-    if (_installing) throw StateError('引擎资产安装正在进行');
++    if (_installing || _resetting || _recovering != null) {
++      throw StateError('引擎资产操作正在进行');
++    }
+     _installing = true;
+     try {
+       await _recoverBundle(support);
+@@ -320,9 +335,27 @@ class EngineAssetTransaction {
+     }
+   }
+ 
+-  Future<void> recoverBundle(Directory support) async {
+-    if (_installing) throw StateError('引擎资产安装正在进行');
+-    await _recoverBundle(support);
++  Future<void> recoverBundle(Directory support) {
++    if (_installing || _resetting) {
++      return Future.error(StateError('引擎资产操作正在进行'));
++    }
++    final path = support.absolute.path;
++    final existing = _recovering;
++    if (existing != null) {
++      if (_recoveringPath != path) {
++        return Future.error(StateError('其他引擎资产恢复正在进行'));
++      }
++      return existing;
++    }
++    final work = Future<void>(() => _recoverBundle(support));
++    _recovering = work;
++    _recoveringPath = path;
++    work.then<void>((_) {
++      if (identical(_recovering, work)) { _recovering = null; _recoveringPath = null; }
++    }, onError: (Object _, StackTrace _) {
++      if (identical(_recovering, work)) { _recovering = null; _recoveringPath = null; }
++    });
++    return work;
+   }
+ 
+   Future<Directory> forceResetBundle(Directory support) => forceResetEntries(
+@@ -339,7 +372,11 @@ class EngineAssetTransaction {
+     List<String> names = const [],
+     List<String> prefixes = const [],
+   }) async {
+-    if (_installing) throw StateError('引擎资产安装正在进行');
++    if (_installing || _resetting || _recovering != null) {
++      throw StateError('引擎资产操作正在进行');
++    }
++    _resetting = true;
++    try {
+     final quarantine = Directory(
+       '${support.path}/asset-quarantine-${DateTime.now().microsecondsSinceEpoch}-$pid',
+     );
+@@ -377,6 +414,9 @@ class EngineAssetTransaction {
+       rethrow;
+     }
+     return quarantine;
++    } finally {
++      _resetting = false;
++    }
+   }
+ 
+   bool _validActiveMarker(

@@ -1,0 +1,1438 @@
+{
+  "classification": "FACT",
+  "engine": {
+    "cli": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\runtime\\pi-apk\\dist\\bundle\\cli.js",
+    "cliSha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+    "piPackage": "1.5.0",
+    "piTgzInputSha256": "0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505",
+    "npmTgzInputSha256": "cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866",
+    "powerlineOriginalSha256": "17a0223ec5f70606002ed433a48e86048ce8bd604d9267339bce94cca76afefd",
+    "powerlineAfterSha256": "ffb0325038f5052b9249c588e07b81134e06d084a016976331d34636d7f91973",
+    "powerlinePackageVersion": "0.22.0",
+    "nodeVersion": "v24.21.0",
+    "processExitCodes": {
+      "queue-stash-after": 0,
+      "widgets-off-after": 0,
+      "state-widgets": 0,
+      "queue-boundaries": 0,
+      "disabled-after": 0,
+      "queue-stash-before": 1,
+      "state-widgets-before": 1
+    }
+  },
+  "scenarios": {
+    "queue-stash-after": {
+      "raw": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\after-raw.json",
+      "rawSha256": "42f9029965cb86632c78a5063b501cca08eaa309251e8839c70aeb4f05c342d9",
+      "piExit": {
+        "code": 0,
+        "signal": null
+      },
+      "widgetFramesByKey": {
+        "powerline-top": 1,
+        "powerline-secondary": 1,
+        "powerline-bash-transcript": 1,
+        "powerline-status": 3,
+        "powerline-pending-send": 1,
+        "powerline-queue-preview": 4,
+        "powerline-last-prompt": 1
+      },
+      "nonEmptyWidgetKeys": [
+        "powerline-status",
+        "powerline-queue-preview"
+      ],
+      "nonEmptyWidgetLines": {
+        "powerline-status": [
+          "model unknown/unknown · thinking off",
+          "context 0/0 · cost $0 · subagents $0",
+          "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+          "git unavailable"
+        ],
+        "powerline-queue-preview": [
+          "87dd8fc5 follow-up probe-C4-queued-text · global"
+        ]
+      },
+      "dialogs": [
+        {
+          "method": "select",
+          "title": "Powerline queue",
+          "options": [
+            "1. 87dd8fc5 follow-up probe-C4-queued-text · global"
+          ]
+        },
+        {
+          "method": "select",
+          "title": "Queue item 87dd8fc5",
+          "options": [
+            "1. Send to current session · Deliver as prompt/follow-up",
+            "2. Edit in prompt · Move text into the editor",
+            "3. Retry · Mark queued and deliver",
+            "4. Clear · Mark item done",
+            "5. Cancel"
+          ]
+        },
+        {
+          "method": "select",
+          "title": "Prompt history",
+          "options": [
+            "1. Stashed prompts · 1 saved",
+            "2. Recent project prompts · load on demand"
+          ]
+        },
+        {
+          "method": "select",
+          "title": "Stash history",
+          "options": [
+            "1. #1 probe-C4-stashed-text"
+          ]
+        },
+        {
+          "method": "select",
+          "title": "Stashed prompt",
+          "options": [
+            "Insert",
+            "Cancel"
+          ]
+        }
+      ],
+      "editorText": [
+        "probe-C4-queued-text",
+        "probe-C4-stashed-text"
+      ],
+      "notify": [
+        "Inserted prompt"
+      ],
+      "resultSha256": "28ca3c0e13a8967d39bfa42cca251356a42e8c30dc8e39b1d5d659136e7e240d",
+      "resultFile": "after-result.json",
+      "result": {
+        "variant": "after",
+        "widgetsOff": false,
+        "queued": {
+          "id": "87dd8fc5",
+          "text": "probe-C4-queued-text",
+          "createdAt": 1793907503560,
+          "updatedAt": 1793907503560,
+          "source": {
+            "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+          },
+          "target": {
+            "kind": "global"
+          },
+          "intent": "follow-up",
+          "status": "queued"
+        },
+        "queueResponse": {
+          "id": "w4-req-2",
+          "type": "response",
+          "command": "prompt",
+          "success": true,
+          "data": {
+            "disposition": "handled"
+          }
+        },
+        "stashResponse": {
+          "id": "w4-req-3",
+          "type": "response",
+          "command": "prompt",
+          "success": true,
+          "data": {
+            "disposition": "handled"
+          }
+        },
+        "dialogs": [
+          {
+            "type": "extension_ui_request",
+            "id": "7270d20e-98dd-4d95-89a1-0d4915a407d5",
+            "method": "select",
+            "title": "Powerline queue",
+            "options": [
+              "1. 87dd8fc5 follow-up probe-C4-queued-text · global"
+            ]
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "e34af3d6-abb0-4fe7-9d10-6ce22d1b1faf",
+            "method": "select",
+            "title": "Queue item 87dd8fc5",
+            "options": [
+              "1. Send to current session · Deliver as prompt/follow-up",
+              "2. Edit in prompt · Move text into the editor",
+              "3. Retry · Mark queued and deliver",
+              "4. Clear · Mark item done",
+              "5. Cancel"
+            ]
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "b69a900d-d00d-4ee4-81c6-dda0021b90af",
+            "method": "select",
+            "title": "Prompt history",
+            "options": [
+              "1. Stashed prompts · 1 saved",
+              "2. Recent project prompts · load on demand"
+            ]
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "b10480a6-db28-41fd-85f3-a03b010c8eb2",
+            "method": "select",
+            "title": "Stash history",
+            "options": [
+              "1. #1 probe-C4-stashed-text"
+            ]
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "e93512fa-1cf0-4943-9073-c555ffa7cfb4",
+            "method": "select",
+            "title": "Stashed prompt",
+            "options": [
+              "Insert",
+              "Cancel"
+            ]
+          }
+        ],
+        "editor": [
+          "probe-C4-queued-text",
+          "probe-C4-stashed-text"
+        ],
+        "queueAfter": {
+          "id": "87dd8fc5",
+          "text": "probe-C4-queued-text",
+          "createdAt": 1793907503560,
+          "updatedAt": 1793907503977,
+          "source": {
+            "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+          },
+          "target": {
+            "kind": "global"
+          },
+          "intent": "follow-up",
+          "status": "sent"
+        },
+        "ended": {
+          "stderr": "",
+          "exit": {
+            "code": 0,
+            "signal": null
+          },
+          "frames": 32,
+          "outPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\after-raw.json"
+        },
+        "statusWidgetFrames": [
+          {
+            "type": "extension_ui_request",
+            "id": "04f55b2c-00fd-4065-9edf-3f6a8d59127b",
+            "method": "setWidget",
+            "widgetKey": "powerline-status"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "378e503b-b158-4b3a-81b0-1e73ec67534a",
+            "method": "setWidget",
+            "widgetKey": "powerline-status",
+            "widgetLines": [
+              "model unknown/unknown · thinking off",
+              "context 0/0 · cost $0 · subagents $0",
+              "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+              "git unavailable"
+            ],
+            "widgetPlacement": "aboveEditor"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "c47dbec6-7c1c-4810-b83b-aa35f5d7a40d",
+            "method": "setWidget",
+            "widgetKey": "powerline-status",
+            "widgetLines": [
+              "model unknown/unknown · thinking off",
+              "context 0/0 · cost $0 · subagents $0",
+              "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+              "git unavailable"
+            ],
+            "widgetPlacement": "aboveEditor"
+          }
+        ],
+        "queueWidgetFrames": [
+          {
+            "type": "extension_ui_request",
+            "id": "d5f2d349-d995-40e5-8d96-dcddb300d10b",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "031919af-f00f-4a0c-915d-5250fd9e4670",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview",
+            "widgetLines": [
+              "87dd8fc5 follow-up probe-C4-queued-text · global"
+            ],
+            "widgetPlacement": "belowEditor"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "eedd14ee-b840-49c4-8464-aca4cfd890e6",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview",
+            "widgetLines": [
+              "87dd8fc5 follow-up probe-C4-queued-text · global"
+            ],
+            "widgetPlacement": "belowEditor"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "2523d5bc-0426-418e-8ae5-dcdc87836ccc",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview",
+            "widgetPlacement": "belowEditor"
+          }
+        ],
+        "expected": {
+          "dialogs": 5,
+          "editor": [
+            "probe-C4-queued-text",
+            "probe-C4-stashed-text"
+          ],
+          "queueStatus": "sent"
+        }
+      }
+    },
+    "widgets-off-after": {
+      "raw": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\after-widgets-off-raw.json",
+      "rawSha256": "10015f4785a3d4cb6d57dc092d9cc2d4761f1e4f74d8cc38eea0f1ba90a9c8e0",
+      "piExit": {
+        "code": 0,
+        "signal": null
+      },
+      "widgetFramesByKey": {
+        "powerline-top": 1,
+        "powerline-secondary": 1,
+        "powerline-bash-transcript": 1,
+        "powerline-status": 1,
+        "powerline-pending-send": 1,
+        "powerline-queue-preview": 1,
+        "powerline-last-prompt": 1
+      },
+      "nonEmptyWidgetKeys": [],
+      "nonEmptyWidgetLines": {},
+      "dialogs": [
+        {
+          "method": "select",
+          "title": "Powerline queue",
+          "options": [
+            "1. fb5695a2 follow-up probe-C4-queued-text · global"
+          ]
+        },
+        {
+          "method": "select",
+          "title": "Queue item fb5695a2",
+          "options": [
+            "1. Send to current session · Deliver as prompt/follow-up",
+            "2. Edit in prompt · Move text into the editor",
+            "3. Retry · Mark queued and deliver",
+            "4. Clear · Mark item done",
+            "5. Cancel"
+          ]
+        },
+        {
+          "method": "select",
+          "title": "Prompt history",
+          "options": [
+            "1. Stashed prompts · 1 saved",
+            "2. Recent project prompts · load on demand"
+          ]
+        },
+        {
+          "method": "select",
+          "title": "Stash history",
+          "options": [
+            "1. #1 probe-C4-stashed-text"
+          ]
+        },
+        {
+          "method": "select",
+          "title": "Stashed prompt",
+          "options": [
+            "Insert",
+            "Cancel"
+          ]
+        }
+      ],
+      "editorText": [
+        "probe-C4-queued-text",
+        "probe-C4-stashed-text"
+      ],
+      "notify": [
+        "Inserted prompt"
+      ],
+      "resultSha256": "d50dc9e7b7630b9d6b0b346a8bdef69415ed0e9e9eb4e5855a599b9eef0a8d29",
+      "resultFile": "after-widgets-off-result.json",
+      "result": {
+        "variant": "after",
+        "widgetsOff": true,
+        "queued": {
+          "id": "fb5695a2",
+          "text": "probe-C4-queued-text",
+          "createdAt": 1793907507066,
+          "updatedAt": 1793907507066,
+          "source": {
+            "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+          },
+          "target": {
+            "kind": "global"
+          },
+          "intent": "follow-up",
+          "status": "queued"
+        },
+        "queueResponse": {
+          "id": "w4-req-2",
+          "type": "response",
+          "command": "prompt",
+          "success": true,
+          "data": {
+            "disposition": "handled"
+          }
+        },
+        "stashResponse": {
+          "id": "w4-req-3",
+          "type": "response",
+          "command": "prompt",
+          "success": true,
+          "data": {
+            "disposition": "handled"
+          }
+        },
+        "dialogs": [
+          {
+            "type": "extension_ui_request",
+            "id": "41d35fef-96ad-429c-b05b-0293e32962fa",
+            "method": "select",
+            "title": "Powerline queue",
+            "options": [
+              "1. fb5695a2 follow-up probe-C4-queued-text · global"
+            ]
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "95a50595-e73f-4d65-b696-e534a834f3ca",
+            "method": "select",
+            "title": "Queue item fb5695a2",
+            "options": [
+              "1. Send to current session · Deliver as prompt/follow-up",
+              "2. Edit in prompt · Move text into the editor",
+              "3. Retry · Mark queued and deliver",
+              "4. Clear · Mark item done",
+              "5. Cancel"
+            ]
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "b91262cc-6908-441a-b988-c49c1a13b72a",
+            "method": "select",
+            "title": "Prompt history",
+            "options": [
+              "1. Stashed prompts · 1 saved",
+              "2. Recent project prompts · load on demand"
+            ]
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "d5e0b23f-ad04-4a89-871f-87622c9a1469",
+            "method": "select",
+            "title": "Stash history",
+            "options": [
+              "1. #1 probe-C4-stashed-text"
+            ]
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "f8d0ccc5-f223-4c2d-af98-9af88c5eee26",
+            "method": "select",
+            "title": "Stashed prompt",
+            "options": [
+              "Insert",
+              "Cancel"
+            ]
+          }
+        ],
+        "editor": [
+          "probe-C4-queued-text",
+          "probe-C4-stashed-text"
+        ],
+        "queueAfter": {
+          "id": "fb5695a2",
+          "text": "probe-C4-queued-text",
+          "createdAt": 1793907507066,
+          "updatedAt": 1793907507454,
+          "source": {
+            "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+          },
+          "target": {
+            "kind": "global"
+          },
+          "intent": "follow-up",
+          "status": "sent"
+        },
+        "ended": {
+          "stderr": "",
+          "exit": {
+            "code": 0,
+            "signal": null
+          },
+          "frames": 27,
+          "outPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\after-widgets-off-raw.json"
+        },
+        "statusWidgetFrames": [
+          {
+            "type": "extension_ui_request",
+            "id": "2877401d-4e25-4524-85fe-b05f2727b767",
+            "method": "setWidget",
+            "widgetKey": "powerline-status"
+          }
+        ],
+        "queueWidgetFrames": [
+          {
+            "type": "extension_ui_request",
+            "id": "56231ae6-f020-4308-b5f2-1ed998f0503e",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview"
+          }
+        ],
+        "expected": {
+          "dialogs": 5,
+          "editor": [
+            "probe-C4-queued-text",
+            "probe-C4-stashed-text"
+          ],
+          "queueStatus": "sent"
+        }
+      }
+    },
+    "state-widgets": {
+      "raw": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\statecase\\logs\\raw.json",
+      "rawSha256": "1fa5685f46fcbb0c28ac6d564ef21411f4dce73800420319301d27f46f0df128",
+      "piExit": {
+        "code": 0,
+        "signal": null
+      },
+      "widgetFramesByKey": {
+        "powerline-top": 2,
+        "powerline-secondary": 2,
+        "powerline-bash-transcript": 2,
+        "powerline-status": 6,
+        "powerline-pending-send": 2,
+        "powerline-queue-preview": 3,
+        "powerline-last-prompt": 2
+      },
+      "nonEmptyWidgetKeys": [
+        "powerline-status"
+      ],
+      "nonEmptyWidgetLines": {
+        "powerline-status": [
+          "model w1faux/w1-model · thinking off",
+          "context 1375/128000 · cost $0 · subagents $0",
+          "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\statecase\\cwd",
+          "git probe-C4 staged=0 unstaged=0 untracked=1"
+        ]
+      },
+      "dialogs": [],
+      "editorText": [],
+      "notify": [
+        "Powerline disabled"
+      ],
+      "resultSha256": "13b234e07e11172ccfe60186175bbfa17a83ea03a2d94c2377959184a4be628c",
+      "resultFile": "result.json",
+      "result": {
+        "init": {
+          "stdout": "Initialized empty Git repository in C:/Users/12648/AppData/Local/Temp/pipocket-ds4-lead-review-20261106-w87iz23t/root/statecase/cwd/.git/\n",
+          "stderr": "",
+          "exit": 0
+        },
+        "stats": {
+          "id": "w4-req-4",
+          "type": "response",
+          "command": "get_session_stats",
+          "success": true,
+          "data": {
+            "sessionId": "01a1ad38-4e14-7786-ab59-9c0d9a6fadc2",
+            "userMessages": 1,
+            "assistantMessages": 1,
+            "toolCalls": 0,
+            "toolResults": 0,
+            "totalMessages": 3,
+            "tokens": {
+              "input": 0,
+              "output": 6,
+              "cacheRead": 0,
+              "cacheWrite": 1369,
+              "total": 1375
+            },
+            "cost": 0,
+            "contextUsage": {
+              "tokens": 1375,
+              "contextWindow": 128000,
+              "percent": 1.07421875
+            }
+          }
+        },
+        "state": {
+          "id": "w4-req-5",
+          "type": "response",
+          "command": "get_state",
+          "success": true,
+          "data": {
+            "model": {
+              "id": "w1-model",
+              "name": "W1 Faux",
+              "api": "w1faux",
+              "reasoning": false,
+              "input": [
+                "text"
+              ],
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              },
+              "contextWindow": 128000,
+              "maxTokens": 16384,
+              "provider": "w1faux",
+              "baseUrl": "http://127.0.0.1:0"
+            },
+            "thinkingLevel": "off",
+            "isStreaming": false,
+            "isCompacting": false,
+            "steeringMode": "one-at-a-time",
+            "followUpMode": "one-at-a-time",
+            "sessionId": "01a1ad38-4e14-7786-ab59-9c0d9a6fadc2",
+            "autoCompactionEnabled": true,
+            "messageCount": 3,
+            "pendingMessageCount": 0
+          }
+        },
+        "widgets": [
+          {
+            "type": "extension_ui_request",
+            "id": "c98383ae-e011-40f1-90b7-b98cb07f2b5b",
+            "method": "setWidget",
+            "widgetKey": "powerline-status",
+            "widgetLines": [
+              "model w1faux/w1-model · thinking off",
+              "context 0/128000 · cost $0 · subagents $0",
+              "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\statecase\\cwd",
+              "git unavailable"
+            ],
+            "widgetPlacement": "aboveEditor"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "27b6a728-d661-4878-ae8c-a82db2f73785",
+            "method": "setWidget",
+            "widgetKey": "powerline-status",
+            "widgetLines": [
+              "model w1faux/w1-model · thinking off",
+              "context 1375/128000 · cost $0 · subagents $0",
+              "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\statecase\\cwd",
+              "git unavailable"
+            ],
+            "widgetPlacement": "aboveEditor"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "2957af2f-da19-4ed0-a0b7-dd68ebdcf9e5",
+            "method": "setWidget",
+            "widgetKey": "powerline-status",
+            "widgetLines": [
+              "model w1faux/w1-model · thinking off",
+              "context 1375/128000 · cost $0 · subagents $0",
+              "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\statecase\\cwd",
+              "git unavailable"
+            ],
+            "widgetPlacement": "aboveEditor"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "dde79f2b-3a93-49cf-88e1-0f63983e7446",
+            "method": "setWidget",
+            "widgetKey": "powerline-status",
+            "widgetLines": [
+              "model w1faux/w1-model · thinking off",
+              "context 1375/128000 · cost $0 · subagents $0",
+              "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\statecase\\cwd",
+              "git probe-C4 staged=0 unstaged=0 untracked=1"
+            ],
+            "widgetPlacement": "aboveEditor"
+          }
+        ],
+        "latest": {
+          "type": "extension_ui_request",
+          "id": "dde79f2b-3a93-49cf-88e1-0f63983e7446",
+          "method": "setWidget",
+          "widgetKey": "powerline-status",
+          "widgetLines": [
+            "model w1faux/w1-model · thinking off",
+            "context 1375/128000 · cost $0 · subagents $0",
+            "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\statecase\\cwd",
+            "git probe-C4 staged=0 unstaged=0 untracked=1"
+          ],
+          "widgetPlacement": "aboveEditor"
+        },
+        "toggled": [
+          {
+            "type": "extension_ui_request",
+            "id": "536bd375-c8d6-4b12-8601-0af1796d46f4",
+            "method": "setStatus",
+            "statusKey": "stash"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "6341b5ff-ff01-4574-afb8-fa1d316d27f8",
+            "method": "setWidget",
+            "widgetKey": "powerline-top"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "9498d453-6c94-4e00-bd04-ebde03519624",
+            "method": "setWidget",
+            "widgetKey": "powerline-secondary"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "9a1d34ce-773d-44c5-a33d-531300998ff5",
+            "method": "setWidget",
+            "widgetKey": "powerline-bash-transcript"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "2a049ec4-801f-4eec-8f91-5094ada7fe53",
+            "method": "setWidget",
+            "widgetKey": "powerline-status"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "10aef400-ede7-4b9f-afd9-f05befdeab0d",
+            "method": "setWidget",
+            "widgetKey": "powerline-pending-send"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "4560dc11-379b-45e4-8df2-ffc37f3e5f77",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "94ef7413-9f03-48cb-8bf6-f2a05717b008",
+            "method": "setWidget",
+            "widgetKey": "powerline-last-prompt"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "64768cc0-9f60-4a1b-8a8e-28f5c2aea107",
+            "method": "notify",
+            "message": "Powerline disabled",
+            "notifyType": "info"
+          },
+          {
+            "id": "w4-req-6",
+            "type": "response",
+            "command": "prompt",
+            "success": true,
+            "data": {
+              "disposition": "handled"
+            }
+          }
+        ]
+      }
+    },
+    "queue-boundaries": {
+      "raw": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\queue-boundary-raw.json",
+      "rawSha256": "6362ac7261a58a6b465f3e17d0b8d6c4c7682e509bf0c8e1843ae9f2338e8cbf",
+      "piExit": {
+        "code": 0,
+        "signal": null
+      },
+      "widgetFramesByKey": {
+        "powerline-top": 3,
+        "powerline-secondary": 3,
+        "powerline-bash-transcript": 3,
+        "powerline-status": 6,
+        "powerline-pending-send": 3,
+        "powerline-queue-preview": 8,
+        "powerline-last-prompt": 3
+      },
+      "nonEmptyWidgetKeys": [
+        "powerline-status",
+        "powerline-queue-preview"
+      ],
+      "nonEmptyWidgetLines": {
+        "powerline-status": [
+          "model unknown/unknown · thinking off",
+          "context 0/0 · cost $0 · subagents $0",
+          "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+          "git unavailable"
+        ],
+        "powerline-queue-preview": [
+          "b2be25fb follow-up probe-C4-old-session-queue · current session"
+        ]
+      },
+      "dialogs": [
+        {
+          "method": "select",
+          "title": "Powerline queue",
+          "options": [
+            "1. b2be25fb follow-up probe-C4-old-session-queue · current session"
+          ]
+        }
+      ],
+      "editorText": [],
+      "notify": [
+        "No queued items"
+      ],
+      "resultSha256": "8c2d7b41f52a1fec956206da3ef927a483615b5625438a8d7f14ded8fa28eedd",
+      "resultFile": "queue-boundary-result.json",
+      "result": {
+        "state": {
+          "id": "w4-req-2",
+          "type": "response",
+          "command": "get_state",
+          "success": true,
+          "data": {
+            "model": {
+              "id": "unknown",
+              "name": "unknown",
+              "api": "unknown",
+              "provider": "unknown",
+              "baseUrl": "",
+              "reasoning": false,
+              "input": [],
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              },
+              "contextWindow": 0,
+              "maxTokens": 0
+            },
+            "thinkingLevel": "off",
+            "isStreaming": false,
+            "isCompacting": false,
+            "steeringMode": "one-at-a-time",
+            "followUpMode": "one-at-a-time",
+            "sessionId": "01a1ad38-5e4d-7792-8264-9abcb402ab4e",
+            "autoCompactionEnabled": true,
+            "messageCount": 0,
+            "pendingMessageCount": 0
+          }
+        },
+        "nextState": {
+          "id": "w4-req-5",
+          "type": "response",
+          "command": "get_state",
+          "success": true,
+          "data": {
+            "model": {
+              "id": "unknown",
+              "name": "unknown",
+              "api": "unknown",
+              "provider": "unknown",
+              "baseUrl": "",
+              "reasoning": false,
+              "input": [],
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              },
+              "contextWindow": 0,
+              "maxTokens": 0
+            },
+            "thinkingLevel": "off",
+            "isStreaming": false,
+            "isCompacting": false,
+            "steeringMode": "one-at-a-time",
+            "followUpMode": "one-at-a-time",
+            "sessionId": "01a1ad38-5f3b-7792-8264-9abed9b6e12f",
+            "autoCompactionEnabled": true,
+            "messageCount": 0,
+            "pendingMessageCount": 0
+          }
+        },
+        "item": {
+          "id": "b2be25fb",
+          "text": "probe-C4-old-session-queue",
+          "createdAt": 1793907515106,
+          "updatedAt": 1793907515106,
+          "source": {
+            "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+            "sessionId": "01a1ad38-5e4d-7792-8264-9abcb402ab4e"
+          },
+          "target": {
+            "kind": "current-session"
+          },
+          "intent": "follow-up",
+          "status": "queued"
+        },
+        "cancelledItem": {
+          "id": "b2be25fb",
+          "text": "probe-C4-old-session-queue",
+          "createdAt": 1793907515106,
+          "updatedAt": 1793907515106,
+          "source": {
+            "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+            "sessionId": "01a1ad38-5e4d-7792-8264-9abcb402ab4e"
+          },
+          "target": {
+            "kind": "current-session"
+          },
+          "intent": "follow-up",
+          "status": "queued"
+        },
+        "afterSwitchFrames": [
+          {
+            "type": "extension_ui_request",
+            "id": "31812d07-b5fc-46f2-9b0a-0964bd82f79c",
+            "method": "setStatus",
+            "statusKey": "stash"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "2afb65ea-a448-437c-8862-a86fb3b4bcaa",
+            "method": "setWidget",
+            "widgetKey": "powerline-top"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "eecd80e8-078d-44fd-9f8b-c465b60d6d8b",
+            "method": "setWidget",
+            "widgetKey": "powerline-secondary"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "eb1c1a09-3f12-42c5-9bfd-eabb8b216115",
+            "method": "setWidget",
+            "widgetKey": "powerline-bash-transcript"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "a7d6ef61-e878-4d34-bc44-b66ce630fe3e",
+            "method": "setWidget",
+            "widgetKey": "powerline-status"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "b42ae03b-129a-4282-9261-d7c7fdef35cf",
+            "method": "setWidget",
+            "widgetKey": "powerline-pending-send"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "3fb36855-6e56-4f3b-9315-711f539bb2b0",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "49da09d9-eefd-4eb6-ad15-a9834cd8e152",
+            "method": "setWidget",
+            "widgetKey": "powerline-last-prompt"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "96bbc708-057a-47be-ba19-15e414c096e0",
+            "method": "setWidget",
+            "widgetKey": "powerline-status",
+            "widgetLines": [
+              "model unknown/unknown · thinking off",
+              "context 0/0 · cost $0 · subagents $0",
+              "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+              "git unavailable"
+            ],
+            "widgetPlacement": "aboveEditor"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "2ad113e5-8702-46b4-8aad-ab1b02b47fb3",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview",
+            "widgetPlacement": "belowEditor"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "a7f91a7e-2912-4b14-825d-cb407578e3ab",
+            "method": "setStatus",
+            "statusKey": "stash"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "e3eac228-a59d-4396-8da0-8e7947481839",
+            "method": "setWidget",
+            "widgetKey": "powerline-top"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "b7d7af61-0c16-4bbc-8c72-91bd7b3d33c4",
+            "method": "setWidget",
+            "widgetKey": "powerline-secondary"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "f046e0c9-e0d3-455f-889c-34fa3fd4af55",
+            "method": "setWidget",
+            "widgetKey": "powerline-bash-transcript"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "3535e932-055d-4ac2-a4f2-0b46c6a788af",
+            "method": "setWidget",
+            "widgetKey": "powerline-status"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "d0667e71-678e-4f5b-b874-aae47470da43",
+            "method": "setWidget",
+            "widgetKey": "powerline-pending-send"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "4b3dcb04-7ae7-44ef-b08c-95dce2d0e04d",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "53e0a3c8-65de-469c-8ed3-5982f04ce851",
+            "method": "setWidget",
+            "widgetKey": "powerline-last-prompt"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "98824840-b7a5-4c67-8d75-be6595a4823a",
+            "method": "setWidget",
+            "widgetKey": "powerline-status",
+            "widgetLines": [
+              "model unknown/unknown · thinking off",
+              "context 0/0 · cost $0 · subagents $0",
+              "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+              "git unavailable"
+            ],
+            "widgetPlacement": "aboveEditor"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "3a0d9c1b-3d8f-4b84-b784-a3fdb31bddf1",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview",
+            "widgetPlacement": "belowEditor"
+          },
+          {
+            "id": "w4-req-4",
+            "type": "response",
+            "command": "new_session",
+            "success": true,
+            "data": {
+              "cancelled": false
+            }
+          },
+          {
+            "id": "w4-req-5",
+            "type": "response",
+            "command": "get_state",
+            "success": true,
+            "data": {
+              "model": {
+                "id": "unknown",
+                "name": "unknown",
+                "api": "unknown",
+                "provider": "unknown",
+                "baseUrl": "",
+                "reasoning": false,
+                "input": [],
+                "cost": {
+                  "input": 0,
+                  "output": 0,
+                  "cacheRead": 0,
+                  "cacheWrite": 0
+                },
+                "contextWindow": 0,
+                "maxTokens": 0
+              },
+              "thinkingLevel": "off",
+              "isStreaming": false,
+              "isCompacting": false,
+              "steeringMode": "one-at-a-time",
+              "followUpMode": "one-at-a-time",
+              "sessionId": "01a1ad38-5f3b-7792-8264-9abed9b6e12f",
+              "autoCompactionEnabled": true,
+              "messageCount": 0,
+              "pendingMessageCount": 0
+            }
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "f435d48b-3449-4696-8afd-64a229a3cd91",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview",
+            "widgetPlacement": "belowEditor"
+          },
+          {
+            "type": "extension_ui_request",
+            "id": "3c1a10e4-e93c-4047-b4ae-b248bc8152bc",
+            "method": "notify",
+            "message": "No queued items",
+            "notifyType": "info"
+          },
+          {
+            "id": "w4-req-6",
+            "type": "response",
+            "command": "prompt",
+            "success": true,
+            "data": {
+              "disposition": "handled"
+            }
+          }
+        ]
+      }
+    },
+    "restart": {
+      "raw": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\queue-restart-raw.json",
+      "rawSha256": "5e6408dfb64762e5fc93307fd66c7de24979b308def40b047dc0b1cba784afa9",
+      "piExit": {
+        "code": 0,
+        "signal": null
+      },
+      "widgetFramesByKey": {
+        "powerline-top": 1,
+        "powerline-secondary": 1,
+        "powerline-bash-transcript": 1,
+        "powerline-status": 2,
+        "powerline-pending-send": 1,
+        "powerline-queue-preview": 3,
+        "powerline-last-prompt": 1
+      },
+      "nonEmptyWidgetKeys": [
+        "powerline-status"
+      ],
+      "nonEmptyWidgetLines": {
+        "powerline-status": [
+          "model unknown/unknown · thinking off",
+          "context 0/0 · cost $0 · subagents $0",
+          "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+          "git unavailable"
+        ]
+      },
+      "dialogs": [],
+      "editorText": [],
+      "notify": [
+        "No queued items"
+      ]
+    },
+    "disabled-after": {
+      "raw": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\disabled-after-raw.json",
+      "rawSha256": "c8cb06c4092035b22da2268021e158b42bbf2ee9cb3709552726ad08405fa94a",
+      "piExit": {
+        "code": 0,
+        "signal": null
+      },
+      "widgetFramesByKey": {
+        "powerline-top": 2,
+        "powerline-secondary": 2,
+        "powerline-bash-transcript": 2,
+        "powerline-status": 3,
+        "powerline-pending-send": 2,
+        "powerline-queue-preview": 3,
+        "powerline-last-prompt": 2
+      },
+      "nonEmptyWidgetKeys": [
+        "powerline-status",
+        "powerline-queue-preview"
+      ],
+      "nonEmptyWidgetLines": {
+        "powerline-status": [
+          "model unknown/unknown · thinking off",
+          "context 0/0 · cost $0 · subagents $0",
+          "cwd C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd",
+          "git unavailable"
+        ],
+        "powerline-queue-preview": [
+          "bb76910d follow-up probe-C4-disabled-queue · global"
+        ]
+      },
+      "dialogs": [
+        {
+          "method": "select",
+          "title": "Powerline queue",
+          "options": [
+            "1. bb76910d follow-up probe-C4-disabled-queue · global"
+          ]
+        }
+      ],
+      "editorText": [],
+      "notify": [
+        "Powerline disabled"
+      ],
+      "resultSha256": "f05022a067eb62f7c50b2db32ea28f20f8a65dbff0fa1cdeefeabe38c855e6e2",
+      "resultFile": "disabled-after-result.json",
+      "result": {
+        "label": "after",
+        "item": {
+          "id": "bb76910d",
+          "text": "probe-C4-disabled-queue",
+          "createdAt": 1793907518909,
+          "updatedAt": 1793907518909,
+          "source": {
+            "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+          },
+          "target": {
+            "kind": "global"
+          },
+          "intent": "follow-up",
+          "status": "queued"
+        },
+        "afterDisable": [
+          {
+            "type": "extension_ui_request",
+            "id": "51c73466-a214-4c89-98c1-6113727a9b97",
+            "method": "select",
+            "title": "Powerline queue",
+            "options": [
+              "1. bb76910d follow-up probe-C4-disabled-queue · global"
+            ]
+          },
+          {
+            "id": "w4-req-3",
+            "type": "response",
+            "command": "prompt",
+            "success": true,
+            "data": {
+              "disposition": "handled"
+            }
+          }
+        ],
+        "leaked": []
+      }
+    },
+    "queue-stash-before": {
+      "raw": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\before-raw.json",
+      "rawSha256": "8c6260fabb81b31823faecd70a106c52c7b86d0d3ef84ca6a557edb50d211424",
+      "piExit": {
+        "code": 0,
+        "signal": null
+      },
+      "widgetFramesByKey": {
+        "powerline-top": 1,
+        "powerline-secondary": 1,
+        "powerline-bash-transcript": 1,
+        "powerline-status": 1,
+        "powerline-pending-send": 1,
+        "powerline-queue-preview": 1,
+        "powerline-last-prompt": 1
+      },
+      "nonEmptyWidgetKeys": [],
+      "nonEmptyWidgetLines": {},
+      "dialogs": [],
+      "editorText": [],
+      "notify": [],
+      "resultSha256": "7d74c7aba3de2aca7ffa7751b88eae0c62bf030485f7564727ff32eabcdbd8ee",
+      "resultFile": "before-result.json",
+      "result": {
+        "variant": "before",
+        "widgetsOff": false,
+        "queued": {
+          "id": "02dc694a",
+          "text": "probe-C4-queued-text",
+          "createdAt": 1793907522298,
+          "updatedAt": 1793907522298,
+          "source": {
+            "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+          },
+          "target": {
+            "kind": "global"
+          },
+          "intent": "follow-up",
+          "status": "queued"
+        },
+        "queueResponse": {
+          "id": "w4-req-2",
+          "type": "response",
+          "command": "prompt",
+          "success": true,
+          "data": {
+            "disposition": "handled"
+          }
+        },
+        "stashResponse": {
+          "id": "w4-req-3",
+          "type": "response",
+          "command": "prompt",
+          "success": true,
+          "data": {
+            "disposition": "handled"
+          }
+        },
+        "dialogs": [],
+        "editor": [],
+        "queueAfter": {
+          "id": "02dc694a",
+          "text": "probe-C4-queued-text",
+          "createdAt": 1793907522298,
+          "updatedAt": 1793907522298,
+          "source": {
+            "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+          },
+          "target": {
+            "kind": "global"
+          },
+          "intent": "follow-up",
+          "status": "queued"
+        },
+        "ended": {
+          "stderr": "",
+          "exit": {
+            "code": 0,
+            "signal": null
+          },
+          "frames": 14,
+          "outPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\before-raw.json"
+        },
+        "statusWidgetFrames": [
+          {
+            "type": "extension_ui_request",
+            "id": "752f7f0f-135b-4671-924d-5512adf6bb2e",
+            "method": "setWidget",
+            "widgetKey": "powerline-status"
+          }
+        ],
+        "queueWidgetFrames": [
+          {
+            "type": "extension_ui_request",
+            "id": "5704551b-a5e3-4484-b94a-a6a38c30dec5",
+            "method": "setWidget",
+            "widgetKey": "powerline-queue-preview"
+          }
+        ],
+        "expected": {
+          "dialogs": 5,
+          "editor": [
+            "probe-C4-queued-text",
+            "probe-C4-stashed-text"
+          ],
+          "queueStatus": "sent"
+        }
+      }
+    },
+    "state-widgets-before": {
+      "raw": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\statecase-before\\logs\\raw.json",
+      "rawSha256": "18c48a345e27ed0e7e6303e61aa2a43c592f2a816c03ee0195010fec012e7f68",
+      "piExit": {
+        "code": 0,
+        "signal": null
+      },
+      "widgetFramesByKey": {
+        "powerline-top": 1,
+        "powerline-secondary": 1,
+        "powerline-bash-transcript": 1,
+        "powerline-status": 1,
+        "powerline-pending-send": 1,
+        "powerline-queue-preview": 1,
+        "powerline-last-prompt": 1
+      },
+      "nonEmptyWidgetKeys": [],
+      "nonEmptyWidgetLines": {},
+      "dialogs": [],
+      "editorText": [],
+      "notify": []
+    }
+  },
+  "boundaries": {
+    "queue-stash-after": {
+      "setFooter": 0,
+      "setHeader": 0,
+      "setEditorComponent": 0,
+      "custom": 0
+    },
+    "state-widgets": {
+      "setFooter": 0,
+      "setHeader": 0,
+      "setEditorComponent": 0,
+      "custom": 0
+    },
+    "queue-boundaries": {
+      "setFooter": 0,
+      "setHeader": 0,
+      "setEditorComponent": 0,
+      "custom": 0
+    },
+    "restart": {
+      "setFooter": 0,
+      "setHeader": 0,
+      "setEditorComponent": 0,
+      "custom": 0
+    }
+  },
+  "preferences": {
+    "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\agent\\settings.json": {
+      "extensions": [
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\tools\\powerline-original\\index.ts"
+      ],
+      "powerline": {
+        "welcome": false,
+        "workingVibes": {
+          "enabled": false
+        }
+      },
+      "packages": [],
+      "sentinel": {
+        "keep": 42
+      }
+    },
+    "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\statecase\\agent\\settings.json": {
+      "extensions": [
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\runtime\\npm\\pipocket-extensions\\node_modules\\pi-powerline-footer\\index.ts"
+      ],
+      "packages": [],
+      "powerline": {
+        "welcome": false,
+        "workingVibes": {
+          "enabled": false
+        }
+      }
+    }
+  },
+  "appConsumerPointers": {
+    "parser": "app/lib/extension_ui.dart ExtensionUiBridge.parse (SetWidgetRequest/SetEditorTextRequest)",
+    "widgetRender": "app/lib/ui/engine_page.dart _EnginePageState build: bridge.statusText / bridge.widgets entries rendered by widgetKey with stripAnsi",
+    "editorTextConsumer": "app/lib/extension_ui.dart takeEditorText (one-shot) / discardEditorText on engine switch",
+    "bundledRootContract": "app/lib/engine_service.dart:702 and :1558 PIPOCKET_BUNDLED_PACKAGES_ROOT=<support>/npm/pipocket-extensions/node_modules",
+    "appStatsNotUsed": "powerline widget lines originate from the extension's own buildSegmentContext; App get_session_stats/get_state are captured separately, not substituted"
+  },
+  "checks": {
+    "after_dialogs_5": true,
+    "after_editor_exact": true,
+    "after_queue_status_sent": true,
+    "state_widget_fields_model_context_cost_cwd_git": true,
+    "state_widget_has_five_field_groups": true,
+    "queue_widget_key_independent_and_content": true,
+    "widgets_off_zero_nonempty": true,
+    "queue_cancel_keeps_queued": true,
+    "session_switch_hides_session_items": true,
+    "per_key_clear_after_switch": true,
+    "restart_no_select": true,
+    "restart_notify_no_queued": true,
+    "restart_no_leaked_session_item": true,
+    "disabled_after_zero_leaked": true,
+    "before_red_zero_dialogs": true,
+    "before_red_editor_zero": true,
+    "before_red_exit_1": true,
+    "before_state_red_exit_1": true,
+    "after_all_exit_0": true,
+    "factory_surfaces_no_frames": true,
+    "preferences_retained": true
+  },
+  "pass": true,
+  "failedChecks": []
+}

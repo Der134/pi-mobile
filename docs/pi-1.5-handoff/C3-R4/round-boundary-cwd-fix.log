@@ -1,0 +1,52 @@
+  PASS  ① 起始工具卡运行中
+  PASS  ① aborted=true ⇒ 工具卡立刻「已中止」
+  PASS  ① 中止 ≠ 失败（isError=false）
+  PASS  ① aborted=false 清覆盖 ⇒ 新轮次错误照常显示失败
+  PASS  ① 缺 aborted 字段（pi 1.0.4）不抛异常
+  PASS  ① 缺字段 ⇒ 保持改动前行为（不清运行态）
+  PASS  ② durationMs=1700 ⇒ 徽标 1.7s
+  PASS  ② 输出回填不受影响
+  PASS  ② 实时统计用引擎值 1.7s
+  PASS  ② 缺 durationMs ⇒ seconds 仍为 null（回落自算）
+  PASS  ② fmtToolMs(400) = 0.4s
+  PASS  ③ plain 列表：在列表内 ⇒ 开
+  PASS  ③ plain 列表：不在列表内 ⇒ 关
+  PASS  ③ defaultTools 缺省 ⇒ 回落 kDefaultEnabledToolNames
+  PASS  ③ 纯增量基线含 pi 默认 read/edit
+  PASS  ③ -write ⇒ 关
+  PASS  ③ +codemode ⇒ 开
+  PASS  ③ 增量基线不含 powershell
+  PASS  ③ resolveDefaultTools(+grep) 含 grep
+  PASS  ③ resolveDefaultTools(-read) 去 read
+  PASS  ③ 纯增量进 ⇒ 纯增量出（不混用）
+  PASS  ③ 纯增量：+codemode / -write 保留
+  PASS  ③ 纯增量：关 ⇒ +codemode 净消失
+  PASS  ③ 关 codemode 不动 -write
+  PASS  ③ plain 进 ⇒ 纯增量出（不混用）
+  PASS  ③ plain：开 edit ⇒ 只补基线差异 -write
+  PASS  ③ plain：关 bash ⇒ -bash + 基线差异
+  PASS  ③ 无值 ⇒ 纯增量起步（不写 App 全量 plain 清单）
+  PASS  ③ 无值开 codemode ⇒ 保住 App 默认 powershell + 新项
+  PASS  ④ 执行开始就建出工具体
+  PASS  ④ 执行期卡片为「运行中」
+  PASS  ④ 卡片带工具名
+  PASS  ④ 标记结构性刷新（页面重绘）
+  PASS  ④ 同 id 重复 start 不叠卡（幂等）
+  PASS  ④ message_end 重建后（工具在飞）仍为运行中
+  PASS  ④ 结束后仍只有一张卡（无重复）
+  PASS  ④ 结束后填输出 + 引擎耗时 60.0s
+  PASS  ④ 中止前卡片为运行中
+  PASS  ④ 按停止 ⇒ 执行期卡片即时「已中止」
+  PASS  ④ 引擎补报 error ⇒ 仍显示已中止且保留耗时 2.5s
+  PASS  ④ 中止后卡为「已中止」
+  PASS  ④ 权威重建后「已中止」卡不丢
+  PASS  ④ 中止后仍回填引擎耗时 9.0s
+  PASS  ④ 帧序：执行期卡为运行中
+  PASS  ④ 帧序：中止回执先填「已中止 + 9.0s」
+  PASS  ④ 帧序：权威重建后「已中止 + 耗时」卡必须保留（本轮根因回归）
+  PASS  ④ 帧序：settle 后卡片仍在
+  PASS  ④ 帧序2：重建后有一张卡
+  PASS  ④ 帧序2：执行期卡为运行中（块已存在时只置位，不叠卡）
+  PASS  ④ 帧序2：卡在已吸收消息里也必须在重建后保留（第二根因回归）
+pi110_features_test: 50 通过 / 0 失败
+Running build hooks...Running build hooks...

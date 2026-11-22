@@ -1,0 +1,104 @@
+[
+  {
+    "label": "patch-check",
+    "args": [
+      "git",
+      "apply",
+      "--check",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\patches\\C1-v1-stable-partial-tool-results.patch"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "patch-apply",
+    "args": [
+      "git",
+      "apply",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\patches\\C1-v1-stable-partial-tool-results.patch"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "empty-before",
+    "args": [
+      "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1-review-5bmdncw4\\app\\test\\logic\\c1_stream_replay.dart",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1-review-5bmdncw4\\empty"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "guard-check",
+    "args": [
+      "git",
+      "apply",
+      "--check",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\C1-review\\replay-input-guard.patch"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "guard-apply",
+    "args": [
+      "git",
+      "apply",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\C1-review\\replay-input-guard.patch"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "empty-after",
+    "args": [
+      "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1-review-5bmdncw4\\app\\test\\logic\\c1_stream_replay.dart",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1-review-5bmdncw4\\empty"
+    ],
+    "exit": 255
+  },
+  {
+    "label": "replay-a",
+    "args": [
+      "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1-review-5bmdncw4\\app\\test\\logic\\c1_stream_replay.dart",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "replay-a-v2",
+    "args": [
+      "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1-review-5bmdncw4\\app\\test\\logic\\c1_stream_replay.dart",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a-v2"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "replay-a-image",
+    "args": [
+      "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1-review-5bmdncw4\\app\\test\\logic\\c1_stream_replay.dart",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a-image"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "replay-a-fresh",
+    "args": [
+      "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1-review-5bmdncw4\\app\\test\\logic\\c1_stream_replay.dart",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a-fresh"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "targeted-analyze",
+    "args": [
+      "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+      "analyze",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1-review-5bmdncw4\\app\\lib",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1-review-5bmdncw4\\app\\test\\logic"
+    ],
+    "exit": 0
+  }
+]

@@ -1,0 +1,17 @@
+COMMAND: F:/flutter-sdk/bin/flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime --plain-name session_lane
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-oe8p8677/test/runtime/engine_lifecycle_test.dart
+00:00 +0: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-oe8p8677/test/runtime/session_runtime_test.dart: session_lane_continuous_A_B_is_serial
+00:00 +1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-oe8p8677/test/runtime/session_runtime_test.dart: session_lane_nested_rename_restores_before_next_switch
+00:00 +2: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-oe8p8677/test/runtime/session_runtime_test.dart: session_lane_start_then_workspace_waits_for_runtime
+00:01 +3: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-oe8p8677/test/runtime/session_runtime_test.dart: session_lane_external_stop_never_triggers_fallback
+00:01 +4: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-oe8p8677/test/runtime/session_runtime_test.dart: session_lane_old_sync_cannot_overwrite_new_switch
+00:01 +4 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-oe8p8677/test/runtime/session_runtime_test.dart: session_lane_old_sync_cannot_overwrite_new_switch [E]
+  会话操作已被停止或重启取消
+  package:pipocket/session_manager.dart 107:27  SessionManager.readRpc
+  
+00:02 +4 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-oe8p8677/test/runtime/session_runtime_test.dart: session_lane_save_failure_does_not_restart_switched_process
+00:02 +5 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-oe8p8677/test/runtime/session_runtime_test.dart: session_lane_old_sync_cannot_overwrite_new_switch
+TEMP_CLEANED

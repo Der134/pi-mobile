@@ -1,0 +1,42 @@
+--- a/build/run-safe-build.py
++++ b/build/run-safe-build.py
+@@ -3,11 +3,11 @@
+ """Safe wrapper for the official BUNDLE-V2 build entry.
+ 
+ The official build-current-runtime-bundle.mjs starts with rmSync(dist/bundle).
+-This wrapper checks every required input exists (and records hashes) BEFORE
+-invoking it, so a missing companion/input can never leave the engine tree with
+-its bundle deleted.
++This wrapper checks the explicitly listed direct inputs, including every
++OAuth lazy entry, before invoking the build. It does not prove the transitive
++import closure or provide transactional rollback after the build starts.
+ 
+-Usage: run-safe-build.py <pi-apk-dir> <esbuild-dir>
++Usage: run-safe-build-corrected.py <pi-apk-dir> <esbuild-dir>
+ """
+ import hashlib, json, os, subprocess, sys, time
+ from pathlib import Path
+@@ -20,7 +20,7 @@
+ 
+ def main():
+     if len(sys.argv) != 3:
+-        print("usage: run-safe-build.py <pi-apk-dir> <esbuild-dir>", file=sys.stderr)
++        print("usage: run-safe-build-corrected.py <pi-apk-dir> <esbuild-dir>", file=sys.stderr)
+         return 2
+     apk = Path(sys.argv[1]).resolve()
+     esbuild = Path(sys.argv[2]).resolve()
+@@ -31,6 +31,14 @@
+         apk / "node_modules/@earendil-works/pi-ai/dist/auth/oauth/anthropic.js",
+         apk / "node_modules/@earendil-works/pi-ai/dist/api/bedrock-converse-stream.lazy.js",
+         apk / "node_modules/@earendil-works/pi-ai/dist/auth/oauth/load.js",
++        apk / "node_modules/@earendil-works/pi-ai/dist/auth/oauth/github-copilot.js",
++        apk / "node_modules/@earendil-works/pi-ai/dist/auth/oauth/kimi-coding.js",
++        apk / "node_modules/@earendil-works/pi-ai/dist/auth/oauth/meta.js",
++        apk / "node_modules/@earendil-works/pi-ai/dist/auth/oauth/openai-chatgpt.js",
++        apk / "node_modules/@earendil-works/pi-ai/dist/auth/oauth/openai-codex.js",
++        apk / "node_modules/@earendil-works/pi-ai/dist/auth/oauth/openrouter.js",
++        apk / "node_modules/@earendil-works/pi-ai/dist/auth/oauth/radius.js",
++        apk / "node_modules/@earendil-works/pi-ai/dist/auth/oauth/xai.js",
+         esbuild / "package.json",
+     ]
+     record = {"at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "argv": sys.argv, "cwd": os.getcwd(),

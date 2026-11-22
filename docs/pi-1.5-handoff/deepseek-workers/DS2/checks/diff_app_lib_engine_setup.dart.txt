@@ -1,0 +1,30 @@
+diff --git "a/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\repo\\app\\lib\\engine_setup.dart" "b/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\v2\\app\\lib\\engine_setup.dart"
+index 8f23430..a4039d4 100644
+--- "a/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\repo\\app\\lib\\engine_setup.dart"
++++ "b/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\v2\\app\\lib\\engine_setup.dart"
+@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
+ import 'settings_merge.dart';
+ import 'engine_asset_transaction.dart';
+ import 'asset_quarantine.dart';
++import 'lens_assets.dart';
+ 
+ /// ISSUE-022：引擎资产安装状态（引擎页首启引导用）。
+ class EngineAssetsStatus {
+@@ -45,6 +46,17 @@ class EngineAssetsStatus {
+ 
+ class EngineSetup {
+   static final _installer = EngineAssetTransaction();
++  static Future<LensRuntime>? _lensEnsure;
++
++  static Future<LensRuntime> ensureLens(String nativeDir) =>
++      _lensEnsure ??= _prepareLens(nativeDir).whenComplete(() => _lensEnsure = null);
++
++  static Future<LensRuntime> _prepareLens(String nativeDir) async {
++    final support = await supportDir();
++    final data = await rootBundle.load('assets/engine/lens-assets.tgz');
++    final manifest = await rootBundle.loadString('assets/engine/lens-assets-manifest.json');
++    return LensAssets(_installer).ensure(support, data.buffer.asUint8List(), manifest, nativeDir);
++  }
+   static const _piRequired = [
+     'dist/bundle/cli.js', 'dist/core/agent-session.js',
+     'dist/modes/rpc/rpc-mode.js', 'package.json',

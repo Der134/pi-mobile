@@ -1,0 +1,69 @@
+{
+  "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+  "pid": "5722",
+  "folder": "D:\\PiAndroidTemp\\workspaces\\lead-semantics-2a69220e806649d0a21b10f21c5aaf2e",
+  "commands": [
+    {
+      "name": "pid",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "pidof",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "own-log",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "logcat",
+        "--pid=5722",
+        "-d",
+        "-t",
+        "300"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "create-own-forward",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "forward",
+        "tcp:0",
+        "tcp:34825"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "remove-own-forward",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "forward",
+        "--remove",
+        "tcp:14020"
+      ],
+      "exit": 0
+    }
+  ],
+  "forward": {
+    "local": "tcp:14020",
+    "remote": "tcp:34825"
+  },
+  "scope": "debug semantics only; no VM business invocation",
+  "semantics": {
+    "data": "SemanticsNode#0\n │ Rect.fromLTRB(0.0, 0.0, 2136.0, 3200.0)\n │\n └─SemanticsNode#1\n   │ Rect.fromLTRB(0.0, 0.0, 854.4, 1280.0) scaled by 2.5x\n   │ textDirection: ltr\n   │\n   └─SemanticsNode#2\n     │ Rect.fromLTRB(0.0, 0.0, 854.4, 1280.0)\n     │ sortKey: OrdinalSortKey#91427(order: 0.0)\n     │\n     └─SemanticsNode#3\n       │ Rect.fromLTRB(0.0, 0.0, 854.4, 1280.0)\n       │ flags: scopesRoute\n       │\n       ├─SemanticsNode#4\n       │   Rect.fromLTRB(31.2, 52.3, 44.8, 79.3)\n       │   label: \"π\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#10\n       │   Rect.fromLTRB(90.0, 49.8, 140.3, 73.8)\n       │   label: \"新会话\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#11\n       │   Rect.fromLTRB(617.6, 46.8, 738.4, 76.8)\n       │   actions: focus, tap\n       │   flags: isFocusable\n       │   label:\n       │     \"智能体团队\n       │     3\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#12\n       │   Rect.fromLTRB(744.4, 37.8, 792.4, 85.8)\n       │   actions: focus, tap\n       │   flags: isButton, isFocusable\n       │   traversalParentIdentifier: _OverlayPortalState#e1f18\n       │   label: \"复制最后回复\"\n       │   tooltip: \"复制最后回复\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#13\n       │   Rect.fromLTRB(792.4, 37.8, 840.4, 85.8)\n       │   actions: focus, tap\n       │   flags: isButton, isFocusable\n       │   traversalParentIdentifier: _OverlayPortalState#d826c\n       │   label: \"更多\"\n       │   tooltip: \"更多\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#5\n       │   Rect.fromLTRB(23.0, 101.8, 53.0, 155.8)\n       │   actions: focus, tap\n       │   flags: isFocusable\n       │   label: \"引擎\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#16\n       │   Rect.fromLTRB(697.8, 88.8, 765.1, 110.8)\n       │   actions: focus, tap\n       │   flags: isButton, isFocusable, hasSelectedState\n       │   label: \"上下文 —\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#17\n       │   Rect.fromLTRB(770.1, 88.8, 798.7, 110.8)\n       │   actions: focus, tap\n       │   flags: isButton, isFocusable, hasSelectedState\n       │   label: \"—\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#14\n       │   Rect.fromLTRB(90.0, 89.3, 152.7, 110.3)\n       │   actions: focus, tap\n       │   flags: isButton, isFocusable, hasSelectedState\n       │   label: \"…\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#15\n       │   Rect.fromLTRB(159.7, 89.3, 237.8, 110.3)\n       │   actions: focus, tap\n       │   flags: isButton, isFocusable, hasSelectedState\n       │   label: \"思考 …\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#19\n       │   Rect.fromLTRB(76.0, 116.8, 854.4, 146.8)\n       │   actions: focus, tap\n       │   flags: isFocusable\n       │   label: \"引擎未运行 · 点击前往引擎页启动\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#18\n       │   Rect.fromLTRB(803.7, 88.8, 835.4, 110.8)\n       │   flags: hasSelectedState\n       │   label: \"—\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#6\n       │   Rect.fromLTRB(23.0, 161.8, 53.0, 215.8)\n       │   actions: focus, tap\n       │   flags: isFocusable\n       │   label: \"会话\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#7\n       │   Rect.fromLTRB(23.0, 221.8, 53.0, 275.8)\n       │   actions: focus, tap\n       │   flags: isFocusable\n       │   label: \"聊天\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#8\n       │   Rect.fromLTRB(23.0, 281.8, 53.0, 335.8)\n       │   actions: focus, tap\n       │   flags: isFocusable\n       │   label: \"设置\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#20\n       │   Rect.fromLTRB(402.4, 632.9, 528.0, 678.9)\n       │   label:\n       │     \"引擎已就绪：… · …\n       │     输入问题开始对话。\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#21\n       │   Rect.fromLTRB(109.0, 1185.0, 145.0, 1221.0)\n       │   actions: focus, tap\n       │   flags: isButton, hasEnabledState, isEnabled, isFocusable\n       │   label: \"添加附件\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#22\n       │   Rect.fromLTRB(151.0, 1182.0, 779.4, 1224.0)\n       │   actions: focus, tap\n       │   flags: isTextField, hasEnabledState, isEnabled, isFocusable\n       │   label: \"输入消息，或继续输入命令名…\"\n       │   textDirection: ltr\n       │   currentValueLength: 0\n       │   inputType: text\n       │\n       ├─SemanticsNode#23\n       │   Rect.fromLTRB(785.4, 1185.0, 821.4, 1221.0)\n       │   flags: isButton, hasEnabledState\n       │   label: \"发送\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#9\n       │   Rect.fromLTRB(24.2, 1236.0, 51.8, 1250.0)\n       │   label: \"v1.4.4\"\n       │   textDirection: ltr\n       │\n       ├─SemanticsNode#24\n       │   Rect.fromLTRB(100.0, 1240.0, 332.0, 1260.0)\n       │   actions: focus, tap\n       │   flags: isFocusable\n       │   label:\n       │     \"0 轮 · 0 步 · —\n       │     0 tok · 缓存命中 —\"\n       │   textDirection: ltr\n       │\n       └─SemanticsNode#25\n           Rect.fromLTRB(340.0, 1242.5, 830.4, 1257.5)\n           label: \"Enter 发送 · Shift+Enter 换行 · 「/」本地命令零费用，永不发送给模型\"\n           textDirection: ltr\n",
+    "type": "_extensionType",
+    "method": "ext.flutter.debugDumpSemanticsTreeInTraversalOrder"
+  },
+  "pass": true,
+  "forwardRemoved": true
+}

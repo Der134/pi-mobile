@@ -1,0 +1,49 @@
+# INC-1 记录：未加 --offline 的 --help 触发 npm install
+
+时间：2026-11-04 22:47（Asia/Singapore，本 worker 会话内）
+命令（cwd=F:/workspace/pi-mobile）：
+  node C:/Users/12648/AppData/Local/Temp/w4-pack-224340-4939/pi/pi-apk/dist/bundle/cli.js --help
+  env: PI_CODING_AGENT_DIR=<workspace>/agent, HOME/USERPROFILE=<workspace>/home, cwd=<workspace>/cwd
+
+原始输出摘录（stdout，保留原样）：
+  added 87 packages in 27s
+  npm warn install-scripts 1 package had install scripts blocked because they are not covered by allowScripts:
+  npm warn install-scripts   @ast-grep/cli@0.51.0 (postinstall: node postinstall.js)
+  npm warn install-scripts
+  npm warn install-scripts Run `npm install-scripts ls` to review or `npm install-scripts approve <pkg>` to allow.
+  pi - AI coding assistant with read, bash, edit, write tools
+  ...
+
+原因（FACT + INFERENCE）：
+- FACT：此前 Copy-Item 因执行器 120s 期限被中断，agent/npm 副本只有 13,514/13,579 文件（缺 65、diff 4；证据：本次会话 22:47 的 tree-compare 输出，见下文记录）。
+- INFERENCE：pi 1.5.0 包管理器发现扩展包文件不全，自动 npm install 补齐。
+
+影响核查（FACT）：
+- 六包 package.json 版本：pi-web-access 0.46.0、rpiv-ask 2.15.0、rpiv-todo 2.15.0、pi-lens 4.4.8、pi-powerline 0.22.0、pi-subagents 0.84.0 —— 与 W1 固定版本一致。
+- package.json SHA256 2cce1aa5…、package-lock.json SHA256 eec87a22… 与 W1 源树逐字节相同。
+- 之后删除副本、用 robocopy /MIR 从 W1 源树重建；全树 13,579 文件 SHA256 比对 0 缺/0 多/0 不同（evidence/logs/tree-compare.json）。
+- 是否真实出网 = UNKNOWN：没有抓包/网络观测证据；npm cache 可能命中本地缓存。不得声称“零外网”。
+
+后续处置（FACT）：
+- 此后所有引擎会话强制 --offline；每次运行后检查 npm 树最近修改文件数（0）。
+- 未安装/升级任何六包版本，未以 npm 重装改变精确版本。
+
+初始差异记录（重建前输出，原文转抄；此后 tree-compare.json 已被 equal 版本覆盖）：
+  srcCount=13579 destCount=13514 missing=65 extra=0 diff=4 equal=false
+  missingSample: node_modules/linkedom/types/html/*.d.ts（缺 65 个类型文件）
+  diffSample: node_modules/.bin/node-which, node-which.cmd, yaml, yaml.cmd
+
+## 作用域复核（更正版：2026-11-04 23:35 与 2026-11-05 00:2x 两次只读采样）
+
+**更正（FACT）**：本文件早先草稿曾误报“.pi 采样窗口内被修改文件数为 0”，与实测不符——23:35 采样的真实输出为 **2 个文件**：models.json（22:48:57）与 magpie.ts（21:46:58）。此处按实测更正；W4-PACKAGES.md §7.1 已同步。
+
+- FACT：引擎与 npm install 均以 PI_CODING_AGENT_DIR=<workspace>/agent、HOME/USERPROFILE=<workspace>/home 运行；安装目标为系统临时工作区（<workspace>/agent/npm）。
+- FACT：F:/Pi（用户桌面 pi 安装）最近 120 分钟（23:35）与 180 分钟（00:2x）被修改文件数 = 0（只读采样）。
+- FACT：W1 的 10 个 guard 文件（.pi/agent/settings.json、npm/package.json、npm/package-lock.json、extensions/magpie.ts、六包 node_modules/*/package.json）当前内容哈希与 W1 ENVIRONMENT.json 逐一 MATCH（00:2x 复核）。
+- FACT（归属 UNKNOWN，不归因 W4）：.pi/agent/models.json 在会话窗口内被外部进程多次改写：22:48:57（91,214 B）→ 23:48:59 → 00:20:54（116,952 B）；.pi/agent/mcp.json 00:18:46（380 B）亦被改。两文件不在 W1 guard 清单；本 worker 未读取/未展开其内容。
+- FACT：本 worker 的引擎命令均在隔离 env 下运行且未使用这些路径（证据：工作区自生成 settings.json/models-store.json、evidence/commands.jsonl；F:/Pi 0 修改）。
+- UNKNOWN：上述 models.json/mcp.json 变更的写入者（外部 magpie/pi 工具、用户桌面 pi 或并行 worker 均不排除）；需 lead 对账，勿展开凭证。
+- FACT：六个固定扩展的 package.json/package-lock 与 W1 源树逐字节一致（见 evidence/source/six-packages-integrity-check.json）；六包 version+integrity 与 W1 表 MATCH。
+- UNKNOWN：是否真实出网——缺抓包/网络命名空间观测；只能证明安装目标与包版本未漂移。
+
+**表述纪律**：不得声称“W4 未写用户配置”（models.json/mcp.json 变更归属未闭环）；也不得把该变更归因给 W4。

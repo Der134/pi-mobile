@@ -1,0 +1,1 @@
+**FACT**：第一次六项并发套件在 `asset_gate_first_settings_prepare_reserves_lifecycle` 等待时由本任务主动中断，退出码 1；前五项输出通过。原因是原 Fixture 的 `settingsTransactionOverride` 提前返回，导致新增用例等待的真实 bootstrap 测试缝不会被调用。中断后按测试命令核对无对应测试运行进程；不将该次运行计为完成。修正用例使用无 override 的单独 EngineService，并设置有界等待后重新执行。

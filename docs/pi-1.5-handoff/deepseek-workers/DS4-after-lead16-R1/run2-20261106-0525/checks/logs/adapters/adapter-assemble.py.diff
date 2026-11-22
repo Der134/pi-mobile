@@ -1,0 +1,11 @@
+--- reused/assemble.py
++++ scripts/assemble.py
+@@ -1,7 +1,7 @@
+ from pathlib import Path
+ import difflib, hashlib, json, shutil, subprocess, zipfile
+ 
+-DELIVERY = Path(r"F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS4-after-lead16-R1")
++DELIVERY = Path(r"F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS4-after-lead16-R1/run2-20261106-0525")
+ T = Path(json.loads((DELIVERY / "TEMP.json").read_text(encoding="utf-8"))["root"])
+ SRC = T / "src-official/pi-f9a26365568127461c47a07a37dcb42c140a3ac5"
+ APK = T / "root/runtime/pi-apk"

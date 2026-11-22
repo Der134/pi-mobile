@@ -1,0 +1,155 @@
+{
+  "classification": "FACT: actual independent host reconstruction, no device/network; counts prove source identity only",
+  "baseline": {
+    "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS3\\candidate-script-source.zip",
+    "sha256": "37aeed0d5450afa9d41016414a1586eb6eee902303083c464e884253391356fd"
+  },
+  "patches": [
+    {
+      "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R2\\patches\\DS3-R2-baseline-narrow.patch",
+      "sha256": "9b5ab0e2dbb135ce2916ba43dbd5a8f0326122c289a35885eb9a13da980d0793"
+    },
+    {
+      "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R2\\patches\\DS3-R2-lifecycle-additions.patch",
+      "sha256": "a167672a7bda356579dc060d63c5a50e8b3f0616cb7d5cfdf53f33789b77f3b5"
+    }
+  ],
+  "deliverySeal": {
+    "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R2\\SHA256.json",
+    "sha256": "17b33133c4e9947e8f5d0a30a179daf21f5c38d2e1518f4e64f1dac4d4484cea",
+    "members": 397,
+    "mismatches": []
+  },
+  "steps": [
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R2\\patches\\DS3-R2-baseline-narrow.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\review-ds3-r2-job-20261106-8b71e4da\\rebuild-source",
+      "startedAtUnix": 1793939374.981524,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R2\\patches\\DS3-R2-baseline-narrow.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\review-ds3-r2-job-20261106-8b71e4da\\rebuild-source",
+      "startedAtUnix": 1793939375.093639,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R2\\patches\\DS3-R2-lifecycle-additions.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\review-ds3-r2-job-20261106-8b71e4da\\rebuild-source",
+      "startedAtUnix": 1793939375.1502957,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R2\\patches\\DS3-R2-lifecycle-additions.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\review-ds3-r2-job-20261106-8b71e4da\\rebuild-source",
+      "startedAtUnix": 1793939375.2033417,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "postImageFileCount": 51,
+  "postImageTreeSha256": "778abdd674dfaa319ecac8a81c991f4bceebde19d0bff7c05466e70308f181b8",
+  "matchesDeliveryAndInitialReviewTree": true,
+  "files": {
+    "device-config-r2.sample.json": "09d8590af66f4e94bfe0e978ce6fbd76c500fefa6e13e9d70872392579decd96",
+    "device-config.sample.json": "866e6a92eb6542c03327813f7dee6177436f3a47cbcf853761fbd1c87b3bae73",
+    "README.md": "8bf9a8e5fb1e7ec39ffd2c529b1d9dc1978813e5a85ea17a77336765c2f2288a",
+    "SHA256.json": "978f64cc4a22896a4f7126b6682e20787d958121b64aa5acdabc410467be001b",
+    "fixtures/archived-abort-cards-a-b.json": "e9c696b309e3e3925088948c3b050068ab5923f34e31951c78d51a6268577cd8",
+    "fixtures/archived-initial-focus.txt": "eb16ab5dc665948d4d9859d01d7ad52df6bc2c76dc59f12ffca0e4ac7cb6f858",
+    "fixtures/archived-sequence-engine-before-stop.json": "ff717b532bf42523c3681d613b3bd86f0672fd0be903c6dbbeb50311c23a6d8b",
+    "fixtures/archived-sequence-engine-tab.json": "e9c696b309e3e3925088948c3b050068ab5923f34e31951c78d51a6268577cd8",
+    "fixtures/archived-sequence-error-final.json": "a5ca0ec8a0fac591f395dcfd27aa8e13697071df81694df2d53a904498311206",
+    "fixtures/archived-sequence-success-final.json": "ce020c613a98f3849f6c1ac7b02b2d0dad6c35ee474bd0e4be9693abb1a70104",
+    "fixtures/archived-session-interrupt.jsonl": "2034de776191206946f9730aee5d3506472d328fd106a1a922a7fe0ec6456958",
+    "fixtures/CONTRACT-DISCONNECT.json": "dad699917cc98554cbabb4a02699ca07a8b7aa3bcd51d5e13ff187cfdf6db6b8",
+    "fixtures/faux-server-r2.mjs": "931d38f6a5061f7de0c9ff89050e110fe28265d101fa90e9bfee3e1f9f52652d",
+    "fixtures/faux-server-r2.patch": "873788ee99aa2d218d90332b89285a7c33b8c73b0062456c78b2d13c6bd755f8",
+    "fixtures/FIXTURE-TYPES.json": "d65e0773e3b55c222c665336a2cca263ef6e3706d5aef04c53a6033317ca5dce",
+    "fixtures/FIXTURES.json": "43c0f2a5d0f0c045e99ff7e16b649b723f5affe5153b78883034d98dd947a5e1",
+    "tools/append-ops.py": "a1c0e0eaac7e1e7d6f5da4c67389175c1cd8e9b1a9a7c30faff95dfacd81064d",
+    "tools/build-evidence.py": "136f3ac631f0727068be4a3a068b8fd2d75b2439401ce69c38099dd4fcd5cc8f",
+    "tools/check-cli-entry.py": "ed3e6bafc390394d3a021cb05ba1972981976cddce90a1445779e44b106eff0d",
+    "tools/check-focus-parser.py": "0a5b243879c3f5bdbf72af9c8bceb222b1c77507f7bd7268ed8144014109dc48",
+    "tools/check-pre-patch-reds.py": "38f40565bc21f974624699bd6c1f962f10dacd0a85df12ba23fd4d9d0a35b3ad",
+    "tools/check-static-safety.py": "f6196c7aa5b0f863b9e6ad9a7e71e6dee32ca367b9624874b26ef2a57f42d165",
+    "tools/check-timestamp-binding.py": "f86299d93b7f6c597812ae9e46128c407d6a6d2d9b6384d93cedb1ddba722e4a",
+    "tools/cleanup-temp.py": "ca3612aee55bb61f73ad65d0174ed18fc49e95fff194d10633feba591221d36e",
+    "tools/copy-fixtures.py": "768904d73b17f7012bffac430dd49da277a8c2469cd649d9f245757ec36fb017",
+    "tools/final-verify.py": "a305b20cdf78508b4171fb4dc77b811bd3bc65e87b0ca5c7bdd46f3831a99e6f",
+    "tools/finalize-delivery.py": "4cfa82e4ff4e590da1ae6faa741a6ff9255ba550a7726e3208499a16f2d0c68b",
+    "tools/finalize.py": "3c265a6374b5f9d72606f8c0c9a23f6e24a85694b0aa152b40f7f8d9a78c3cf1",
+    "tools/run-ds3r1-cases.ps1": "e7054eab737ef487833faa1ec52e87645a58a8ec5e2b0da4eca63eac2ae585ce",
+    "tools/run-ds3r2-checks.ps1": "b6932351d49478d741fd475378c6db380558f59f9231e534b4c22bedb389f040",
+    "tools/run.py": "f26ed117020751aeede9e6e2ec2445c086f10dd96319a1b37ee819959654f69a",
+    "tools/verify-delivery.py": "f67de4814af76492001d0e3e87c3bff48bfcd58770a2062b2851473318f3647c",
+    "tools/verify-old-delivery.py": "de7fb3e467522885e9dec026bef2ff1cef082b966794dda95d6c6ce3cace84c9",
+    "tools/verify-source.py": "a993380c3adc16fc499befec92e40dc5fac1e8b1b21d67f159ca899a38474815",
+    "tools/ds3r1/archived_probe.py": "adb8c0f0d9221c0ca691cd8f128e7bbf792b2f84dd551240daf45eccc40541f8",
+    "tools/ds3r1/cases.py": "f80cdf552fe570c93faf2ab1140aedf0b709579345d88679e2ccd3af4e66e8d8",
+    "tools/ds3r1/cli.py": "ef0996126ba5521349054ebe7e1586cb318aadaca88aa78771d97cb4f0ee584f",
+    "tools/ds3r1/cli_lifecycle.py": "c9f70e9983c80356af440a0e003b240cff66309f3f2804e6d8dc4ab31f5317f0",
+    "tools/ds3r1/device.py": "a4a970d3c04ba5b1068ace1bd30082ab4430229803b82c2edf43cc90f33b12b8",
+    "tools/ds3r1/expectations.py": "819b1c70472312c56d042d11b100d5c26a5d4df882e2a669140a9c0c0519112d",
+    "tools/ds3r1/fakeworld.py": "bc0e3094b07e51d187f00358ce2ae159fb50f73c8db73bab5c7f8bcf4c26ca81",
+    "tools/ds3r1/identity.py": "91d305968be754502360427f9173aba95cb35d1a4a2f423803b35e0fae1bce6f",
+    "tools/ds3r1/layout.py": "fdf3032661257d06204b28e2f981eb0a04a82b92938cf2a0510bd94bfd7451b7",
+    "tools/ds3r1/lifecycle_extra.py": "797d0dacf8b44a2b92120ac864925d53a69f77a6a21c4ac0b5324faef0bfdb24",
+    "tools/ds3r1/negatives.py": "dd6dd474dc986ed05797394b2e890886e2bbaf89630c6e1e787a4dcf3d2623f1",
+    "tools/ds3r1/process_identity.py": "644b93efc1ba2820591ff7aac3f730b44bb544ff16034eaf33b94c63137971da",
+    "tools/ds3r1/session_probe.py": "944fc2eb08b7700dcbaa4678a0c4edbe089b876814c44fc0d0cc0925040817ec",
+    "tools/ds3r1/state.py": "cba78c8b393a729c77db5f1bedbd115960c9af553f3325d93dea4c11bc8a7700",
+    "tools/ds3r1/transport.py": "6a6eded1950e14230f43f8a6cf500dcfd6bcd7df16dd5d1e7daf6cb8d9eb37ee",
+    "tools/ds3r1/world_file.py": "b4f372e0217c722dea793b7630aea0f10ea1bf6e70bf6255e36dd36cf21b3420",
+    "tools/ds3r1/__init__.py": "54cc3d0d3030c37d1923350b1674b85db5483f6f0b9fe71b5f11c12a4787ee62"
+  }
+}

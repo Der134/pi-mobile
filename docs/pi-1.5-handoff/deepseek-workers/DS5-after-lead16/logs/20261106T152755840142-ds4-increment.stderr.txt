@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "D:\PiAndroidTemp\workspaces\DS5-2c1ac9e16e347716\tools\ds4_increment.py", line 295, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "D:\PiAndroidTemp\workspaces\DS5-2c1ac9e16e347716\tools\ds4_increment.py", line 223, in main
+    result["localModificationsAfterPatch"] = {relp: (sha_file(PI_APK / relp) == v["expected"]) for relp, v in local_expected.items()}
+                                                     ~~~~~~~~^^^^^^^^^^^^^^^
+  File "D:\PiAndroidTemp\workspaces\DS5-2c1ac9e16e347716\tools\ds4_increment.py", line 47, in sha_file
+    with open(p, "rb") as fh:
+         ~~~~^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\PiAndroidTemp\\workspaces\\DS5-2c1ac9e16e347716\\work\\asset16-pi\\pi-apk\\pi-apk\\dist\\core\\auth-storage.js'

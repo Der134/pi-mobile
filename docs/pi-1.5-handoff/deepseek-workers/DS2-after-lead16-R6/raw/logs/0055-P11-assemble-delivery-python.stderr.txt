@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "D:\PiAndroidTemp\workspaces\DS2-20261106-1247k3m9\assemble-delivery.py", line 420, in <module>
+    main()
+    ~~~~^^
+  File "D:\PiAndroidTemp\workspaces\DS2-20261106-1247k3m9\assemble-delivery.py", line 126, in main
+    orig = original(rel)
+  File "D:\PiAndroidTemp\workspaces\DS2-20261106-1247k3m9\assemble-delivery.py", line 119, in original
+    orig_bytes[rel] = zf.read(rel)
+                      ~~~~~~~^^^^^
+  File "F:\Program Files\Python314\Lib\zipfile\__init__.py", line 1690, in read
+    with self.open(name, "r", pwd) as fp:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "F:\Program Files\Python314\Lib\zipfile\__init__.py", line 1714, in open
+    raise ValueError(
+        "Attempt to use ZIP archive that was already closed")
+ValueError: Attempt to use ZIP archive that was already closed

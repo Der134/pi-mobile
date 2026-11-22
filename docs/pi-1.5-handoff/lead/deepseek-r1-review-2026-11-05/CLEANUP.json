@@ -1,0 +1,46 @@
+{
+  "classification": "FACT",
+  "at": "2026-11-05T22:41:48.192295+08:00",
+  "attempt": {
+    "action": "Native inline PowerShell: validate absolute owned TEMP roots and old-root exclusion, then Remove-Item -LiteralPath -Recurse and read back",
+    "toolResult": "CreateProcess rejected: blocked by policy",
+    "processCreated": false,
+    "deletionExecuted": false
+  },
+  "roots": [
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-r1-review-o7_0p1m3",
+      "existsAfterRejectedCall": true,
+      "state": "retained; no retry"
+    },
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds1r1-exception-review-ru9f7h9t",
+      "existsAfterRejectedCall": true,
+      "state": "retained; no retry"
+    },
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds2r1-script-review-l2dvg50h",
+      "existsAfterRejectedCall": true,
+      "state": "retained; no retry"
+    },
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\ds3r1-state-review-2f0w6vn1",
+      "existsAfterRejectedCall": true,
+      "state": "retained; no retry"
+    },
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\ds3r1-state-review-6ekuxma9",
+      "existsAfterRejectedCall": true,
+      "state": "retained; no retry"
+    }
+  ],
+  "oldDeniedOrSignatureBlockedRootsTouched": false,
+  "policyOverrideOrAlternateRetry": false,
+  "residual": {
+    "classification": "UNKNOWN",
+    "scope": "An early DS3 negative-suite invocation did not scope TEMP/TMP; its unnamed tempfile roots were not individually recorded",
+    "action": "No broad prefix deletion; retained because exact ownership cannot now be proven",
+    "closure": "Identify exact paths and ownership from trace/created evidence before any deletion; no current deletion retry authorized by this record",
+    "laterRuns": "Scoped under the owned root"
+  }
+}

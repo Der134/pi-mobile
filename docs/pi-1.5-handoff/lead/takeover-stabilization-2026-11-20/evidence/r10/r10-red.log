@@ -1,0 +1,50 @@
+00:00 +0: loading F:/workspace/pi-mobile/pipocket/app/test/runtime/engine_lifecycle_test.dart
+00:00 +0: stop_cancels_suspended_start
+00:00 +1: late_process_is_reclaimed
+00:00 +2: old_generation_cannot_mutate_new
+00:02 +3: restart_during_stop_targets_old_only
+00:02 +4: listener_before_running
+00:03 +5: exit_tail_completes_pending
+00:03 +6: stdout_never_closes_bounded
+00:04 +7: failed_operation_does_not_poison_lane
+00:05 +8: fgs_order_old_stop_cannot_stop_new
+00:05 +9: stopping_blocks_start_until_cleanup
+00:08 +10: force_reset_after_cleanup_timeout
+00:12 +11: launch_spec_is_immutable_and_cwd_is_entry_snapshot
+00:13 +12: never_returning_preparation_does_not_block_stop
+00:13 +13: stop_waits_for_preparation_completing_within_budget
+00:13 +13 -1: stop_waits_for_preparation_completing_within_budget [E]
+  Expected: null
+    Actual: RpcException:<清理未完成：准备未完成：底层准备操作仍在执行；可显式复位重查，仍挂起时需重启 App>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 437:5       main.<fn>
+  
+00:13 +13 -1: rpc_no_wait_gets_exactly_one_terminal_failure
+00:14 +14 -1: stop_escalates_term_to_kill_within_total_budget
+00:17 +15 -1: fgs_timeout_keeps_running_but_blocks_unsafe_replacement
+00:20 +16 -1: marker_failure_does_not_roll_back_running
+00:21 +17 -1: default_fgs_method_channel_reports_rejection_without_crash
+00:21 +18 -1: unknown_stdin_close_error_keeps_stopping
+00:21 +19 -1: real_pipe_tail_stop
+REAL_PIPE reset=false tail=received stopped restart=ok
+00:23 +20 -1: real_pipe_tail_force_reset
+REAL_PIPE reset=true tail=received stopped restart=ok
+00:24 +21 -1: real_fixed_process_eof_tail_and_cleanup
+REAL_FIXED_PROCESS pid=43720 exit=0 tail=received
+00:24 +22 -1: cleanup_timeout_completes_no_wait_failure_and_reset_is_shared
+00:27 +23 -1: two_engine_views_share_stopping_and_start_availability
+00:28 +24 -1: stop_revokes_auto_resume_already_waiting_for_support
+00:28 +25 -1: stop_from_command_cache_listener_cannot_publish_cancelled_generation
+00:28 +26 -1: hardening process_exits_before_current_publish
+00:29 +27 -1: hardening hung_effect_then_force_reset
+00:32 +28 -1: hardening force_reset_does_not_start_second_cleanup
+00:35 +29 -1: hardening hung_preparation_is_visible_and_recoverable
+00:36 +30 -1: hardening failed_resume_support_does_not_wedge_stop
+00:36 +31 -1: hardening auto_restart_keeps_spawn_cwd
+00:38 +32 -1: Some tests failed.
+
+Failing tests:
+  F:/workspace/pi-mobile/pipocket/app/test/runtime/engine_lifecycle_test.dart: stop_waits_for_preparation_completing_within_budget
+EXIT_CODE=1

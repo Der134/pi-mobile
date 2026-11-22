@@ -1,0 +1,20 @@
+=== PD5 2026-10-10 13:24:08 ===
+??????: 'reply with exactly EXPORTOK ?? 13:23 ? 3'
+? ?? -> ???: True
+? ???: 'reply with exactly EXPORTOK' [1310, 486, 1890, 606]
+? ??(???): '??' [1310, 786, 1890, 876]
+? ???????: 'reply with exactly EXPORTOK ?? 13:24 ? 3'?? PD-RENAMED = False?
+pd5_01_renamed                         size=(3200, 2136) nonwhite=0.2011 OK
+? ??????: 'reply with exactly EXPORTOK ?? 13:24 ? 3'
+? ?? -> ??: True
+? ??? 11 ? ? 11??? 2
+pd5_02_cloned                          size=(3200, 2136) nonwhite=0.2692 OK
+? ?? -> ??: True
+? ??: [([800, 1856, 2400, 1976], '??????'), ([800, 1976, 2400, 2096], 'reply with exactly EXPORTOK'), ([0, 0, 3200, 1856], 'Scrim')]
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\_scratch\paid-batch-a-2026-10-10\tools\pd5_ops4.py", line 122, in <module>
+    tp.log('�� ѡ����Ŀ: %s' % (None if cand is None else (list(cand['box']),
+           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                ((cand.get('content-desc') or '') + (cand.get('text') or ''))[:40])))
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TypeError: not all arguments converted during string formatting

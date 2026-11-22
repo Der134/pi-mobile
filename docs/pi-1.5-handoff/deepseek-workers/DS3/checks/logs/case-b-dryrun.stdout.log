@@ -1,0 +1,24 @@
+{
+ "case": "B-cancel-lifecycle",
+ "checkpoints": [
+  "B1-preflight: serial, foreground=package, installed APK sha == config, IME baseline, screenshot size",
+  "B2-reset: am force-stop + am start",
+  "B3-abort-send: type exact 'C1R2 abort', gate, tap 发送; observe partial- appears while 停止生成 visible",
+  "B4-abort-tap: tap 停止生成 (previous command settled; no open session_id)",
+  "B5-abort-terminal: 停止生成 gone; A/B/C each keep partial- text and one image; no FINAL- on those cards",
+  "B6-engine-cycle: in-app 引擎 page -> 停止引擎 -> 启动引擎 -> back to 会话; no BACK key",
+  "B7-success: send 'C1R2 success', observe terminal, three FINAL cards",
+  "B8-error: send 'C1R2 error', observe terminal, error text and three tool cards",
+  "B9-six-scroll-ups: six up-swipes with re-read; classify finished-offscreen vs still-running; scroll back to bottom",
+  "B10-large: send 'C1R2 large', observe up to 240s, three FINAL cards + final text",
+  "B11-evidence: memory samples, timings, IME readback unchanged"
+ ],
+ "sendRule": "device_gate.gate_send before every tap 发送",
+ "abortRule": "tap 停止生成 only after a fresh dump and settled previous command",
+ "forbidden": [
+  "Android BACK keyevent 4",
+  "two concurrent layout dumps",
+  "re-using a case-id"
+ ],
+ "evidence": "checks/device-evidence/<tag>/"
+}

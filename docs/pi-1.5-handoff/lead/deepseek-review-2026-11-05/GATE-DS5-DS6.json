@@ -1,0 +1,35 @@
+{
+  "classification": "FACT: leader review decisions; not device acceptance",
+  "DS1": {
+    "status": "HOLD_FOR_R1",
+    "reason": "Startup fallback can bare-write while real pi holds lock; helper does not terminate after lock rejection"
+  },
+  "DS2": {
+    "product": "HOLD_RECOVERY",
+    "deviceScripts": "REJECT_CURRENT",
+    "reason": "Lens reset does not recover; scripts have unsafe paths/identity gaps and false positives"
+  },
+  "DS3": {
+    "productPatch": "NONE_DELIVERED",
+    "deviceScripts": "REJECT_CURRENT",
+    "reason": "Stale layout may allow send and incomplete/ongoing runs may pass"
+  },
+  "DS4": {
+    "status": "LOCAL_EVIDENCE_REUSABLE_NOT_FINAL_ACCEPTANCE",
+    "instructions": "Use corrected-docs copies; six-package delta24/42 vs host34/44; separate engine schema14 and actual npm extension deployment"
+  },
+  "smallFix": {
+    "status": "LOCAL_TEXT_CORRECTION",
+    "patch": "small-fix/static-capabilities.patch",
+    "afterSha256": "1776d012e2e5acbfdfa46b917b35c40aed5790a136bed42200de32da127ef9bd",
+    "deviceEvidence": "NOT_RUN"
+  },
+  "DS5": {
+    "allowed": "Read-only lineage/account/environment preparation and isolated review",
+    "notAccepted": "Current DS1 lock completion, DS2 recovery completion, DS2/DS3 device scripts; no final package acceptance inferred"
+  },
+  "DS6": {
+    "currentScripts": "DO_NOT_EXECUTE",
+    "next": "Wait for reviewed DS2-R1/DS3-R1 and frozen candidate identity; phone then tablet"
+  }
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "phase": "warm",
+    "url": "/messages",
+    "method": "POST",
+    "body": {
+      "model": "r4-followup",
+      "context": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "probe owned diagnostic lifetime",
+            "timestamp": 0
+          }
+        ]
+      },
+      "options": {}
+    },
+    "headers": {
+      "host": "127.0.0.1:9308",
+      "connection": "keep-alive",
+      "user-agent": "pi/1.5.0 (win32; node/v24.21.0; x64)",
+      "authorization": "FAKE-REDACTED",
+      "accept": "text/event-stream",
+      "content-type": "application/json",
+      "accept-language": "*",
+      "sec-fetch-mode": "cors",
+      "accept-encoding": "gzip, deflate",
+      "content-length": "135"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "text/plain",
+      "byte": 120,
+      "bytes": 1024
+    }
+  },
+  {
+    "phase": "probe",
+    "url": "/messages",
+    "method": "POST",
+    "body": {
+      "model": "r4-followup",
+      "context": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "probe owned diagnostic lifetime",
+            "timestamp": 0
+          }
+        ]
+      },
+      "options": {}
+    },
+    "headers": {
+      "host": "127.0.0.1:9308",
+      "connection": "keep-alive",
+      "user-agent": "pi/1.5.0 (win32; node/v24.21.0; x64)",
+      "authorization": "FAKE-REDACTED",
+      "accept": "text/event-stream",
+      "content-type": "application/json",
+      "accept-language": "*",
+      "sec-fetch-mode": "cors",
+      "accept-encoding": "gzip, deflate",
+      "content-length": "135"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "text/plain",
+      "byte": 120,
+      "bytes": 16777216
+    }
+  }
+]

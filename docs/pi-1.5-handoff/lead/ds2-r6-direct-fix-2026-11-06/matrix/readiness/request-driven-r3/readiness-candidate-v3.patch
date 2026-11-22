@@ -1,0 +1,589 @@
+--- a/lib/engine_service.dart
++++ b/lib/engine_service.dart
+@@ -27,6 +27,7 @@
+ import 'workspace_manager.dart';
+ 
+ enum EngineStatus { stopped, starting, running, stopping, crashed }
++enum EngineRpcReadiness { offline, checking, ready, unresponsive }
+ 
+ class _RunGate {
+   bool active = false, unknown = false, compacting = false;
+@@ -132,6 +133,8 @@
+   Future<Directory>? _resumeSupport;
+   int _stopIntent = 0, _generationSequence = 0;
+   Timer? _restartTimer;
++  Timer? _readinessTimer;
++  int _readinessEpoch = 0;
+   final availabilityVersion = ValueNotifier<int>(0);
+   final runBarrierVersion = ValueNotifier<int>(0);
+   final Expando<_RunGate> _runGates = Expando<_RunGate>();
+@@ -400,14 +403,23 @@
+   }
+ 
+   Future<void> setAppForeground(bool foreground) async {
++    final wasForeground = appForeground;
+     appForeground = foreground;
+     if (!foreground) {
++      _readinessTimer?.cancel();
+       if (!_userStopped && status.value == EngineStatus.crashed) {
+         _deferForegroundResume(_foregroundResumeCwd ?? _cwd);
+       }
+       return;
+     }
+     if (pendingForegroundResume && !_userStopped) await autoResumeIfNeeded();
++    final g = _current;
++    if (!wasForeground && g != null && _publishes(g) && g.acceptingRpc && !g.exitSeen &&
++        rpcReadiness.value != EngineRpcReadiness.checking) {
++      _readinessEpoch++;
++      rpcReadiness.value = EngineRpcReadiness.checking;
++      if (_publishes(g) && g.acceptingRpc && !g.exitSeen) unawaited(_probeRpcReadiness(g));
++    }
+   }
+   int _restartAttempts = 0;
+ 
+@@ -423,6 +435,33 @@
+ 
+   final ValueNotifier<EngineStatus> status =
+       ValueNotifier(EngineStatus.stopped);
++  final ValueNotifier<EngineRpcReadiness> rpcReadiness =
++      ValueNotifier(EngineRpcReadiness.offline);
++
++  void _scheduleReadinessProbe(EngineGeneration g) {
++    if (!_publishes(g) || !g.acceptingRpc || g.exitSeen || !appForeground) return;
++    _readinessTimer?.cancel();
++    _readinessTimer = scheduler.timer(const Duration(seconds: 15), () {
++      unawaited(_probeRpcReadiness(g));
++    });
++  }
++
++  Future<void> _probeRpcReadiness(EngineGeneration g) async {
++    if (!_publishes(g) || !g.acceptingRpc || g.exitSeen) return;
++    final epoch = _readinessEpoch;
++    try {
++      final reply = await _rpc(g, {'type': 'get_state'}, const Duration(seconds: 30));
++      if (!_publishes(g) || !g.acceptingRpc || g.exitSeen || epoch != _readinessEpoch) return;
++      rpcReadiness.value = reply['success'] == true && reply['command'] == 'get_state'
++          ? EngineRpcReadiness.ready : EngineRpcReadiness.unresponsive;
++    } catch (_) {
++      if (!_publishes(g) || !g.acceptingRpc || g.exitSeen || epoch != _readinessEpoch) return;
++      rpcReadiness.value = EngineRpcReadiness.unresponsive;
++    }
++    if (rpcReadiness.value == EngineRpcReadiness.unresponsive && epoch == _readinessEpoch) {
++      _scheduleReadinessProbe(g);
++    }
++  }
+   final ValueNotifier<String?> lastError = ValueNotifier(null);
+ 
+   /// ISSUE-031：本轮崩溃系列已自动重启的次数（引擎页展示「已自动重启 N 次」）。
+@@ -781,6 +820,10 @@
+       attempt.check(_stopIntent);
+       g.acceptingRpc = true;
+       status.value = EngineStatus.running;
++      if (_publishes(g) && g.acceptingRpc) {
++        rpcReadiness.value = EngineRpcReadiness.checking;
++        unawaited(_probeRpcReadiness(g));
++      }
+       await _observeStartEffect(attempt, g, () async {
+         if (!userInitiated && !appForeground) throw const RpcException('应用已退后台');
+         await platform.startForeground();
+@@ -858,6 +901,10 @@
+         });
+     g.process.exitCode.then((code) {
+       g.exitSeen = true; g.exitCode = code; g.acceptingRpc = false;
++      if (_publishes(g)) {
++        _readinessTimer?.cancel();
++        rpcReadiness.value = EngineRpcReadiness.offline;
++      }
+       _clearRunState(g);
+       if (!g.exited.isCompleted) g.exited.complete();
+       if (!_publishes(g)) return;
+@@ -1199,7 +1246,25 @@
+     }
+     final g = _current;
+     if (g == null || !isRunning || !_publishes(g)) throw const RpcNotWrittenException('引擎未运行');
+-    return _rpc(g, cmd, timeout);
++    final epoch = _readinessEpoch;
++    try {
++      final reply = await _rpc(g, cmd, timeout);
++      if (cmd['type'] == 'get_state' && reply['success'] == true && reply['command'] == 'get_state' &&
++          _publishes(g) && g.acceptingRpc && !g.exitSeen && epoch == _readinessEpoch) {
++        _readinessEpoch++;
++        _readinessTimer?.cancel();
++        rpcReadiness.value = EngineRpcReadiness.ready;
++      }
++      return reply;
++    } catch (error) {
++      if (cmd['type'] == 'get_state' && error is RpcException && error.message == '命令超时: get_state' &&
++          _publishes(g) && g.acceptingRpc && !g.exitSeen && epoch == _readinessEpoch) {
++        _readinessEpoch++;
++        rpcReadiness.value = EngineRpcReadiness.unresponsive;
++        _scheduleReadinessProbe(g);
++      }
++      rethrow;
++    }
+   }
+ 
+   Future<Map<String, dynamic>> _rpc(EngineGeneration g, Map<String, dynamic> cmd, Duration? timeout) {
+@@ -1301,6 +1366,8 @@
+     _userStopped = true;
+     _restartAttempts = 0; autoRestartCount.value = 0;
+     _current?.acceptingRpc = false;
++    _readinessTimer?.cancel();
++    rpcReadiness.value = EngineRpcReadiness.offline;
+     if (_current != null) _clearRunState(_current!);
+     status.value = EngineStatus.stopping;
+     final result = _enqueue(() => _stopInternal(intent, support, deadline, supportLookup: supportLookup));
+--- a/lib/ui/engine_page.dart
++++ b/lib/ui/engine_page.dart
+@@ -135,6 +135,7 @@
+     if (_attached) return;
+     _attached = true;
+     _svc.status.addListener(_notify);
++    _svc.rpcReadiness.addListener(_notify);
+     _svc.availabilityVersion.addListener(_notify);
+     _svc.runBarrierVersion.addListener(_notify);
+     _svc.cleanupError.addListener(_notify);
+@@ -158,6 +159,7 @@
+     if (!_attached) return;
+     _attached = false;
+     _svc.status.removeListener(_notify);
++    _svc.rpcReadiness.removeListener(_notify);
+     _svc.availabilityVersion.removeListener(_notify);
+     _svc.runBarrierVersion.removeListener(_notify);
+     _svc.cleanupError.removeListener(_notify);
+@@ -676,14 +678,18 @@
+     final running = status == EngineStatus.running;
+     final ready = svc.assetsReady.value;
+     final title = switch (status) {
+-      EngineStatus.running => '引擎运行中',
++      EngineStatus.running => switch (svc.rpcReadiness.value) {
++          EngineRpcReadiness.ready => '引擎运行中，最近一次连接正常',
++          EngineRpcReadiness.unresponsive => '引擎进程运行中，连接无响应',
++          _ => '引擎进程运行中，正在检查连接',
++        },
+       EngineStatus.starting => '启动中…',
+       EngineStatus.stopping => svc.cleanupError.value == null ? '停止中…' : '清理超时',
+       EngineStatus.crashed => '引擎异常（已自愈 ${svc.autoRestartCount.value} 次）',
+       EngineStatus.stopped => ready == false ? '引擎未就绪（先安装资产）' : '引擎已停止',
+     };
+     final dotColor = switch (status) {
+-      EngineStatus.running => t.ok,
++      EngineStatus.running => svc.rpcReadiness.value == EngineRpcReadiness.ready ? t.ok : t.warn,
+       EngineStatus.starting => t.warn,
+       EngineStatus.stopping => t.warn,
+       EngineStatus.crashed => t.errText,
+@@ -1340,17 +1346,21 @@
+                 borderRadius: BorderRadius.circular(999),
+               ),
+               child: Row(mainAxisSize: MainAxisSize.min, children: [
+-                PiStatusDot(color: running ? t.brandFg : t.text3, size: 7, pulse: running),
++                PiStatusDot(color: running ? (svc.rpcReadiness.value == EngineRpcReadiness.ready ? t.brandFg : t.warn) : t.text3, size: 7, pulse: running),
+                 const SizedBox(width: 5),
+                 Text(
+                   switch (status) {
+-                    EngineStatus.running => '运行中',
++                    EngineStatus.running => switch (svc.rpcReadiness.value) {
++                        EngineRpcReadiness.ready => '最近连接正常',
++                        EngineRpcReadiness.unresponsive => '连接无响应',
++                        _ => '检查连接',
++                      },
+                     EngineStatus.starting => '启动中',
+                     EngineStatus.stopping => svc.cleanupError.value == null ? '停止中' : '清理超时',
+                     EngineStatus.crashed => '异常',
+                     EngineStatus.stopped => '已停止',
+                   },
+-                  style: piText(t, size: 11.5, color: running ? t.brandFg : t.text2),
++                  style: piText(t, size: 11.5, color: running ? (svc.rpcReadiness.value == EngineRpcReadiness.ready ? t.brandFg : t.warn) : t.text2),
+                 ),
+               ]),
+             ),
+--- a/lib/ui/theme_signature.dart
++++ b/lib/ui/theme_signature.dart
+@@ -714,7 +714,7 @@
+           titleColor: Colors.white,
+           titleMono: true,
+           titleSpacing: 1.2,
+-          right: facts.running ? 'pi ${facts.piVersion} Ready' : 'pi ${facts.piVersion}',
++          right: facts.running ? 'pi ${facts.piVersion} Running' : 'pi ${facts.piVersion}',
+           rightCompact: 'pi ${facts.piVersion}',
+           rightColor: Colors.white70,
+           // 稿（`hero_tablet_wide_engine.png` hero 卡）：三格比卡面**更深** —— 逐格反推
+--- /dev/null
++++ b/test/runtime/engine_readiness_test.dart
+@@ -0,0 +1,341 @@
++import 'dart:async';
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++
++import 'engine_lifecycle_test.dart' as lifecycle;
++import 'settings_override.dart';
++
++class ProbeLauncher extends EngineProcessLauncher {
++  final processes = <Process>[];
++  @override Future<Process> start(String executable, List<String> arguments,
++      {required String workingDirectory, required Map<String, String> environment}) async {
++    final p = await Process.start('F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe',
++      [File('test/runtime/readiness_probe_engine.dart').absolute.path],
++      workingDirectory: workingDirectory, environment: environment);
++    processes.add(p);
++    return p;
++  }
++}
++
++class FastScheduler extends EngineScheduler {
++  int readinessRetries = 0;
++  @override Timer timer(Duration delay, void Function() action) {
++    if (delay == const Duration(seconds: 15)) readinessRetries++;
++    return Timer(delay == const Duration(seconds: 30) ? const Duration(milliseconds: 300)
++      : delay == const Duration(seconds: 15) ? const Duration(milliseconds: 100) : delay, action);
++  }
++}
++
++class HoldReadinessLauncher extends lifecycle.Launcher {
++  @override Future<Process> start(String executable, List<String> arguments,
++      {required String workingDirectory, required Map<String, String> environment}) async {
++    final process = await super.start(executable, arguments,
++      workingDirectory: workingDirectory, environment: environment) as lifecycle.LocalProcess;
++    process.receive = (command) {
++      if (command['type'] == 'get_state' || command['id'] == null) return;
++      process.emit({'type': 'response', 'id': command['id'], 'command': command['type'],
++        'success': true, 'data': {'commands': <dynamic>[]}});
++    };
++    return process;
++  }
++}
++
++Future<void> until(bool Function() condition, String label) async {
++  final deadline = DateTime.now().add(const Duration(seconds: 5));
++  while (!condition()) {
++    if (DateTime.now().isAfter(deadline)) throw StateError('timeout: $label');
++    await Future<void>.delayed(const Duration(milliseconds: 20));
++  }
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  test('real EngineService keeps live process separate from RPC readiness', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-case-');
++    final launcher = ProbeLauncher();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), scheduler: FastScheduler(),
++      settingsTransactionOverride: skipSettingsTransaction);
++    try {
++      await service.start();
++      expect(service.status.value, EngineStatus.running);
++      final failure = await lifecycle.outcome(service.rpc({'type': 'get_state'}, timeout: const Duration(milliseconds: 150)));
++      expect(failure, isA<RpcException>());
++      await until(() => File('${root.path}/readiness-requests.jsonl').existsSync(), 'real subprocess received get_state');
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.unresponsive, 'unresponsive');
++      expect(service.isRunning, isTrue);
++      expect(service.status.value, EngineStatus.running);
++      File('${root.path}/readiness-allow').writeAsStringSync('allow');
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.ready, 'recovered');
++      expect(service.isRunning, isTrue);
++      await service.stop();
++      expect(service.rpcReadiness.value, EngineRpcReadiness.offline);
++    } finally {
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { process.kill(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++  test('stop during running notification cannot publish checking afterwards', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-stop-case-');
++    final launcher = ProbeLauncher();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), scheduler: FastScheduler(),
++      settingsTransactionOverride: skipSettingsTransaction);
++    void onStatus() {
++      if (service.status.value == EngineStatus.running) unawaited(service.stop());
++    }
++    service.status.addListener(onStatus);
++    try {
++      await lifecycle.outcome(service.start());
++      await until(() => service.status.value == EngineStatus.stopped, 'stop completes');
++      expect(service.rpcReadiness.value, EngineRpcReadiness.offline);
++    } finally {
++      service.status.removeListener(onStatus);
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { process.kill(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++  for (final desired in [EngineRpcReadiness.ready, EngineRpcReadiness.unresponsive]) {
++    test('stop during $desired notification creates no old retry', () async {
++      final root = Directory.systemTemp.createTempSync('readiness-listener-stop-');
++      final launcher = ProbeLauncher();
++      final scheduler = FastScheduler();
++      File('${root.path}/cli.js').writeAsStringSync('// controlled');
++      File('${root.path}/libnode.so').writeAsStringSync('controlled');
++      if (desired == EngineRpcReadiness.ready) {
++        File('${root.path}/readiness-allow').writeAsStringSync('allow');
++      }
++      final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++        platform: lifecycle.Native(root), scheduler: scheduler,
++        settingsTransactionOverride: skipSettingsTransaction);
++      var observed = false;
++      void onReadiness() {
++        if (service.rpcReadiness.value == desired) {
++          observed = true;
++          unawaited(service.stop());
++        }
++      }
++      service.rpcReadiness.addListener(onReadiness);
++      try {
++        await lifecycle.outcome(service.start());
++        await until(() => observed && service.status.value == EngineStatus.stopped, 'listener stops engine');
++        await Future<void>.delayed(const Duration(milliseconds: 200));
++        expect(service.rpcReadiness.value, EngineRpcReadiness.offline);
++        expect(scheduler.readinessRetries, 0);
++      } finally {
++        service.rpcReadiness.removeListener(onReadiness);
++        await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++        for (final process in launcher.processes) { process.kill(); }
++        if (root.existsSync()) root.deleteSync(recursive: true);
++      }
++    });
++  }
++  test('old generation get_state reply cannot mark new generation ready', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-stale-case-');
++    final launcher = HoldReadinessLauncher();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), settingsTransactionOverride: skipSettingsTransaction);
++    try {
++      await service.start();
++      final old = launcher.processes.single;
++      await old.saw('get_state');
++      final oldId = old.commands.firstWhere((c) => c['type'] == 'get_state')['id'];
++      old.killExits = false;
++      old.keepStdout = true;
++      final stopping = lifecycle.outcome(service.stop());
++      await old.killRequested.future;
++      final starting = lifecycle.outcome(service.start());
++      await lifecycle.tick(30);
++      old.finish();
++      await stopping;
++      await starting;
++      expect(launcher.processes.length, 2);
++      final current = launcher.processes.last;
++      await current.saw('get_state');
++      final currentId = current.commands.firstWhere((c) => c['type'] == 'get_state')['id'];
++      expect(currentId, isNot(oldId));
++      expect(service.rpcReadiness.value, EngineRpcReadiness.checking);
++      old.emit({'type': 'response', 'id': oldId, 'command': 'get_state', 'success': true, 'data': <String, dynamic>{}});
++      await lifecycle.tick(100);
++      expect(service.rpcReadiness.value, EngineRpcReadiness.checking);
++      current.emit({'type': 'response', 'id': currentId, 'command': 'get_state', 'success': true, 'data': <String, dynamic>{}});
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.ready, 'new response accepted');
++    } finally {
++      for (final process in launcher.processes) { process.killExits = true; process.keepStdout = false; }
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { await process.dispose(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++  test('successful readiness stays quiet while idle and tracks a later get_state timeout', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-idle-case-');
++    final launcher = ProbeLauncher();
++    final scheduler = FastScheduler();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    final allow = File('${root.path}/readiness-allow')..writeAsStringSync('allow');
++    final requests = File('${root.path}/readiness-requests.jsonl');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), scheduler: scheduler, settingsTransactionOverride: skipSettingsTransaction);
++    try {
++      await service.start();
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.ready, 'initial response');
++      await Future<void>.delayed(const Duration(milliseconds: 450));
++      expect(scheduler.readinessRetries, 0);
++      expect(requests.readAsLinesSync().length, 1);
++      allow.deleteSync();
++      final result = await lifecycle.outcome(service.rpc({'type': 'get_state'}, timeout: const Duration(milliseconds: 150)));
++      expect(result, isA<RpcException>());
++      expect(service.rpcReadiness.value, EngineRpcReadiness.unresponsive);
++      allow.writeAsStringSync('allow');
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.ready, 'retry recovered');
++    } finally {
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { process.kill(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++  test('unresponsive background does not run retries and foreground rechecks', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-background-case-');
++    final launcher = ProbeLauncher();
++    final scheduler = FastScheduler();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), scheduler: scheduler, settingsTransactionOverride: skipSettingsTransaction);
++    try {
++      await service.start();
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.unresponsive, 'initial timeout');
++      await service.setAppForeground(false);
++      final attempts = scheduler.readinessRetries;
++      await Future<void>.delayed(const Duration(milliseconds: 450));
++      expect(scheduler.readinessRetries, attempts);
++      File('${root.path}/readiness-allow').writeAsStringSync('allow');
++      await service.setAppForeground(true);
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.ready, 'foreground response');
++    } finally {
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { process.kill(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++  test('older timed-out probe cannot override a newer successful request', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-epoch-case-');
++    final launcher = HoldReadinessLauncher();
++    final scheduler = FastScheduler();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), scheduler: scheduler, settingsTransactionOverride: skipSettingsTransaction);
++    try {
++      await service.start();
++      final process = launcher.processes.single;
++      int count() => process.commands.where((c) => c['type'] == 'get_state').length;
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.unresponsive && count() >= 2, 'retry in flight');
++      final request = service.rpc({'type': 'get_state'}, timeout: const Duration(seconds: 2));
++      await until(() => count() >= 3, 'user request reached process');
++      final userId = process.commands.where((c) => c['type'] == 'get_state').last['id'];
++      process.emit({'type': 'response', 'id': userId, 'command': 'get_state', 'success': true, 'data': <String, dynamic>{}});
++      await request;
++      expect(service.rpcReadiness.value, EngineRpcReadiness.ready);
++      final attempts = scheduler.readinessRetries;
++      await Future<void>.delayed(const Duration(milliseconds: 450));
++      expect(service.rpcReadiness.value, EngineRpcReadiness.ready);
++      expect(scheduler.readinessRetries, attempts);
++    } finally {
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { await process.dispose(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++  test('stop during a user get_state timeout notification schedules no retry', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-request-stop-');
++    final launcher = ProbeLauncher();
++    final scheduler = FastScheduler();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    final allow = File('${root.path}/readiness-allow')..writeAsStringSync('allow');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), scheduler: scheduler, settingsTransactionOverride: skipSettingsTransaction);
++    void onReadiness() {
++      if (service.rpcReadiness.value == EngineRpcReadiness.unresponsive) unawaited(service.stop());
++    }
++    try {
++      await service.start();
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.ready, 'initial response');
++      service.rpcReadiness.addListener(onReadiness);
++      allow.deleteSync();
++      await lifecycle.outcome(service.rpc({'type': 'get_state'}, timeout: const Duration(milliseconds: 150)));
++      await until(() => service.status.value == EngineStatus.stopped, 'listener stops');
++      expect(service.rpcReadiness.value, EngineRpcReadiness.offline);
++      expect(scheduler.readinessRetries, 0);
++    } finally {
++      service.rpcReadiness.removeListener(onReadiness);
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { process.kill(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++  test('returning to foreground while a check is in flight does not duplicate it', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-foreground-inflight-');
++    final launcher = ProbeLauncher();
++    final scheduler = FastScheduler();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    final requests = File('${root.path}/readiness-requests.jsonl');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), scheduler: scheduler, settingsTransactionOverride: skipSettingsTransaction);
++    try {
++      await service.start();
++      await until(() => requests.existsSync(), 'initial probe delivered');
++      expect(service.rpcReadiness.value, EngineRpcReadiness.checking);
++      await service.setAppForeground(false);
++      await service.setAppForeground(true);
++      await Future<void>.delayed(const Duration(milliseconds: 80));
++      expect(requests.readAsLinesSync().length, 1);
++      expect(service.rpcReadiness.value, EngineRpcReadiness.checking);
++    } finally {
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { process.kill(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++  test('returning to foreground after success performs one fresh check', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-foreground-ready-');
++    final launcher = ProbeLauncher();
++    final scheduler = FastScheduler();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    File('${root.path}/readiness-allow').writeAsStringSync('allow');
++    final requests = File('${root.path}/readiness-requests.jsonl');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), scheduler: scheduler, settingsTransactionOverride: skipSettingsTransaction);
++    try {
++      await service.start();
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.ready, 'initial response');
++      expect(requests.readAsLinesSync().length, 1);
++      await service.setAppForeground(false);
++      await Future<void>.delayed(const Duration(milliseconds: 150));
++      expect(requests.readAsLinesSync().length, 1);
++      await service.setAppForeground(true);
++      await until(() => requests.readAsLinesSync().length == 2 && service.rpcReadiness.value == EngineRpcReadiness.ready, 'fresh foreground response');
++      await Future<void>.delayed(const Duration(milliseconds: 150));
++      expect(requests.readAsLinesSync().length, 2);
++    } finally {
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { process.kill(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++}
+--- /dev/null
++++ b/test/runtime/readiness_probe_engine.dart
+@@ -0,0 +1,32 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++// Local JSONL transport fixture. It never contacts a model or network.
++void main() {
++  final pending = <Map<String, dynamic>>[];
++  final allow = File('readiness-allow');
++  final observed = File('readiness-requests.jsonl');
++  void flush() {
++    if (!allow.existsSync()) return;
++    for (final cmd in pending) {
++      stdout.writeln(jsonEncode({'type': 'response', 'id': cmd['id'],
++        'command': 'get_state', 'success': true, 'data': <String, dynamic>{}}));
++    }
++    pending.clear();
++  }
++  Timer.periodic(const Duration(milliseconds: 20), (_) => flush());
++  stdin.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
++    final cmd = jsonDecode(line) as Map<String, dynamic>;
++    if (cmd['type'] == 'prompt') throw StateError('MODEL CALL FORBIDDEN');
++    if (cmd['id'] == null) return;
++    if (cmd['type'] == 'get_state') {
++      observed.writeAsStringSync('${jsonEncode({'type': 'get_state', 'id': cmd['id']})}\n', mode: FileMode.append);
++      pending.add(cmd);
++      flush();
++    } else {
++      stdout.writeln(jsonEncode({'type': 'response', 'id': cmd['id'],
++        'command': cmd['type'], 'success': true, 'data': {'commands': <dynamic>[]}}));
++    }
++  });
++}

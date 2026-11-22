@@ -1,0 +1,26 @@
+--- a/app/lib/lens_assets.dart
++++ b/app/lib/lens_assets.dart
+@@ -100,6 +100,23 @@
+       }
+       Link(path).createSync(native.path);
+     }
++    // Android-only narrow fix (DS2-R3): ast-grep 0.51.0 cannot resolve its own
++    // realpath when argv[0] is a bare name, so pi-lens is handed an ABSOLUTE path
++    // through the already-exported PIPOCKET_LENS_TOOLS_DIR managed tools dir.
++    final tools = Directory('${dest.path}/tools');
++    tools.createSync(recursive: true);
++    for (final command in const ['ast-grep', 'sg']) {
++      final toolPath = '${tools.path}/$command';
++      final toolType = FileSystemEntity.typeSync(toolPath, followLinks: false);
++      if (toolType == FileSystemEntityType.link) {
++        final link = Link(toolPath);
++        if (link.targetSync() == native.path) continue;
++        link.deleteSync();
++      } else if (toolType != FileSystemEntityType.notFound) {
++        throw FileSystemException('lens 工具入口已被普通文件占用', toolPath);
++      }
++      Link(toolPath).createSync(native.path);
++    }
+     return LensRuntime(dest.path, bin.path);
+   }
+ 

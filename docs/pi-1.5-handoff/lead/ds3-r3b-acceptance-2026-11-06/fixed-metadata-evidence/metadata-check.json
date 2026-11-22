@@ -1,0 +1,624 @@
+{
+ "classification": "FACT: real loopback invocation of the derived controlled faux server; response identity is taken from the bytes the client received, not from the server pre-send log; derived metadata only, no bodies",
+ "server": {
+  "host": "127.0.0.1",
+  "port": 12758,
+  "logDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix\\evidence",
+  "rows": 5
+ },
+ "requests": [
+  {
+   "index": 0,
+   "serial": 1,
+   "mode": "interrupt",
+   "followup": false,
+   "client": {
+    "status": 200,
+    "bytes": 781,
+    "sha256": "bf475f258ab4eecd005f9bf2f548b3638a962fd9af7a9be2868b25a0c3006068",
+    "endedWithDone": false
+   }
+  },
+  {
+   "index": 1,
+   "serial": 2,
+   "mode": "interrupt",
+   "followup": true,
+   "client": {
+    "status": 200,
+    "bytes": 267,
+    "sha256": "c1c1a6fc87e028a246f1715116c6e31b55d05b6b985d750a0d2492ef1cdfa10b",
+    "endedWithDone": true
+   }
+  },
+  {
+   "index": 2,
+   "serial": 3,
+   "mode": "interrupt-tools",
+   "followup": false,
+   "client": {
+    "status": 200,
+    "bytes": 1451,
+    "sha256": "7f821bdd34d8c92fe49e98b23d6c632f2145d6417f2fb58cd3c68ef8a07886fb",
+    "endedWithDone": true
+   }
+  },
+  {
+   "index": 3,
+   "serial": 4,
+   "mode": "interrupt-tools",
+   "followup": true,
+   "client": {
+    "status": 200,
+    "bytes": 177,
+    "sha256": "81bcf04053f63dca900d5cc83833c4140ae52fa9b570935dde01c1529388dbd3",
+    "endedWithDone": false
+   }
+  },
+  {
+   "index": 4,
+   "serial": 5,
+   "mode": "success",
+   "followup": false,
+   "client": {
+    "status": 200,
+    "bytes": 1419,
+    "sha256": "f8f0c8341748ddcbf43d48758e16d87664f0d8dbbd60296afe39a3a3625bf96e",
+    "endedWithDone": true
+   }
+  }
+ ],
+ "rows": [
+  {
+   "serial": 1,
+   "mode": "interrupt",
+   "followup": false,
+   "at": 1793947971515,
+   "responseBytes": 781,
+   "responseSha256": "bf475f258ab4eecd005f9bf2f548b3638a962fd9af7a9be2868b25a0c3006068",
+   "messageCount": 2,
+   "toolIds": [],
+   "deliberateDisconnect": true,
+   "responseEndsDone": false,
+   "responseTruncated": true
+  },
+  {
+   "serial": 2,
+   "mode": "interrupt",
+   "followup": true,
+   "at": 1793947971554,
+   "responseBytes": 267,
+   "responseSha256": "c1c1a6fc87e028a246f1715116c6e31b55d05b6b985d750a0d2492ef1cdfa10b",
+   "messageCount": 4,
+   "toolIds": [
+    "x-1"
+   ],
+   "deliberateDisconnect": false,
+   "responseEndsDone": true,
+   "responseTruncated": false
+  },
+  {
+   "serial": 3,
+   "mode": "interrupt-tools",
+   "followup": false,
+   "at": 1793947971595,
+   "responseBytes": 1451,
+   "responseSha256": "7f821bdd34d8c92fe49e98b23d6c632f2145d6417f2fb58cd3c68ef8a07886fb",
+   "messageCount": 2,
+   "toolIds": [],
+   "deliberateDisconnect": false,
+   "responseEndsDone": true,
+   "responseTruncated": false
+  },
+  {
+   "serial": 4,
+   "mode": "interrupt-tools",
+   "followup": true,
+   "at": 1793947971626,
+   "responseBytes": 177,
+   "responseSha256": "81bcf04053f63dca900d5cc83833c4140ae52fa9b570935dde01c1529388dbd3",
+   "messageCount": 4,
+   "toolIds": [
+    "x-1"
+   ],
+   "deliberateDisconnect": true,
+   "responseEndsDone": false,
+   "responseTruncated": true
+  },
+  {
+   "serial": 5,
+   "mode": "success",
+   "followup": false,
+   "at": 1793947971657,
+   "responseBytes": 1419,
+   "responseSha256": "f8f0c8341748ddcbf43d48758e16d87664f0d8dbbd60296afe39a3a3625bf96e",
+   "messageCount": 2,
+   "toolIds": [],
+   "deliberateDisconnect": false,
+   "responseEndsDone": true,
+   "responseTruncated": false
+  }
+ ],
+ "negatives": [
+  {
+   "name": "http500",
+   "rejected": true,
+   "failedChecks": [
+    "interrupt-toolrequest-status-200"
+   ]
+  },
+  {
+   "name": "wrong-client-byte-length",
+   "rejected": true,
+   "failedChecks": [
+    "interrupt-tools-toolrequest-client-bytes"
+   ]
+  },
+  {
+   "name": "wrong-client-sha256",
+   "rejected": true,
+   "failedChecks": [
+    "interrupt-tools-toolrequest-client-sha256"
+   ]
+  },
+  {
+   "name": "wrong-end-marker",
+   "rejected": true,
+   "failedChecks": [
+    "interrupt-tools-followup-client-end-marker",
+    "interrupt-tools-followup-declared-truncation"
+   ]
+  },
+  {
+   "name": "wrong-request-order",
+   "rejected": true,
+   "failedChecks": [
+    "one-serial-per-http-request",
+    "interrupt-tools-toolrequest-row-identity",
+    "interrupt-tools-toolrequest-client-bytes",
+    "interrupt-tools-toolrequest-client-sha256"
+   ]
+  },
+  {
+   "name": "missing-row",
+   "rejected": true,
+   "failedChecks": [
+    "five-rows-logged",
+    "success-toolrequest-row-identity",
+    "success-toolrequest-client-bytes",
+    "success-toolrequest-client-sha256"
+   ]
+  }
+ ],
+ "weakGateComparison": {
+  "sample": "the same five real loopback request rows produced by this run",
+  "injectedFault": "client capture only (request 3 byte length/sha/end marker differ from the server row); the server rows themselves are the real observed ones",
+  "oldWeakGate": {
+   "description": "R2's row-only checks (server flags, positive bytes and sha256 shape)",
+   "total": 9,
+   "passed": 9,
+   "pass": true,
+   "failed": []
+  },
+  "newClientGate": {
+   "description": "R3 gate compares the client-received status/bytes/sha256/end marker",
+   "pass": false,
+   "failed": [
+    "interrupt-tools-toolrequest-client-bytes",
+    "interrupt-tools-toolrequest-client-sha256",
+    "interrupt-tools-toolrequest-client-end-marker"
+   ]
+  }
+ },
+ "checks": [
+  {
+   "name": "five-rows-logged",
+   "ok": true,
+   "detail": {
+    "rows": 5,
+    "requests": 5
+   }
+  },
+  {
+   "name": "one-serial-per-http-request",
+   "ok": true,
+   "detail": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "name": "interrupt-toolrequest-status-200",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "interrupt-toolrequest-row-identity",
+   "ok": true,
+   "detail": {
+    "row": {
+     "mode": "interrupt",
+     "followup": false,
+     "serial": 1
+    }
+   }
+  },
+  {
+   "name": "interrupt-toolrequest-client-bytes",
+   "ok": true,
+   "detail": {
+    "row": 781,
+    "client": 781
+   }
+  },
+  {
+   "name": "interrupt-toolrequest-client-sha256",
+   "ok": true,
+   "detail": {
+    "row": "bf475f258ab4eecd005f9bf2f548b3638a962fd9af7a9be2868b25a0c3006068",
+    "client": "bf475f258ab4eecd005f9bf2f548b3638a962fd9af7a9be2868b25a0c3006068"
+   }
+  },
+  {
+   "name": "interrupt-toolrequest-client-end-marker",
+   "ok": true,
+   "detail": {
+    "rowEndsDone": false,
+    "clientEnded": false
+   }
+  },
+  {
+   "name": "interrupt-toolrequest-declared-truncation",
+   "ok": true,
+   "detail": {
+    "row": {
+     "deliberateDisconnect": true,
+     "responseEndsDone": false,
+     "responseTruncated": true
+    },
+    "expected": {
+     "deliberateDisconnect": true,
+     "responseEndsDone": false,
+     "responseTruncated": true
+    }
+   }
+  },
+  {
+   "name": "interrupt-toolrequest-positive-bytes",
+   "ok": true,
+   "detail": 781
+  },
+  {
+   "name": "interrupt-followup-status-200",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "interrupt-followup-row-identity",
+   "ok": true,
+   "detail": {
+    "row": {
+     "mode": "interrupt",
+     "followup": true,
+     "serial": 2
+    }
+   }
+  },
+  {
+   "name": "interrupt-followup-client-bytes",
+   "ok": true,
+   "detail": {
+    "row": 267,
+    "client": 267
+   }
+  },
+  {
+   "name": "interrupt-followup-client-sha256",
+   "ok": true,
+   "detail": {
+    "row": "c1c1a6fc87e028a246f1715116c6e31b55d05b6b985d750a0d2492ef1cdfa10b",
+    "client": "c1c1a6fc87e028a246f1715116c6e31b55d05b6b985d750a0d2492ef1cdfa10b"
+   }
+  },
+  {
+   "name": "interrupt-followup-client-end-marker",
+   "ok": true,
+   "detail": {
+    "rowEndsDone": true,
+    "clientEnded": true
+   }
+  },
+  {
+   "name": "interrupt-followup-declared-truncation",
+   "ok": true,
+   "detail": {
+    "row": {
+     "deliberateDisconnect": false,
+     "responseEndsDone": true,
+     "responseTruncated": false
+    },
+    "expected": {
+     "deliberateDisconnect": false,
+     "responseEndsDone": true,
+     "responseTruncated": false
+    }
+   }
+  },
+  {
+   "name": "interrupt-followup-positive-bytes",
+   "ok": true,
+   "detail": 267
+  },
+  {
+   "name": "interrupt-tools-toolrequest-status-200",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "interrupt-tools-toolrequest-row-identity",
+   "ok": true,
+   "detail": {
+    "row": {
+     "mode": "interrupt-tools",
+     "followup": false,
+     "serial": 3
+    }
+   }
+  },
+  {
+   "name": "interrupt-tools-toolrequest-client-bytes",
+   "ok": true,
+   "detail": {
+    "row": 1451,
+    "client": 1451
+   }
+  },
+  {
+   "name": "interrupt-tools-toolrequest-client-sha256",
+   "ok": true,
+   "detail": {
+    "row": "7f821bdd34d8c92fe49e98b23d6c632f2145d6417f2fb58cd3c68ef8a07886fb",
+    "client": "7f821bdd34d8c92fe49e98b23d6c632f2145d6417f2fb58cd3c68ef8a07886fb"
+   }
+  },
+  {
+   "name": "interrupt-tools-toolrequest-client-end-marker",
+   "ok": true,
+   "detail": {
+    "rowEndsDone": true,
+    "clientEnded": true
+   }
+  },
+  {
+   "name": "interrupt-tools-toolrequest-declared-truncation",
+   "ok": true,
+   "detail": {
+    "row": {
+     "deliberateDisconnect": false,
+     "responseEndsDone": true,
+     "responseTruncated": false
+    },
+    "expected": {
+     "deliberateDisconnect": false,
+     "responseEndsDone": true,
+     "responseTruncated": false
+    }
+   }
+  },
+  {
+   "name": "interrupt-tools-toolrequest-positive-bytes",
+   "ok": true,
+   "detail": 1451
+  },
+  {
+   "name": "interrupt-tools-followup-status-200",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "interrupt-tools-followup-row-identity",
+   "ok": true,
+   "detail": {
+    "row": {
+     "mode": "interrupt-tools",
+     "followup": true,
+     "serial": 4
+    }
+   }
+  },
+  {
+   "name": "interrupt-tools-followup-client-bytes",
+   "ok": true,
+   "detail": {
+    "row": 177,
+    "client": 177
+   }
+  },
+  {
+   "name": "interrupt-tools-followup-client-sha256",
+   "ok": true,
+   "detail": {
+    "row": "81bcf04053f63dca900d5cc83833c4140ae52fa9b570935dde01c1529388dbd3",
+    "client": "81bcf04053f63dca900d5cc83833c4140ae52fa9b570935dde01c1529388dbd3"
+   }
+  },
+  {
+   "name": "interrupt-tools-followup-client-end-marker",
+   "ok": true,
+   "detail": {
+    "rowEndsDone": false,
+    "clientEnded": false
+   }
+  },
+  {
+   "name": "interrupt-tools-followup-declared-truncation",
+   "ok": true,
+   "detail": {
+    "row": {
+     "deliberateDisconnect": true,
+     "responseEndsDone": false,
+     "responseTruncated": true
+    },
+    "expected": {
+     "deliberateDisconnect": true,
+     "responseEndsDone": false,
+     "responseTruncated": true
+    }
+   }
+  },
+  {
+   "name": "interrupt-tools-followup-positive-bytes",
+   "ok": true,
+   "detail": 177
+  },
+  {
+   "name": "success-toolrequest-status-200",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "success-toolrequest-row-identity",
+   "ok": true,
+   "detail": {
+    "row": {
+     "mode": "success",
+     "followup": false,
+     "serial": 5
+    }
+   }
+  },
+  {
+   "name": "success-toolrequest-client-bytes",
+   "ok": true,
+   "detail": {
+    "row": 1419,
+    "client": 1419
+   }
+  },
+  {
+   "name": "success-toolrequest-client-sha256",
+   "ok": true,
+   "detail": {
+    "row": "f8f0c8341748ddcbf43d48758e16d87664f0d8dbbd60296afe39a3a3625bf96e",
+    "client": "f8f0c8341748ddcbf43d48758e16d87664f0d8dbbd60296afe39a3a3625bf96e"
+   }
+  },
+  {
+   "name": "success-toolrequest-client-end-marker",
+   "ok": true,
+   "detail": {
+    "rowEndsDone": true,
+    "clientEnded": true
+   }
+  },
+  {
+   "name": "success-toolrequest-declared-truncation",
+   "ok": true,
+   "detail": {
+    "row": {
+     "deliberateDisconnect": false,
+     "responseEndsDone": true,
+     "responseTruncated": false
+    },
+    "expected": {
+     "deliberateDisconnect": false,
+     "responseEndsDone": true,
+     "responseTruncated": false
+    }
+   }
+  },
+  {
+   "name": "success-toolrequest-positive-bytes",
+   "ok": true,
+   "detail": 1419
+  },
+  {
+   "name": "no-request-or-response-bodies",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no-credentials",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "weak-gate-passes-same-sample",
+   "ok": true,
+   "detail": {
+    "oldPass": true,
+    "newPass": false
+   }
+  },
+  {
+   "name": "negative-http500",
+   "ok": true,
+   "detail": {
+    "failedChecks": [
+     "interrupt-toolrequest-status-200"
+    ]
+   }
+  },
+  {
+   "name": "negative-wrong-client-byte-length",
+   "ok": true,
+   "detail": {
+    "failedChecks": [
+     "interrupt-tools-toolrequest-client-bytes"
+    ]
+   }
+  },
+  {
+   "name": "negative-wrong-client-sha256",
+   "ok": true,
+   "detail": {
+    "failedChecks": [
+     "interrupt-tools-toolrequest-client-sha256"
+    ]
+   }
+  },
+  {
+   "name": "negative-wrong-end-marker",
+   "ok": true,
+   "detail": {
+    "failedChecks": [
+     "interrupt-tools-followup-client-end-marker",
+     "interrupt-tools-followup-declared-truncation"
+    ]
+   }
+  },
+  {
+   "name": "negative-wrong-request-order",
+   "ok": true,
+   "detail": {
+    "failedChecks": [
+     "one-serial-per-http-request",
+     "interrupt-tools-toolrequest-row-identity",
+     "interrupt-tools-toolrequest-client-bytes",
+     "interrupt-tools-toolrequest-client-sha256"
+    ]
+   }
+  },
+  {
+   "name": "negative-missing-row",
+   "ok": true,
+   "detail": {
+    "failedChecks": [
+     "five-rows-logged",
+     "success-toolrequest-row-identity",
+     "success-toolrequest-client-bytes",
+     "success-toolrequest-client-sha256"
+    ]
+   }
+  }
+ ],
+ "summary": {
+  "checks": 46,
+  "passed": 46,
+  "failed": []
+ },
+ "allPassed": true
+}

@@ -1,0 +1,153 @@
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pi15-ds1r1-20261105-192539/candidate/app/test/host/ds1_r1_contract_host.dart
+00:00 +0: R1: startup never bare-writes while a real pi writer holds the lock
+00:09 +0 -1: R1: startup never bare-writes while a real pi writer holds the lock [E]
+  settings 锁辅助进程失败（exit 1，65ms），stderr：node:events:505
+      throw er; // Unhandled 'error' event
+      ^
+  
+  Error: EPIPE: broken pipe, write
+      at Socket._write (node:internal/net:75:18)
+      at writeOrBuffer (node:internal/streams/writable:574:12)
+      at _write (node:internal/streams/writable:503:10)
+      at Writable.write (node:internal/streams/writable:512:10)
+      at [eval]:21:12
+      at new Promise (<anonymous>)
+      at flush ([eval]:18:27)
+      at [eval]:97:31
+  Emitted 'error' event on Socket instance at:
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    errno: -4047,
+    syscall: 'write',
+    code: 'EPIPE'
+  }
+  
+  Node.js v24.21.0
+  package:pipocket/settings_file_lock.dart 239:35  runLockedSettingsTransaction
+  ===== asynchronous gap ===========================
+  dart:async                                       Future.any
+  package:pipocket/engine_service.dart 344:32      EngineService._prepare
+  package:pipocket/engine_service.dart 666:13      EngineService._startInternal
+  ===== asynchronous gap ===========================
+  dart:async                                       _CustomZone.registerUnaryCallback
+  package:pipocket/engine_service.dart 650:23      EngineService._startInternal
+  package:pipocket/engine_service.dart 618:13      EngineService.start.<fn>
+  package:pipocket/engine_service.dart 313:44      EngineService._enqueue.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                       Future.then
+  package:pipocket/engine_service.dart 313:26      EngineService._enqueue
+  package:pipocket/engine_service.dart 616:12      EngineService.start
+  test\host\ds1_r1_contract_host.dart 259:19       main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                       _CustomZone.registerUnaryCallback
+  test\host\ds1_r1_contract_host.dart 237:22       main.<fn>
+  
+00:09 +0 -1: R2: startup lock wait is bounded and never bare-writes
+00:18 +0 -2: R2: startup lock wait is bounded and never bare-writes [E]
+  settings 锁辅助进程失败（exit 1，66ms），stderr：node:events:505
+      throw er; // Unhandled 'error' event
+      ^
+  
+  Error: EPIPE: broken pipe, write
+      at Socket._write (node:internal/net:75:18)
+      at writeOrBuffer (node:internal/streams/writable:574:12)
+      at _write (node:internal/streams/writable:503:10)
+      at Writable.write (node:internal/streams/writable:512:10)
+      at [eval]:21:12
+      at new Promise (<anonymous>)
+      at flush ([eval]:18:27)
+      at [eval]:97:31
+  Emitted 'error' event on Socket instance at:
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    errno: -4047,
+    syscall: 'write',
+    code: 'EPIPE'
+  }
+  
+  Node.js v24.21.0
+  package:pipocket/settings_file_lock.dart 239:35  runLockedSettingsTransaction
+  ===== asynchronous gap ===========================
+  dart:async                                       Future.any
+  package:pipocket/engine_service.dart 344:32      EngineService._prepare
+  package:pipocket/engine_service.dart 666:13      EngineService._startInternal
+  ===== asynchronous gap ===========================
+  dart:async                                       _CustomZone.registerUnaryCallback
+  package:pipocket/engine_service.dart 650:23      EngineService._startInternal
+  package:pipocket/engine_service.dart 618:13      EngineService.start.<fn>
+  package:pipocket/engine_service.dart 313:44      EngineService._enqueue.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                       Future.then
+  package:pipocket/engine_service.dart 313:26      EngineService._enqueue
+  package:pipocket/engine_service.dart 616:12      EngineService.start
+  test\host\ds1_r1_contract_host.dart 290:19       main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                       _CustomZone.registerUnaryCallback
+  test\host\ds1_r1_contract_host.dart 273:22       main.<fn>
+  
+00:18 +0 -2: R2: helper exits within its own lock budget without parent closing stdin
+00:27 +0 -3: R2: helper exits within its own lock budget without parent closing stdin [E]
+  settings 锁辅助进程失败（exit 1，65ms），stderr：node:events:505
+      throw er; // Unhandled 'error' event
+      ^
+  
+  Error: EPIPE: broken pipe, write
+      at Socket._write (node:internal/net:75:18)
+      at writeOrBuffer (node:internal/streams/writable:574:12)
+      at _write (node:internal/streams/writable:503:10)
+      at Writable.write (node:internal/streams/writable:512:10)
+      at [eval]:21:12
+      at new Promise (<anonymous>)
+      at flush ([eval]:18:27)
+      at [eval]:97:31
+  Emitted 'error' event on Socket instance at:
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    errno: -4047,
+    syscall: 'write',
+    code: 'EPIPE'
+  }
+  
+  Node.js v24.21.0
+  package:pipocket/settings_file_lock.dart 239:35  runLockedSettingsTransaction
+  
+00:27 +0 -3: settings entry: lock budget fails before holder release and recovers
+00:37 +0 -4: settings entry: lock budget fails before holder release and recovers [E]
+  settings 锁辅助进程失败（exit 1，67ms），stderr：node:events:505
+      throw er; // Unhandled 'error' event
+      ^
+  
+  Error: EPIPE: broken pipe, write
+      at Socket._write (node:internal/net:75:18)
+      at writeOrBuffer (node:internal/streams/writable:574:12)
+      at _write (node:internal/streams/writable:503:10)
+      at Writable.write (node:internal/streams/writable:512:10)
+      at [eval]:21:12
+      at new Promise (<anonymous>)
+      at flush ([eval]:18:27)
+      at [eval]:97:31
+  Emitted 'error' event on Socket instance at:
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    errno: -4047,
+    syscall: 'write',
+    code: 'EPIPE'
+  }
+  
+  Node.js v24.21.0
+  package:pipocket/settings_file_lock.dart 239:35  runLockedSettingsTransaction
+  
+00:37 +0 -4: pre-install save still works when the installed bundle is absent
+00:37 +1 -4: idle helper dependency failure must not fall back to bare write
+00:37 +2 -4: (tearDownAll)
+00:37 +2 -4: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pi15-ds1r1-20261105-192539/candidate/app/test/host/ds1_r1_contract_host.dart: R1: startup never bare-writes while a real pi writer holds the lock
+  C:/Users/12648/AppData/Local/Temp/pi15-ds1r1-20261105-192539/candidate/app/test/host/ds1_r1_contract_host.dart: R2: helper exits within its own lock budget without parent closing stdin
+  C:/Users/12648/AppData/Local/Temp/pi15-ds1r1-20261105-192539/candidate/app/test/host/ds1_r1_contract_host.dart: R2: startup lock wait is bounded and never bare-writes
+  C:/Users/12648/AppData/Local/Temp/pi15-ds1r1-20261105-192539/candidate/app/test/host/ds1_r1_contract_host.dart: settings entry: lock budget fails before holder release and recovers

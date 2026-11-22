@@ -1,0 +1,156 @@
+{
+  "classification": "FACT",
+  "generatedAt": "2026-11-06T16:24:17.187998+08:00",
+  "scope": "recovery readiness skeleton only; nothing installed or swapped",
+  "deviceOperations": "none (DS5 Phase A is host-only; device phase is DS6/leader-gated)",
+  "currentRelease": {
+    "path": "F:\\workspace\\pi-mobile\\pipocket\\releases\\pipocket-v1.4.4-reviewed-arm64-release.apk",
+    "sha256": "ca0176ef4d3b2f433b6ae5d317615184b3e20428d434d26d04719dd469d74bf7",
+    "bytes": 78463858,
+    "identity": {
+      "exit": 0,
+      "packageName": "com.pipocket.pipoc",
+      "versionCode": 253,
+      "versionName": "1.4.4",
+      "nativeCode": [
+        "native-code: 'arm64-v8a'"
+      ],
+      "log": "D:\\PiAndroidTemp\\workspaces\\lead-ds5-review-a7fc867a366948a99c2fe0a7a7ecd176\\evidence\\logs\\20261106T162417247140-recovery-badging-current-release.stdout.txt"
+    },
+    "signature": {
+      "verifyExit": 0,
+      "certSha256": [
+        "450abf95a807d7e4d39fe6dc8dec8f37c60b7fe5402c2891c0df6c6f4310b556"
+      ],
+      "dn": [
+        "CN=PiPocket, OU=Personal, O=PiPocket, L=Unknown, ST=Unknown, C=CN"
+      ],
+      "log": "D:\\PiAndroidTemp\\workspaces\\lead-ds5-review-a7fc867a366948a99c2fe0a7a7ecd176\\evidence\\logs\\20261106T162417265770-recovery-apksigner-current-release.stdout.txt"
+    },
+    "trust": "existing release artifact, read-only"
+  },
+  "hashLedger": {
+    "path": "F:\\workspace\\pi-mobile\\pipocket\\releases\\HASH-LEDGER.tsv",
+    "exists": true,
+    "sha256": "0b66c1e58fe157a16e63eefb29997f9a3457fe6bd7e8bf279aa618a9ef9f146e"
+  },
+  "signingMaterials": {
+    "releaseKeystore": {
+      "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds5-review-a7fc867a366948a99c2fe0a7a7ecd176\\not-provided.keystore",
+      "exists": false
+    },
+    "appKeyProperties": {
+      "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds5-review-a7fc867a366948a99c2fe0a7a7ecd176\\not-provided.properties",
+      "exists": false
+    },
+    "note": "existence/hash only; bytes read for SHA256; contents not parsed, printed or copied"
+  },
+  "baselineDebugApk": {
+    "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\FINAL16\\pipocket-engine16-lead-debug.apk",
+    "exists": true,
+    "sha256": "59617510bb8e5b742cbfb54b30e80d1c126766c304e96c7aa1df3f6d0c34555a",
+    "bytes": 192885617,
+    "identity": {
+      "exit": 0,
+      "packageName": "com.pipocket.pipoc.lead.debug",
+      "versionCode": 253,
+      "versionName": "1.4.4-debug",
+      "nativeCode": [
+        "native-code: 'arm64-v8a'"
+      ],
+      "log": "D:\\PiAndroidTemp\\workspaces\\lead-ds5-review-a7fc867a366948a99c2fe0a7a7ecd176\\evidence\\logs\\20261106T162417899293-recovery-badging-baseline-debug.stdout.txt"
+    }
+  },
+  "precheckApk": {
+    "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS5-after-lead16\\artifacts\\pipocket-engine17-ds5precheck-debug.apk",
+    "exists": true,
+    "sha256": "11a781eade3e504d7453637524f7800eebc9040b595de0ae2d4363cabdc5307f",
+    "bytes": 192886441,
+    "identity": {
+      "exit": 0,
+      "packageName": "com.pipocket.pipoc.ds5precheck.debug",
+      "versionCode": 253,
+      "versionName": "1.4.4-debug",
+      "nativeCode": [
+        "native-code: 'arm64-v8a'"
+      ],
+      "log": "D:\\PiAndroidTemp\\workspaces\\lead-ds5-review-a7fc867a366948a99c2fe0a7a7ecd176\\evidence\\logs\\20261106T162418061162-recovery-badging-precheck-debug.stdout.txt"
+    },
+    "signature": {
+      "verifyExit": 0,
+      "certSha256": [
+        "b6cde0ba10e046583dd2d7de3457f94e93017c04dba47b5a18dbec23f2e7ffc3"
+      ],
+      "dn": [
+        "C=US, O=Android, CN=Android Debug"
+      ],
+      "log": "D:\\PiAndroidTemp\\workspaces\\lead-ds5-review-a7fc867a366948a99c2fe0a7a7ecd176\\evidence\\logs\\20261106T162418077502-recovery-apksigner-precheck-debug.stdout.txt"
+    }
+  },
+  "versionMapping": {
+    "sourcePubspec": "version: 1.4.4+253",
+    "sourceBaselineEngineAssetVersion": 16,
+    "installedDeviceEngineAssetVersion": null,
+    "installedDeviceEvidence": "UNKNOWN: DS6 must read the actual target package identity and marker",
+    "provisionalPrecheckEngineAssetVersion": 17,
+    "provisionalPrecheckPiTgzSha256": "74b423ee11749049bf69b7cfd92d21929557286077f16f4ac5010b2b1b48b749",
+    "provisionalPrecheckEngineManifestSha256": "9e9e4916673cf995227eb972a7b3e86bfd51819b1b586f59a07dc0b638d20e65",
+    "formalCandidateRequirement": {
+      "package": "com.pipocket.pipoc",
+      "versionCode": "> max(253 reference artifact, actual installed versionCode); allocate after device snapshot",
+      "signature": "must equal current release signer certificate",
+      "assetVersion": "unique integer > 16 and > provisional 17; never reuse a version number with different engine bytes",
+      "recoveryPair": "same package and certificate; recovery versionCode > candidate versionCode; recovery assetVersion > candidate assetVersion; approved known-good code/assets rebuilt with fresh version identities; never uninstall"
+    },
+    "currentReleaseVersionCode": 253
+  },
+  "preservationCanary": {
+    "dataset": "D:\\PiAndroidTemp\\workspaces\\lead-ds5-review-a7fc867a366948a99c2fe0a7a7ecd176\\work\\recovery\\canary-dataset",
+    "files": {
+      "settings.json": {
+        "sha256": "4161afc917ec1e2ec552bc627b31d12a37162e39e5d3586a80a3d210008cb773",
+        "bytes": 197
+      },
+      "auth.json": {
+        "sha256": "1dc8c18d8f67e7cb569b7fc143a8c55b757941bcd5ec8a4c5d97fc7ceb0cdf71",
+        "bytes": 79
+      },
+      "models.json": {
+        "sha256": "00eb190fc157429bca769cd9b55f3c9c5a48aeadba0bb5ee85f800036d4662cd",
+        "bytes": 145
+      },
+      "session-canary.json": {
+        "sha256": "a8b126df8e3b7018342e77f5f6ae7855c7b3fe4bed4c74c36c41c8962f9d4137",
+        "bytes": 73
+      }
+    },
+    "masking": "synthetic sk-faux values only; never read user auth.json or real config",
+    "plannedSwapTest": [
+      "precondition: same package com.pipocket.pipoc, candidate versionCode > installed, same cert",
+      "seed synthetic dataset into app-private config paths on an isolated device profile",
+      "install candidate over existing release (in-place upgrade), launch once",
+      "assert canary tokens unchanged (settings/auth/models) and session canary readable",
+      "failure recovery: install the approved higher-version same-certificate recovery APK in place, without uninstalling or clearing data",
+      "relaunch via the actual App entry; verify restored approved engine bytes plus unchanged synthetic config/session hashes and actual consumption"
+    ],
+    "notExecuted": true,
+    "blockedUntil": "leader-approved final signed APK pair and device phase (DS6), not Phase A"
+  },
+  "readiness": {
+    "releaseIdentityRead": true,
+    "releaseKeystorePresent": false,
+    "appKeyPropertiesPresent": false,
+    "baselineDebugApkPresent": true,
+    "precheckApkPresent": true,
+    "finalFormalApkPresent": false,
+    "finalRecoveryPairAssembled": false,
+    "deviceSwapExecuted": false
+  },
+  "openGaps": [
+    "finalFormalApkPresent",
+    "finalRecoveryPairAssembled",
+    "deviceSwapExecuted"
+  ],
+  "problems": [],
+  "verdict": "READY-WITH-OPEN-ITEMS"
+}

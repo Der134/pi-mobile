@@ -1,0 +1,17 @@
+exit {'code': 0, 'signal': None}
+pi_lens_activate_tools False Activated: ast_grep_search, ast_grep_replace, ast_grep_outline, lsp_navigation, lens_diagnostic_mark. Available starting next turn.  result ok usage tokens=33 elapsed-ms=0 bytes=131 truncated=false
+ast_grep_outline False sample.ts 1-3 export function alpha 鈥?export function alpha(x: number) { 5-9 export class Beta 鈥?export class Beta { 11-11 constant r 鈥?r = alpha(2)  result ok usage tokens=39 elapsed-ms=0 bytes=154 t
+ast_grep_search False C:\Users\12648\AppData\Local\Temp\pipocket-c2-xf24s17l\host-run2\cwd\sample.ts:11:11: alpha(2)  [TypeScript]   $$$ARGS=2  result ok usage tokens=30 elapsed-ms=0 bytes=120 truncated=false
+read_symbol False function alpha  sample.ts:1-3  export function alpha(x: number) {   return x + 1; }  result ok usage tokens=21 elapsed-ms=0 bytes=83 truncated=false
+read_enclosing False function alpha  sample.ts:1-3  export function alpha(x: number) {   return x + 1; }  result ok usage tokens=21 elapsed-ms=0 bytes=83 truncated=false
+symbol_search True Word index is building in the background for this workspace 鈥?retry this query shortly.  result error usage tokens=23 elapsed-ms=0 bytes=89 truncated=false
+module_report False {"available":true,"staleness":"fresh","path":"sample.ts","language":"jsts","lineCount":12,"summary":{"imports":0,"exports":2,"symbols":3},"imports":{"external":[],"internal":[]},"api":[{"name":"alpha"
+project_report True No review graph cached for this workspace yet 鈥?a build was kicked off in the background; retry this call shortly.  ```json {   "available": false,   "hint": "No review graph cached for this workspace
+effective_config False effective_config 鈥?0 config file(s)  {"cwd":"C:/Users/12648/AppData/Local/Temp/pipocket-c2-xf24s17l/host-run2/cwd","documents":[],"provenance":[],"provenanceCounts":{"builtin":0,"global":0,"project":0
+lens_diagnostics False No files diagnosed yet this session.   鈿?LSP sweep: 0 file(s) confirmed via LSP, 1 unconfirmed (no primary language server answered (it could not be started, or was still starting)) 鈥?NOT the same as 
+lsp_navigation True {"tool":"lsp_navigation","operation":"definition","ok":false,"status":"no_server","filePath":"C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-c2-xf24s17l\\host-run2\\cwd\\sample.ts","resultCount":0,"
+ast_grep_replace False [DRY-RUN] 1 replacement(s):  C:\Users\12648\AppData\Local\Temp\pipocket-c2-xf24s17l\host-run2\cwd\sample.ts:11:11   - alpha(2)   + alphaRenamed(2)   $$$ARGS=2  (Dry run 鈥?use apply=true to apply chang
+ast_grep_replace False [APPLIED] 1 replacement(s):  C:\Users\12648\AppData\Local\Temp\pipocket-c2-xf24s17l\host-run2\cwd\sample.ts:11:11: alpha(2)  [TypeScript]   $$$ARGS=2  result ok usage tokens=38 elapsed-ms=0 bytes=149 
+lens_diagnostic_mark False sample.ts:2 deferred for this session.  result ok usage tokens=10 elapsed-ms=0 bytes=38 truncated=false
+symbol_search False Top 1 file(s) for "alpha":   1. sample.ts 1 (score 0.40, 2 hit(s), fanIn 0, complexity 1)  Index covers 1 files. Next: module_report sample.ts  result ok usage tokens=36 elapsed-ms=0 bytes=142 truncat
+project_report False TRUST: built 2026-11-04T17:55:44.472Z 鈥?1/1 files (100% coverage) 鈥?no resolution-tagged edges yet SUBSYSTEMS: 1 directories, 0 cross-dir edge group(s) DEAD WEIGHT (Low confidence: dynamic imports, ru

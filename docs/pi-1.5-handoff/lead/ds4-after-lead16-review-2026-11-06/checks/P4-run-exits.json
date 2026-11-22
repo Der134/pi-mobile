@@ -1,0 +1,115 @@
+{
+  "generatedAt": "2026-11-05T19:38:46.825702+00:00",
+  "node": "D:\\Programs\\nodejs\\node.exe",
+  "cli": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\runtime\\pi-apk\\dist\\bundle\\cli.js",
+  "cliSha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+  "runs": [
+    {
+      "label": "queue-stash-after",
+      "script": [
+        "replay-powerline.mjs",
+        "after"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root",
+      "envOverrides": {},
+      "powerlinePackageRoot": "<final bundled>",
+      "startedUtc": "2026-11-05T19:38:23.450044+00:00",
+      "exitCode": 0,
+      "expectedZero": true,
+      "stdout": "{\"variant\":\"after\",\"dialogs\":5,\"editor\":[\"probe-C4-queued-text\",\"probe-C4-stashed-text\"],\"queueStatus\":\"sent\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "widgets-off-after",
+      "script": [
+        "replay-powerline.mjs",
+        "after",
+        "--widgets-off"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root",
+      "envOverrides": {},
+      "powerlinePackageRoot": "<final bundled>",
+      "startedUtc": "2026-11-05T19:38:27.008314+00:00",
+      "exitCode": 0,
+      "expectedZero": true,
+      "stdout": "{\"variant\":\"after\",\"dialogs\":5,\"editor\":[\"probe-C4-queued-text\",\"probe-C4-stashed-text\"],\"queueStatus\":\"sent\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "state-widgets",
+      "script": [
+        "replay-state.mjs"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root",
+      "envOverrides": {
+        "W4_CASE": "statecase"
+      },
+      "powerlinePackageRoot": "<final bundled>",
+      "startedUtc": "2026-11-05T19:38:30.480409+00:00",
+      "exitCode": 0,
+      "expectedZero": true,
+      "stdout": "{\"latest\":[\"model w1faux/w1-model · thinking off\",\"context 1375/128000 · cost $0 · subagents $0\",\"cwd C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-ds4-lead-review-20261106-w87iz23t\\\\root\\\\statecase\\\\cwd\",\"git probe-C4 staged=0 unstaged=0 untracked=1\"],\"toggleCleared\":true}\n",
+      "stderr": ""
+    },
+    {
+      "label": "queue-boundaries",
+      "script": [
+        "replay-queue-boundaries.mjs"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root",
+      "envOverrides": {},
+      "powerlinePackageRoot": "<final bundled>",
+      "startedUtc": "2026-11-05T19:38:34.702217+00:00",
+      "exitCode": 0,
+      "expectedZero": true,
+      "stdout": "actual RPC cancel, session switch, restart, per-key clear, and fixture cleanup verified\n",
+      "stderr": ""
+    },
+    {
+      "label": "disabled-after",
+      "script": [
+        "replay-disabled.mjs",
+        "after"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root",
+      "envOverrides": {},
+      "powerlinePackageRoot": "<final bundled>",
+      "startedUtc": "2026-11-05T19:38:38.823991+00:00",
+      "exitCode": 0,
+      "expectedZero": true,
+      "stdout": "{\"label\":\"after\",\"nonemptyWidgetsAfterDisable\":0}\n",
+      "stderr": ""
+    },
+    {
+      "label": "queue-stash-before",
+      "script": [
+        "replay-powerline.mjs",
+        "before"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root",
+      "envOverrides": {},
+      "powerlinePackageRoot": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\tools\\powerline-original",
+      "startedUtc": "2026-11-05T19:38:41.992760+00:00",
+      "exitCode": 1,
+      "expectedZero": false,
+      "stdout": "{\"variant\":\"before\",\"dialogs\":0,\"editor\":[],\"queueStatus\":\"queued\"}\n",
+      "stderr": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: RPC queue/stash must expose the existing selection flow\n\n0 !== 5\n\n    at file:///C:/Users/12648/AppData/Local/Temp/pipocket-ds4-lead-review-20261106-w87iz23t/tools/scenarios/replay-powerline.mjs:59:8 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 5,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.21.0\n"
+    },
+    {
+      "label": "state-widgets-before",
+      "script": [
+        "replay-state.mjs"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root",
+      "envOverrides": {
+        "W4_CASE": "statecase-before"
+      },
+      "powerlinePackageRoot": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\tools\\powerline-original",
+      "startedUtc": "2026-11-05T19:38:44.574221+00:00",
+      "exitCode": 1,
+      "expectedZero": false,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(latest)\n\n    at file:///C:/Users/12648/AppData/Local/Temp/pipocket-ds4-lead-review-20261106-w87iz23t/tools/scenarios/replay-state.mjs:27:3\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.21.0\n"
+    }
+  ]
+}

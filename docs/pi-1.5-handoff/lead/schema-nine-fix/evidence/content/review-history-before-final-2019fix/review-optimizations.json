@@ -1,0 +1,88 @@
+[
+  {
+    "name": "tagged anyOf payload content",
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "/payload",
+        "keyword": "contentMediaType",
+        "message": "invalid application/json content"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "tagged oneOf payload content",
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "/payload",
+        "keyword": "contentMediaType",
+        "message": "invalid application/json content"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "if content test picks invalid then",
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "",
+        "keyword": "false",
+        "message": "no value is allowed here"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "if content test picks valid else",
+    "expected": true,
+    "actual": true,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "name": "draft7 nested resource switches to2020",
+    "expected": true,
+    "actual": true,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "name": "2020 nested resource switches to draft7",
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "",
+        "keyword": "contentMediaType",
+        "message": "invalid application/json content"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "draft7 nonresource schema marker is inert",
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "/payload",
+        "keyword": "contentMediaType",
+        "message": "invalid application/json content"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "2020 nonresource schema marker is inert",
+    "expected": true,
+    "actual": true,
+    "errors": [],
+    "pass": true
+  }
+]

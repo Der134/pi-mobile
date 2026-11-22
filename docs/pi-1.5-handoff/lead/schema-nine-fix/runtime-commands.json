@@ -1,0 +1,62 @@
+[
+  {
+    "name": "source-patch-byte-check",
+    "args": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "--check",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\schema-nine-fix\\schema-nine.patch"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-schema-nine-fix-3krrxj6c\\patch-check-bytes",
+    "exit": 0
+  },
+  {
+    "name": "source-patch-byte-apply",
+    "args": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\schema-nine-fix\\schema-nine.patch"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-schema-nine-fix-3krrxj6c\\patch-check-bytes",
+    "exit": 0
+  },
+  {
+    "name": "runtime-conformance",
+    "args": [
+      "D:/Programs/nodejs/node.exe",
+      "--disallow-code-generation-from-strings",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\schema-nine-fix\\run-suite.mjs",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-schema-nine-fix-3krrxj6c\\official\\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\\packages\\schema",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\schema-nine-fix\\runtime-suite.json",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-schema-nine-fix-3krrxj6c\\engine-final\\pi-apk\\node_modules\\@earendil-works\\pi-schema\\dist"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-schema-nine-fix-3krrxj6c",
+    "exit": 0
+  },
+  {
+    "name": "runtime-agent",
+    "args": [
+      "D:/Programs/nodejs/node.exe",
+      "--disallow-code-generation-from-strings",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\schema-nine-fix\\runtime-check.mjs",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-schema-nine-fix-3krrxj6c\\engine-final\\pi-apk",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\schema-nine-fix\\runtime-result.json"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-schema-nine-fix-3krrxj6c",
+    "exit": 0
+  },
+  {
+    "name": "engine-version",
+    "args": [
+      "D:/Programs/nodejs/node.exe",
+      "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-schema-nine-fix-3krrxj6c\\engine-final\\pi-apk\\dist\\cli.js",
+      "--version"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-schema-nine-fix-3krrxj6c",
+    "exit": 0
+  }
+]

@@ -1,0 +1,38 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import {beginSession} from './w4-rpc.mjs';
+const base = process.env.W4_ROOT;
+const root = path.join(base,'statecase');
+for (const dir of ['agent','home','cwd','logs']) fs.mkdirSync(path.join(root,dir),{recursive:true});
+const init = spawnSync('git',['init','--initial-branch=probe-C4'],{cwd:path.join(root,'cwd'),encoding:'utf8'});
+assert.equal(init.status,0);
+fs.writeFileSync(path.join(root,'cwd/probe-untracked.txt'),'probe-C4-git\n');
+fs.writeFileSync(path.join(root,'agent/settings.json'),JSON.stringify({extensions:[path.join(base,'runtime/npm/node_modules/pi-powerline-footer/index.ts')],packages:[],powerline:{welcome:false,workingVibes:{enabled:false}}}));
+process.env.W4_ROOT = root;
+const session = beginSession({args:['-e',fileURLToPath(new URL('./w1-faux.ts',import.meta.url))],env:{W1_FAUX_SCRIPT:JSON.stringify([{text:'probe-C4-state-result'}])}});
+try {
+  assert((await session.request({type:'get_commands'},60000)).success);
+  assert((await session.request({type:'set_model',provider:'w1faux',modelId:'w1-model'},10000)).success);
+  assert((await session.request({type:'prompt',message:'probe-C4-state-ledger'},10000)).success);
+  assert(await session.waitFor(f=>f.type==='agent_settled',15000));
+  await session.sleep(1000);
+  const stats = await session.request({type:'get_session_stats'},10000);
+  const state = await session.request({type:'get_state'},10000);
+  const widgets = session.transcript.filter(e=>e.dir==='out' && e.obj.method==='setWidget' && e.obj.widgetKey==='powerline-status' && e.obj.widgetLines).map(e=>e.obj);
+  const latest = widgets.at(-1);
+  assert(latest);
+  assert(latest.widgetLines.some(line=>line.includes('w1faux/w1-model')));
+  assert(latest.widgetLines.some(line=>line.includes('128000') && line.includes('cost $0')));
+  assert(latest.widgetLines.some(line=>line===`cwd ${path.join(root,'cwd')}`));
+  assert(latest.widgetLines.some(line=>line.includes('git probe-C4') && line.includes('untracked=1')));
+  const toggleMarker = session.transcript.length;
+  assert((await session.request({type:'prompt',message:'/powerline'},10000)).success);
+  const toggled = session.transcript.slice(toggleMarker).filter(e=>e.dir==='out').map(e=>e.obj);
+  assert(toggled.some(f=>f.widgetKey==='powerline-status' && !f.widgetLines));
+  assert(!toggled.some(f=>f.widgetKey==='powerline-status' && f.widgetLines));
+  fs.writeFileSync(path.join(root,'logs/result.json'),JSON.stringify({init:{stdout:init.stdout,stderr:init.stderr,exit:init.status},stats,state,widgets,latest,toggled},null,2));
+  console.log(JSON.stringify({latest:latest.widgetLines,toggleCleared:true}));
+} finally { await session.finish(path.join(root,'logs/raw.json'),{killAfterMs:2000}); }

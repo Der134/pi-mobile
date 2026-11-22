@@ -1,0 +1,267 @@
+[
+  {
+    "file": "pi-apk/dist/core/agent-session-runtime.js",
+    "sha256": "0e0b6bcd83b092e108ed52bed2c8f0bc28e9d606f4a3ddd8877636163260a019",
+    "hits": [
+      {
+        "line": 141,
+        "keywords": [
+          "session_start"
+        ],
+        "text": "            cwd: sessionManager.getCwd(),\n            agentDir: this.services.agentDir,\n            sessionManager,\n            sessionStartEvent: { type: \"session_start\", reason: \"resume\", previousSessionFile },\n            projectTrustContext: options?.projectTrustContextFactory?.(sessionManager.getCwd()),\n        }));\n        await this.finishSessionReplacement(options?.withSession);\n        return { cancelled: false };\n    }\n    async newSession(options) {\n        const beforeResult = await this.emitBeforeSwitch(\"new\");\n        if (beforeResult.cancelled) {\n            return beforeResult;\n        }\n        const previousSessionFile = this.session.sessionFile;\n        const sessionDir = this.session.sessionManager.getSessionDir();\n        const sessionManager = this.session.sessionManager.isPersisted()\n            ? SessionManager.create(this.cwd, sessionDir)\n            : SessionManager.inMemory(this.cwd);\n        if (options?.parentSession) {\n            sessionManager.newSession({ parentSession: options.parentSession });\n        }\n        await this.teardownCurrent(\"new\", sessionManager.getSessionFile());"
+      },
+      {
+        "line": 165,
+        "keywords": [
+          "session_start"
+        ],
+        "text": "            cwd: this.cwd,\n            agentDir: this.services.agentDir,\n            sessionManager,\n            sessionStartEvent: { type: \"session_start\", reason: \"new\", previousSessionFile },\n        }));\n        if (options?.setup) {\n            await options.setup(this.session.sessionManager);\n            this.session.refreshContext();\n        }\n        await this.finishSessionReplacement(options?.withSession);\n        return { cancelled: false };\n    }\n    async fork(entryId, options) {\n        const position = options?.position ?? \"before\";\n        const beforeResult = await this.emitBeforeFork(entryId, { position });\n        if (beforeResult.cancelled) {\n            return { cancelled: true };\n        }\n        let targetLeafId;\n        let selectedText;\n        const selectedEntry = this.session.sessionManager.getEntry(entryId);\n        if (!selectedEntry) {\n            throw new Error(\"Invalid entry ID for forking\");"
+      },
+      {
+        "line": 211,
+        "keywords": [
+          "session_start"
+        ],
+        "text": "                    cwd: this.cwd,\n                    agentDir: this.services.agentDir,\n                    sessionManager,\n                    sessionStartEvent: { type: \"session_start\", reason: \"fork\", previousSessionFile },\n                }));\n                await this.finishSessionReplacement(options?.withSession);\n                return { cancelled: false, selectedText };\n            }\n            if (!existsSync(currentSessionFile)) {\n                throw new Error(\"This session has not been saved yet. Send a message before cloning or forking it.\");\n            }\n            const sessionManager = SessionManager.open(currentSessionFile, sessionDir);\n            const forkedSessionPath = sessionManager.createBranchedSession(targetLeafId);\n            if (!forkedSessionPath) {\n                throw new Error(\"Failed to create forked session\");\n            }\n            await this.teardownCurrent(\"fork\", sessionManager.getSessionFile());\n            this.apply(await this.createRuntime({\n                cwd: sessionManager.getCwd(),\n                agentDir: this.services.agentDir,\n                sessionManager,\n                sessionStartEvent: { type: \"session_start\", reason: \"fork\", previousSessionFile },\n            }));"
+      },
+      {
+        "line": 229,
+        "keywords": [
+          "session_start"
+        ],
+        "text": "                cwd: sessionManager.getCwd(),\n                agentDir: this.services.agentDir,\n                sessionManager,\n                sessionStartEvent: { type: \"session_start\", reason: \"fork\", previousSessionFile },\n            }));\n            await this.finishSessionReplacement(options?.withSession);\n            return { cancelled: false, selectedText };\n        }\n        const sessionManager = this.session.sessionManager;\n        await this.teardownCurrent(\"fork\", sessionManager.getSessionFile());\n        if (!targetLeafId) {\n            sessionManager.newSession({ parentSession: previousSessionFile });\n        }\n        else {\n            sessionManager.createBranchedSession(targetLeafId);\n        }\n        this.apply(await this.createRuntime({\n            cwd: this.cwd,\n            agentDir: this.services.agentDir,\n            sessionManager,\n            sessionStartEvent: { type: \"session_start\", reason: \"fork\", previousSessionFile },\n        }));\n        await this.finishSessionReplacement(options?.withSession);"
+      },
+      {
+        "line": 246,
+        "keywords": [
+          "session_start"
+        ],
+        "text": "            cwd: this.cwd,\n            agentDir: this.services.agentDir,\n            sessionManager,\n            sessionStartEvent: { type: \"session_start\", reason: \"fork\", previousSessionFile },\n        }));\n        await this.finishSessionReplacement(options?.withSession);\n        return { cancelled: false, selectedText };\n    }\n    /**\n     * Import a session JSONL file and switch runtime state to the imported session.\n     *\n     * @returns `{ cancelled: true }` when cancelled by `session_before_switch`, otherwise `{ cancelled: false }`.\n     * @throws {SessionImportFileNotFoundError} When the input path does not exist.\n     * @throws {MissingSessionCwdError} When the imported session cwd cannot be resolved and no override is provided.\n     */\n    async importFromJsonl(inputPath, cwdOverride) {\n        const resolvedPath = resolvePath(inputPath);\n        if (!existsSync(resolvedPath)) {\n            throw new SessionImportFileNotFoundError(resolvedPath);\n        }\n        const sessionDir = this.session.sessionManager.getSessionDir();\n        if (!existsSync(sessionDir)) {\n            mkdirSync(sessionDir, { recursive: true });"
+      },
+      {
+        "line": 291,
+        "keywords": [
+          "session_start"
+        ],
+        "text": "            cwd: sessionManager.getCwd(),\n            agentDir: this.services.agentDir,\n            sessionManager,\n            sessionStartEvent: { type: \"session_start\", reason: \"resume\", previousSessionFile },\n        }));\n        await this.finishSessionReplacement();\n        return { cancelled: false };\n    }\n    async dispose() {\n        await emitSessionShutdownEvent(this.session.extensionRunner, {\n            type: \"session_shutdown\",\n            reason: \"quit\",\n        });\n        this.beforeSessionInvalidate?.();\n        this.session.dispose();\n    }\n}\n/**\n * Create the initial runtime from a runtime factory and initial session target.\n *\n * The same factory is stored on the returned AgentSessionRuntime and reused for\n * later /new, /resume, /fork, and import flows.\n */"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/agent-session.js",
+    "sha256": "1941d9608c98a3638825a8d10b5443ff7c06f96b3ae370bb37269f3a574ede65",
+    "hits": [
+      {
+        "line": 209,
+        "keywords": [
+          "session_start"
+        ],
+        "text": "        }\n        this._excludedTools = config.excludedToolNames ? createToolNameMatcher(config.excludedToolNames) : undefined;\n        this._baseToolsOverride = config.baseToolsOverride;\n        this._sessionStartEvent = config.sessionStartEvent ?? { type: \"session_start\", reason: \"startup\" };\n        // Always subscribe to agent events for internal handling\n        // (session persistence, extensions, auto-compaction, retry logic)\n        this._unsubscribeAgent = this.agent.subscribe(this._handleAgentEvent);\n        this._installAgentToolHooks();\n        this._installAgentNextTurnRefresh();\n        this._installAgentRequestProjection();\n        this._installAgentBoundaryHooks();\n        this._installHiddenDeclarationsProjection();\n        this._installAgentForcedPromptProjection();\n        this._buildRuntime({\n            activeToolNames: this._initialActiveToolNames,\n            includeAllExtensionTools: true,\n        });\n        if (this._usesDefaultTools)\n            this._restoreToolsFromTranscript(this._defaultToolModifiers);\n    }\n    get modelRuntime() {\n        return this._modelRuntime;\n    }"
+      },
+      {
+        "line": 1700,
+        "keywords": [
+          "hasConfiguredAuth("
+        ],
+        "text": "        if (!this.model) {\n            throw new Error(formatNoModelSelectedMessage());\n        }\n        const hasConfiguredAuth = this._modelRuntime.hasConfiguredAuth(this.model.provider) ||\n            (await this._modelRuntime.checkAuth(this.model.provider)) !== undefined;\n        if (!hasConfiguredAuth) {\n            const isOAuth = this._modelRuntime.isUsingOAuth(this.model.provider);\n            if (isOAuth) {\n                throw new Error(`Authentication failed for \"${this.model.provider}\". ` +\n                    `Credentials may have expired or network is unavailable. ` +\n                    `Run '/login ${this.model.provider}' to re-authenticate.`);\n            }\n            throw new Error(formatNoApiKeyFoundMessage(this.model.provider));\n        }\n        await this._startRun({ messageType: \"user\", prompt: expandedText, images: currentImages }, () => preflightResult?.(\"started\"));\n    }\n    /**\n     * Try to execute an extension command. Returns true if command was found and executed.\n     */\n    async _tryExecuteExtensionCommand(text) {\n        // Parse command name and args\n        const spaceIndex = text.indexOf(\" \");\n        const commandName = spaceIndex === -1 ? text.slice(1) : text.slice(1, spaceIndex);"
+      },
+      {
+        "line": 1701,
+        "keywords": [
+          "checkAuth("
+        ],
+        "text": "            throw new Error(formatNoModelSelectedMessage());\n        }\n        const hasConfiguredAuth = this._modelRuntime.hasConfiguredAuth(this.model.provider) ||\n            (await this._modelRuntime.checkAuth(this.model.provider)) !== undefined;\n        if (!hasConfiguredAuth) {\n            const isOAuth = this._modelRuntime.isUsingOAuth(this.model.provider);\n            if (isOAuth) {\n                throw new Error(`Authentication failed for \"${this.model.provider}\". ` +\n                    `Credentials may have expired or network is unavailable. ` +\n                    `Run '/login ${this.model.provider}' to re-authenticate.`);\n            }\n            throw new Error(formatNoApiKeyFoundMessage(this.model.provider));\n        }\n        await this._startRun({ messageType: \"user\", prompt: expandedText, images: currentImages }, () => preflightResult?.(\"started\"));\n    }\n    /**\n     * Try to execute an extension command. Returns true if command was found and executed.\n     */\n    async _tryExecuteExtensionCommand(text) {\n        // Parse command name and args\n        const spaceIndex = text.indexOf(\" \");\n        const commandName = spaceIndex === -1 ? text.slice(1) : text.slice(1, spaceIndex);\n        const args = spaceIndex === -1 ? \"\" : text.slice(spaceIndex + 1);"
+      },
+      {
+        "line": 2010,
+        "keywords": [
+          "_emitModelSelect"
+        ],
+        "text": "    // =========================================================================\n    // Model Management\n    // =========================================================================\n    async _emitModelSelect(nextModel, previousModel, source) {\n        if (modelsAreEqual(previousModel, nextModel))\n            return;\n        await this._extensionRunner.emit({\n            type: \"model_select\",\n            model: nextModel,\n            previousModel,\n            source,\n        });\n    }\n    /**\n     * Set model directly.\n     * Validates that auth is configured and saves to the session transcript.\n     * Persists to global defaults only when options.persist is true.\n     * @throws Error if no auth is configured for the model\n     */\n    async setModel(model, options = {}) {\n        if (!(await this._modelRuntime.checkAuth(model.provider))) {\n            throw new Error(`No API key for ${model.provider}/${model.id}`);\n        }"
+      },
+      {
+        "line": 2014,
+        "keywords": [
+          "model_select"
+        ],
+        "text": "        if (modelsAreEqual(previousModel, nextModel))\n            return;\n        await this._extensionRunner.emit({\n            type: \"model_select\",\n            model: nextModel,\n            previousModel,\n            source,\n        });\n    }\n    /**\n     * Set model directly.\n     * Validates that auth is configured and saves to the session transcript.\n     * Persists to global defaults only when options.persist is true.\n     * @throws Error if no auth is configured for the model\n     */\n    async setModel(model, options = {}) {\n        if (!(await this._modelRuntime.checkAuth(model.provider))) {\n            throw new Error(`No API key for ${model.provider}/${model.id}`);\n        }\n        const previousModel = this.model;\n        const thinkingLevel = this._getThinkingLevelForModelSwitch(model);\n        this.agent.state.model = model;\n        this.sessionManager.appendModelChange(model.provider, model.id);"
+      },
+      {
+        "line": 2027,
+        "keywords": [
+          "checkAuth("
+        ],
+        "text": "     * @throws Error if no auth is configured for the model\n     */\n    async setModel(model, options = {}) {\n        if (!(await this._modelRuntime.checkAuth(model.provider))) {\n            throw new Error(`No API key for ${model.provider}/${model.id}`);\n        }\n        const previousModel = this.model;\n        const thinkingLevel = this._getThinkingLevelForModelSwitch(model);\n        this.agent.state.model = model;\n        this.sessionManager.appendModelChange(model.provider, model.id);\n        if (options.persist) {\n            this.settingsManager.setDefaultModelAndProvider(model.provider, model.id);\n            this._addPersistedDefaultToNonEmptyScope(model);\n        }\n        // Apply thinking level for the new model.\n        // Per-model thinking level overrides take priority over the global default.\n        // Model persistence does not implicitly rewrite the global thinking default.\n        this.setThinkingLevel(thinkingLevel);\n        await this._emitModelSelect(model, previousModel, \"set\");\n    }\n    _addPersistedDefaultToNonEmptyScope(model) {\n        if (this._scopedModels.length === 0)\n            return;"
+      },
+      {
+        "line": 2042,
+        "keywords": [
+          "_emitModelSelect"
+        ],
+        "text": "        // Per-model thinking level overrides take priority over the global default.\n        // Model persistence does not implicitly rewrite the global thinking default.\n        this.setThinkingLevel(thinkingLevel);\n        await this._emitModelSelect(model, previousModel, \"set\");\n    }\n    _addPersistedDefaultToNonEmptyScope(model) {\n        if (this._scopedModels.length === 0)\n            return;\n        if (this._scopedModels.some((scoped) => modelsAreEqual(scoped.model, model)))\n            return;\n        this._scopedModels = [...this._scopedModels, { model }];\n        const enabledModels = this.settingsManager.getEnabledModels();\n        if (!enabledModels?.length)\n            return;\n        const modelReference = `${model.provider}/${model.id}`;\n        if (enabledModels.some((pattern) => pattern.toLowerCase() === modelReference.toLowerCase()))\n            return;\n        this.settingsManager.setEnabledModels([...enabledModels, modelReference]);\n    }\n    /**\n     * Cycle to next/previous model.\n     * Uses scoped models (from --models flag) if available, otherwise all available models.\n     * @param direction - \"forward\" (default) or \"backward\""
+      },
+      {
+        "line": 2096,
+        "keywords": [
+          "_emitModelSelect"
+        ],
+        "text": "        // setThinkingLevel clamps to model capabilities.\n        // Model persistence does not implicitly rewrite the global thinking default.\n        this.setThinkingLevel(thinkingLevel);\n        await this._emitModelSelect(next.model, currentModel, \"cycle\");\n        return { model: next.model, thinkingLevel: this.thinkingLevel, isScoped: true };\n    }\n    async _cycleAvailableModel(direction, options) {\n        const availableModels = this._modelRuntime.getAvailableSnapshot();\n        if (availableModels.length <= 1)\n            return undefined;\n        const currentModel = this.model;\n        let currentIndex = availableModels.findIndex((m) => modelsAreEqual(m, currentModel));\n        if (currentIndex === -1)\n            currentIndex = 0;\n        const len = availableModels.length;\n        const nextIndex = direction === \"forward\" ? (currentIndex + 1) % len : (currentIndex - 1 + len) % len;\n        const nextModel = availableModels[nextIndex];\n        const thinkingLevel = this._getThinkingLevelForModelSwitch(nextModel);\n        this.agent.state.model = nextModel;\n        this.sessionManager.appendModelChange(nextModel.provider, nextModel.id);\n        if (options.persist) {\n            this.settingsManager.setDefaultModelAndProvider(nextModel.provider, nextModel.id);\n            this._addPersistedDefaultToNonEmptyScope(nextModel);"
+      },
+      {
+        "line": 2120,
+        "keywords": [
+          "_emitModelSelect"
+        ],
+        "text": "        // Apply thinking level for the new model.\n        // Model persistence does not implicitly rewrite the global thinking default.\n        this.setThinkingLevel(thinkingLevel);\n        await this._emitModelSelect(nextModel, currentModel, \"cycle\");\n        return { model: nextModel, thinkingLevel: this.thinkingLevel, isScoped: false };\n    }\n    // =========================================================================\n    // Thinking Level Management\n    // =========================================================================\n    /**\n     * Set thinking level.\n     * Clamps to model capabilities based on available thinking levels.\n     * Saves the clamped level to the session transcript only if the level actually changes.\n     * Persists the requested level to global defaults only when options.persist is true.\n     */\n    setThinkingLevel(level, options = {}) {\n        const availableLevels = this.getAvailableThinkingLevels();\n        const effectiveLevel = availableLevels.includes(level) ? level : this._clampThinkingLevel(level, availableLevels);\n        // Only persist if actually changing\n        const previousLevel = this.agent.state.thinkingLevel;\n        const isChanging = effectiveLevel !== previousLevel;\n        this.agent.state.thinkingLevel = effectiveLevel;\n        if (options.persist) {"
+      },
+      {
+        "line": 2824,
+        "keywords": [
+          "hasConfiguredAuth("
+        ],
+        "text": "            refreshTools: () => this._refreshToolRegistry(),\n            getCommands,\n            setModel: async (model) => {\n                if (!this._modelRuntime.hasConfiguredAuth(model.provider))\n                    return false;\n                await this.setModel(model);\n                return true;\n            },\n            getThinkingLevel: () => this.thinkingLevel,\n            setThinkingLevel: (level) => this.setThinkingLevel(level),\n        }, {\n            getModel: () => this.model,\n            getScopedModels: () => this._scopedModels,\n            isIdle: () => this.isIdle,\n            isProjectTrusted: () => this.settingsManager.isProjectTrusted(),\n            getSignal: () => this.agent.signal,\n            abort: () => {\n                if (this._extensionAbortHandler) {\n                    this._extensionAbortHandler();\n                    return;\n                }\n                void this.abort();\n            },"
+      },
+      {
+        "line": 3046,
+        "keywords": [
+          "session_start"
+        ],
+        "text": "            this._extensionErrorListener;\n        if (hasBindings) {\n            await options?.beforeSessionStart?.();\n            await this._extensionRunner.emit({ type: \"session_start\", reason: \"reload\" });\n            this._extensionRunner.reportUnhandledMcpServers();\n            await this.extendResourcesFromExtensions(\"reload\");\n        }\n    }\n    // =========================================================================\n    // Auto-Retry\n    // =========================================================================\n    /**\n     * Check if an error is retryable (overloaded, rate limit, server errors).\n     * Context overflow errors are NOT retryable (handled by compaction instead).\n     */\n    _isRetryableError(message) {\n        // Context overflow is handled by compaction, not retry.\n        if (isContextOverflow(message, (this._modelForMessage(message) ?? this.model)?.contextWindow ?? 0))\n            return false;\n        return isRetryableAssistantError(message);\n    }\n    /**\n     * Retry policy + callbacks shared by compaction and branch-summary summarization calls."
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/extensions/runner.js",
+    "sha256": "0e659fb4338069d91c4d0a3b032b51bf8d179a99e6417bc3e39e59b672aaec76",
+    "hits": [
+      {
+        "line": 243,
+        "keywords": [
+          "session_start"
+        ],
+        "text": "        this.executeToolFn = contextActions.executeTool;\n        this.getCallableToolsFn = contextActions.getCallableTools ?? (() => []);\n        // Servers registered from now on reach the extension that connects them right away. Servers\n        // registered during loading are read on session_start.\n        this.runtime.mcpServers.setChangeListener(() => {\n            void this.emit({ type: \"mcp_servers_change\", servers: this.runtime.mcpServers.list() });\n            this.reportUnhandledMcpServers();\n        });\n        // Flush provider registrations queued during extension loading\n        for (const { name, config, extensionPath } of this.runtime.pendingProviderRegistrations) {\n            try {\n                if (providerActions?.registerProvider) {\n                    providerActions.registerProvider(name, config);\n                }\n                else {\n                    this.modelRegistry.registerProvider(name, config);\n                }\n            }\n            catch (err) {\n                this.emitError({\n                    extensionPath,\n                    event: \"register_provider\",\n                    error: err instanceof Error ? err.message : String(err),"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/model-registry.js",
+    "sha256": "588fa2d8df563fe0f41c99e54ecad1473cd325937b208cc1c3e103a8a032d0a1",
+    "hits": [
+      {
+        "line": 31,
+        "keywords": [
+          "hasConfiguredAuth("
+        ],
+        "text": "    findOfType(type, provider, modelId) {\n        return this.runtime.getModelOfType(type, provider, modelId);\n    }\n    hasConfiguredAuth(model) {\n        return this.runtime.hasConfiguredAuth(model.provider);\n    }\n    async getApiKeyAndHeaders(model) {\n        try {\n            const resolution = await this.runtime.getAuth(model);\n            if (!resolution) {\n                const compatibility = this.runtime.getCompatibilityRequestConfig(model);\n                if (compatibility.authHeader) {\n                    return { ok: false, error: `No API key found for \"${model.provider}\"` };\n                }\n                return { ok: true, headers: compatibility.headers };\n            }\n            return {\n                ok: true,\n                apiKey: resolution.auth.apiKey,\n                headers: resolution.auth.headers,\n                ...(resolution.auth.baseUrl ? { baseUrl: resolution.auth.baseUrl } : {}),\n                env: resolution.env,\n            };"
+      },
+      {
+        "line": 32,
+        "keywords": [
+          "hasConfiguredAuth("
+        ],
+        "text": "        return this.runtime.getModelOfType(type, provider, modelId);\n    }\n    hasConfiguredAuth(model) {\n        return this.runtime.hasConfiguredAuth(model.provider);\n    }\n    async getApiKeyAndHeaders(model) {\n        try {\n            const resolution = await this.runtime.getAuth(model);\n            if (!resolution) {\n                const compatibility = this.runtime.getCompatibilityRequestConfig(model);\n                if (compatibility.authHeader) {\n                    return { ok: false, error: `No API key found for \"${model.provider}\"` };\n                }\n                return { ok: true, headers: compatibility.headers };\n            }\n            return {\n                ok: true,\n                apiKey: resolution.auth.apiKey,\n                headers: resolution.auth.headers,\n                ...(resolution.auth.baseUrl ? { baseUrl: resolution.auth.baseUrl } : {}),\n                env: resolution.env,\n            };\n        }"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/model-resolver.js",
+    "sha256": "31d04b0df63a0e0a7772be5e0734e85ecb158e357823a147246f6a1c47903d84",
+    "hits": [
+      {
+        "line": 341,
+        "keywords": [
+          "hasConfiguredAuth("
+        ],
+        "text": "    }\n    const result = resolveModelReference({ text: cliModel, provider, thinkingSuffix: \"strict\", fuzzy: true }, models, \n    // An inline key goes to whichever provider is selected, so stored credentials must not choose it\n    inlineApiKey ? () => false : (providerId) => modelRuntime.hasConfiguredAuth(providerId));\n    if (result.status === \"resolved\") {\n        return { model: result.model, thinkingLevel: result.thinkingLevel, warning: result.warning, error: undefined };\n    }\n    if (result.status === \"ambiguous\") {\n        const matches = result.candidates\n            .map((m) => `${m.provider}/${m.id}`)\n            .sort((a, b) => a.localeCompare(b))\n            .join(\", \");\n        const authHint = inlineApiKey\n            ? \"--api-key does not choose a provider.\"\n            : result.usableCount === 0\n                ? \"No matching provider is authenticated.\"\n                : \"More than one matching provider is authenticated.\";\n        return {\n            model: undefined,\n            warning: undefined,\n            error: `Model \"${cliModel}\" is ambiguous across providers: ${matches}. ${authHint} Use --provider or provider/model.`,\n        };\n    }"
+      },
+      {
+        "line": 406,
+        "keywords": [
+          "hasConfiguredAuth("
+        ],
+        "text": "    // 2. Try saved default from settings if auth is configured.\n    if (defaultProvider && defaultModelId) {\n        const found = modelRuntime.getModel(defaultProvider, defaultModelId);\n        if (found && modelRuntime.hasConfiguredAuth(found.provider)) {\n            model = found;\n            const perModel = modelThinkingLevels?.[`${defaultProvider}/${defaultModelId}`];\n            if (perModel) {\n                thinkingLevel = perModel;\n            }\n            else if (defaultThinkingLevel) {\n                thinkingLevel = defaultThinkingLevel;\n            }\n            return { model, thinkingLevel, fallbackMessage: undefined };\n        }\n    }\n    // 3. Try first available model with valid API key\n    const availableModels = [...modelRuntime.getAvailableSnapshot()];\n    if (availableModels.length > 0) {\n        // Try to find a default model from known providers\n        for (const provider of Object.keys(defaultModelPerProvider)) {\n            const defaultId = defaultModelPerProvider[provider];\n            const match = availableModels.find((m) => m.provider === provider && m.id === defaultId);\n            if (match) {"
+      },
+      {
+        "line": 441,
+        "keywords": [
+          "hasConfiguredAuth("
+        ],
+        "text": "export async function restoreModelFromSession(savedProvider, savedModelId, currentModel, shouldPrintMessages, modelRuntime) {\n    const restoredModel = modelRuntime.getModel(savedProvider, savedModelId);\n    // Check if restored model exists and still has auth configured\n    const hasConfiguredAuth = restoredModel ? modelRuntime.hasConfiguredAuth(restoredModel.provider) : false;\n    if (restoredModel && hasConfiguredAuth) {\n        if (shouldPrintMessages) {\n            console.log(chalk.dim(`Restored model: ${savedProvider}/${savedModelId}`));\n        }\n        return { model: restoredModel, fallbackMessage: undefined };\n    }\n    // Model not found or no API key - fall back\n    const reason = !restoredModel ? \"model no longer exists\" : \"no auth configured\";\n    if (shouldPrintMessages) {\n        console.error(chalk.yellow(`Warning: Could not restore model ${savedProvider}/${savedModelId} (${reason}).`));\n    }\n    // If we already have a model, use it as fallback\n    if (currentModel) {\n        if (shouldPrintMessages) {\n            console.log(chalk.dim(`Falling back to: ${currentModel.provider}/${currentModel.id}`));\n        }\n        return {\n            model: currentModel,\n            fallbackMessage: `Could not restore model ${savedProvider}/${savedModelId} (${reason}). Using ${currentModel.provider}/${currentModel.id}.`,"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/model-runtime.js",
+    "sha256": "44d8017928eff6721d5a56b4e71f98bcafb124f5aa6e7d3f016491e11fcf6461",
+    "hits": [
+      {
+        "line": 195,
+        "keywords": [
+          "checkAuth("
+        ],
+        "text": "            this.models.getAvailable(undefined, { signal }),\n            Promise.all(providers.map(async (provider) => [\n                provider.id,\n                await this.models.checkAuth(provider.id, { signal }),\n            ])),\n            this.credentials.list({ signal }),\n        ]);\n        if (seq !== this.availabilityRefreshSeq)\n            return;\n        const auth = new Map(checks);\n        const configuredProviders = new Set(checks\n            .filter((entry) => entry[1] !== undefined)\n            .map(([providerId]) => providerId));\n        this.snapshot = {\n            all: [...this.models.getModels()],\n            available: [...available],\n            configuredProviders,\n            storedProviders: new Set(credentials.map((entry) => entry.providerId)),\n            auth,\n        };\n        if (errorSeq === this.availabilityErrorSeq)\n            this.availabilityError = undefined;\n    }"
+      },
+      {
+        "line": 238,
+        "keywords": [
+          "checkAuth("
+        ],
+        "text": "        try {\n            const [available, auth, credential] = await Promise.all([\n                this.models.getAvailable(providerId, { signal }),\n                this.models.checkAuth(providerId, { signal }),\n                this.credentials.read(providerId, { signal }),\n            ]);\n            signal.throwIfAborted();\n            if (this.providerAvailabilitySeq.get(providerId) !== providerSeq)\n                return;\n            const configuredProviders = new Set(this.snapshot.configuredProviders);\n            const storedProviders = new Set(this.snapshot.storedProviders);\n            const authByProvider = new Map(this.snapshot.auth);\n            if (auth) {\n                configuredProviders.add(providerId);\n                authByProvider.set(providerId, auth);\n            }\n            else {\n                configuredProviders.delete(providerId);\n                authByProvider.delete(providerId);\n            }\n            if (credential)\n                storedProviders.add(providerId);\n            else"
+      },
+      {
+        "line": 310,
+        "keywords": [
+          "checkAuth("
+        ],
+        "text": "    getAllAvailable(providerId, options) {\n        return this.models.getAllAvailable(providerId, options);\n    }\n    async checkAuth(providerId, options) {\n        return this.models.checkAuth(providerId, options);\n    }\n    async getAvailable(providerId, options) {\n        if (providerId) {\n            const errorSeq = ++this.availabilityErrorSeq;\n            try {\n                const available = await this.models.getAvailable(providerId, options);\n                if (errorSeq === this.availabilityErrorSeq)\n                    this.availabilityError = undefined;\n                return available;\n            }\n            catch (error) {\n                if (errorSeq === this.availabilityErrorSeq && !options?.signal?.aborted) {\n                    this.availabilityError = error instanceof Error ? error.message : String(error);\n                }\n                throw error;\n            }\n        }\n        await this.queueAvailabilityRefresh(options?.signal);"
+      },
+      {
+        "line": 311,
+        "keywords": [
+          "checkAuth("
+        ],
+        "text": "        return this.models.getAllAvailable(providerId, options);\n    }\n    async checkAuth(providerId, options) {\n        return this.models.checkAuth(providerId, options);\n    }\n    async getAvailable(providerId, options) {\n        if (providerId) {\n            const errorSeq = ++this.availabilityErrorSeq;\n            try {\n                const available = await this.models.getAvailable(providerId, options);\n                if (errorSeq === this.availabilityErrorSeq)\n                    this.availabilityError = undefined;\n                return available;\n            }\n            catch (error) {\n                if (errorSeq === this.availabilityErrorSeq && !options?.signal?.aborted) {\n                    this.availabilityError = error instanceof Error ? error.message : String(error);\n                }\n                throw error;\n            }\n        }\n        await this.queueAvailabilityRefresh(options?.signal);\n        return this.snapshot.available;"
+      },
+      {
+        "line": 366,
+        "keywords": [
+          "hasConfiguredAuth("
+        ],
+        "text": "    isUsingSubscription(providerId) {\n        return this.isUsingOAuth(providerId) && this.models.getProvider(providerId)?.auth.oauth?.isSubscription === true;\n    }\n    hasConfiguredAuth(providerId) {\n        return this.snapshot.configuredProviders.has(providerId);\n    }\n    async getAuth(providerOrModel, overrides = {}) {\n        if (typeof providerOrModel === \"string\")\n            return this.models.getAuth(providerOrModel, overrides);\n        const resolution = await this.models.getAuth(providerOrModel, overrides);\n        if (!resolution)\n            return undefined;\n        const configuredHeaders = resolveConfiguredModelHeaders(providerOrModel, this.config.getProvider(providerOrModel.provider), this.extensionProviders.get(providerOrModel.provider), { ...(resolution.env ?? {}), ...(overrides.env ?? {}) });\n        return {\n            ...resolution,\n            auth: {\n                ...resolution.auth,\n                headers: mergeHeaders(resolution.auth.headers, configuredHeaders),\n            },\n        };\n    }\n    enqueueCredentialOperation(providerId, signal, task) {\n        const previous = this.credentialOperations.get(providerId) ?? Promise.resolve();"
+      },
+      {
+        "line": 757,
+        "keywords": [
+          "hasConfiguredAuth("
+        ],
+        "text": "        const routed = `${name} routed to ${route.model.provider}/${route.model.id}`;\n        if (!target)\n            throw new Error(`${routed}, which is not a physical model.`);\n        if (!this.hasConfiguredAuth(target.provider))\n            throw new Error(`${routed}, which has no credentials.`);\n        return { model: target, thinkingLevel: clampThinkingLevel(target, route.thinkingLevel), state: route.state };\n    }\n    /** A catalog chat model that is not virtual. */\n    getPhysicalModel(providerId, modelId) {\n        const model = this.models.getModel(providerId, modelId);\n        return model && !isVirtualModel(model) ? model : undefined;\n    }\n}\n//# sourceMappingURL=model-runtime.js.map"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/provider-composer.js",
+    "sha256": "7ec4af06726158fa34377bed34fbb378d2d39c5c9d51ae5640ac459a4c78bec4",
+    "hits": [
+      {
+        "line": 213,
+        "keywords": [
+          "getApiKey("
+        ],
+        "text": "            return { ...credential, type: \"oauth\" };\n        },\n        refresh: async (credential, signal) => ({ ...(await config.refreshToken(credential, signal)), type: \"oauth\" }),\n        toAuth: async (credential) => ({ apiKey: config.getApiKey(credential) }),\n    };\n}\nfunction withConfiguredAuth(auth, headers, authHeader) {\n    let mergedHeaders = auth.headers || headers ? { ...auth.headers, ...headers } : undefined;\n    if (authHeader) {\n        if (!auth.apiKey)\n            throw new Error(\"authHeader requires a resolved API key\");\n        mergedHeaders = { ...mergedHeaders, Authorization: `Bearer ${auth.apiKey}` };\n    }\n    return { ...auth, headers: mergedHeaders };\n}\nfunction configuredApiKey(config, extension) {\n    return extension?.apiKey ?? config?.apiKey;\n}\nfunction configuredHeaders(config, extension) {\n    if (!config?.headers && !extension?.headers)\n        return undefined;\n    return { ...config?.headers, ...extension?.headers };\n}"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/sdk.js",
+    "sha256": "c43e4e1d49ac3ec4b9f48465bf2081bc5980b55f23d44040d02e9046dea45725",
+    "hits": [
+      {
+        "line": 95,
+        "keywords": [
+          "hasConfiguredAuth("
+        ],
+        "text": "    // If session has data, try to restore model from it\n    if (!model && hasExistingSession && sessionModel) {\n        const restoredModel = modelRuntime.getModel(sessionModel.provider, sessionModel.modelId);\n        if (restoredModel && modelRuntime.hasConfiguredAuth(restoredModel.provider)) {\n            model = restoredModel;\n        }\n        if (!model) {\n            modelFallbackMessage = `Could not restore model ${sessionModel.provider}/${sessionModel.modelId}`;\n        }\n    }\n    // If still no model, use findInitialModel (checks settings default, then provider defaults)\n    if (!model) {\n        const result = await findInitialModel({\n            scopedModels: [],\n            isContinuing: hasExistingSession,\n            defaultProvider: settingsManager.getDefaultProvider(),\n            defaultModelId: settingsManager.getDefaultModel(),\n            defaultThinkingLevel: settingsManager.getDefaultThinkingLevel(),\n            modelThinkingLevels: settingsManager.getAllModelThinkingLevels(),\n            modelRuntime,\n        });\n        model = result.model;\n        if (!model) {"
+      }
+    ]
+  }
+]

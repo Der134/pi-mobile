@@ -1,0 +1,13 @@
+{
+  "classification": "FACT",
+  "attempt": {
+    "command": "powershell -NoProfile -File docs/pi-1.5-handoff/lead/deepseek-review-2026-11-05/cleanup-review.ps1",
+    "exit": 1,
+    "executedDeletion": false,
+    "error": "SecurityError / UnauthorizedAccess: cleanup-review.ps1 is not digitally signed; script cannot be loaded under current execution policy"
+  },
+  "state": "Audit roots retained; no ExecutionPolicy change, alternate deletion method, rename, or delegated retry attempted",
+  "rootsFile": "OWNED-TEMPS.json",
+  "oldDeniedRootsTouched": false,
+  "importCaches": "Four review-created DS2 cache files were separately removed before this attempt, original manifest members untouched"
+}

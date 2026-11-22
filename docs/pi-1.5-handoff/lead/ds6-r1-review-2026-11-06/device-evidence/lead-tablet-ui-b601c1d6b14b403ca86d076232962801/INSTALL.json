@@ -1,0 +1,64 @@
+{
+  "scope": "own new UI probe only, phase A",
+  "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+  "serial": "02888C1205441540",
+  "apkSha256": "7b89de2e8fff109cdc491720e6dce78932844371d331f3483e89de198ee2b0e9",
+  "apk": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\ui-probe-build\\pipocket-ui-probe-debug.apk",
+  "taskRoot": "D:\\PiAndroidTemp\\workspaces\\lead-tablet-ui-b601c1d6b14b403ca86d076232962801",
+  "commands": [
+    {
+      "name": "devices",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "devices",
+        "-l"
+      ],
+      "startedAt": "2026-11-06T08:35:24.919938+00:00",
+      "finishedAt": "2026-11-06T08:35:25.005463+00:00",
+      "exit": 0
+    },
+    {
+      "name": "packages-before",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "pm",
+        "list",
+        "packages",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+      ],
+      "startedAt": "2026-11-06T08:35:25.006728+00:00",
+      "finishedAt": "2026-11-06T08:35:25.122717+00:00",
+      "exit": 0
+    },
+    {
+      "name": "badging",
+      "argv": [
+        "D:/Android/sdk/build-tools/36.0.0/aapt.exe",
+        "dump",
+        "badging",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\ui-probe-build\\pipocket-ui-probe-debug.apk"
+      ],
+      "startedAt": "2026-11-06T08:35:25.123597+00:00",
+      "finishedAt": "2026-11-06T08:35:25.174702+00:00",
+      "exit": 0
+    },
+    {
+      "name": "install",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "install",
+        "-t",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\ui-probe-build\\pipocket-ui-probe-debug.apk"
+      ],
+      "startedAt": "2026-11-06T08:35:25.176792+00:00",
+      "finishedAt": "2026-11-06T08:35:44.058972+00:00",
+      "exit": 1
+    }
+  ],
+  "activity": "com.pipocket.pipocket.MainActivity"
+}

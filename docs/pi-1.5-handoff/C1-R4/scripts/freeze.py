@@ -1,0 +1,8 @@
+import pathlib,json,hashlib,subprocess,sys
+r=pathlib.Path(__file__).parent;h=pathlib.Path('F:/workspace/pi-mobile/docs/pi-1.5-handoff');r3=h/'C1-R3';sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();out=r/'evidence';result={}
+for n,base in [('FINAL-SOURCE-r3.json',r/'repro/baseline'),('FINAL-engine150.json',r/'repro'),('FINAL-engine130.json',r/'repro'),('FINAL-runtime-agent-npm.json',r/'repro'),('FINAL-types-node_modules.json',r/'repro')]:
+ rows=json.loads((r3/n).read_text());bad=[{'path':x['path'],'expected':x['sha256'],'actual':sha(base/x['path']) if (base/x['path']).is_file() else None} for x in rows if not(base/x['path']).is_file() or sha(base/x['path'])!=x['sha256']];result[n]={'count':len(rows),'mismatches':bad,'sourceManifestSha256':sha(r3/n)}
+(out/'FROZEN-VERIFY.json').write_text(json.dumps(result,indent=2));print({k:(v['count'],len(v['mismatches'])) for k,v in result.items()});assert not any(v['mismatches'] for v in result.values())
+# Read the source logs, not only a prior summary.
+analyze=(r3/'logs/analyze-final-r3.stdout').read_text(encoding='utf-8-sig');logic=(r3/'logs/logic-final-r3.stdout').read_text(encoding='utf-8-sig');assert 'No issues found' in analyze;assert '63/63' in logic
+(out/'REUSED-APP-CHECKS.json').write_text(json.dumps({'newExecutions':0,'reason':'all 284 source bytes and seven product/test artifacts match R3/R2; no App changes in R4; do not repeat sufficient checks','sourceManifest':result['FINAL-SOURCE-r3.json'],'logs':[{'path':str(r3/'logs/analyze-final-r3.stdout'),'sha256':sha(r3/'logs/analyze-final-r3.stdout'),'assertion':'No issues found'},{'path':str(r3/'logs/logic-final-r3.stdout'),'sha256':sha(r3/'logs/logic-final-r3.stdout'),'assertion':'63/63'}]},indent=2));print('App checks directly re-sourced')

@@ -1,0 +1,59 @@
+{
+ "allPassed": true,
+ "summary": {
+  "checks": 46,
+  "passed": 46,
+  "failed": []
+ },
+ "negatives": [
+  {
+   "name": "http500",
+   "rejected": true,
+   "failedChecks": [
+    "interrupt-toolrequest-status-200"
+   ]
+  },
+  {
+   "name": "wrong-client-byte-length",
+   "rejected": true,
+   "failedChecks": [
+    "interrupt-tools-toolrequest-client-bytes"
+   ]
+  },
+  {
+   "name": "wrong-client-sha256",
+   "rejected": true,
+   "failedChecks": [
+    "interrupt-tools-toolrequest-client-sha256"
+   ]
+  },
+  {
+   "name": "wrong-end-marker",
+   "rejected": true,
+   "failedChecks": [
+    "interrupt-tools-followup-client-end-marker",
+    "interrupt-tools-followup-declared-truncation"
+   ]
+  },
+  {
+   "name": "wrong-request-order",
+   "rejected": true,
+   "failedChecks": [
+    "one-serial-per-http-request",
+    "interrupt-tools-toolrequest-row-identity",
+    "interrupt-tools-toolrequest-client-bytes",
+    "interrupt-tools-toolrequest-client-sha256"
+   ]
+  },
+  {
+   "name": "missing-row",
+   "rejected": true,
+   "failedChecks": [
+    "five-rows-logged",
+    "success-toolrequest-row-identity",
+    "success-toolrequest-client-bytes",
+    "success-toolrequest-client-sha256"
+   ]
+  }
+ ]
+}

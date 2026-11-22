@@ -1,0 +1,50 @@
+import io
+import json
+from pathlib import Path
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from PIL import Image
+
+out=Path(__file__).resolve().parent
+serial=json.loads((out/'avd-run.json').read_text())['serial']
+adb=r'D:\Android\sdk\platform-tools\adb.exe'
+pkg='com.pipocket.pipoc.debug'
+expected='/cd /data/user/0/com.pipocket.pipoc.debug/files/c2r5-matrix'
+rows=[]
+def run(name,args):
+    p=subprocess.run([adb,'-s',serial,*args],capture_output=True,timeout=30)
+    rows.append({'name':name,'argv':[adb,'-s',serial,*args],'exit':p.returncode})
+    (out/('matrix-empty-'+name+'.stdout')).write_bytes(p.stdout)
+    (out/('matrix-empty-'+name+'.stderr')).write_bytes(p.stderr)
+    (out/'matrix-empty-commands.json').write_text(json.dumps(rows,indent=2)+'\n',encoding='utf-8')
+    if p.returncode: raise RuntimeError(name)
+    return p.stdout
+def snapshot(name):
+    focus=run(name+'-focus',['shell','dumpsys','window']).decode(errors='replace')
+    line=next((s for s in focus.splitlines() if 'mCurrentFocus=' in s),'')
+    if pkg not in line: raise RuntimeError('wrong foreground')
+    image=run(name+'-screen',['exec-out','screencap','-p'])
+    if Image.open(io.BytesIO(image)).size!=(1080,1920): raise RuntimeError('wrong screenshot dimensions')
+    run(name+'-dump',['shell','uiautomator','dump','/sdcard/c2r5-retype.xml'])
+    return ET.fromstring(run(name+'-xml',['exec-out','cat','/sdcard/c2r5-retype.xml']))
+if run('avd',['emu','avd','name']).decode().splitlines()[0]!='pipocket_c2_r5_isolated': raise RuntimeError('wrong AVD')
+tree=snapshot('before-clear')
+edit=[n for n in tree.iter('node') if n.get('class')=='android.widget.EditText' and n.get('clickable')=='true']
+if len(edit)!=1 or edit[0].get('text')!='': raise RuntimeError('unexpected composer')
+b=list(map(int,re.findall(r'\d+',edit[0].get('bounds'))))
+run('focus-composer',['shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2)])
+time.sleep(5)
+tokens=['/cd','%s']+[expected[4:][i:i+3] for i in range(0,len(expected[4:]),3)]
+for i,token in enumerate(tokens):
+    run('type-%02d'%i,['shell','input','text',token])
+    time.sleep(.35)
+tree=snapshot('before-send')
+edit=[n for n in tree.iter('node') if n.get('class')=='android.widget.EditText']
+if len(edit)!=1 or edit[0].get('text')!=expected: raise RuntimeError('command mismatch: '+repr(edit[0].get('text') if edit else None))
+send=[n for n in tree.iter('node') if n.get('content-desc')=='发送' and n.get('clickable')=='true' and n.get('enabled')=='true']
+if len(send)!=1: raise RuntimeError('send unavailable')
+b=list(map(int,re.findall(r'\d+',send[0].get('bounds'))))
+run('send',['shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2)])
+print('submitted validated local workspace command')

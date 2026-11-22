@@ -1,0 +1,11 @@
+--- previous-read/TODO.md
++++ final-read/TODO.md
+@@ -8,7 +8,7 @@
+ 
+ - [ ] C3-R2：按[续做提示词](docs/pi-1.5-handoff/lead/C3-review/C3-CONTINUE.md)冻结最终依赖并完整检查，验证含状态补丁的Android候选、取消/恢复、六包慢启动和内存；平板安装拒绝查现场原因；正式App测试会话/后台记录仅按确切测试ID安全清理并复读。C3旧临时目录删除自动审批拒绝，保留状态，不得绕过。
+ 
+-- [ ] C2-R2：按[leader续做要求](docs/pi-1.5-handoff/lead/C2-review/C2-CONTINUE.md)完成Android CLI/LSP/13工具闭环；原C2只接收阶段性材料。ADB在lead环境复查成功，不代表原环境socketpair根因已修。
++- [ ] C2-R3：按[最新续做要求](docs/pi-1.5-handoff/lead/C2-R2-review/C2-CONTINUE.md)先验证执行环境，再完成Android CLI构建/依赖许可证、真实LSP及13工具闭环；C2-R2仍未通过。leader原生ADB/Git/curl/npm复测成功，不代表原worker环境根因已修。
+ 
+ - [ ] C1–C5：按[最新leader派发](docs/pi-1.5-handoff/lead/W4-fix-dispatch-2026-11-05.md)处理复杂问题；C3优先接手冷启动候选及完整logic补跑，局部补丁见W4-followup。手机/平板已连接过，实时重查；用户明确允许主动切换所需应用。原“设备未连接”是历史状态。
+ - [ ] 清理专用AVD的本轮probe配置与debug包并复读；上轮结束时模拟器已离线，清理未获验证（W4-followup/ANDROID-OBSERVATIONS.md）。

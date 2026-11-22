@@ -1,0 +1,31 @@
+--- a/app/lib/workspace_manager.dart
++++ b/app/lib/workspace_manager.dart
+@@ -152,12 +152,10 @@
+   /// App 自有目录先解析系统别名链接（Android 的 /data/user/0 等），否则
+   /// canonicalNoLinks 会把它当成用户可控符号链接而拒绝 /cd（DS2-R4 实测）。
+   Future<Directory> sessionsRoot() async {
+-    final home = await EngineSetup.piHome();
+-    return Directory(wp.canonicalizeOwnedPath('${home.path}/sessions'));
+-  }
+-
+-  /// App 自有路径的系统别名解析（供 session_manager 的同口径路径使用）。
+-  static String canonicalOwned(String path) => wp.canonicalizeOwnedPath(path);
++    final support = await EngineSetup.supportDir();
++    final root = wp.canonicalizeOwnedPath(support.path);
++    return Directory(canonicalNoLinks('$root/pihome/sessions'));
++  }
+ 
+   Future<Directory> sessionDirFor(String cwd) async {
+     final root = await sessionsRoot();
+--- a/app/lib/session_manager.dart
++++ b/app/lib/session_manager.dart
+@@ -716,8 +716,7 @@
+       return ImportResult(ok: false, message: '引擎未运行，先启动引擎再导入（导入需要 switch_session）。');
+     }
+ 
+-    final home = await EngineSetup.piHome();
+-    final rootDir = Directory(WorkspaceManager.canonicalOwned('${home.path}/sessions'));
++    final rootDir = await WorkspaceManager.instance.sessionsRoot();
+     rootDir.createSync(recursive: true);
+     final root = rootDir.resolveSymbolicLinksSync();
+     String target;

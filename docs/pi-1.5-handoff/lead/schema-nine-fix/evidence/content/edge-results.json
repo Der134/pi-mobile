@@ -1,0 +1,159 @@
+{
+  "count": 17,
+  "node": "v24.21.0",
+  "bufferDisabled": true,
+  "evalDisabled": true,
+  "tests": [
+    {
+      "name": "UTF8 JSON",
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "invalid base64 %",
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentEncoding",
+          "message": "invalid base64 content"
+        }
+      ]
+    },
+    {
+      "name": "invalid base64 Zg=",
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentEncoding",
+          "message": "invalid base64 content"
+        }
+      ]
+    },
+    {
+      "name": "invalid base64 Zg===",
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentEncoding",
+          "message": "invalid base64 content"
+        }
+      ]
+    },
+    {
+      "name": "invalid base64 A===",
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentEncoding",
+          "message": "invalid base64 content"
+        }
+      ]
+    },
+    {
+      "name": "invalid base64 Z g==",
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentEncoding",
+          "message": "invalid base64 content"
+        }
+      ]
+    },
+    {
+      "name": "invalid base64 {}",
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentEncoding",
+          "message": "invalid base64 content"
+        }
+      ]
+    },
+    {
+      "name": "valid binary non UTF8",
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "invalid UTF8 JSON",
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentMediaType",
+          "message": "invalid application/json content"
+        }
+      ]
+    },
+    {
+      "name": "invalid encoded JSON",
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentMediaType",
+          "message": "invalid application/json content"
+        }
+      ]
+    },
+    {
+      "name": "empty base64",
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "empty JSON",
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentMediaType",
+          "message": "invalid application/json content"
+        }
+      ]
+    },
+    {
+      "name": "JSON scalar",
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "non string",
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "nested",
+      "actual": false,
+      "errors": [
+        {
+          "path": "/payload",
+          "keyword": "contentMediaType",
+          "message": "invalid application/json content"
+        }
+      ]
+    },
+    {
+      "name": "const branch",
+      "actual": false,
+      "errors": [
+        {
+          "path": "",
+          "keyword": "contentMediaType",
+          "message": "invalid application/json content"
+        }
+      ]
+    },
+    {
+      "name": "2020 annotation",
+      "actual": true,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+--- a/app/test/runtime/lens_startup_test.dart
++++ b/app/test/runtime/lens_startup_test.dart
+@@ -7,6 +7,7 @@
+ import 'package:pipocket/lens_assets.dart';
+ 
+ import 'engine_lifecycle_test.dart' as helpers;
++import 'settings_override.dart';
+ 
+ class LensStartup extends helpers.Startup {
+   LensStartup(super.root);
+@@ -35,7 +36,7 @@
+     File('${support.path}/cli.js').writeAsStringSync('// process boundary');
+     startup = LensStartup(support);
+     launcher = helpers.Launcher();
+-    service = EngineService(launcher: launcher, startupIo: startup, platform: helpers.Native(support));
++    service = EngineService(settingsTransactionOverride: passthroughSettingsTransaction, launcher: launcher, startupIo: startup, platform: helpers.Native(support));
+   });
+   tearDown(() async {
+     if (startup.lensGate != null && !startup.lensGate!.isCompleted) startup.lensGate!.complete();
+--- a/app/test/runtime/model_picker_lifecycle_test.dart
++++ b/app/test/runtime/model_picker_lifecycle_test.dart
+@@ -22,7 +22,7 @@
+   TestWidgetsFlutterBinding.ensureInitialized();
+   testWidgets('actual chat model search selection survives sheet exit', (tester) async {
+     final priorTransaction = EngineService.debugSettingsTransactionOverride;
+-    EngineService.debugSettingsTransactionOverride = skipSettingsTransaction;
++    EngineService.debugSettingsTransactionOverride = passthroughSettingsTransaction;
+     addTearDown(() => EngineService.debugSettingsTransactionOverride = priorTransaction);
+     final root = Directory(Platform.environment['C4_MODEL_FIX_ROOT']!);
+     final support = Directory('${root.path}/widget-support')..createSync();
+--- a/app/test/runtime/lens_public_reset_test.dart
++++ b/app/test/runtime/lens_public_reset_test.dart
+@@ -7,6 +7,8 @@
+ // ignore: depend_on_referenced_packages
+ import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+ import 'package:pipocket/engine_setup.dart';
++import 'package:pipocket/engine_service.dart';
++import 'settings_override.dart';
+ 
+ /// DS2-R2: public EngineSetup.resetEngineAssets combination test.
+ ///
+@@ -44,6 +46,9 @@
+ 
+   test('public resetEngineAssets + real ensureLens keeps the documented quarantine scope',
+       () async {
++    final priorTransaction = EngineService.debugSettingsTransactionOverride;
++    EngineService.debugSettingsTransactionOverride = passthroughSettingsTransaction;
++    addTearDown(() => EngineService.debugSettingsTransactionOverride = priorTransaction);
+     final base = Directory.systemTemp.createTempSync('ds2r2-public-reset-');
+     final support = Directory('${base.path}/support')..createSync();
+     final nativeDir = Directory('${base.path}/native')..createSync();

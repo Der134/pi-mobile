@@ -1,0 +1,13 @@
+diff --git a/app/lib/chat_reducer.dart b/app/lib/chat_reducer.dart
+index e79d04b..1135cd3 100644
+--- a/app/lib/chat_reducer.dart
++++ b/app/lib/chat_reducer.dart
+@@ -647,7 +647,7 @@ class ChatReducer {
+             }
+           }
+           final keep = carried
+-              .where((b) => !present.contains(b.id) && !present.contains(b.toolName))
++              .where((b) => b.id.isNotEmpty ? !present.contains(b.id) : !present.contains(b.toolName))
+               .toList();
+           if (keep.isNotEmpty) {
+             if (msgs.isNotEmpty && msgs.last.role == 'assistant') {

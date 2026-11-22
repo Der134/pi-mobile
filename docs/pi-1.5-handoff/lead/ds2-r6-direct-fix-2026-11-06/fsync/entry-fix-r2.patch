@@ -1,0 +1,83 @@
+diff --git a/app/lib/engine_asset_transaction.dart b/app/lib/engine_asset_transaction.dart
+index d372917..4e1e1a4 100644
+--- a/app/lib/engine_asset_transaction.dart
++++ b/app/lib/engine_asset_transaction.dart
+@@ -47,7 +47,9 @@ class EngineAssetTransaction {
+           marker['piCliHash'] ==
+               _hash(File('${pi.path}/dist/bundle/cli.js').readAsBytesSync()) &&
+           marker['npmCliHash'] ==
+-              _hash(File('${npm.path}/bin/npm-cli.js').readAsBytesSync());
++              _hash(File('${npm.path}/bin/npm-cli.js').readAsBytesSync()) &&
++          marker['npmEntryHash'] ==
++              _hash(File('${npm.path}/lib/cli.js').readAsBytesSync());
+     } catch (_) {
+       return false;
+     }
+@@ -59,9 +61,18 @@ class EngineAssetTransaction {
+     int version,
+     List<String> requiredPaths, {
+     void Function(int)? onProgress,
++    void Function(String)? onNpmEntryHash,
+   }) async {
+     await dest.create(recursive: true);
+-    final archive = TarDecoder().decodeBytes(GZipDecoder().decodeBytes(tgz));
++    final decoder = TarDecoder();
++    final archive = decoder.decodeBytes(GZipDecoder().decodeBytes(tgz));
++    if (onNpmEntryHash != null) {
++      final entries = decoder.files.where((file) {
++        final parts = file.filename.split('/');
++        return parts.length >= 2 && parts.skip(1).join('/') == 'lib/cli.js';
++      });
++      if (entries.length > 1) throw FormatException('npm 入口重复');
++    }
+     String? top;
+     var count = 0;
+     for (final entry in archive.files) {
+@@ -80,7 +91,11 @@ class EngineAssetTransaction {
+       }
+       top ??= parts.first;
+       if (parts.first != top) throw FormatException('资产顶层目录不一致');
+-      final file = File('${dest.path}/${parts.skip(1).join('/')}');
++      final relative = parts.skip(1).join('/');
++      if (relative == 'lib/cli.js' && onNpmEntryHash != null) {
++        onNpmEntryHash(_hash(entry.content as List<int>));
++      }
++      final file = File('${dest.path}/$relative');
+       await file.parent.create(recursive: true);
+       await file.writeAsBytes(entry.content as List<int>, flush: true);
+       count++;
+@@ -235,17 +250,26 @@ class EngineAssetTransaction {
+           piRequired,
+           onProgress: onPiProgress,
+         );
++        String? expectedNpmEntryHash;
+         await _extract(
+           Directory('${stage.path}/npm'),
+           npmTgz,
+           assetVersion,
+           npmRequired,
++          onNpmEntryHash: (hash) {
++            expectedNpmEntryHash = hash;
++          },
+         );
+         final stagedPi = Directory('${stage.path}/pi-apk');
+         final stagedNpm = Directory('${stage.path}/npm');
+         if (_version(File('${stagedPi.path}/package.json')) != piVersion) {
+           throw FormatException('pi 版本与引擎清单不一致');
+         }
++        if (expectedNpmEntryHash == null ||
++            _hash(File('${stagedNpm.path}/lib/cli.js').readAsBytesSync()) !=
++                expectedNpmEntryHash) {
++          throw FormatException('npm 入口写入校验失败');
++        }
+         final newMarker = File('${stage.path}/active.json');
+         await newMarker.writeAsString(
+           jsonEncode({
+@@ -254,6 +278,7 @@ class EngineAssetTransaction {
+             'npmVersion': _version(File('${stagedNpm.path}/package.json')),
+             'piArchiveHash': _hash(piTgz),
+             'npmArchiveHash': _hash(npmTgz),
++            'npmEntryHash': expectedNpmEntryHash,
+             'piCliHash': _hash(
+               File('${stagedPi.path}/dist/bundle/cli.js').readAsBytesSync(),
+             ),

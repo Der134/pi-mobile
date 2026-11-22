@@ -1,0 +1,360 @@
+
+line 35249
+35246: function packageEntryVerification(tool) {
+35247:   return tool.verification === "package-entry" ? tool.packageName : void 0;
+35248: }
+35249: async function verifyNpmPackageEntry(binPath, packageName) {
+35250:   const nodeModulesDir = path53.dirname(path53.dirname(binPath));
+35251:   const pinned = parsePinnedVersion(packageName);
+35252:   const bareName = pinned ? packageName.slice(0, -(pinned.length + 1)) : packageName;
+35253:   const packageDir = path53.join(nodeModulesDir, ...bareName.split("/"));
+35254:   const shimName = path53.basename(binPath).replace(/\.(cmd|exe|ps1|bat)$/i, "").toLowerCase();
+35255:   const fail = (reason) => {
+35256:     logSessionStart(`auto-install verify: failed for ${binPath} (check=package-entry, kind=${reason})`);
+35257:     return false;
+35258:   };
+35259:   try {
+35260:     const shim = statSync26(binPath);
+35261:     if (!shim.isFile() || shim.size === 0)
+35262:       return fail("shim-not-a-file");
+35263:   } catch {
+35264:     return fail("shim-missing");
+35265:   }
+35266:   let manifest;
+35267:   try {
+35268:     manifest = JSON.parse(await fs46.readFile(path53.join(packageDir, "package.json"), "utf8"));
+35269:   } catch {
+35270:     return fail("package-json-unreadable");
+35271:   }
+35272:   if (typeof manifest.version !== "string" || !manifest.version) {
+35273:     return fail("package-json-no-version");
+35274:   }
+35275:   const bin = manifest.bin;
+35276:   const entry = typeof bin === "string" ? bin : bin && typeof bin === "object" ? Object.entries(bin).find(
+35277:     // Case-folded on purpose: on a case-insensitive filesystem the
+35278:     // shim on disk can differ in case from the manifest key npm
+35279:     // wrote it from, and `path.basename` reads the disk name.
+35280:     ([name2]) => name2.toLowerCase() === shimName
+35281:   )?.[1] : void 0;
+35282:   if (typeof entry !== "string" || !entry) {
+35283:     return fail("package-json-no-entry");
+35284:   }
+35285:   try {
+35286:     const stat6 = statSync26(path53.join(packageDir, entry));
+35287:     if (!stat6.isFile() || stat6.size === 0)
+35288:       return fail("entry-not-a-file");
+35289:   } catch {
+35290:     return fail("entry-missing");
+35291:   }
+35292:   logSessionStart(`auto-install verify: succeeded for ${binPath} (check=package-entry, version=${manifest.version}, entry=${entry})`);
+35293:   return true;
+35294: }
+35295: async function verifyToolBinary(binPath, onVersionOutput, onTransient, timeoutMs = 1e4, verificationArgs = ["--version"], packageEntryOf, onInconclusive) {
+35296:   if (packageEntryOf !== void 0) {
+35297:     return verifyNpmPackageEntry(binPath, packageEntryOf);
+35298:   }
+35299:   const isWindows3 = installerPlatform() === "win32";
+35300:   const hasKnownWindowsExt = /\.(cmd|exe|ps1)$/i.test(binPath);
+35301:   let execPath = isWindows3 && !hasKnownWindowsExt ? `${binPath}.cmd` : binPath;
+35302:   if (isWindows3 && /\.ps1$/i.test(execPath)) {
+35303:     const cmdSibling = `${execPath.slice(0, -4)}.cmd`;
+35304:     if (__require("node:fs").existsSync(cmdSibling)) {
+35305:       execPath = cmdSibling;
+35306:     }
+35307:   }
+35308:   // Android app data JS shims are not directly executable; use embedded Node.
+35309:   if (process.platform === "android" && [
+35310:     path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server"),
+35311:     path53.join(TOOLS_DIR, "node_modules", ".bin", "tsc")
+35312:   ].includes(binPath)) {
+35313:     execPath = process.execPath;
+35314:     verificationArgs = [binPath, ...verificationArgs];
+35315:   }
+35316:   const useShell = isWindows3 && /\.(cmd|bat)$/i.test(execPath);
+35317:   void useShell;
+35318:   try {
+35319:     const result = await safeSpawnAsync(execPath, verificationArgs, {
+35320:       timeout: timeoutMs,
+35321:       input: "",
+35322:       // A broken or version-blind language server can emit a bundled
+35323:       // megabytes-long diagnostic on stderr. Keep verification bounded even
+35324:       // when the child reaches its normal timeout first.
+35325:       maxOutputBytes: 64 * 1024,
+35326:       matchWhileStreaming: lspTransportRequiredMatcher
+35327:     });
+35328:     const output = `${result.stdout}
+35329: ${result.stderr}`;
+35330:     if (result.outputTruncated) {
+35331:       recordDegradationOnce({
+35332:         kind: "installer-verification-output-truncated",
+35333:         subject: binPath,
+
+line 35295
+35292:   logSessionStart(`auto-install verify: succeeded for ${binPath} (check=package-entry, version=${manifest.version}, entry=${entry})`);
+35293:   return true;
+35294: }
+35295: async function verifyToolBinary(binPath, onVersionOutput, onTransient, timeoutMs = 1e4, verificationArgs = ["--version"], packageEntryOf, onInconclusive) {
+35296:   if (packageEntryOf !== void 0) {
+35297:     return verifyNpmPackageEntry(binPath, packageEntryOf);
+35298:   }
+35299:   const isWindows3 = installerPlatform() === "win32";
+35300:   const hasKnownWindowsExt = /\.(cmd|exe|ps1)$/i.test(binPath);
+35301:   let execPath = isWindows3 && !hasKnownWindowsExt ? `${binPath}.cmd` : binPath;
+35302:   if (isWindows3 && /\.ps1$/i.test(execPath)) {
+35303:     const cmdSibling = `${execPath.slice(0, -4)}.cmd`;
+35304:     if (__require("node:fs").existsSync(cmdSibling)) {
+35305:       execPath = cmdSibling;
+35306:     }
+35307:   }
+35308:   // Android app data JS shims are not directly executable; use embedded Node.
+35309:   if (process.platform === "android" && [
+35310:     path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server"),
+35311:     path53.join(TOOLS_DIR, "node_modules", ".bin", "tsc")
+35312:   ].includes(binPath)) {
+35313:     execPath = process.execPath;
+35314:     verificationArgs = [binPath, ...verificationArgs];
+35315:   }
+35316:   const useShell = isWindows3 && /\.(cmd|bat)$/i.test(execPath);
+35317:   void useShell;
+35318:   try {
+35319:     const result = await safeSpawnAsync(execPath, verificationArgs, {
+35320:       timeout: timeoutMs,
+35321:       input: "",
+35322:       // A broken or version-blind language server can emit a bundled
+35323:       // megabytes-long diagnostic on stderr. Keep verification bounded even
+35324:       // when the child reaches its normal timeout first.
+35325:       maxOutputBytes: 64 * 1024,
+35326:       matchWhileStreaming: lspTransportRequiredMatcher
+35327:     });
+35328:     const output = `${result.stdout}
+35329: ${result.stderr}`;
+35330:     if (result.outputTruncated) {
+35331:       recordDegradationOnce({
+35332:         kind: "installer-verification-output-truncated",
+35333:         subject: binPath,
+35334:         reason: `verification output exceeded 65536 bytes (${verificationArgs.join(" ")})`
+35335:       });
+35336:     }
+35337:     if (result.status === 0 && !result.error) {
+35338:       debugLog(`Verified: ${binPath} (${verificationArgs.join(" ")}: ${result.stdout.trim()})`);
+35339:       onVersionOutput?.(result.stdout);
+35340:       return true;
+35341:     }
+35342:     if (result.streamingMatch || isLspTransportRequiredError(output)) {
+35343:       debugLog(`Verified (stdio LSP, transport-required): ${binPath}`);
+35344:       return true;
+35345:     }
+35346:     if (result.signal !== void 0 || result.spawnFailure)
+35347:       onTransient?.();
+35348:     if (result.outputTruncated && result.signal === void 0 && !result.spawnFailure) {
+35349:       onInconclusive?.();
+35350:       recordDegradationOnce({
+35351:         kind: "installer-verification-inconclusive",
+35352:         subject: binPath,
+35353:         reason: `transport-required marker unresolved in truncated output (${verificationArgs.join(" ")})`
+35354:       });
+35355:     }
+35356:     const kind = result.spawnFailure?.kind ?? (result.signal ? `killed-signal=${result.signal}` : result.error ? "spawn-error" : "exit-nonzero");
+35357:     logSessionStart(`auto-install verify: failed for ${binPath} (check=${verificationArgs.join(" ")}, kind=${kind}${result.status !== null ? `, exit=${result.status}` : ""})`);
+35358:     return false;
+35359:   } catch (err) {
+35360:     logSessionStart(`auto-install verify: spawn threw for ${binPath} (${err instanceof Error ? err.message : String(err)})`);
+35361:     onTransient?.();
+35362:     return false;
+35363:   }
+35364: }
+35365: async function getAllToolStatuses(toolIds) {
+35366:   const statuses = [];
+35367:   const only = toolIds ? new Set(toolIds) : void 0;
+35368:   for (const tool of TOOLS) {
+35369:     if (only && !only.has(tool.id))
+35370:       continue;
+35371:     const status = {
+35372:       id: tool.id,
+35373:       name: tool.name,
+35374:       installed: false,
+35375:       source: "not-installed",
+35376:       strategy: tool.installStrategy
+35377:     };
+35378:     if (tool.installStrategy === "archive" && !tool.archive?.launcher) {
+35379:       const bundleDir = await getArchiveTreeBundlePath(tool);
+
+line 35509
+35506:   lastResolveTransient.set(toolId, sawTransient);
+35507:   return result;
+35508: }
+35509: async function getToolPathResolved(toolId, onTransient, storeOnly) {
+35510:   const tool = TOOLS.find((t2) => t2.id === toolId);
+35511:   if (!tool)
+35512:     return void 0;
+35513:   if (tool.installStrategy === "archive" && !tool.archive?.launcher) {
+35514:     return getArchiveTreeBundlePath(tool);
+35515:   }
+35516:   const pinnedVersion = tool.installStrategy === "npm" && tool.packageName ? parsePinnedVersion(tool.packageName) : void 0;
+35517:   if (pinnedVersion)
+35518:     lastManagedInstallVersion.delete(toolId);
+35519:   const recordVersion = pinnedVersion ? (output) => {
+35520:     const seen = extractVersionToken(output);
+35521:     if (seen)
+35522:       lastManagedInstallVersion.set(toolId, seen);
+35523:   } : void 0;
+35524:   const localBase = path53.join(TOOLS_DIR, "node_modules", ".bin", tool.binaryName || tool.id);
+35525:   if (installerPlatform() === "win32") {
+35526:     const cmdPath = `${localBase}.cmd`;
+35527:     try {
+35528:       await fs46.access(cmdPath);
+35529:       if (await verifyToolBinary(cmdPath, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35530:         return cmdPath;
+35531:       }
+35532:       logSessionStart(`auto-install verify: ${cmdPath} exists but is broken, will reinstall`);
+35533:     } catch {
+35534:     }
+35535:     const exePath = `${localBase}.exe`;
+35536:     try {
+35537:       await fs46.access(exePath);
+35538:       if (await verifyToolBinary(exePath, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35539:         return exePath;
+35540:       }
+35541:       logSessionStart(`auto-install verify: ${exePath} exists but is broken, will reinstall`);
+35542:     } catch {
+35543:     }
+35544:   }
+35545:   if (installerPlatform() !== "win32") {
+35546:     try {
+35547:       await fs46.access(localBase);
+35548:       if (await verifyToolBinary(localBase, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35549:         return localBase;
+35550:       }
+35551:       logSessionStart(`auto-install verify: ${localBase} exists but is broken, will reinstall`);
+35552:     } catch {
+35553:     }
+35554:   }
+35555:   if (tool.platformPackage) {
+35556:     const platformBin = resolvePlatformPackageBinary(tool);
+35557:     if (platformBin && await verifyToolBinary(platformBin, void 0, onTransient, getToolVerificationTimeout(tool), tool.checkArgs)) {
+35558:       logSessionStart(`auto-install ${toolId}: resolved platform-package binary at ${platformBin}`);
+35559:       return platformBin;
+35560:     }
+35561:     logSessionStart(`auto-install ${toolId}: platform-package binary not resolved (${process.platform}-${process.arch}, base=${tool.platformPackage.base ?? tool.packageName}) \u2014 falling back to PATH/managed install`);
+35562:   }
+35563:   if (tool.installStrategy === "github" || tool.installStrategy === "maven" || tool.installStrategy === "archive") {
+35564:     const githubPath = await findGitHubToolPath(tool.binaryName || tool.id);
+35565:     if (githubPath)
+35566:       return githubPath;
+35567:   }
+35568:   if (storeOnly) {
+35569:     return tool.installStrategy === "pip" ? findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool), true) : void 0;
+35570:   }
+35571:   if (await isCommandAvailable2(tool.checkCommand)) {
+35572:     if (packageEntryVerification(tool) !== void 0)
+35573:       return tool.checkCommand;
+35574:     if (tool.verification === "tree-manifest")
+35575:       return tool.checkCommand;
+35576:     let probeStalled = false;
+35577:     const verified = await verifyToolBinary(tool.checkCommand, void 0, () => {
+35578:       probeStalled = true;
+35579:       onTransient();
+35580:     }, getToolVerificationTimeout(tool), tool.checkArgs, void 0, () => {
+35581:       probeStalled = true;
+35582:     });
+35583:     if (verified || probeStalled)
+35584:       return tool.checkCommand;
+35585:     recordDegradationOnce({
+35586:       kind: "installer-path-candidate-unrunnable",
+35587:       subject: toolId,
+35588:       reason: `${tool.checkCommand} on PATH failed its own check (${tool.checkArgs.join(" ")}); ignoring PATH for this tool`
+35589:     });
+35590:     logSessionStart(`auto-install ${toolId}: PATH candidate ${tool.checkCommand} failed ${tool.checkArgs.join(" ")} \u2014 ignoring PATH, trying managed install`);
+35591:   }
+35592:   if (tool.installStrategy === "npm") {
+35593:     const npmPath = await findNpmGlobalToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool));
+
+line 37623
+37620:     TOOLS = [
+37621:       // Core LSP servers
+37622:       {
+37623:         id: "typescript-language-server",
+37624:         name: "TypeScript Language Server",
+37625:         checkCommand: "typescript-language-server",
+37626:         checkArgs: ["--version"],
+37627:         installStrategy: "npm",
+37628:         // Pinned below the package's own floor: 6.0.0 declares
+37629:         // engines.node >=22.22.2, above the pi host's own floor (pi-lens
+37630:         // must never require more than pi does — #2633) — an unpinned
+37631:         // install here resolves latest and prints EBADENGINE on any pi
+37632:         // host's supported Node. 5.3.0's own floor is engines.node >=20.
+37633:         packageName: "typescript-language-server@5.3.0",
+37634:         binaryName: "typescript-language-server"
+37635:       },
+37636:       {
+37637:         id: "typescript",
+37638:         name: "TypeScript",
+37639:         checkCommand: "tsc",
+37640:         checkArgs: ["--version"],
+37641:         installStrategy: "npm",
+37642:         // The managed compiler serves the classic typescript-language-server
+37643:         // fallback. TypeScript 7 removed lib/tsserver.js and is selected only from
+37644:         // project-local installs through the native `tsc --lsp --stdio` path.
+37645:         // Revisit when typescript-language-server supports TS 7 — refs #1436.
+37646:         packageName: "typescript@5.9.3",
+37647:         binaryName: "tsc"
+37648:       },
+37649:       {
+37650:         id: "pyright",
+37651:         name: "Pyright",
+37652:         checkCommand: "pyright",
+37653:         checkArgs: ["--version"],
+37654:         installStrategy: "npm",
+37655:         packageName: "pyright",
+37656:         binaryName: "pyright"
+37657:       },
+37658:       // Linting/formatting tools
+37659:       {
+37660:         id: "prettier",
+37661:         name: "Prettier",
+37662:         checkCommand: "prettier",
+37663:         checkArgs: ["--version"],
+37664:         installStrategy: "npm",
+37665:         packageName: "prettier",
+37666:         binaryName: "prettier"
+37667:       },
+37668:       ...MANAGED_PACKAGE_FORMATTERS.map(managedPackageFormatterTool),
+37669:       {
+37670:         id: "ruff",
+37671:         name: "Ruff",
+37672:         checkCommand: "ruff",
+37673:         checkArgs: ["--version"],
+37674:         installStrategy: "pip",
+37675:         packageName: "ruff",
+37676:         binaryName: "ruff"
+37677:       },
+37678:       {
+37679:         // Alternate Python LSP (fallback when pyright/the `python` server is
+37680:         // unavailable or disabled). Used as a managedToolId by PythonJediServer.
+37681:         id: "jedi-language-server",
+37682:         name: "Jedi Language Server",
+37683:         checkCommand: "jedi-language-server",
+37684:         checkArgs: ["--version"],
+37685:         installStrategy: "pip",
+37686:         packageName: "jedi-language-server",
+37687:         binaryName: "jedi-language-server"
+37688:       },
+37689:       {
+37690:         id: "biome",
+37691:         name: "Biome",
+37692:         checkCommand: "biome",
+37693:         checkArgs: ["--version"],
+37694:         installStrategy: "npm",
+37695:         packageName: "@biomejs/biome",
+37696:         binaryName: "biome",
+37697:         platformPackage: {
+37698:           base: "@biomejs/cli",
+37699:           suffixes: {
+37700:             "linux-x64": "linux-x64",
+37701:             "linux-arm64": "linux-arm64",
+37702:             "darwin-x64": "darwin-x64",
+37703:             "darwin-arm64": "darwin-arm64",
+37704:             "win32-x64": "win32-x64",
+37705:             "win32-arm64": "win32-arm64"
+37706:           },
+37707:           binaries: ["biome"]

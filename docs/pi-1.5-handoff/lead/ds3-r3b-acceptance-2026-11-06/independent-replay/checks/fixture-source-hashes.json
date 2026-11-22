@@ -1,0 +1,72 @@
+{
+ "classified": "FACT: sha256 of read-only fixture inputs; the derived copy is test-only and never device evidence",
+ "inputs": {
+  "final16_faux_server": {
+   "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\FINAL16\\tablet\\fixture-source\\faux-server.mjs",
+   "bytes": 3326,
+   "sha256": "0ea05fed09947cbb6d01598e9e65708c99232358a398adf5be0054ee94572c07"
+  },
+  "final16_probe": {
+   "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\FINAL16\\tablet\\fixture-source\\probe-engine16.ts",
+   "bytes": 1638,
+   "sha256": "4059744c740fe74d8e2d1191425aff5fc3ce1f56e3daef7603996a7f502cd06a"
+  },
+  "final16_image": {
+   "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\FINAL16\\tablet\\fixture-source\\image.png",
+   "bytes": 46259,
+   "sha256": "3778b71d82055a2184cbe5618d5c2423ca4652e37092fdda3be0b9e968850c1f"
+  },
+  "final16_settings": {
+   "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\FINAL16\\tablet\\fixture-source\\settings.json",
+   "bytes": 299,
+   "sha256": "5e149f04b54b629b8b424826261ee24f89bac4ed8e477f933ca2568239280b58"
+  },
+  "final16_engine_args": {
+   "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\FINAL16\\tablet\\fixture-source\\engine_args.json",
+   "bytes": 254,
+   "sha256": "2eacd5501aaea403d3732dfd813761670eeb5a05aee80a366ab8f814ad4972de"
+  },
+  "final16_probe_owner": {
+   "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\FINAL16\\tablet\\fixture-source\\probe-engine16-owner.json",
+   "bytes": 157,
+   "sha256": "19379b016549f78e0286d3e9dfb962b9ca345c6d2733432ec6b86a256a18535f"
+  },
+  "c3r4_faux_server_reference": {
+   "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C3-R4\\final\\device-fixture\\faux-server.mjs",
+   "bytes": 2922,
+   "sha256": "3d37f4d97ee7c4ee38ea28100cf35b62d3ee4a5749d71059a640215b029de8fb"
+  },
+  "c3r3_probe_reference": {
+   "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C3-R3\\c1-device-fixture-slow\\probe-c1-r2.ts",
+   "bytes": 1653,
+   "sha256": "1490f0368219bd5832b581a535c3eb4695f8094ec48c74e8b0bc65d0cbdc4100"
+  },
+  "c3r3_image_reference": {
+   "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C3-R3\\c1-device-fixture-slow\\image.png",
+   "bytes": 46259,
+   "sha256": "3778b71d82055a2184cbe5618d5c2423ca4652e37092fdda3be0b9e968850c1f"
+  }
+ },
+ "derived": {
+  "path": "fixtures/faux-server-r2.mjs",
+  "sourceSha256": "0ea05fed09947cbb6d01598e9e65708c99232358a398adf5be0054ee94572c07",
+  "derivedSha256": "931d38f6a5061f7de0c9ff89050e110fe28265d101fa90e9bfee3e1f9f52652d",
+  "responseGenerationPrefixIdentical": true,
+  "onlyModePatternAndStageInjectionDifferBeforeLog": true,
+  "byteIdentityForOriginalModesProvenBy": "tests/faux-equivalence-check.mjs real-loopback 10 pairs",
+  "addedLogFields": [
+   "deliberateDisconnect",
+   "responseEndsDone",
+   "responseTruncated"
+  ],
+  "stages": [
+   "early: first response truncated",
+   "tool_started: tool request completes, follow-up truncated"
+  ]
+ },
+ "originalCopy": {
+  "path": "fixtures/faux-server-original.mjs",
+  "sha256": "0ea05fed09947cbb6d01598e9e65708c99232358a398adf5be0054ee94572c07",
+  "bytes": 3326
+ }
+}

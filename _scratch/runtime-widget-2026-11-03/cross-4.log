@@ -1,0 +1,77 @@
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-widget-84hmf28o/widget_test.dart
+00:00 +0: production UI callbacks: cross
+CHANNEL isIgnoringBatteryOptimizations
+CHANNEL isIgnoringBatteryOptimizations
+CHANNEL nativeLibraryDir
+STATUS virtual=2015-01-01 00:00:00.008Z starting
+CHANNEL nativeLibraryDir
+SPAWN requested rpc=true
+CHILD rpc=true pid=31636 cwd=/Users/12648/AppData/Local/Temp/pipocket-widget-84hmf28o/case-ea2b0e53/A
+STATUS virtual=2015-01-01 00:00:00.008Z running
+CHANNEL startForeground
+CHANNEL isIgnoringBatteryOptimizations
+STATUS virtual=2015-01-01 00:00:00.010Z stopped
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+A EngineViewModel was used after being disposed.
+Once you have called dispose() on a EngineViewModel, it can no longer be used.
+
+When the exception was thrown, this was the stack:
+#0      ChangeNotifier.debugAssertNotDisposed.<anonymous closure> (package:flutter/src/foundation/change_notifier.dart:184:9)
+#1      ChangeNotifier.debugAssertNotDisposed (package:flutter/src/foundation/change_notifier.dart:191:6)
+#2      ChangeNotifier.notifyListeners (package:flutter/src/foundation/change_notifier.dart:414:27)
+#3      EngineViewModel.refresh (file:///C:/Users/12648/AppData/Local/Temp/pipocket-widget-84hmf28o/lib/ui/engine_page.dart:230:5)
+<asynchronous suspension>
+
+The test description was:
+  production UI callbacks: cross
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +0 -1: production UI callbacks: cross [E]
+  Test failed. See exception logs above.
+  The test description was: production UI callbacks: cross
+  
+KILL pid=31636
+CHANNEL stopForeground
+KILL pid=31636
+EXIT pid=31636 code=-1
+CHANNEL stopForeground
+CLEANUP done
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test (but after the test had completed):
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 2 widgets with text "引擎" (considering only hit-testable
+widgets with a RenderBox): [
+            Text("引擎", inherit: true, color: Color(alpha: 1.0000, red: 0.4196, green: 0.4078, blue:
+0.3843, colorSpace: ColorSpace.sRGB), family: NotoSansSC, familyFallback: [NotoSansSC, Roboto,
+sans-serif], size: 10.5, weight: 400, dependencies: [DefaultSelectionStyle, DefaultTextStyle,
+MediaQuery]),
+            Text("引擎", inherit: true, color: Color(alpha: 1.0000, red: 0.1216, green: 0.1176, blue:
+0.1137, colorSpace: ColorSpace.sRGB), family: NotoSerifSC, familyFallback: [NotoSerifSC, serif],
+size: 14.0, weight: 700, dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+          ]>
+   Which: is too many
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect (package:matcher/src/expect/expect.dart:182:3)
+#2      expect (package:matcher/src/expect/expect.dart:65:3)
+#3      expect (package:flutter_test/src/widget_tester.dart:473:18)
+#4      main.<anonymous closure>.tap (file:///C:/Users/12648/AppData/Local/Temp/pipocket-widget-84hmf28o/widget_test.dart:41:34)
+#5      main.<anonymous closure> (file:///C:/Users/12648/AppData/Local/Temp/pipocket-widget-84hmf28o/widget_test.dart:47:10)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  Test failed. See exception logs above.
+  The test description was: production UI callbacks: cross
+  
+00:02 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-widget-84hmf28o/widget_test.dart: production UI callbacks: cross
+
+STDERR

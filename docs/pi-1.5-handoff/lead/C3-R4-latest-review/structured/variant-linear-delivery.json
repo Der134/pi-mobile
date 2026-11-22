@@ -1,0 +1,62 @@
+{
+  "scope": "diagnostic candidate only; baseline is published trace-structured source, not normal v2 source",
+  "files": [
+    {
+      "path": "app/lib/engine_log.dart",
+      "beforeSha256": "91889caa139b5d28935cb0c4a073bc00a4b82118ae916ff8d3f5ed2fcf3bf80d",
+      "afterSha256": "7d3dc6b25bc2d45e12656496bf4064c39aa8bfcf51d2ac324acc57b0e40abf62",
+      "beforeCrlf": 285,
+      "afterCrlf": 304
+    },
+    {
+      "path": "app/lib/engine_service.dart",
+      "beforeSha256": "8fec6601b7084a963e8c66726eaf7ec82d7dbe38a2cf81a5845811ac32411b1e",
+      "afterSha256": "d625961795634582c8c89f01dd12857f68404ebd645f90c3418f83f638137d61",
+      "beforeCrlf": 0,
+      "afterCrlf": 0
+    }
+  ],
+  "patchSha256": "7c1d0e4be49e12812bf9e4ce98f41ac4b21052215ed57af1c88cc6ddae1cc4ab",
+  "patchCheckAndApplyByteExact": true,
+  "commands": [
+    {
+      "args": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\C3-R4-latest-review\\structured\\diagnostic-leaf-fix-v2.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\C3-R4-latest-review\\structured\\diagnostic-leaf-fix-v2.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+        "analyze",
+        "app/lib/engine_log.dart"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+        "analyze",
+        "probe.dart"
+      ],
+      "exit": 0
+    }
+  ],
+  "apkBuilt": false,
+  "deviceTested": false
+}

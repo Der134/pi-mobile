@@ -1,0 +1,2795 @@
+--- a/tests/build_fixtures.py
++++ b/tests/build_fixtures.py
+@@ -73,6 +73,38 @@
+     target_dir.mkdir(parents=True, exist_ok=True)
+     target = target_dir / "faux-server-r2.mjs"
+     target.write_text(patched, encoding="utf8", newline="\n")
++    # The equivalence check must run entirely from this D task root: keep a byte copy of
++    # the read-only FINAL16 source next to the derived copy (hash recorded below).
++    original_copy = target_dir / "faux-server-original.mjs"
++    original_copy.write_bytes(sources["final16_faux_server"].read_bytes())
++    if sha(original_copy) != hashes["final16_faux_server"]["sha256"]:
++        raise SystemExit("original faux-server copy does not match the fixed input")
++    # Static invariant: before the derived metadata row is built, the ONLY source changes
++    # are the mode-pattern line and the new interrupt-tools truncation injection on the
++    # follow-up branch (inert for the five original modes).  Response generation for the
++    # original modes is proven byte-identical dynamically by faux-equivalence-check.mjs.
++    old_pattern = "const match=text.match(/C1R2 (success|error|abort|large|interrupt)/);"
++    new_pattern = ("const match=text.match(/C1R2 (interrupt-tools|interrupt|success|"
++                   "error|abort|large)/);")
++    added_truncation = ("if(mode==='interrupt-tools')response=response.slice("
++                        "0,Math.floor(response.length*0.65));")
++    old_follow = ("if(followup)response=frame({role:'assistant',content:'C1 final '+mode},"
++                  "'stop')+'data: [DONE]\\n\\n';")
++    new_follow = ("if(followup){" + old_follow[len("if(followup)"):]
++                  + added_truncation + "}")
++    if original.count(old_pattern) != 1 or patched.count(new_pattern) != 1:
++        raise SystemExit("mode pattern anchors are not unique")
++    if original.count(added_truncation) != 0 or patched.count(added_truncation) != 1:
++        raise SystemExit("interrupt-tools truncation injection is not unique/new")
++    if original.count(old_follow) != 1 or patched.count(new_follow) != 1:
++        raise SystemExit("follow-up truncation anchors are not unique")
++    prefix_original = original.replace(old_pattern, "@@MODE@@").split("const event=")[0]
++    prefix_derived = (patched.replace(new_pattern, "@@MODE@@")
++                      .replace(new_follow, old_follow)
++                      .split("const event=")[0])
++    response_generation_same = prefix_original == prefix_derived
++    if not response_generation_same:
++        raise SystemExit("derived server changes response generation before its log line")
+     diff = difflib.unified_diff(original.splitlines(keepends=True),
+                                 patched.splitlines(keepends=True),
+                                 fromfile="FINAL16/tablet/fixture-source/faux-server.mjs",
+@@ -91,18 +123,25 @@
+                 "derived": {"path": "fixtures/faux-server-r2.mjs",
+                             "sourceSha256": hashes["final16_faux_server"]["sha256"],
+                             "derivedSha256": sha(target),
+-                            "responseGenerationUnchanged": patched.split("const event=")[0]
+-                            == original.split("const event=")[0],
++                            "responseGenerationPrefixIdentical": response_generation_same,
++                            "onlyModePatternAndStageInjectionDifferBeforeLog":
++                                response_generation_same,
++                            "byteIdentityForOriginalModesProvenBy":
++                                "tests/faux-equivalence-check.mjs real-loopback 10 pairs",
+                             "addedLogFields": ["deliberateDisconnect", "responseEndsDone",
+                                                "responseTruncated"],
+                             "stages": ["early: first response truncated",
+-                                       "tool_started: tool request completes, follow-up truncated"]}}
++                                       "tool_started: tool request completes, follow-up truncated"]},
++                "originalCopy": {"path": "fixtures/faux-server-original.mjs",
++                                 "sha256": sha(original_copy),
++                                 "bytes": original_copy.stat().st_size}}
+     CHECKS.mkdir(parents=True, exist_ok=True)
+     (CHECKS / "fixture-source-hashes.json").write_text(json.dumps(evidence, indent=1),
+                                                        encoding="utf8")
+     print(json.dumps({"derived": str(target), "sha256": evidence["derived"]["derivedSha256"],
+-                      "responseGenerationUnchanged":
+-                      evidence["derived"]["responseGenerationUnchanged"],
++                      "onlyModePatternAndStageInjectionDifferBeforeLog":
++                          evidence["derived"][
++                              "onlyModePatternAndStageInjectionDifferBeforeLog"],
+                       "patchBytes": len(patch_text)}, indent=1))
+ 
+ 
+--- a/tests/faux-equivalence-check.mjs
++++ b/tests/faux-equivalence-check.mjs
+@@ -1,15 +1,34 @@
++// DS3-R3 equivalence gate: the derived controlled faux server and the read-only
++// FINAL16 source server are each exercised twice on real loopback sockets and compared
++// on what the CLIENT actually received: HTTP status (both 200), byte length, sha256 and
++// SSE end marker for all ten original-mode pairs.  Durable evidence holds only derived
++// metadata - never response bodies.
++//
++// Usage: node faux-equivalence-check.mjs <NON-EXISTING owned directory>
+ import {createFixtureServer as createOriginal} from
+-  'file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/FINAL16/tablet/fixture-source/faux-server.mjs';
++  '../work/fixtures/faux-server-original.mjs';
+ import {createFixtureServer as createDerived} from '../work/fixtures/faux-server-r2.mjs';
++import crypto from 'node:crypto';
+ import fs from 'node:fs';
+ 
+ const MODES = ['success', 'error', 'abort', 'large', 'interrupt'];
+ const tmp = process.argv[2];
+-fs.rmSync(tmp, {recursive: true, force: true});
+-fs.mkdirSync(tmp + '/original', {recursive: true});
+-fs.mkdirSync(tmp + '/derived', {recursive: true});
++if (!tmp) {
++  console.error('usage: node faux-equivalence-check.mjs <new-owned-dir>');
++  process.exit(2);
++}
++if (fs.existsSync(tmp)) {
++  console.error('the output directory must not exist; refusing to reuse ' + tmp);
++  process.exit(2);
++}
++fs.mkdirSync(tmp, {recursive: true});
++
++function sha256(buffer) {
++  return crypto.createHash('sha256').update(buffer).digest('hex');
++}
+ 
+ async function transcript(create, logDir) {
++  fs.mkdirSync(logDir, {recursive: true});
+   const server = create(logDir);
+   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+   const port = server.address().port;
+@@ -17,40 +36,198 @@
+   for (const mode of MODES) {
+     for (const followup of [false, true]) {
+       const messages = [{role: 'system', content: 'fixture'},
+-                        {role: 'user', content: 'C1R2 ' + mode}];
++        {role: 'user', content: 'C1R2 ' + mode}];
+       if (followup) {
+-        messages.push({role: 'assistant', content: [{type: 'toolCall', id: 'x-1', name: 'c1_multi', arguments: {}}]});
++        messages.push({role: 'assistant', content: [{type: 'toolCall', id: 'x-1',
++          name: 'c1_multi', arguments: {}}]});
+         messages.push({role: 'tool', tool_call_id: 'x-1', content: 'tool result'});
+       }
+       const response = await fetch('http://127.0.0.1:' + port + '/v1/chat/completions', {
+         method: 'POST', headers: {'content-type': 'application/json'},
+         body: JSON.stringify({model: 'c1-r2', messages}),
+       });
+-      const text = await response.text();
+-      out[mode + ':' + followup] = {status: response.status, bytes: Buffer.byteLength(text), text};
++      const buffer = Buffer.from(await response.arrayBuffer());
++      out[mode + ':' + followup] = {
++        status: response.status, bytes: buffer.byteLength, sha256: sha256(buffer),
++        ended: buffer.toString('utf8').includes('data: [DONE]'),
++        byteEqualMaterial: buffer,
++      };
+     }
+   }
+   server.close();
+-  await new Promise((resolve) => setTimeout(resolve, 100));
++  await new Promise((resolve) => setTimeout(resolve, 120));
+   return out;
+ }
+ 
+-const original = await transcript(createOriginal, tmp + '/original');
+-const derived = await transcript(createDerived, tmp + '/derived');
+-const same = {};
+-for (const key of Object.keys(original)) {
+-  same[key] = original[key].status === derived[key].status
+-      && original[key].text === derived[key].text;
+-}
+-// the derived server additionally accepts the new tool-started stage
+-fs.writeFileSync(tmp + '/equivalence.json', JSON.stringify({
+-  classification: 'FACT: original fixture server vs derived copy, identical request transcripts',
++function verify(original, derived) {
++  const checks = [];
++  const add = (name, ok, detail) => checks.push({name, ok: Boolean(ok), detail});
++  const keys = Object.keys(original);
++  const expectedKeys = [];
++  for (const mode of MODES) {
++    for (const followup of [false, true]) expectedKeys.push(mode + ':' + followup);
++  }
++  add('ten-mode-pairs', keys.length === 10
++      && expectedKeys.every((key) => Object.prototype.hasOwnProperty.call(derived, key)),
++      {original: keys.length, derived: Object.keys(derived).length});
++  const pairs = [];
++  for (const key of expectedKeys) {
++    const left = original[key] || {};
++    const right = derived[key] || {};
++    const present = Boolean(original[key] && derived[key]);
++    const bothOk = present && left.status === 200 && right.status === 200;
++    const byteIdentical = present
++      && Buffer.isBuffer(left.byteEqualMaterial) && Buffer.isBuffer(right.byteEqualMaterial)
++      && left.byteEqualMaterial.equals(right.byteEqualMaterial);
++    add(key + '-client-byte-pair',
++        present && bothOk && byteIdentical && left.sha256 === right.sha256
++        && left.bytes === right.bytes && left.ended === right.ended,
++        {present, originalStatus: left.status, derivedStatus: right.status,
++         byteIdentical, originalBytes: left.bytes, derivedBytes: right.bytes,
++         originalEnded: left.ended, derivedEnded: right.ended});
++    pairs.push({key, present, originalStatus: left.status, derivedStatus: right.status,
++                byteIdentical, originalBytes: left.bytes, derivedBytes: right.bytes,
++                originalSha256: left.sha256, derivedSha256: right.sha256,
++                originalEnded: left.ended, derivedEnded: right.ended});
++  }
++  return {checks, pairs};
++}
++
++function strip(transcripts) {
++  const out = {};
++  for (const [key, value] of Object.entries(transcripts)) {
++    out[key] = {status: value.status, bytes: value.bytes, sha256: value.sha256,
++                ended: value.ended};
++  }
++  return out;
++}
++
++function cloneTranscripts(transcripts) {
++  const out = {};
++  for (const [key, value] of Object.entries(transcripts)) {
++    out[key] = Object.assign({}, value, {byteEqualMaterial: Buffer.from(value.byteEqualMaterial)});
++  }
++  return out;
++}
++
++const originalOne = await transcript(createOriginal, tmp + '/original-one');
++const derivedOne = await transcript(createDerived, tmp + '/derived-one');
++const originalTwo = await transcript(createOriginal, tmp + '/original-two');
++const derivedTwo = await transcript(createDerived, tmp + '/derived-two');
++
++const first = verify(originalOne, derivedOne);
++const second = verify(originalTwo, derivedTwo);
++const roundStable = JSON.stringify(strip(originalOne)) === JSON.stringify(strip(originalTwo))
++  && JSON.stringify(strip(derivedOne)) === JSON.stringify(strip(derivedTwo));
++const checks = first.checks.concat([{name: 'two-rounds-identical', ok: roundStable,
++  detail: {originalRoundStable:
++    JSON.stringify(strip(originalOne)) === JSON.stringify(strip(originalTwo)),
++    derivedRoundStable:
++    JSON.stringify(strip(derivedOne)) === JSON.stringify(strip(derivedTwo))}}]);
++
++// Fault gates: the same verifier must reject both-sides-500, a single-side wrong
++// body/hash, and a missing pair.  These are explicit injections, not real failures.
++const negatives = [];
++function negative(name, mutateOriginal, mutateDerived) {
++  const original = cloneTranscripts(originalOne);
++  const derived = cloneTranscripts(derivedOne);
++  mutateOriginal(original);
++  mutateDerived(derived);
++  const failed = verify(original, derived).checks.filter((item) => !item.ok);
++  negatives.push({name, rejected: failed.length > 0,
++                  failedChecks: failed.slice(0, 4).map((item) => item.name)});
++}
++negative('both-sides-500', (original) => {
++  for (const key of Object.keys(original)) original[key].status = 500;
++}, (derived) => {
++  for (const key of Object.keys(derived)) derived[key].status = 500;
++});
++negative('single-side-wrong-body', () => {}, (derived) => {
++  derived['success:false'].sha256 = '1'.repeat(64);
++  derived['success:false'].bytes += 7;
++  derived['success:false'].byteEqualMaterial = Buffer.from('different-bytes');
++});
++negative('single-side-wrong-end-marker', () => {}, (derived) => {
++  derived['interrupt:false'].ended = !derived['interrupt:false'].ended;
++});
++negative('missing-pair', () => {}, (derived) => {
++  delete derived['error:true'];
++});
++
++// Task item 7 same-sample comparison: the old R2 gate compared status and response text
++// equality only, so "both sides returned 500 with identical bodies" PASSED it.  The R3
++// client-byte gate requires both sides 200 and rejects the same sample.
++function oldWeakGate(original, derived) {
++  const keys = Object.keys(original);
++  const checks = [];
++  let pass = true;
++  for (const key of keys) {
++    const left = original[key] || {};
++    const right = derived[key] || {};
++    const sameStatus = left.status === right.status;
++    const sameBody = Buffer.isBuffer(left.byteEqualMaterial)
++      && Buffer.isBuffer(right.byteEqualMaterial)
++      && left.byteEqualMaterial.equals(right.byteEqualMaterial);
++    const ok = sameStatus && sameBody;
++    if (!ok) pass = false;
++    checks.push({key, ok});
++  }
++  return {pairs: keys.length, checks, pass: pass && keys.length === 10};
++}
++
++const weakLeft = cloneTranscripts(originalOne);
++const weakRight = cloneTranscripts(derivedOne);
++for (const key of Object.keys(weakLeft)) {
++  weakLeft[key].status = 500;
++  weakRight[key].status = 500;
++}
++const weakGate = oldWeakGate(weakLeft, weakRight);
++const strongOnWeak = verify(weakLeft, weakRight).checks;
++const weakGateComparison = {
++  sample: 'the same ten real loopback pairs produced by this run',
++  injectedFault: 'both servers return HTTP 500 with identical bodies; explicit fault '
++    + 'injection, the real pairs of this run are unchanged',
++  oldWeakGate: {
++    description: 'R2 gate: per-pair status equality + response text equality',
++    pairs: weakGate.pairs, pass: weakGate.pass,
++    failed: weakGate.checks.filter((item) => !item.ok).map((item) => item.key)},
++  newClientGate: {
++    description: 'R3 gate: both 200 + client byte/hash/end equality + ten pairs',
++    pass: strongOnWeak.every((item) => item.ok),
++    failed: strongOnWeak.filter((item) => !item.ok).map((item) => item.name)},
++};
++const weakGateCheck = {
++  name: 'weak-gate-passes-both-500',
++  ok: weakGateComparison.oldWeakGate.pass === true
++      && weakGateComparison.newClientGate.pass === false,
++  detail: {oldPass: weakGateComparison.oldWeakGate.pass,
++           newPass: weakGateComparison.newClientGate.pass},
++};
++for (const item of negatives) {
++  checks.push({name: 'negative-' + item.name, ok: item.rejected,
++               detail: {failedChecks: item.failedChecks}});
++}
++checks.push(weakGateCheck);
++
++const allPassed = checks.every((item) => item.ok);
++const durable = {
++  classification: 'FACT: real loopback runs of the FINAL16 source server and the derived '
++    + 'controlled copy (two rounds each); identity is taken from the bytes the client '
++    + 'received, not from a server pre-send log; metadata only, no bodies',
+   comparedModes: MODES,
+-  byteIdentical: same,
+-  allIdentical: Object.values(same).every(Boolean),
+-  newStage: 'interrupt-tools accepted only by the derived copy',
+-}, null, 1));
+-console.log(JSON.stringify({allIdentical: Object.values(same).every(Boolean),
+-                            pairs: Object.keys(same).length,
+-                            different: Object.keys(same).filter((k) => !same[k])}, null, 1));
+-process.exit(Object.values(same).every(Boolean) ? 0 : 1);
++  pairs: first.pairs,
++  rounds: {originalOne: strip(originalOne), originalTwo: strip(originalTwo),
++           derivedOne: strip(derivedOne), derivedTwo: strip(derivedTwo)},
++  roundStable,
++  negatives,
++  weakGateComparison,
++  checks,
++  summary: {checks: checks.length,
++            passed: checks.filter((item) => item.ok).length,
++            failed: checks.filter((item) => !item.ok).map((item) => item.name)},
++  allPassed,
++};
++fs.writeFileSync(tmp + '/equivalence.json', JSON.stringify(durable, null, 1));
++console.log(JSON.stringify({allPassed, summary: durable.summary, negatives,
++                            roundStable}, null, 1));
++process.exit(allPassed ? 0 : 1);
+--- a/tests/faux-metadata-check.mjs
++++ b/tests/faux-metadata-check.mjs
+@@ -1,65 +1,246 @@
++// DS3-R3 metadata gate: the CONTROLLED faux server is exercised on a real loopback
++// socket and every 200 response is verified from what the client actually received
++// (status, byte length, sha256, SSE end marker) against the server's derived metadata
++// row.  The server writes its row BEFORE sending; a pre-send log is therefore never
++// treated as evidence that the client received the bytes.  Only derived metadata is
++// persisted - never request/response bodies.
++//
++// Usage: node faux-metadata-check.mjs <NON-EXISTING owned log directory>
+ import {createFixtureServer} from '../work/fixtures/faux-server-r2.mjs';
++import crypto from 'node:crypto';
+ import fs from 'node:fs';
+ 
+ const logDir = process.argv[2];
+-fs.rmSync(logDir, {recursive: true, force: true});
++if (!logDir) {
++  console.error('usage: node faux-metadata-check.mjs <new-log-dir>');
++  process.exit(2);
++}
++if (fs.existsSync(logDir)) {
++  console.error('the log directory must not exist; refusing to reuse ' + logDir);
++  process.exit(2);
++}
++
+ const server = createFixtureServer(logDir);
+ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+ const port = server.address().port;
++const FORBIDDEN = ['body', 'request', 'response', 'messages', 'content', 'authorization',
++  'apiKey'];
++
++function sha256(buffer) {
++  return crypto.createHash('sha256').update(buffer).digest('hex');
++}
++
++function expectedFlags(mode, followup) {
++  const truncated = (mode === 'interrupt' && !followup)
++    || (mode === 'interrupt-tools' && followup);
++  return {deliberateDisconnect: truncated, responseEndsDone: !truncated,
++          responseTruncated: truncated};
++}
+ 
+ async function post(mode, followup) {
+   const messages = [{role: 'system', content: 'fixture'},
+-                    {role: 'user', content: 'C1R2 ' + mode}];
++    {role: 'user', content: 'C1R2 ' + mode}];
+   if (followup) {
+-    messages.push({role: 'assistant', content: [{type: 'toolCall', id: 'x-1', name: 'c1_multi', arguments: {}}]});
++    messages.push({role: 'assistant', content: [{type: 'toolCall', id: 'x-1',
++      name: 'c1_multi', arguments: {}}]});
+     messages.push({role: 'tool', tool_call_id: 'x-1', content: 'tool result'});
+   }
+   const response = await fetch('http://127.0.0.1:' + port + '/v1/chat/completions', {
+     method: 'POST', headers: {'content-type': 'application/json'},
+     body: JSON.stringify({model: 'c1-r2', messages}),
+   });
+-  const text = await response.text();
+-  return {status: response.status, bytes: Buffer.byteLength(text)};
+-}
+-
+-const calls = [
+-  ['interrupt', false], ['interrupt', true],
+-  ['interrupt-tools', false], ['interrupt-tools', true],
+-  ['success', false],
+-];
+-const responses = [];
+-for (const [mode, followup] of calls) responses.push(await post(mode, followup));
++  const buffer = Buffer.from(await response.arrayBuffer());
++  const text = buffer.toString('utf8');
++  return {status: response.status, bytes: buffer.byteLength, sha256: sha256(buffer),
++          ended: text.includes('data: [DONE]')};
++}
++
++const CALLS = [['interrupt', false], ['interrupt', true],
++  ['interrupt-tools', false], ['interrupt-tools', true], ['success', false]];
++const requests = [];
++for (const [mode, followup] of CALLS) {
++  requests.push(Object.assign({mode, followup}, await post(mode, followup)));
++}
+ server.close();
+-await new Promise((resolve) => setTimeout(resolve, 120));
+-
+-const rows = fs.readFileSync(logDir + '/requests.jsonl', 'utf8')
+-  .trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
+-const forbidden = ['body', 'request', 'response', 'messages', 'content', 'authorization', 'apiKey'];
+-const bodyLeaks = rows.flatMap((row) => forbidden.filter((key) => key in row));
+-const early = rows.find((row) => row.mode === 'interrupt' && row.followup === false);
+-const earlyFollow = rows.find((row) => row.mode === 'interrupt' && row.followup === true);
+-const toolsFirst = rows.find((row) => row.mode === 'interrupt-tools' && row.followup === false);
+-const toolsFollow = rows.find((row) => row.mode === 'interrupt-tools' && row.followup === true);
+-const checks = {
+-  'five-rows-logged': rows.length === 5,
+-  'early-truncated': early && early.deliberateDisconnect === true
+-      && early.responseEndsDone === false && early.responseTruncated === true,
+-  'early-followup-not-truncated': earlyFollow && earlyFollow.deliberateDisconnect === false
+-      && earlyFollow.responseEndsDone === true,
+-  'tool-request-complete': toolsFirst && toolsFirst.deliberateDisconnect === false
+-      && toolsFirst.responseEndsDone === true,
+-  'tool-followup-truncated': toolsFollow && toolsFollow.deliberateDisconnect === true
+-      && toolsFollow.responseEndsDone === false && toolsFollow.responseTruncated === true,
+-  'positive-responseBytes': rows.every((row) => Number.isInteger(row.responseBytes) && row.responseBytes > 0),
+-  'sha256-shape': rows.every((row) => typeof row.responseSha256 === 'string' && /^[0-9a-f]{64}$/.test(row.responseSha256)),
+-  'no-request-or-response-bodies': bodyLeaks.length === 0,
+-  'no-credentials': !rows.some((row) => JSON.stringify(row).match(/sk-|Bearer|TOKEN|SECRET/i)),
++await new Promise((resolve) => setTimeout(resolve, 150));
++
++const rows = fs.readFileSync(logDir + '/requests.jsonl', 'utf8').trim().split('\n')
++  .filter(Boolean).map((line) => JSON.parse(line));
++
++function verify(clientRequests, logRows) {
++  const checks = [];
++  const add = (name, ok, detail) => checks.push({name, ok: Boolean(ok), detail});
++  add('five-rows-logged', logRows.length === 5 && clientRequests.length === 5,
++      {rows: logRows.length, requests: clientRequests.length});
++  const serials = logRows.map((row) => row.serial);
++  add('one-serial-per-http-request',
++      serials.every((serial, index) => Number.isInteger(serial) && serial === index + 1),
++      serials);
++  for (let index = 0; index < clientRequests.length; index += 1) {
++    const request = clientRequests[index];
++    const row = logRows[index] || {};
++    const expect = expectedFlags(request.mode, request.followup);
++    const tag = request.mode + (request.followup ? '-followup' : '-toolrequest');
++    add(tag + '-status-200', request.status === 200, request.status);
++    add(tag + '-row-identity',
++        row.mode === request.mode && row.followup === request.followup
++        && row.serial === index + 1,
++        {row: {mode: row.mode, followup: row.followup, serial: row.serial}});
++    add(tag + '-client-bytes', row.responseBytes === request.bytes,
++        {row: row.responseBytes, client: request.bytes});
++    add(tag + '-client-sha256', row.responseSha256 === request.sha256,
++        {row: row.responseSha256, client: request.sha256});
++    add(tag + '-client-end-marker', row.responseEndsDone === request.ended
++        && row.responseTruncated === !request.ended,
++        {rowEndsDone: row.responseEndsDone, clientEnded: request.ended});
++    add(tag + '-declared-truncation',
++        row.deliberateDisconnect === expect.deliberateDisconnect
++        && row.responseEndsDone === expect.responseEndsDone
++        && row.responseTruncated === expect.responseTruncated,
++        {row: {deliberateDisconnect: row.deliberateDisconnect,
++               responseEndsDone: row.responseEndsDone,
++               responseTruncated: row.responseTruncated}, expected: expect});
++    add(tag + '-positive-bytes',
++        Number.isInteger(row.responseBytes) && row.responseBytes > 0, row.responseBytes);
++  }
++  add('no-request-or-response-bodies',
++      logRows.every((row) => FORBIDDEN.every((key) => !(key in row))),
++      logRows.flatMap((row) => FORBIDDEN.filter((key) => key in row)));
++  add('no-credentials',
++      !logRows.some((row) => /sk-|Bearer|TOKEN|SECRET/i.test(JSON.stringify(row))), null);
++  return checks;
++}
++
++function clone(value) {
++  return JSON.parse(JSON.stringify(value));
++}
++
++// The same verifier must REFUSE each explicitly injected fault; these are fault gates,
++// not a claim that the server produced them.
++const negatives = [];
++function negative(name, mutateRequests, mutateRows) {
++  const clientRequests = clone(requests);
++  const logRows = clone(rows);
++  mutateRequests(clientRequests);
++  mutateRows(logRows);
++  let failed;
++  try {
++    failed = verify(clientRequests, logRows).filter((item) => !item.ok);
++  } catch (error) {
++    failed = [{name: 'verifier-exception', ok: false, detail: String(error)}];
++  }
++  negatives.push({name, rejected: failed.length > 0,
++                  failedChecks: failed.slice(0, 4).map((item) => item.name)});
++}
++negative('http500', (requestRows) => { requestRows[0].status = 500; }, () => {});
++negative('wrong-client-byte-length', () => {}, (logRows) => {
++  logRows[2].responseBytes = (logRows[2].responseBytes || 0) + 1;
++});
++negative('wrong-client-sha256', () => {}, (logRows) => {
++  logRows[2].responseSha256 = '0'.repeat(64);
++});
++negative('wrong-end-marker', () => {}, (logRows) => {
++  logRows[3].responseEndsDone = true;    // a truncated stream declared complete
++});
++negative('wrong-request-order', () => {}, (logRows) => {
++  const first = logRows[2];
++  logRows[2] = logRows[3];
++  logRows[3] = first;                    // serials no longer follow request order
++});
++negative('missing-row', () => {}, (logRows) => {
++  logRows.pop();                         // no pair for the last request
++});
++
++// Task item 7: keep the OLD weak gate on the SAME real sample and show it would accept
++// what the new client-byte gate rejects.  The injection changes only the client capture,
++// never the server rows; the old R2 gate read rows only, so it still passes.
++function oldWeakGate(logRows) {
++  const weak = [];
++  const add = (name, ok) => weak.push({name, ok: Boolean(ok)});
++  const early = logRows.find((row) => row.mode === 'interrupt' && row.followup === false);
++  const earlyFollow = logRows.find((row) => row.mode === 'interrupt'
++    && row.followup === true);
++  const toolsFirst = logRows.find((row) => row.mode === 'interrupt-tools'
++    && row.followup === false);
++  const toolsFollow = logRows.find((row) => row.mode === 'interrupt-tools'
++    && row.followup === true);
++  add('five-rows-logged', logRows.length === 5);
++  add('early-truncated', early && early.deliberateDisconnect === true
++      && early.responseEndsDone === false && early.responseTruncated === true);
++  add('early-followup-not-truncated', earlyFollow
++      && earlyFollow.deliberateDisconnect === false && earlyFollow.responseEndsDone === true);
++  add('tool-request-complete', toolsFirst && toolsFirst.deliberateDisconnect === false
++      && toolsFirst.responseEndsDone === true);
++  add('tool-followup-truncated', toolsFollow && toolsFollow.deliberateDisconnect === true
++      && toolsFollow.responseEndsDone === false && toolsFollow.responseTruncated === true);
++  add('positive-responseBytes', logRows.every((row) => Number.isInteger(row.responseBytes)
++      && row.responseBytes > 0));
++  add('sha256-shape', logRows.every((row) => typeof row.responseSha256 === 'string'
++      && /^[0-9a-f]{64}$/.test(row.responseSha256)));
++  add('no-request-or-response-bodies',
++      logRows.every((row) => FORBIDDEN.every((key) => !(key in row))));
++  add('no-credentials', !logRows.some((row) => /sk-|Bearer|TOKEN|SECRET/i
++      .test(JSON.stringify(row))));
++  return {checks: weak, total: weak.length,
++          passed: weak.filter((item) => item.ok).length,
++          pass: weak.every((item) => item.ok)};
++}
++
++const injectedClient = clone(requests);
++injectedClient[2] = Object.assign({}, injectedClient[2], {
++  bytes: injectedClient[2].bytes + 1,
++  sha256: '0'.repeat(64),
++  ended: !injectedClient[2].ended,
++});
++const weakGate = oldWeakGate(rows);
++const strongGateOnInjected = verify(injectedClient, rows);
++const weakGateComparison = {
++  sample: 'the same five real loopback request rows produced by this run',
++  injectedFault: 'client capture only (request 3 byte length/sha/end marker differ from '
++    + 'the server row); the server rows themselves are the real observed ones',
++  oldWeakGate: {
++    description: "R2's row-only checks (server flags, positive bytes and sha256 shape)",
++    total: weakGate.total, passed: weakGate.passed, pass: weakGate.pass,
++    failed: weakGate.checks.filter((item) => !item.ok).map((item) => item.name)},
++  newClientGate: {
++    description: 'R3 gate compares the client-received status/bytes/sha256/end marker',
++    pass: strongGateOnInjected.every((item) => item.ok),
++    failed: strongGateOnInjected.filter((item) => !item.ok).map((item) => item.name)},
+ };
+-console.log(JSON.stringify({
+-  classification: 'FACT: real invocation of the derived controlled faux server on loopback; '
+-                  + 'derived metadata only; two truncation stages kept separate',
+-  responses, rows: rows.map((row) => Object.fromEntries(Object.entries(row)
+-    .filter(([key]) => key !== 'url'))), checks,
+-  allPassed: Object.values(checks).every(Boolean),
+-}, null, 1));
+-process.exit(Object.values(checks).every(Boolean) ? 0 : 1);
++const weakGateCheck = {
++  name: 'weak-gate-passes-same-sample',
++  ok: weakGateComparison.oldWeakGate.pass === true
++      && weakGateComparison.newClientGate.pass === false,
++  detail: {oldPass: weakGateComparison.oldWeakGate.pass,
++           newPass: weakGateComparison.newClientGate.pass},
++};
++
++const checks = verify(requests, rows);
++checks.push(weakGateCheck);
++for (const item of negatives) {
++  checks.push({name: 'negative-' + item.name, ok: item.rejected,
++               detail: {failedChecks: item.failedChecks}});
++}
++const allPassed = checks.every((item) => item.ok);
++const durable = {
++  classification: 'FACT: real loopback invocation of the derived controlled faux '
++    + 'server; response identity is taken from the bytes the client received, not from '
++    + 'the server pre-send log; derived metadata only, no bodies',
++  server: {host: '127.0.0.1', port, logDir, rows: rows.length},
++  requests: requests.map((request, index) => ({
++    index, serial: index + 1, mode: request.mode, followup: request.followup,
++    client: {status: request.status, bytes: request.bytes, sha256: request.sha256,
++             endedWithDone: request.ended}})),
++  rows: rows.map((row) => Object.fromEntries(
++    Object.entries(row).filter(([key]) => key !== 'url'))),
++  negatives,
++  weakGateComparison,
++  checks,
++  summary: {checks: checks.length,
++            passed: checks.filter((item) => item.ok).length,
++            failed: checks.filter((item) => !item.ok).map((item) => item.name)},
++  allPassed,
++};
++fs.writeFileSync(logDir + '/metadata-check.json', JSON.stringify(durable, null, 1));
++console.log(JSON.stringify({allPassed, summary: durable.summary, negatives}, null, 1));
++process.exit(allPassed ? 0 : 1);
+--- a/tests/phase_crash_driver.py
++++ b/tests/phase_crash_driver.py
+@@ -1,7 +1,14 @@
+-"""Drive one CaseD send phase and stop after the send is persisted but before commit.
++"""Drive one CaseD send phase and stop at a named persisted boundary.
+ 
+-This reproduces the cross-process breakpoint "sends.json written, phaseIndex not advanced".
+-It is a TEST DRIVER only; it never sees a device (file-backed scripted transport).
++Two boundaries are exercised, both only against the file-backed scripted transport:
++
++  committed  the complete send phase returned (round record + phase mapping persisted),
++             then the process exits.  This is a cross-process boundary simulation.
++  held       the real Device.send persisted sends.json, but the send effect was not
++             observed inside its window, so _send_mode raised before the round record /
++             phase commit.  This exercises the earlier adoption branch.
++
++The driver never sees a device and never claims a real process kill.
+ """
+ from __future__ import annotations
+ 
+@@ -9,16 +16,29 @@
+ import sys
+ from pathlib import Path
+ 
+-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "work" / "tools"))
++ROOT = Path(__file__).resolve().parent.parent
++TOOLS = ROOT / "work" / "tools"
++if str(TOOLS) not in sys.path:
++    sys.path.insert(0, str(TOOLS))
+ 
+-from ds3r1.cases import CaseRunner  # noqa: E402
+ from ds3r1.cli import _transport_for, load_config  # noqa: E402
+-from ds3r1.device import Device  # noqa: E402
++from ds3r1.device import Device, DeviceError, SendNotObserved  # noqa: E402
+ from ds3r1.lifecycle_extra import CaseD  # noqa: E402
+ 
+ 
+ def main(argv):
+     cfg_path, world_path, tag = argv[1], argv[2], argv[3]
++    boundary = argv[4] if len(argv) > 4 else "committed"
++    fault = argv[5] if len(argv) > 5 else None
++    if boundary not in ("committed", "held"):
++        raise SystemExit("boundary must be committed or held")
++    if fault not in (None, "wrong_marker", "early_exit"):
++        raise SystemExit("fault must be wrong_marker or early_exit")
++    if fault == "early_exit":
++        # TEST-ONLY fault mode: the driver dies before reaching the persisted boundary,
++        # so the gate must report a driver failure instead of accepting the round.
++        print(json.dumps({"status": "DRIVER-DIED-EARLY", "boundary": boundary}))
++        return 5
+     cfg = load_config(cfg_path)
+     transport, kind = _transport_for(cfg, world_path)
+     dev = Device(cfg, transport=transport, transport_kind=kind)
+@@ -26,11 +46,53 @@
+     case.d_preflight()
+     case.run_state["phaseIndex"] = 2      # inside the D3 send phase
+     case._save()
+-    record = case._send_mode("D3", "success", cfg["promptSuccess"])
+-    print(json.dumps({"status": "DRIVER-STOPPED-AFTER-SEND", "roundId": record["roundId"],
+-                      "caseId": record["caseId"], "phaseIndex":
+-                      case.run_state.get("phaseIndex")}))
+-    return 0
++    planned = case.run_state.get("plannedRound") or {}
++    try:
++        record = case._send_mode("D3", "success", cfg["promptSuccess"])
++    except (DeviceError, SendNotObserved) as exc:
++        planned = case.run_state.get("plannedRound") or planned
++        round_id = planned.get("roundId")
++        case_id = "%s-%s" % (tag, round_id)
++        persisted = dev.state.load_sends()
++        payload = {
++            "status": "DRIVER-STOPPED-AFTER-SEND",
++            "boundary": "send-persisted-round-not-saved",
++            "roundId": round_id, "caseId": case_id,
++            "phaseIndex": int(case.run_state.get("phaseIndex", 0)),
++            "sendsPersisted": len(persisted),
++            "roundsPersisted": len(case.run_state.get("rounds") or {}),
++            "phaseRounds": dict(case.run_state.get("phaseRounds") or {}),
++            "sendPersistedForRound": case_id in persisted,
++            "sendPersistedPrompt": (persisted.get(case_id) or {}).get("prompt"),
++            "sendPersistedMode": (persisted.get(case_id) or {}).get("mode"),
++            "error": "%s: %s" % (type(exc).__name__, str(exc)[:300]),
++        }
++        print(json.dumps(payload))
++        ok = (payload["sendsPersisted"] == 1 and payload["roundsPersisted"] == 0
++              and payload["sendPersistedForRound"])
++        return 0 if ok else 1
++    payload = {
++        "status": "DRIVER-STOPPED-AFTER-SEND",
++        "boundary": "round-persisted-phase-open",
++        "roundId": record["roundId"], "caseId": record["caseId"],
++        "phaseIndex": int(case.run_state.get("phaseIndex", 0)),
++        "sendsPersisted": len(dev.state.load_sends()),
++        "roundsPersisted": len(case.run_state.get("rounds") or {}),
++        "phaseRounds": dict(case.run_state.get("phaseRounds") or {}),
++        "roundGate": record.get("gate"),
++        "sendPersistedForRound": record["caseId"] in dev.state.load_sends(),
++    }
++    ok = (payload["boundary"] == "round-persisted-phase-open"
++          and payload["sendsPersisted"] == 1 and payload["roundsPersisted"] == 1
++          and payload["sendPersistedForRound"])
++    if fault == "wrong_marker":
++        # TEST-ONLY fault mode: the boundary state is right but the marker is wrong, so
++        # the gate's driver-marker check must fail.
++        payload["status"] = "DRIVER-CONTINUED"
++        print(json.dumps(payload))
++        return 0
++    print(json.dumps(payload))
++    return 0 if ok else 1
+ 
+ 
+ if __name__ == "__main__":
+--- a/tests/rebuild_r1b.py
++++ b/tests/rebuild_r1b.py
+@@ -1,36 +1,53 @@
+-"""Verify the isolated R1b tree equals the delivered R1b post-image (51 files)."""
++"""Verify a local R1b tree against the sealed R1b post-image (read-only).
++
++The R1b tree is rebuilt only by tests/run_all_r3.py inside its owned replay root; this
++script never writes outside the delivery's own checks/ directory and never touches the
++old DS3-R2 task root.
++"""
++from __future__ import annotations
++
+ import hashlib
+ import json
+ import sys
+ from pathlib import Path
+ 
+-ROOT = Path(r"D:/PiAndroidTemp/workspaces/DS3-r2-20261106-1055")
++ROOT = Path(__file__).resolve().parent.parent
++TREE = ROOT / "r1b"
+ R1B = Path("F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS3-after-lead16-R1b")
+-OUT = ROOT / "checks" / "rebuild-r1b.json"
+ 
+ 
+-def sha(path):
+-    return hashlib.sha256(path.read_bytes()).hexdigest()
++def sha(path: Path) -> str:
++    digest = hashlib.sha256()
++    with open(path, "rb") as handle:
++        for chunk in iter(lambda: handle.read(1 << 20), b""):
++            digest.update(chunk)
++    return digest.hexdigest()
+ 
+ 
+-def main():
+-    manifest = json.loads((R1B / "checks" / "post-image.json").read_text(encoding="utf8"))
+-    files = manifest["files"]
+-    tree = {p.relative_to(ROOT / "r1b").as_posix(): sha(p)
+-            for p in sorted((ROOT / "r1b").rglob("*")) if p.is_file()}
+-    mismatches = [rel for rel in files if tree.get(rel) != files[rel]["sha256"]]
+-    extras = sorted(set(tree) - set(files))
+-    missing = sorted(set(files) - set(tree))
+-    tree_sha = hashlib.sha256(json.dumps(tree, sort_keys=True).encode()).hexdigest()
+-    report = {"classification": "FACT: isolated R1b tree rebuilt from the delivered patches and "
+-                              "hash-compared to R1b checks/post-image.json",
+-              "rebuiltFiles": len(tree), "expectedFiles": len(files),
+-              "mismatches": mismatches, "extras": extras, "missing": missing,
+-              "treeSha256": tree_sha,
+-              "pass": not mismatches and not extras and not missing}
+-    OUT.write_text(json.dumps(report, indent=1), encoding="utf8")
+-    print(json.dumps({"pass": report["pass"], "files": len(tree),
+-                      "treeSha256": tree_sha}))
++def main() -> int:
++    if not TREE.is_dir():
++        raise SystemExit("no local r1b tree at %s; run tests/run_all_r3.py to rebuild it"
++                         % TREE)
++    manifest = json.loads((R1B / "checks" / "post-image.json").read_text(encoding="utf-8"))
++    expected = {rel: info["sha256"] for rel, info in manifest["files"].items()}
++    actual = {path.relative_to(TREE).as_posix(): sha(path)
++              for path in sorted(TREE.rglob("*"))
++              if path.is_file() and "__pycache__" not in path.as_posix()}
++    report = {
++        "classification": "FACT: local R1b tree hash-compared with the sealed R1b "
++                          "post-image; red-side fixture only",
++        "tree": str(TREE), "expectedFiles": len(expected), "actualFiles": len(actual),
++        "missing": sorted(set(expected) - set(actual)),
++        "extra": sorted(set(actual) - set(expected)),
++        "changed": sorted(rel for rel in set(expected) & set(actual)
++                          if expected[rel] != actual[rel]),
++    }
++    report["pass"] = not (report["missing"] or report["extra"] or report["changed"])
++    checks = ROOT / "checks"
++    checks.mkdir(exist_ok=True)
++    (checks / "rebuild-r1b.json").write_text(json.dumps(report, indent=1),
++                                             encoding="utf-8")
++    print(json.dumps({"pass": report["pass"], "files": len(actual)}))
+     return 0 if report["pass"] else 1
+ 
+ 
+--- a/tests/repro_r2.py
++++ b/tests/repro_r2.py
+@@ -186,17 +186,39 @@
+                   tag="RESUME-PHASE", resume=True)
+     caught = None
+     try:
+-        case2.execute()
+-    except Exception as exc:  # noqa: BLE001 - later phases may legitimately fail here
+-        caught = repr(exc)[:300]
++        result = case2.execute()
++    except (mod["GateBlocked"], mod["DeviceError"]) as exc:
++        result = None
++        caught = "%s: %s" % (type(exc).__name__, str(exc)[:220])
+     sends_total = len(world.sends)
+     rounds = sorted(case2.run_state.get("rounds") or {})
+-    rejected = sends_total == 1 and rounds == ["case-d-success-r01"]
++    phase_index = case2.run_state.get("phaseIndex")
++    pending = ((result or {}).get("pendingVisual") or {}) if isinstance(result, dict) else {}
++    pending_round = (pending.get("runBinding") or {}).get("roundId")
++    # A passing recovery must reach the SPECIFIC persisted progress boundary: the resume
++    # adopts the already-sent round, advances to the D7 screenshot phase and pauses with
++    # the bound pending image.  A swallowed exception or an arbitrary later error is not
++    # progress and must never satisfy this gate.
++    reached_pause = (isinstance(result, dict)
++                     and result.get("status") == "PAUSED_FOR_VISUAL_REVIEW"
++                     and result.get("exitCode") == 3
++                     and phase_index == 6
++                     and pending.get("tag") == "D-resumed-terminal"
++                     and pending_round == "case-d-success-r01")
++    rejected = (caught is None
++                and sends_total == 1
++                and rounds == ["case-d-success-r01"]
++                and sends_first == 1
++                and reached_pause)
+     emit(results, "SAME-PHASE-RESUME-NO-RESEND", "CaseRunner._send_mode phase reuse",
+          rejected, "sends=%d" % sends_total,
+          ["rounds=%r" % (rounds,), "firstRunSends=%d" % sends_first,
+-          "laterPhaseException=%r" % (caught,)],
+-         ["r1b"], {"phaseIndexRestoredAt": 2})
++          "status=%r" % ((result or {}).get("status") if isinstance(result, dict) else None,),
++          "phaseIndex=%r" % (phase_index,),
++          "pendingVisual=%r" % ({"tag": pending.get("tag"),
++                                 "roundId": pending_round},),
++          "exception=%r" % (caught,)],
++         ["r1b"], {"phaseIndexRestoredAt": 2, "expectedPausePhaseIndex": 6})
+ 
+ 
+ def test_terminal_timeout_accept(mod, kind, results):
+@@ -348,54 +370,107 @@
+ 
+ 
+ def test_tool_started_gate(mod, kind, results):
+-    """The new tool-started stage: must PASS only with the complete original evidence."""
++    """The tool-started stage: PASS only with the complete original evidence AND the real
++    per-request contract (tool request and follow-up are two distinct HTTP requests).
++
++    The old R2 sample reused one serial for both rows because FakeWorld did too; it is
++    kept as the original misplaced counterexample and must be rejected under the same
++    criteria, together with wrong-round/late-row/reversed/missing-follow-up samples.
++    """
+     E, L = mod["E"], mod["L"]
+     if not hasattr(E, "verify_tool_started_truncation"):
+         emit(results, "TOOL-STARTED-POSITIVE", "verify_tool_started_truncation",
+              False, "MISSING_VERIFIER", ["R2 only"], [], {})
+         return
++
+     def card(label):
+         return L.Card(label, "interrupt-tools", "success", 1.0,
+-                      "FINAL-%s [Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]" % label, "ts-" + label)
++                      "FINAL-%s [Image: original 4096x2048, displayed at 2000x1000. "
++                      "Multiply coordinates by 2.05 to map to original image.]" % label,
++                      "ts-" + label)
++
+     cards = [card(x) for x in "ABC"]
+     snap = snapshot_of(L, cards)
++    round_id = "case-c-tools-interrupt-tools-r01"
++    ids = ["t-" + x for x in "ABC"]
+     binding = {"toolCalls": [{"id": "t-" + x, "name": "c1_multi",
+                               "arguments": {"label": x, "mode": "interrupt-tools"}}
+                              for x in "ABC"],
+                "toolResults": [{"toolCallId": "t-" + x, "toolName": "c1_multi",
+-                                "texts": ["FINAL-" + x, "[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]"],
++                                "texts": ["FINAL-" + x, "[Image: original 4096x2048, "
++                                          "displayed at 2000x1000. Multiply coordinates by "
++                                          "2.05 to map to original image.]"],
+                                 "imageCount": 1} for x in "ABC"],
+-               "roundId": "case-c-tools-interrupt-tools-r01"}
+-    metadata = {"toolRequest": {"serial": 1, "fixtureIndex": 0, "responseEndsDone": True,
++               "roundId": round_id}
++    stable = {"consecutive": 3, "cardHashes": sorted(snap.card_hashes())}
++
++    def metadata(tool_serial=1, follow_serial=2, tool_ids=None, first_at=1000,
++                 follow_at=1100, tool_index=0, follow_index=1):
++        return {"toolRequest": {"serial": tool_serial, "fixtureIndex": tool_index,
++                                "at": first_at, "mode": "interrupt-tools",
++                                "followup": False, "responseEndsDone": True,
+                                 "deliberateDisconnect": False},
+-                "followup": {"serial": 1, "fixtureIndex": 1, "deliberateDisconnect": True,
+-                             "responseEndsDone": False, "responseBytes": 900,
+-                             "responseSha256": "b" * 64}}
+-    stable = {"consecutive": 3, "cardHashes": sorted(snap.card_hashes())}
+-    round_info = {"roundId": "case-c-tools-interrupt-tools-r01",
++                "followup": {"serial": follow_serial, "fixtureIndex": follow_index,
++                             "at": follow_at, "mode": "interrupt-tools",
++                             "followup": True,
++                             "toolIds": list(ids if tool_ids is None else tool_ids),
++                             "deliberateDisconnect": True, "responseEndsDone": False,
++                             "responseBytes": 900, "responseSha256": "b" * 64}}
++
++    round_info = {"roundId": round_id, "caseId": "TAG-" + round_id, "sentAtMs": 990,
+                   "fixtureRequest": {"serial": 1, "index": 0}}
+-    verdict = E.verify_tool_started_truncation(snap, [], binding, metadata, stable,
+-                                               round_info=round_info)
+-    emit(results, "TOOL-STARTED-GATE-POSITIVE", "verify_tool_started_truncation",
+-         not verdict.ok, verdict.status, verdict.reasons, [], {})
++
++    def run(name, sample, extra=None):
++        try:
++            verdict = E.verify_tool_started_truncation(snap, [], binding, sample, stable,
++                                                       round_info=round_info)
++            rejected, status, reasons = not verdict.ok, verdict.status, verdict.reasons
++        except Exception as exc:  # noqa: BLE001 - arbitrary exceptions are not target rejections
++            rejected, status, reasons = False, type(exc).__name__ + ": " + str(exc)[:160], []
++        emit(results, name, "verify_tool_started_truncation", rejected, status, reasons,
++             [], dict(extra or {}))
++
++    # real contract: two different requests, consecutive serials, follow-up tool ids are
++    # exactly this round's three real toolCall ids
++    run("TOOL-STARTED-GATE-POSITIVE", metadata())
++    # the original misplaced R2 sample (one serial reused for both rows) must be refused
++    run("TOOL-STARTED-OLD-SAME-SERIAL-MISPLACED", metadata(follow_serial=1),
++        {"note": "original misplaced counterexample: same serial for two rows"})
++    # a late/foreign row with a serial that is not the next request
++    run("TOOL-STARTED-WRONG-ROUND-ROW", metadata(follow_serial=7, tool_ids=[]),
++        {"note": "not the immediately next request of this round"})
++    # append order/time boundary reversed (late old row re-used as follow-up)
++    run("TOOL-STARTED-REVERSED-ORDER", metadata(first_at=1200, follow_at=1100),
++        {"note": "follow-up predates the tool request"})
++    # follow-up row lists ids that are not this round's real toolCall ids
++    run("TOOL-STARTED-WRONG-TOOL-IDS",
++        metadata(tool_ids=["foreign-A", "foreign-B", "foreign-C"]),
++        {"note": "derived toolIds must equal the session's real toolCall ids"})
+     # missing image at the target gate
+     no_image = [L.Card(x, "interrupt-tools", "success", 1.0, "FINAL-%s" % x, "ni-" + x)
+                 for x in "ABC"]
+-    verdict = E.verify_tool_started_truncation(snapshot_of(L, no_image), [], binding,
+-                                               metadata, stable, round_info=round_info)
+-    emit(results, "TOOL-STARTED-GATE-MISSING-IMAGE", "verify_tool_started_truncation",
+-         not verdict.ok and verdict.status == "MISSING_IMAGE", verdict.status,
+-         verdict.reasons, [], {})
++    try:
++        verdict = E.verify_tool_started_truncation(snapshot_of(L, no_image), [], binding,
++                                                   metadata(), stable, round_info=round_info)
++        ok = (not verdict.ok) and verdict.status == "MISSING_IMAGE"
++        emit(results, "TOOL-STARTED-GATE-MISSING-IMAGE", "verify_tool_started_truncation",
++             ok, verdict.status, verdict.reasons, [], {})
++    except Exception as exc:  # noqa: BLE001
++        emit(results, "TOOL-STARTED-GATE-MISSING-IMAGE", "verify_tool_started_truncation",
++             False, type(exc).__name__, [str(exc)[:160]], [], {})
+     # wrong non-empty arguments at the target gate
+     wrong = {"toolCalls": [{"id": "t-" + x, "name": "c1_multi",
+                             "arguments": {"label": "WRONG", "mode": "success"}}
+                            for x in "ABC"],
+-             "toolResults": binding["toolResults"],
+-             "roundId": binding["roundId"]}
+-    verdict = E.verify_tool_started_truncation(snapshot_of(L, cards), [], wrong, metadata,
+-                                               stable, round_info=round_info)
+-    emit(results, "TOOL-STARTED-GATE-WRONG-ARGS", "verify_tool_started_truncation",
+-         not verdict.ok, verdict.status, verdict.reasons, [], {})
++             "toolResults": binding["toolResults"], "roundId": round_id}
++    try:
++        verdict = E.verify_tool_started_truncation(snapshot_of(L, cards), [], wrong,
++                                                   metadata(), stable, round_info=round_info)
++        emit(results, "TOOL-STARTED-GATE-WRONG-ARGS", "verify_tool_started_truncation",
++             not verdict.ok, verdict.status, verdict.reasons, [], {})
++    except Exception as exc:  # noqa: BLE001
++        emit(results, "TOOL-STARTED-GATE-WRONG-ARGS", "verify_tool_started_truncation",
++             False, type(exc).__name__, [str(exc)[:160]], [], {})
+ 
+ 
+ def main(argv=None):
+@@ -430,10 +505,12 @@
+         item["meetsExpectation"] = ok
+         if not ok:
+             failures.append(item["test"])
++    defects = [r["test"] for r in results
++               if not r["rejected"] and args.kind in r["defectExpectedOn"]]
+     report = {"tree": str(tree), "kind": args.kind, "results": results,
+               "tests": len(results),
+               "meetsExpectation": len(results) - len(failures),
+-              "failures": failures}
++              "failures": failures, "defects": defects}
+     Path(args.out).write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf8")
+     print(json.dumps({"kind": args.kind, "tests": report["tests"],
+                       "meetsExpectation": report["meetsExpectation"],
+--- a/tests/run_cli_suite_r2.py
++++ b/tests/run_cli_suite_r2.py
+@@ -51,6 +51,7 @@
+         "engineStartSeconds": 20.0,
+         "processPollSeconds": 0.01,
+         "disconnectSettleSeconds": 20.0,
++        "fixtureFollowupSeconds": 5.0,
+         "pauseReobserveSeconds": 20.0,
+         "stablePolls": 3,
+         "offscreenMaxScrolls": 3,
+@@ -159,8 +160,9 @@
+     return json.loads(Path(path).read_text(encoding="utf8")) if Path(path).exists() else {}
+ 
+ 
+-def check(name, ok, expected, actual):
+-    return {"name": name, "pass": bool(ok), "expected": expected, "actual": actual}
++def check(name, ok, expected, actual, phase="original"):
++    return {"name": name, "pass": bool(ok), "expected": expected, "actual": actual,
++            "phase": phase}
+ 
+ 
+ def screenshots_bound(run_state, round_ids):
+@@ -212,7 +214,9 @@
+ 
+ 
+ def case_c_tools():
+-    v = drive("case-c-tools", "CLI-CT", "case-c-tools", {})
++    # the follow-up request is a second HTTP request sent only after the tools ran; model
++    # that delay so the bounded wait in K3 is exercised, not assumed instantaneous.
++    v = drive("case-c-tools", "CLI-CT", "case-c-tools", {"followup_delay_ms": 250})
+     state = v.get("runState") or {}
+     rounds = state.get("rounds") or {}
+     ids = sorted(rounds)
+@@ -222,6 +226,18 @@
+     round_two = state.get("roundTwo") or {}
+     shot_problems, shot_tags = screenshots_bound(state, set(ids))
+     verdicts = state.get("verdicts") or {}
++    # R3: the real two-request contract is visible in the persisted metadata and in the
++    # bounded wait the case performed before it required the follow-up row.
++    meta = state.get("disconnectTools") or {}
++    tool_req = meta.get("toolRequest") or {}
++    follow = meta.get("followup") or {}
++    first_serial, follow_serial = tool_req.get("serial"), follow.get("serial")
++    row_ids = sorted(str(x) for x in (follow.get("toolIds") or []))
++    real_ids = sorted(str(x) for x in ids1)
++    k3_detail = None
++    for phase in state.get("phases") or []:
++        if phase.get("name") == "K3-send-interrupt-tools":
++            k3_detail = phase.get("detail") or {}
+     checks = [
+         check("final-status-pass", v["finalStatus"] == "PASS" and v["finalExit"] == 0,
+               {"status": "PASS", "exit": 0}, {"status": v["finalStatus"], "exit": v["finalExit"]}),
+@@ -245,6 +261,30 @@
+                                                            "problems": shot_problems}),
+         check("simulated-label", state.get("evidenceClass") == "SIMULATED", "SIMULATED",
+               state.get("evidenceClass")),
++        check("request-contract-two-serials",
++              isinstance(first_serial, int) and first_serial > 0
++              and follow_serial == first_serial + 1
++              and follow.get("fixtureIndex") == tool_req.get("fixtureIndex", -1) + 1,
++              "tool request+follow-up are two consecutive HTTP request serials",
++              {"toolRequestSerial": first_serial, "followupSerial": follow_serial,
++               "toolIndex": tool_req.get("fixtureIndex"),
++               "followupIndex": follow.get("fixtureIndex")}, phase="R3-added"),
++        check("followup-toolIds-match-session",
++              bool(row_ids) and row_ids == real_ids,
++              sorted(str(x) for x in ids1), row_ids, phase="R3-added"),
++        check("followup-waited-bounded",
++              isinstance(k3_detail, dict) and k3_detail.get("waitedPolls", 0) >= 1
++              and k3_detail.get("rows") == 2
++              and isinstance(tool_req.get("at"), int)
++              and isinstance(follow.get("at"), int)
++              and follow["at"] - tool_req["at"] >= 200,
++              {"rows": 2, "waitedPollsAtLeast": 1, "followupDelayAtLeastMs": 200},
++              {"rows": (k3_detail or {}).get("rows"),
++               "waitedPolls": (k3_detail or {}).get("waitedPolls"),
++               "arrivalDeltaMs": (follow.get("at") - tool_req.get("at")
++                                  if isinstance(tool_req.get("at"), int)
++                                  and isinstance(follow.get("at"), int) else None)},
++              phase="R3-added"),
+     ]
+     return v, checks
+ 
+@@ -387,8 +427,241 @@
+     ]}
+ 
+ 
+-def driver_phase_crash():
+-    name = "neg-phase-crash-resume"
++def _run_driver(cfg_path, world_path, tag, boundary, fault=None):
++    driver = ROOT / "tests" / "phase_crash_driver.py"
++    env = dict(os.environ)
++    env["PYTHONPATH"] = str(TOOLS)
++    argv = [PY, "-X", "utf8", "-B", str(driver), str(cfg_path), str(world_path), tag,
++            boundary]
++    if fault:
++        argv.append(fault)
++    proc = subprocess.run(argv, cwd=str(TOOLS), env=env, capture_output=True, text=True,
++                          encoding="utf8", errors="replace", timeout=240)
++    marker = None
++    for line in reversed((proc.stdout or "").strip().splitlines()):
++        try:
++            payload = json.loads(line)
++        except json.JSONDecodeError:
++            continue
++        if payload.get("status") == "DRIVER-STOPPED-AFTER-SEND":
++            marker = payload
++            break
++    return {"boundary": boundary, "fault": fault, "argv": argv, "cwd": str(TOOLS),
++            "exit": proc.returncode, "marker": marker,
++            "stdoutLog": (proc.stdout or "")[-2500:], "stderrLog": (proc.stderr or "")[-1500:]}
++
++
++def _approve_through(case, tag, cfg_path, world_path, result, max_pauses=4):
++    """Drive the visual-review pauses of a real CLI run; return invocations and final."""
++    invocations = [result]
++    pauses = 0
++    while result.get("status") == "PAUSED_FOR_VISUAL_REVIEW" and pauses < max_pauses:
++        pauses += 1
++        pending = (result.get("payload") or {}).get("pendingVisual") or {}
++        sha256 = pending.get("sha256")
++        if not sha256:
++            break
++        result = run_cli(case, tag, cfg_path, world_path, resume=True, approve=sha256)
++        invocations.append(result)
++    return invocations, result
++
++
++def driver_boundary(boundary, driver_fault=None, resume_tag="CLI-CRASH", full=True):
++    """Recover a CaseD send phase after a named persisted boundary.
++
++    committed : the send phase returned (round record + phase mapping persisted);
++    held      : sends.json was persisted but the send effect was not observed in its
++                window, so the round record/phase commit never happened.  This is the
++                earlier adoption branch; both are constructed cross-process boundary
++                simulations, never a real process kill.
++
++    Test-only injection points (used by the negative gate tests):
++      driver_fault : 'wrong_marker' or 'early_exit' makes the driver misbehave so the
++                     gate must fail;
++      resume_tag   : a foreign tag makes the resume identity gate reject the run.
++    """
++    suffix = ""
++    if driver_fault:
++        suffix += "-fault-" + driver_fault.replace("_", "-")
++    if resume_tag != "CLI-CRASH":
++        suffix += "-foreign-tag"
++    name = ("neg-phase-crash-resume" if boundary == "committed"
++            else "neg-phase-crash-early-adopt") + suffix
++    base = CHECKS / "cli" / name
++    if base.exists():
++        shutil.rmtree(base)
++    over = {"sendEffectSeconds": 0.4} if boundary == "held" else {}
++    cfg = base_config(base, **over)
++    cfg_path = base / "config.json"
++    cfg_path.write_text(json.dumps(cfg, indent=1), encoding="utf8")
++    world_path = base / "world.json"
++    write_world(world_path, {"hold_send_effect": True} if boundary == "held" else {})
++    driver = _run_driver(cfg_path, world_path, "CLI-CRASH", boundary, driver_fault)
++    marker = driver.get("marker") or {}
++    sends_after_driver = len((read_world(world_path).get("state") or {}).get("sends") or [])
++    state_driver = load_json(Path(cfg["gateStateRoot"]) / "run-state.json")
++    resumed = run_cli("case-d", resume_tag, cfg_path, world_path, resume=True)
++    state = load_json(Path(cfg["gateStateRoot"]) / "run-state.json")
++    sends = len((read_world(world_path).get("state") or {}).get("sends") or [])
++    rounds = sorted(state.get("rounds") or {})
++    round_record = (state.get("rounds") or {}).get("case-d-success-r01") or {}
++    pending = ((resumed.get("payload") or {}).get("pendingVisual") or {})
++    pending_round = (pending.get("runBinding") or {}).get("roundId")
++    paused_ok = (resumed.get("status") == "PAUSED_FOR_VISUAL_REVIEW"
++                 and resumed.get("exit") == 3
++                 and state.get("phaseIndex") == 6
++                 and pending.get("tag") == "D-resumed-terminal"
++                 and pending_round == "case-d-success-r01")
++    expected_gate = ("allowed" if boundary == "committed"
++                     else "adopted-from-persisted-send")
++    if full:
++        invocations, final = _approve_through("case-d", "CLI-CRASH", cfg_path, world_path,
++                                              resumed)
++    else:
++        invocations, final = [resumed], resumed
++    final_state = load_json(Path(cfg["gateStateRoot"]) / "run-state.json")
++    world_final = read_world(world_path).get("state") or {}
++    final_sends = len(world_final.get("sends") or [])
++    sends_by_case = {}
++    for entry in final_state.get("sends", {}).values():
++        case_id = entry.get("caseId")
++        if case_id:
++            sends_by_case[case_id] = sends_by_case.get(case_id, 0) + 1
++    round_one_case = ((final_state.get("rounds") or {})
++                      .get("case-d-success-r01") or {}).get("caseId")
++    checks = [
++        check("driver-exit-zero", driver["exit"] == 0, 0, driver["exit"],
++              phase="R3-added"),
++        check("driver-marker", marker.get("status") == "DRIVER-STOPPED-AFTER-SEND"
++              and marker.get("boundary") == (
++                  "round-persisted-phase-open" if boundary == "committed"
++                  else "send-persisted-round-not-saved"),
++              "DRIVER-STOPPED-AFTER-SEND at the requested boundary",
++              {"status": marker.get("status"), "boundary": marker.get("boundary")},
++              phase="R3-added"),
++        check("driver-identity-consistent",
++              marker.get("roundId") == "case-d-success-r01"
++              and marker.get("caseId") == "CLI-CRASH-case-d-success-r01"
++              and marker.get("phaseIndex") == 2
++              and marker.get("sendPersistedForRound") is True,
++              {"roundId": "case-d-success-r01",
++               "caseId": "CLI-CRASH-case-d-success-r01", "phaseIndex": 2},
++              {"roundId": marker.get("roundId"), "caseId": marker.get("caseId"),
++               "phaseIndex": marker.get("phaseIndex"),
++               "sendPersistedForRound": marker.get("sendPersistedForRound")},
++              phase="R3-added"),
++        check("driver-boundary-state",
++              marker.get("sendsPersisted") == 1
++              and marker.get("roundsPersisted") == (
++                  1 if boundary == "committed" else 0),
++              {"sendsPersisted": 1,
++               "roundsPersisted": 1 if boundary == "committed" else 0},
++              {"sendsPersisted": marker.get("sendsPersisted"),
++               "roundsPersisted": marker.get("roundsPersisted"),
++               "phaseRounds": marker.get("phaseRounds")}, phase="R3-added"),
++        check("resume-reaches-specific-pause", paused_ok,
++              {"status": "PAUSED_FOR_VISUAL_REVIEW", "exit": 3, "phaseIndex": 6,
++               "pendingTag": "D-resumed-terminal",
++               "pendingRound": "case-d-success-r01"},
++              {"status": resumed.get("status"), "exit": resumed.get("exit"),
++               "phaseIndex": state.get("phaseIndex"), "pendingTag": pending.get("tag"),
++               "pendingRound": pending_round}, phase="R3-added"),
++        check("round-recovered-at-boundary",
++              round_record.get("gate") == expected_gate, expected_gate,
++              round_record.get("gate"), phase="R3-added"),
++        check("round-one-sent-exactly-once",
++              bool(round_one_case) and sends_by_case.get(round_one_case) == 1,
++              1, {round_one_case: sends_by_case.get(round_one_case)} if round_one_case
++              else {}, phase="R3-added"),
++        check("resume-session-source",
++              (boundary == "held") == bool(state.get("resumeAdoptedSession")),
++              {"adoptedFromPersistedSend": boundary == "held"},
++              {"resumeAdoptedSession": state.get("resumeAdoptedSession")},
++              phase="R3-added"),
++    ]
++    if full:
++        checks.append(
++            check("final-pass-after-approvals",
++                  final.get("status") == "PASS" and final.get("exit") == 0,
++                  {"status": "PASS", "exit": 0},
++                  {"status": final.get("status"), "exit": final.get("exit"),
++                   "invocations": [i.get("status") for i in invocations]},
++                  phase="R3-added"))
++    if boundary == "committed":
++        # the four historical checks stay, with their original meaning
++        checks = [
++            check("driver-left-sent-record", sends_after_driver == 1, 1,
++                  sends_after_driver),
++            check("resume-no-resend", sends == 1, 1, sends),
++            check("single-round-id", rounds == ["case-d-success-r01"],
++                  ["case-d-success-r01"], rounds),
++            check("phase-round-mapping-persisted",
++                  (state.get("phaseRounds") or {}).get("2") == "case-d-success-r01",
++                  "case-d-success-r01", (state.get("phaseRounds") or {}).get("2")),
++        ] + checks
++    return {"name": name, "boundary": boundary, "driverFault": driver_fault,
++            "resumeTag": resume_tag, "full": full,
++            "driver": driver, "driverMarker": marker, "resumed": resumed, "final": final,
++            "finalSends": final_sends, "pauses": len(invocations) - 1,
++            "r3AddedCheckCount": sum(1 for c in checks if c.get("phase") == "R3-added"),
++            "checks": checks}
++
++
++def neg_followup_contract(name, world_opts, config_over=None):
++    """A wrong/missing follow-up request row must be refused, not silently awaited."""
++    v = drive("case-c-tools", "CLI-" + name[-4:], name, world_opts,
++              config_over=config_over or {"fixtureFollowupSeconds": 0.6}, max_pauses=4)
++    state = v.get("runState") or {}
++    phases = {p.get("name"): p for p in state.get("phases") or []}
++    k3 = phases.get("K3-send-interrupt-tools") or {}
++    error = str(k3.get("error") or "")
++    return {"name": name, "drive": v, "checks": [
++        check(name + "-status", v["finalStatus"] == "BLOCKED" and v["finalExit"] == 4,
++              {"status": "BLOCKED", "exit": 4},
++              {"status": v["finalStatus"], "exit": v["finalExit"]}, phase="R3-added"),
++        check(name + "-reason-names-followup",
++              "follow-up" in error or "followup" in error.lower()
++              or "serial" in error.lower(),
++              "the refusal names the follow-up request contract", error[:300],
++              phase="R3-added"),
++        check(name + "-no-pass", v["finalStatus"] != "PASS", "non-PASS",
++              v["finalStatus"], phase="R3-added"),
++    ]}
++
++
++def neg_gate_driver_failure_modes():
++    """TEST-ONLY negative gates: a faulty driver must make the phase-crash gate FAIL.
++
++    Faults are injected by the driver itself (wrong_marker / early_exit); the expected
++    result is that the named gate check is false, i.e. the neg-phase gate cannot pass on
++    a misbehaving driver.
++    """
++    out = {}
++    checks = []
++    for label, fault, expected_failed in (
++            ("wrong-marker", "wrong_marker", "driver-marker"),
++            ("early-exit", "early_exit", "driver-exit-zero")):
++        report = driver_boundary("committed", driver_fault=fault, full=False)
++        failed = sorted(item["name"] for item in report["checks"] if not item["pass"])
++        out[label] = {"driverFault": fault, "report": report, "failedChecks": failed}
++        checks.append(check("faulty-driver-" + label + "-gate-fails",
++                            expected_failed in failed,
++                            {"failedCheck": expected_failed}, failed,
++                            phase="R3-added"))
++        checks.append(check("faulty-driver-" + label + "-gate-not-pass",
++                            bool(failed), "gate has at least one failure", failed,
++                            phase="R3-added"))
++    return {"name": "neg-gate-driver-failure-modes", "reports": out, "checks": checks}
++
++
++def neg_gate_resume_foreign_tag():
++    """Replay the leader's original FOREIGN-RUN counterexample as a named sample.
++
++    Only the resume tag changes. The old four checks (send count / round id / phase
++    mapping) all still pass, but the new gate must reject because the resume never
++    reaches the expected PAUSED boundary.
++    """
++    name = "neg-gate-resume-foreign-tag"
+     base = CHECKS / "cli" / name
+     if base.exists():
+         shutil.rmtree(base)
+@@ -397,31 +670,59 @@
+     cfg_path.write_text(json.dumps(cfg, indent=1), encoding="utf8")
+     world_path = base / "world.json"
+     write_world(world_path, {})
+-    driver = ROOT / "tests" / "phase_crash_driver.py"
+-    env = dict(os.environ)
+-    env["PYTHONPATH"] = str(TOOLS)
+-    proc = subprocess.run([PY, "-X", "utf8", "-B", str(driver), str(cfg_path),
+-                           str(world_path), "CLI-CRASH"], cwd=str(TOOLS), env=env,
+-                          capture_output=True, text=True, encoding="utf8",
+-                          errors="replace", timeout=180)
++    driver = _run_driver(cfg_path, world_path, "CLI-CRASH", "committed")
++    marker = driver.get("marker") or {}
+     sends_after_driver = len((read_world(world_path).get("state") or {}).get("sends") or [])
+-    resumed = run_cli("case-d", "CLI-CRASH", cfg_path, world_path, resume=True)
++    resumed = run_cli("case-d", "FOREIGN-RUN", cfg_path, world_path, resume=True)
+     state = load_json(Path(cfg["gateStateRoot"]) / "run-state.json")
+     sends = len((read_world(world_path).get("state") or {}).get("sends") or [])
+     rounds = sorted(state.get("rounds") or {})
+-    return {"name": name, "driverExit": proc.returncode,
+-            "driverStderr": proc.stderr[-800:], "resumed": resumed,
+-            "checks": [
+-                check("driver-left-sent-record", sends_after_driver == 1, 1,
+-                      sends_after_driver),
+-                check("resume-no-resend", sends == 1, 1, sends),
+-                check("single-round-id", rounds == ["case-d-success-r01"],
+-                      ["case-d-success-r01"], rounds),
+-                check("phase-round-mapping-persisted",
+-                      (state.get("phaseRounds") or {}).get("2") == "case-d-success-r01",
+-                      "case-d-success-r01",
+-                      (state.get("phaseRounds") or {}).get("2")),
+-            ]}
++    pending = ((resumed.get("payload") or {}).get("pendingVisual") or {})
++    pending_round = (pending.get("runBinding") or {}).get("roundId")
++    paused_ok = (resumed.get("status") == "PAUSED_FOR_VISUAL_REVIEW"
++                 and resumed.get("exit") == 3
++                 and state.get("phaseIndex") == 6
++                 and pending.get("tag") == "D-resumed-terminal"
++                 and pending_round == "case-d-success-r01")
++    old_four = {
++        "driver-left-sent-record": sends_after_driver == 1,
++        "resume-no-resend": sends == 1,
++        "single-round-id": rounds == ["case-d-success-r01"],
++        "phase-round-mapping-persisted":
++            (state.get("phaseRounds") or {}).get("2") == "case-d-success-r01",
++    }
++    sample = {
++        "classification": "FACT: leader's original FOREIGN-RUN counterexample replayed "
++                          "against the R3 gate; test-only, no device",
++        "leaderObservation": "only the resume CLI tag was changed to FOREIGN-RUN: the new "
++                             "process is BLOCKED/exit4 at the identity gate, phaseIndex "
++                             "stays 2 and phases is empty, yet the old four checks all "
++                             "passed",
++        "argv": resumed.get("argv"), "status": resumed.get("status"),
++        "exit": resumed.get("exit"), "phaseIndex": state.get("phaseIndex"),
++        "phases": state.get("phases"), "driverMarker": marker,
++        "oldFourChecks": old_four,
++        "oldFourChecksWouldPass": all(old_four.values()),
++        "newPauseGate": {"pass": paused_ok, "status": resumed.get("status"),
++                         "exit": resumed.get("exit"),
++                         "pendingTag": pending.get("tag"),
++                         "pendingRound": pending_round},
++    }
++    sample_path = CHECKS / "leader-foreign-run-sample.json"
++    sample_path.write_text(json.dumps(sample, indent=1, ensure_ascii=False),
++                           encoding="utf8")
++    return {"name": name, "samplePath": str(sample_path), "sample": sample, "checks": [
++        check("foreign-tag-resume-blocked",
++              resumed.get("status") == "BLOCKED" and resumed.get("exit") == 4,
++              {"status": "BLOCKED", "exit": 4},
++              {"status": resumed.get("status"), "exit": resumed.get("exit")},
++              phase="R3-added"),
++        check("old-four-checks-would-pass", all(old_four.values()), True, old_four,
++              phase="R3-added"),
++        check("new-pause-gate-rejects", paused_ok is False, False,
++              {"pausedOk": paused_ok, "status": resumed.get("status")},
++              phase="R3-added"),
++    ]}
+ 
+ 
+ def main():
+@@ -442,14 +743,32 @@
+         "neg-c-tools-missing-image", {"include_images": False}, "FAILED", 1)
+     reports["neg-c-tools-metadata-missing"] = neg_case_c_tools_image(
+         "neg-c-tools-metadata-missing", {"fixture_metadata": "missing"}, "BLOCKED", 4)
+-    reports["neg-phase-crash-resume"] = driver_phase_crash()
++    reports["neg-phase-crash-resume"] = driver_boundary("committed")
++    reports["neg-phase-crash-early-adopt"] = driver_boundary("held")
++    reports["neg-followup-missing"] = neg_followup_contract(
++        "neg-followup-missing", {"omit_followup_row": True})
++    reports["neg-followup-serial-skip"] = neg_followup_contract(
++        "neg-followup-serial-skip", {"followup_serial_skip": True})
++    reports["neg-followup-late-old"] = neg_followup_contract(
++        "neg-followup-late-old", {"late_old_row": True})
++    reports["neg-gate-driver-failure-modes"] = neg_gate_driver_failure_modes()
++    reports["neg-gate-resume-foreign-tag"] = neg_gate_resume_foreign_tag()
+     all_checks = []
+     for report in reports.values():
+         all_checks.extend(report.get("checks") or [])
+-    summary = {"checks": len(all_checks),
++    original = [item for item in all_checks if item.get("phase", "original") == "original"]
++    added = [item for item in all_checks if item.get("phase") == "R3-added"]
++    failed = [item["name"] for item in all_checks if not item["pass"]]
++
++    def group(items):
++        bad = [item["name"] for item in items if not item["pass"]]
++        return {"checks": len(items), "passed": len(items) - len(bad), "failed": bad}
++
++    summary = {"originalHistorical": group(original), "addedR3": group(added),
++               "checks": len(all_checks),
+                "passed": sum(1 for item in all_checks if item["pass"]),
+-               "failed": [item["name"] for item in all_checks if not item["pass"]]}
+-    out = CHECKS / "cli-suite-r2.json"
++               "failed": failed}
++    out = CHECKS / "cli-suite-r3.json"
+     out.write_text(json.dumps({"summary": summary, "reports": reports}, indent=1,
+                               ensure_ascii=False), encoding="utf8")
+     print(json.dumps({"out": str(out), "summary": summary,
+@@ -457,7 +776,7 @@
+                                        "exit": (v.get("drive") or v).get("finalExit")}
+                                    for k, v in reports.items()}},
+                      ensure_ascii=False))
+-    return 0 if not summary["failed"] else 1
++    return 0 if not failed else 1
+ 
+ 
+ if __name__ == "__main__":
+--- a/tests/run_negatives.py
++++ b/tests/run_negatives.py
+@@ -4,7 +4,8 @@
+ 
+ ROOT = Path(__file__).resolve().parent.parent
+ TREE = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "work")
+-OUT = Path(sys.argv[2] if len(sys.argv) > 2 else ROOT / "checks-prep" / "negatives-37.json")
++OUT = Path(sys.argv[2] if len(sys.argv) > 2 else ROOT / "checks" / "negatives-37.json")
++OUT.parent.mkdir(parents=True, exist_ok=True)
+ if OUT.exists():
+     OUT.unlink()
+ env = dict(os.environ)
+@@ -19,6 +20,6 @@
+ report = {"argv": cmd, "cwd": str(TREE / "tools"), "exit": proc.returncode,
+           "stdout": proc.stdout[-8000:], "stderr": proc.stderr[-8000:],
+           "outPath": str(OUT)}
+-Path(ROOT / "checks-prep" / "negatives-run.json").write_text(
++Path(ROOT / "checks" / "negatives-run.json").write_text(
+     json.dumps(report, indent=1), encoding="utf8")
+ sys.exit(0 if proc.returncode == 0 else 1)
+--- a/tests/verify_hashes.py
++++ b/tests/verify_hashes.py
+@@ -1,4 +1,8 @@
+-"""Verify the delivery SHA256.json manifest (non-self-including).
++"""Verify the delivery SHA256.json manifest (self-excluding, with one seal record).
++
++Manifest format: {"algorithm": "sha256", "files": {rel: {bytes, sha256}}}.
++SHA256.json itself and checks/SEAL-VERIFY-FINAL.json (the post-copy seal record) are not
++members of the manifest; every other delivered file must be listed and match.
+ 
+ Run from anywhere:  python -B tests/verify_hashes.py
+ """
+@@ -10,7 +14,7 @@
+ from pathlib import Path
+ 
+ ROOT = Path(__file__).resolve().parent.parent
+-manifest = json.loads((ROOT / "SHA256.json").read_text(encoding="utf8"))
++EXCLUDED = {"SHA256.json", "checks/SEAL-VERIFY-FINAL.json"}
+ 
+ 
+ def sha_file(path: Path) -> str:
+@@ -21,14 +25,21 @@
+     return digest.hexdigest()
+ 
+ 
++doc = json.loads((ROOT / "SHA256.json").read_text(encoding="utf8"))
++files = doc["files"] if isinstance(doc, dict) and "files" in doc else doc
+ problems = []
+-for rel, info in manifest.items():
++for rel, info in files.items():
+     path = ROOT / rel
+     if not path.is_file():
+         problems.append({"path": rel, "problem": "missing"})
+     elif sha_file(path) != info["sha256"]:
+         problems.append({"path": rel, "problem": "sha256 mismatch"})
+-result = {"files": len(manifest), "selfIncluded": "SHA256.json" in manifest,
+-          "problems": problems, "pass": not problems and "SHA256.json" not in manifest}
++actual = {path.relative_to(ROOT).as_posix() for path in ROOT.rglob("*")
++          if path.is_file() and "__pycache__" not in path.as_posix()}
++extras = sorted(actual - set(files) - EXCLUDED)
++result = {"files": len(files), "selfIncluded": "SHA256.json" in files,
++          "excluded": sorted(EXCLUDED), "unlistedExtras": extras,
++          "problems": problems,
++          "pass": not problems and "SHA256.json" not in files and not extras}
+ print(json.dumps(result, indent=1))
+ sys.exit(0 if result["pass"] else 1)
+--- /dev/null
++++ b/tests/build_patches_r3.py
+@@ -0,0 +1,277 @@
++"""Build the narrow DS3-R3 patches and the exact post-image.
++
++  patches/DS3-R3-request-contract.patch   necessary ORIGINAL tool-code fixes, applied
++                                          after the two sealed R2 patches
++  patches/DS3-R3-tests-narrow.patch       delivery test-tool changes vs the R2 delivery
++  patches/DS3-R3-docs-narrow.patch        delivery doc changes vs the R2 delivery
++
++Verification: every patch is git check/apply-verified on a copy of its documented
++baseline, and the resulting tree must equal the R3 tree byte for byte.
++"""
++from __future__ import annotations
++
++import argparse
++import difflib
++import hashlib
++import json
++import re
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parent.parent
++OUT = ROOT / "out"
++PATCHES = ROOT / "patches"
++CHECKS = ROOT / "checks"
++R2DIR = Path("F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS3-after-lead16-R2")
++DISPATCH = Path("D:/PiAndroidDispatch/pi-1.5-final-dispatch-20261106-r2")
++CORRECTION = DISPATCH / "DS3-repro-owned-directory.patch"
++CORRECTION_SHA = "e3ce813ac2e7d46d46184e020d8231bea29a163ca0b7c7dbbcdc026717ff18f0"
++CORRECTED_REPRO_SHA = "a35a7f5b15bb9640c4e0b9316492fe71223f8a0e2cbb4dc006925ffc58eba19a"
++GENERATED_ONLY = {"fixtures/faux-server-original.mjs"}
++
++
++def sha(path: Path) -> str:
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def tree(root: Path):
++    return {p.relative_to(root).as_posix(): sha(p)
++            for p in sorted(root.rglob("*"))
++            if p.is_file() and "__pycache__" not in p.as_posix()}
++
++
++def tree_digest(manifest: dict) -> str:
++    return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
++
++
++def _fix_no_newline(lines):
++    out = []
++    for line in lines:
++        if line.endswith("\n"):
++            out.append(line)
++        else:
++            out.append(line + "\n")
++            out.append("\\ No newline at end of file\n")
++    return out
++
++
++def _recount_hunks(lines):
++    out = []
++    index = 0
++    while index < len(lines):
++        line = lines[index]
++        match = re.match(r"^@@ -(\d+),(\d+) \+(\d+),(\d+) @@", line)
++        if not match:
++            out.append(line)
++            index += 1
++            continue
++        old_start, new_start = int(match.group(1)), int(match.group(3))
++        index += 1
++        body = []
++        while index < len(lines) and not lines[index].startswith("@@ ") \
++                and not lines[index].startswith("--- a/") \
++                and not lines[index].startswith("--- /dev/null"):
++            body.append(lines[index])
++            index += 1
++        old_count = new_count = 0
++        for entry in body:
++            if entry.startswith("\\"):
++                continue
++            if entry.startswith(" "):
++                old_count += 1
++                new_count += 1
++            elif entry.startswith("-"):
++                old_count += 1
++            elif entry.startswith("+"):
++                new_count += 1
++        out.append("@@ -%d,%d +%d,%d @@\n" % (old_start, old_count, new_start, new_count))
++        out.extend(body)
++    return "".join(out)
++
++
++def unified(rel: str, old: str, new: str) -> str:
++    lines = list(difflib.unified_diff(old.splitlines(keepends=True),
++                                      new.splitlines(keepends=True),
++                                      fromfile="a/" + rel, tofile="b/" + rel, n=3))
++    return _recount_hunks(_fix_no_newline(lines))
++
++
++def new_file(rel: str, content: str) -> str:
++    lines = list(difflib.unified_diff([], content.splitlines(keepends=True),
++                                      fromfile="/dev/null", tofile="b/" + rel, n=3))
++    return _recount_hunks(_fix_no_newline(lines))
++
++
++def deleted_file(rel: str, content: str) -> str:
++    lines = list(difflib.unified_diff(content.splitlines(keepends=True), [],
++                                      fromfile="a/" + rel, tofile="/dev/null", n=3))
++    return _recount_hunks(_fix_no_newline(lines))
++
++
++def run(argv, cwd):
++    proc = subprocess.run([str(x) for x in argv], cwd=str(cwd), capture_output=True,
++                          text=True, encoding="utf-8", errors="replace")
++    return {"argv": [str(x) for x in argv], "cwd": str(cwd), "exit": proc.returncode,
++            "stdout": proc.stdout[-3000:], "stderr": proc.stderr[-3000:]}
++
++
++def _read_raw(path: Path) -> str:
++    """Read a file without newline translation so patch context matches raw bytes."""
++    with open(path, "r", encoding="utf-8", newline="") as handle:
++        return handle.read()
++
++
++def build_patch(name: str, baseline: Path, target: Path, include, exclude=(),
++                allow_delete=False) -> dict:
++    base_tree = tree(baseline)
++    target_tree = tree(target)
++    removed = [rel for rel in sorted(set(base_tree) - set(target_tree))
++               if include(rel) and rel not in exclude]
++    changed = [rel for rel in sorted(set(base_tree) & set(target_tree))
++               if base_tree[rel] != target_tree[rel] and include(rel) and rel not in exclude]
++    added = [rel for rel in sorted(set(target_tree) - set(base_tree))
++             if include(rel) and rel not in exclude]
++    parts = [unified(rel, _read_raw(baseline / rel), _read_raw(target / rel))
++             for rel in changed]
++    parts.extend(new_file(rel, _read_raw(target / rel)) for rel in added)
++    if removed and not allow_delete:
++        raise SystemExit("patch would silently delete files: %r" % (removed,))
++    parts.extend(deleted_file(rel, _read_raw(baseline / rel)) for rel in removed)
++    PATCHES.mkdir(parents=True, exist_ok=True)
++    patch = PATCHES / name
++    with open(patch, "w", encoding="utf-8", newline="") as handle:
++        handle.write("".join(parts))
++    verify = ROOT / ("verify-" + name.replace(".patch", ""))
++    if verify.exists():
++        shutil.rmtree(verify)
++    shutil.copytree(baseline, verify)
++    steps = []
++    for phase in ("--check", None):
++        argv = ["git", "-c", "core.autocrlf=false", "apply"]
++        if phase:
++            argv.append(phase)
++        argv.append(str(patch))
++        result = run(argv, verify)
++        result["phase"] = "check" if phase else "apply"
++        steps.append(result)
++        if result["exit"] != 0:
++            raise SystemExit("patch verification failed: %s %s\n%s"
++                             % (name, phase, result["stderr"]))
++    expected = {rel: target_tree[rel] for rel in changed + added}
++    actual = {rel: sha(verify / rel) for rel in changed + added}
++    still_present = [rel for rel in removed if (verify / rel).exists()]
++    ok = actual == expected and not still_present
++    return {"path": str(patch), "bytes": patch.stat().st_size, "sha256": sha(patch),
++            "changedFiles": changed, "addedFiles": added, "removedFiles": removed,
++            "steps": steps, "removalDidNotApply": still_present,
++            "resultMatchesTarget": ok,
++            "mismatches": sorted(rel for rel in expected
++                                 if expected[rel] != actual.get(rel))}
++
++
++def corrected_tests_baseline() -> dict:
++    """R2 delivery tests + the leader's owned-directory correction (documented chain)."""
++    if not CORRECTION.is_file() or sha(CORRECTION) != CORRECTION_SHA:
++        raise SystemExit("leader correction patch missing or sha mismatch")
++    wrapper = OUT / "tests-baseline-corrected"
++    if wrapper.exists():
++        shutil.rmtree(wrapper)
++    shutil.copytree(R2DIR / "tests", wrapper / "tests")
++    steps = []
++    for phase in ("--check", None):
++        argv = ["git", "-c", "core.autocrlf=false", "apply"]
++        if phase:
++            argv.append(phase)
++        argv.append(str(CORRECTION))
++        result = run(argv, wrapper)
++        result["phase"] = "check" if phase else "apply"
++        steps.append(result)
++        if result["exit"] != 0:
++            raise SystemExit("leader correction apply failed: %s\n%s"
++                             % (phase, result["stderr"]))
++    repro_sha = sha(wrapper / "tests" / "repro_r2.py")
++    if repro_sha != CORRECTED_REPRO_SHA:
++        raise SystemExit("corrected repro_r2.py sha mismatch")
++    return {"path": wrapper, "steps": steps, "repro_r2_sha256": repro_sha}
++
++
++def main(argv=None) -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--staging", type=Path,
++                        help="optional delivery staging dir for the docs patch")
++    args = parser.parse_args(argv)
++    work = ROOT / "work"
++    pristine = ROOT / "pristine-r2"
++    tool_patch = build_patch("DS3-R3-request-contract.patch", pristine, work,
++                             include=lambda rel: rel.startswith("tools/"))
++    work_tree = tree(work)
++    tools_tree = {rel: digest for rel, digest in work_tree.items()
++                  if rel not in GENERATED_ONLY}
++    post = {
++        "classification": "FACT: exact R3 post-image = sealed 37ae + two R2 patches + the "
++                          "R3 tool patch; hashes are of the rebuilt tree",
++        "baselineZipSha256": "37aeed0d5450afa9d41016414a1586eb6eee902303083c464e884253391356fd",
++        "r2Patches": {"baseline": "9b5ab0e2dbb135ce2916ba43dbd5a8f0326122c289a35885eb9a13da980d0793",
++                      "additions": "a167672a7bda356579dc060d63c5a50e8b3f0616cb7d5cfdf53f33789b77f3b5"},
++        "r3Patch": {"path": "patches/DS3-R3-request-contract.patch",
++                    "bytes": tool_patch["bytes"], "sha256": tool_patch["sha256"],
++                    "changedFiles": tool_patch["changedFiles"]},
++        "treeSha256": tree_digest(tools_tree),
++        "fileCount": len(tools_tree),
++        "files": tools_tree,
++    }
++    CHECKS.mkdir(parents=True, exist_ok=True)
++    (CHECKS / "post-image-r3.json").write_text(json.dumps(post, indent=1),
++                                               encoding="utf-8")
++    tests_base = corrected_tests_baseline()
++    tests_target_root = args.staging if args.staging else ROOT
++    tests_patch = build_patch("DS3-R3-tests-narrow.patch", tests_base["path"],
++                              tests_target_root,
++                              include=lambda rel: rel.startswith("tests/"),
++                              allow_delete=True)
++    result = {"toolPatch": tool_patch, "postImage": {
++        "fileCount": post["fileCount"], "treeSha256": post["treeSha256"],
++        "changedFiles": tool_patch["changedFiles"]},
++        "testsPatchBaseline": {"correctionSha256": CORRECTION_SHA,
++                               "steps": tests_base["steps"],
++                               "correctedReproSha256": tests_base["repro_r2_sha256"]},
++        "testsPatch": tests_patch}
++    if args.staging and (args.staging / "docs").is_dir():
++        docs_patch = build_patch("DS3-R3-docs-narrow.patch", R2DIR, args.staging,
++                                 include=lambda rel: rel.startswith("docs/"),
++                                 allow_delete=True)
++        result["docsPatch"] = docs_patch
++    (OUT / "patch-build-r3.json").write_text(json.dumps(result, indent=1),
++                                             encoding="utf-8")
++    if args.staging:
++        patches_target = args.staging / "patches"
++        patches_target.mkdir(parents=True, exist_ok=True)
++        for name in ("DS3-R3-request-contract.patch", "DS3-R3-tests-narrow.patch",
++                     "DS3-R3-docs-narrow.patch"):
++            source = PATCHES / name
++            if source.is_file():
++                shutil.copy2(source, patches_target / name)
++        shutil.copy2(CHECKS / "post-image-r3.json",
++                     args.staging / "checks" / "post-image-r3.json")
++    print(json.dumps({
++        "toolPatch": {"sha256": tool_patch["sha256"],
++                      "files": tool_patch["changedFiles"],
++                      "resultMatchesTarget": tool_patch["resultMatchesTarget"]},
++        "postImage": {"treeSha256": post["treeSha256"], "fileCount": post["fileCount"]},
++        "testsPatch": {"sha256": tests_patch["sha256"],
++                       "changed": tests_patch["changedFiles"],
++                       "added": tests_patch["addedFiles"],
++                       "resultMatchesTarget": tests_patch["resultMatchesTarget"]},
++        "docsPatch": {k: v for k, v in (result.get("docsPatch") or {}).items()
++                      if k in ("sha256", "changedFiles", "addedFiles",
++                               "resultMatchesTarget")},
++    }, indent=1))
++    ok = all(item["resultMatchesTarget"] for key, item in result.items()
++             if isinstance(item, dict) and "resultMatchesTarget" in item)
++    return 0 if ok else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+--- /dev/null
++++ b/tests/real_request_contract.py
+@@ -0,0 +1,395 @@
++"""DS3-R3 real request-contract evidence.
++
++Starts the ACTUAL controlled Node faux server on loopback, performs the tool request and
++the follow-up as two real HTTP requests, records what the client received, then feeds the
++server's derived metadata into the REAL verifier of two trees:
++
++  * the sealed R2 post-image tree (must WRONGLY reject the true sample, and wrong-accept
++    the old same-serial shape - the reported defect), and
++  * this R3 tree (must PASS the true sample and reject every misplaced variant).
++
++The CLI path consumes the same request contract end-to-end in run_cli_suite_r2.py
++(case-c-tools K3/K6); this file proves the verifier contract against a real socket.
++No device, no model, no body content is persisted.
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import os
++import socket
++import subprocess
++import sys
++import time
++import urllib.error
++import urllib.request
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parent.parent
++IMAGE_NOTE = ("[Image: original 4096x2048, displayed at 2000x1000. "
++              "Multiply coordinates by 2.05 to map to original image.]")
++MODES = "interrupt-tools"
++
++
++def sha256(data: bytes) -> str:
++    return hashlib.sha256(data).hexdigest()
++
++
++def free_port() -> int:
++    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
++        sock.bind(("127.0.0.1", 0))
++        return sock.getsockname()[1]
++
++
++def post(port: int, messages: list) -> dict:
++    body = json.dumps({"model": "c1-r2", "messages": messages}).encode("utf-8")
++    request = urllib.request.Request(
++        "http://127.0.0.1:%d/v1/chat/completions" % port, data=body,
++        headers={"content-type": "application/json"})
++    started = time.time()
++    try:
++        with urllib.request.urlopen(request, timeout=30) as response:
++            raw = response.read()
++            status = response.status
++    except urllib.error.HTTPError as exc:
++        raw = exc.read()
++        status = exc.code
++    return {"status": status, "bytes": len(raw), "sha256": sha256(raw),
++            "endedWithDone": b"data: [DONE]" in raw,
++            "text": raw.decode("utf-8", "replace"),
++            "atUnix": started}
++
++
++def parse_tool_calls(sse_text: str) -> list:
++    """Recover the toolCall ids/arguments the client actually received in the SSE."""
++    calls = {}
++    for line in sse_text.splitlines():
++        if not line.startswith("data: "):
++            continue
++        payload = line[len("data: "):].strip()
++        if payload == "[DONE]":
++            continue
++        try:
++            chunk = json.loads(payload)
++        except json.JSONDecodeError:
++            continue
++        for choice in chunk.get("choices") or []:
++            delta = choice.get("delta") or {}
++            for part in delta.get("tool_calls") or []:
++                index = int(part.get("index", 0))
++                entry = calls.setdefault(index, {"id": None, "name": None, "arguments": ""})
++                if part.get("id"):
++                    entry["id"] = part["id"]
++                function = part.get("function") or {}
++                if function.get("name"):
++                    entry["name"] = function["name"]
++                if function.get("arguments"):
++                    entry["arguments"] += function["arguments"]
++    out = []
++    for index in sorted(calls):
++        entry = calls[index]
++        try:
++            arguments = json.loads(entry["arguments"] or "{}")
++        except json.JSONDecodeError:
++            arguments = {}
++        out.append({"index": index, "id": entry["id"], "name": entry["name"],
++                    "arguments": arguments})
++    return out
++
++
++def read_rows(log_dir: Path) -> list:
++    path = log_dir / "requests.jsonl"
++    for _ in range(50):
++        if path.exists() and path.stat().st_size:
++            break
++        time.sleep(0.05)
++    text = path.read_text(encoding="utf-8") if path.exists() else ""
++    return [json.loads(line) for line in text.splitlines() if line.strip()]
++
++
++def start_server(work_tree: Path, log_dir: Path) -> tuple:
++    port = free_port()
++    argv = ["node", str(work_tree / "fixtures" / "faux-server-r2.mjs")]
++    env = dict(os.environ)
++    env["C1_R2_PORT"] = str(port)
++    env["C1_R2_LOG"] = str(log_dir)
++    proc = subprocess.Popen(argv, cwd=str(ROOT), env=env, stdout=subprocess.PIPE,
++                            stderr=subprocess.PIPE, text=True, encoding="utf-8")
++    deadline = time.time() + 15
++    while time.time() < deadline:
++        if proc.poll() is not None:
++            raise SystemExit("fixture server exited early: %s" % (proc.stderr.read()[:500],))
++        try:
++            with socket.create_connection(("127.0.0.1", port), timeout=0.25):
++                return proc, port, argv
++        except OSError:
++            time.sleep(0.05)
++    proc.terminate()
++    raise SystemExit("fixture server did not listen on 127.0.0.1:%d" % port)
++
++
++def build_sample(rows: list, tool_calls: list, tool_row: dict, follow_row: dict,
++                 warm_rows: list) -> dict:
++    """Everything the verifier needs, with metadata taken from the real rows."""
++    ids = [call["id"] for call in tool_calls]
++    labels = [call["arguments"].get("label") for call in tool_calls]
++    round_id = "case-c-tools-interrupt-tools-r01"
++    cards = [{"label": label, "mode": MODES, "terminal": "success",
++              "output": "FINAL-%s %s" % (label, IMAGE_NOTE)} for label in labels]
++    binding = {
++        "toolCalls": [{"id": call["id"], "name": call["name"] or "c1_multi",
++                       "arguments": call["arguments"]} for call in tool_calls],
++        "toolResults": [{"toolCallId": call["id"], "toolName": "c1_multi",
++                         "texts": ["FINAL-%s" % call["arguments"].get("label"), IMAGE_NOTE],
++                         "imageCount": 1} for call in tool_calls],
++        "roundId": round_id,
++    }
++    metadata = {
++        "toolRequest": {"serial": tool_row.get("serial"),
++                        "fixtureIndex": rows.index(tool_row),
++                        "at": tool_row.get("at"), "mode": tool_row.get("mode"),
++                        "followup": tool_row.get("followup"),
++                        "responseEndsDone": tool_row.get("responseEndsDone"),
++                        "deliberateDisconnect": tool_row.get("deliberateDisconnect")},
++        "followup": {"serial": follow_row.get("serial"),
++                     "fixtureIndex": rows.index(follow_row),
++                     "at": follow_row.get("at"), "mode": follow_row.get("mode"),
++                     "followup": follow_row.get("followup"),
++                     "toolIds": follow_row.get("toolIds"),
++                     "deliberateDisconnect": follow_row.get("deliberateDisconnect"),
++                     "responseEndsDone": follow_row.get("responseEndsDone"),
++                     "responseBytes": follow_row.get("responseBytes"),
++                     "responseSha256": follow_row.get("responseSha256")},
++    }
++    round_info = {"roundId": round_id, "caseId": "REAL-" + round_id,
++                  "sentAtMs": int(tool_row.get("at") or 0) - 500,
++                  "fixtureRequest": {"serial": tool_row.get("serial"),
++                                     "index": rows.index(tool_row)}}
++    stable = {"consecutive": 3, "cardHashes": sorted("real-card-" + str(label)
++                                                     for label in labels)}
++    return {"cards": cards, "binding": binding, "metadata": metadata,
++            "round_info": round_info, "stable": stable,
++            "warmup": {"rows": len(warm_rows), "serials": [r.get("serial") for r in warm_rows]},
++            "toolCallIds": ids}
++
++
++def worker(tree: Path, samples_path: Path, out_path: Path) -> int:
++    sys.path.insert(0, str(tree / "tools"))
++    from ds3r1 import layout as L                     # noqa: E402
++    from ds3r1 import expectations as E               # noqa: E402
++    from types import SimpleNamespace as S            # noqa: E402
++
++    samples = json.loads(samples_path.read_text(encoding="utf-8"))
++
++    def make_snap(cards):
++        built = [L.Card(card["label"], card["mode"], card["terminal"], 1.0,
++                        card["output"], "real-" + card["label"] + "-" + str(index))
++                 for index, card in enumerate(cards)]
++        return S(cards=built, stop_visible=False, page=lambda: "chat",
++                 find_assistant_final=lambda text: [],
++                 card_hashes=lambda: {c.sha for c in built},
++                 to_dict=lambda: {"cards": [c.to_dict() for c in built]})
++
++    def run(sample_metadata, sample_round_info, cards=None):
++        snap = make_snap(cards if cards is not None else samples["cards"])
++        stable = dict(samples["stable"])
++        stable["cardHashes"] = sorted(snap.card_hashes())
++        try:
++            verdict = E.verify_tool_started_truncation(
++                snap, [], samples["binding"], sample_metadata, stable,
++                round_info=sample_round_info)
++            return {"ok": verdict.ok, "status": verdict.status,
++                    "reasons": verdict.reasons[:8],
++                    "failedChecks": [c["name"] for c in verdict.checks if not c["ok"]][:8]}
++        except Exception as exc:  # noqa: BLE001 - an exception is not a target verdict
++            return {"ok": False, "status": "EXCEPTION", "reasons": [repr(exc)[:200]],
++                    "failedChecks": []}
++
++    meta = samples["metadata"]
++    round_info = samples["round_info"]
++    results = {}
++    results["true-sample"] = run(meta, round_info)
++    same_serial = json.loads(json.dumps(meta))
++    same_serial["followup"]["serial"] = same_serial["toolRequest"]["serial"]
++    same_serial["followup"]["at"] = same_serial["toolRequest"]["at"]
++    results["old-same-serial-shape"] = run(same_serial, round_info)
++    wrong_round = json.loads(json.dumps(meta))
++    wrong_round_round_info = json.loads(json.dumps(round_info))
++    warm = samples["warmup"]
++    wrong_round_round_info["fixtureRequest"] = {
++        "serial": warm["serials"][0] if warm["serials"] else 1, "index": 0}
++    results["wrong-round"] = run(wrong_round, wrong_round_round_info)
++    late_old = json.loads(json.dumps(meta))
++    if warm["serials"]:
++        late_old["followup"] = {
++            "serial": warm["serials"][-1] if len(warm["serials"]) > 1 else warm["serials"][0],
++            "fixtureIndex": 1, "at": int(meta["toolRequest"]["at"]) - 600000,
++            "mode": "success", "followup": True, "toolIds": ["x-1"],
++            "deliberateDisconnect": False, "responseEndsDone": True,
++            "responseBytes": 10, "responseSha256": "a" * 64}
++    results["late-old-row"] = run(late_old, round_info)
++    reversed_order = json.loads(json.dumps(meta))
++    reversed_order["followup"]["at"] = int(meta["toolRequest"]["at"]) - 50
++    results["reversed-order"] = run(reversed_order, round_info)
++    missing_followup = {"toolRequest": meta["toolRequest"]}
++    results["missing-followup"] = run(missing_followup, round_info)
++    wrong_ids = json.loads(json.dumps(meta))
++    wrong_ids["followup"]["toolIds"] = ["foreign-A", "foreign-B", "foreign-C"]
++    results["wrong-tool-ids"] = run(wrong_ids, round_info)
++    out_path.write_text(json.dumps({"tree": str(tree), "results": results}, indent=1),
++                        encoding="utf-8")
++    return 0
++
++
++def main(argv=None) -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--work-tree", type=Path, default=ROOT / "work")
++    parser.add_argument("--pristine-tree", type=Path, default=ROOT / "pristine-r2")
++    parser.add_argument("--out", type=Path, default=ROOT / "checks" / "real-request-contract.json")
++    parser.add_argument("--evidence-dir", type=Path)
++    parser.add_argument("--worker", type=Path)
++    parser.add_argument("--samples", type=Path)
++    parser.add_argument("--worker-out", type=Path)
++    args = parser.parse_args(argv)
++    if args.worker:
++        return worker(args.worker, args.samples, args.worker_out)
++
++    evidence_dir = args.evidence_dir or (ROOT / "checks" / "real-server")
++    if evidence_dir.exists():
++        # never delete or reuse an evidence directory: pick the next owned suffix
++        base = evidence_dir
++        counter = 2
++        while evidence_dir.exists():
++            evidence_dir = base.with_name(base.name + "-run%d" % counter)
++            counter += 1
++    evidence_dir.mkdir(parents=True)
++    log_dir = evidence_dir / "server-log"
++    proc, port, server_argv = start_server(args.work_tree, log_dir)
++    try:
++        warm_first = post(port, [{"role": "system", "content": "fixture"},
++                                 {"role": "user", "content": "C1R2 success"}])
++        warm_calls = parse_tool_calls(warm_first["text"])
++        warm_follow = post(port, [
++            {"role": "system", "content": "fixture"},
++            {"role": "user", "content": "C1R2 success"},
++            {"role": "assistant", "content": [
++                {"type": "toolCall", "id": call["id"], "name": call["name"],
++                 "arguments": call["arguments"]} for call in warm_calls]},
++        ] + [{"role": "tool", "tool_call_id": call["id"], "content": "FINAL-" + str(
++            call["arguments"].get("label"))} for call in warm_calls])
++        tool_first = post(port, [{"role": "system", "content": "fixture"},
++                                 {"role": "user", "content": "C1R2 " + MODES}])
++        tool_calls = parse_tool_calls(tool_first["text"])
++        follow = post(port, [
++            {"role": "system", "content": "fixture"},
++            {"role": "user", "content": "C1R2 " + MODES},
++            {"role": "assistant", "content": [
++                {"type": "toolCall", "id": call["id"], "name": call["name"],
++                 "arguments": call["arguments"]} for call in tool_calls]},
++        ] + [{"role": "tool", "tool_call_id": call["id"], "content": "FINAL-" + str(
++            call["arguments"].get("label"))} for call in tool_calls])
++        if not tool_calls or len(tool_calls) != 3:
++            raise SystemExit("expected three real tool calls, got %r" % (tool_calls,))
++        rows = read_rows(log_dir)
++        if len(rows) != 4:
++            raise SystemExit("expected four real request rows, got %d" % len(rows))
++        tool_row, follow_row = rows[2], rows[3]
++        if tool_row.get("mode") != MODES or tool_row.get("followup") is not False \
++                or follow_row.get("mode") != MODES or follow_row.get("followup") is not True:
++            raise SystemExit("real rows do not match the tool-started stage: %r"
++                             % ([{k: r.get(k) for k in ("serial", "mode", "followup")}
++                                 for r in rows],))
++    finally:
++        proc.terminate()
++        try:
++            proc.wait(timeout=10)
++        except subprocess.TimeoutExpired:
++            proc.kill()
++
++    samples = build_sample(rows, tool_calls, tool_row, follow_row, rows[:2])
++    samples_path = evidence_dir / "real-sample.json"
++    samples_path.write_text(json.dumps(samples, indent=1), encoding="utf-8")
++    worker_outputs = {}
++    for name, tree in (("pristine-r2", args.pristine_tree), ("r3", args.work_tree)):
++        out_path = evidence_dir / ("worker-%s.json" % name)
++        result = subprocess.run(
++            [sys.executable, "-X", "utf8", "-B", str(Path(__file__).resolve()),
++             "--worker", str(tree), "--samples", str(samples_path),
++             "--worker-out", str(out_path)],
++            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8",
++            errors="replace", timeout=120)
++        if result.returncode != 0:
++            raise SystemExit("worker for %s failed: %s" % (name, result.stderr[-800:]))
++        worker_outputs[name] = json.loads(out_path.read_text(encoding="utf-8"))["results"]
++
++    client_checks = {
++        "tool-request-status-200": tool_first["status"] == 200,
++        "followup-status-200": follow["status"] == 200,
++        "tool-request-client-bytes": tool_first["bytes"] == tool_row.get("responseBytes"),
++        "tool-request-client-sha256": tool_first["sha256"] == tool_row.get("responseSha256"),
++        "tool-request-ended": tool_first["endedWithDone"] is True,
++        "followup-client-bytes": follow["bytes"] == follow_row.get("responseBytes"),
++        "followup-client-sha256": follow["sha256"] == follow_row.get("responseSha256"),
++        "followup-truncated": follow["endedWithDone"] is False,
++        "two-distinct-serials": follow_row.get("serial") == tool_row.get("serial") + 1,
++    }
++    pristine = worker_outputs["pristine-r2"]
++    r3 = worker_outputs["r3"]
++    expected = {
++        "client": client_checks,
++        "r2_old_true_sample_wrongly_rejected":
++            pristine["true-sample"]["ok"] is False
++            and "followup-row-bound-to-round" in pristine["true-sample"]["failedChecks"],
++        "r2_old_same_serial_wrongly_accepted":
++            pristine["old-same-serial-shape"]["ok"] is True,
++        "r3_true_sample_passes": r3["true-sample"]["ok"] is True,
++        "r3_rejects_old_same_serial":
++            r3["old-same-serial-shape"]["ok"] is False,
++        "r3_rejects_wrong_round": r3["wrong-round"]["ok"] is False,
++        "r3_rejects_late_old_row": r3["late-old-row"]["ok"] is False,
++        "r3_rejects_reversed_order": r3["reversed-order"]["ok"] is False,
++        "r3_rejects_missing_followup": r3["missing-followup"]["ok"] is False,
++        "r3_rejects_wrong_tool_ids": r3["wrong-tool-ids"]["ok"] is False,
++    }
++    all_ok = all(expected["client"].values()) and all(
++        value for key, value in expected.items() if key != "client")
++    evidence = {
++        "classification": "FACT: real local Node loopback requests (two actual HTTP "
++                          "requests for the tool-started stage); the real verifier of the "
++                          "sealed R2 tree and of the R3 tree consumes the real metadata; "
++                          "no device, model or body content",
++        "server": {"argv": server_argv, "cwd": str(ROOT), "port": port,
++                   "logDir": str(log_dir), "rows": len(rows)},
++        "requests": {
++            "warmup": {"toolRequest": {k: warm_first.get(k) for k in
++                                       ("status", "bytes", "sha256", "endedWithDone")},
++                       "followup": {k: warm_follow.get(k) for k in
++                                    ("status", "bytes", "sha256", "endedWithDone")},
++                       "toolCallIds": [call["id"] for call in warm_calls]},
++            "toolStarted": {"toolRequest": {k: tool_first.get(k) for k in
++                                            ("status", "bytes", "sha256", "endedWithDone")},
++                            "followup": {k: follow.get(k) for k in
++                                         ("status", "bytes", "sha256", "endedWithDone")},
++                            "toolCallIds": [call["id"] for call in tool_calls]},
++        },
++        "rows": rows,
++        "sample": {"toolCallIds": samples["toolCallIds"],
++                   "metadata": samples["metadata"],
++                   "toolRequestIndex": tool_row.get("serial"),
++                   "followupIndex": follow_row.get("serial")},
++        "workerResults": worker_outputs,
++        "expected": expected,
++        "cliPathEvidence": "checks/cli-suite-r3.json (case-c-tools K3 bounded wait / K6 "
++                           "target gate, same contract, end-to-end CLI run)",
++        "allExpected": all_ok,
++    }
++    args.out.parent.mkdir(parents=True, exist_ok=True)
++    args.out.write_text(json.dumps(evidence, indent=1, ensure_ascii=False),
++                        encoding="utf-8")
++    print(json.dumps({"allExpected": all_ok, "expected": expected}, indent=1))
++    return 0 if all_ok else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+--- /dev/null
++++ b/tests/run_all_r3.py
+@@ -0,0 +1,375 @@
++"""DS3-R3 full replay entry.
++
++Rebuilds the whole host test substrate from the sealed fixed inputs into a NEW owned
++D-drive task root, then runs every R3 gate and aggregates one exit code:
++
++  37ae zip -> R2 patches -> R3 patch         (R3 work tree)
++  37ae zip -> R2 patches                     (pristine R2 tree, red side of P1)
++  37ae zip -> R1b patches                    (sealed R1b tree, red side of the gates)
++  real Node loopback fixture -> verifier + CLI gates
++
++Nothing sealed is modified: all writes stay under the new task root.  The delivery's own
++SHA256 manifest is verified before its bytes are used.  The historical R2 counts
++(37 negatives / 41 CLI checks / 9 metadata checks / 10 equivalence pairs) are recorded
++separately from the new R3 gates and are never renumbered.
++
++Usage:
++  python -B tests/run_all_r3.py [--base D:/PiAndroidTemp/workspaces/DS3-r3-replay-...]
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import os
++import shutil
++import subprocess
++import sys
++import time
++import zipfile
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parent.parent          # delivery root (when packaged)
++FINAL16 = Path("F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06")
++ZIP37 = FINAL16 / "DS3" / "candidate-script-source.zip"
++ZIP_SHA = "37aeed0d5450afa9d41016414a1586eb6eee902303083c464e884253391356fd"
++R2DIR = Path("F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS3-after-lead16-R2")
++R1BDIR = Path("F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS3-after-lead16-R1b")
++R2_PATCHES = ["DS3-R2-baseline-narrow.patch", "DS3-R2-lifecycle-additions.patch"]
++R1B_PATCHES = ["DS3-R1-baseline-narrow.patch", "DS3-R1-lifecycle-additions.patch"]
++PY = sys.executable
++NODE = "node"
++EXCLUDED_SEAL = {"SHA256.json", "checks/SEAL-VERIFY-FINAL.json"}
++
++
++def sha_file(path: Path) -> str:
++    digest = hashlib.sha256()
++    with open(path, "rb") as handle:
++        for chunk in iter(lambda: handle.read(1 << 20), b""):
++            digest.update(chunk)
++    return digest.hexdigest()
++
++
++def tree_hashes(root: Path, skip=()):
++    out = {}
++    for path in sorted(root.rglob("*")):
++        if not path.is_file():
++            continue
++        rel = path.relative_to(root).as_posix()
++        if rel in skip or "__pycache__" in rel:
++            continue
++        out[rel] = sha_file(path)
++    return out
++
++
++def tree_digest(hashes: dict) -> str:
++    return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
++
++
++def run(argv, cwd, timeout=2400):
++    started = time.time()
++    env = dict(os.environ)
++    env["PYTHONPATH"] = str(cwd / "work" / "tools")
++    proc = subprocess.run([str(x) for x in argv], cwd=str(cwd), env=env,
++                          capture_output=True, text=True, encoding="utf-8",
++                          errors="replace", timeout=timeout)
++    record = {"argv": [str(x) for x in argv], "cwd": str(cwd),
++              "startedAtUnix": started, "exit": proc.returncode,
++              "stdout": proc.stdout[-12000:], "stderr": proc.stderr[-12000:]}
++    print("[%s] exit=%d %s" % (Path(str(argv[0])).name,
++                               record["exit"], " ".join(Path(str(x)).name
++                                                        for x in argv[1:4])))
++    return record
++
++
++def git_apply(patch: Path, target: Path) -> list:
++    steps = []
++    for phase in ("--check", None):
++        argv = ["git", "-c", "core.autocrlf=false", "apply"]
++        if phase:
++            argv.append(phase)
++        argv.append(str(patch))
++        result = run(argv, target)
++        result["phase"] = "check" if phase else "apply"
++        result["patch"] = patch.name
++        steps.append(result)
++        if result["exit"] != 0:
++            raise SystemExit("git apply failed: %s %s\n%s"
++                             % (patch.name, phase, result["stderr"]))
++    return steps
++
++
++def extract_sealed(zip_path: Path, target: Path) -> dict:
++    if sha_file(zip_path) != ZIP_SHA:
++        raise SystemExit("sealed 37ae zip sha mismatch")
++    with zipfile.ZipFile(zip_path) as archive:
++        bad = archive.testzip()
++        if bad:
++            raise SystemExit("sealed zip CRC failure: " + bad)
++        unsafe = []
++        for name in archive.namelist():
++            info = archive.getinfo(name)
++            parts = Path(name).parts
++            if Path(name).is_absolute() or ".." in parts or ":" in name:
++                unsafe.append({"name": name, "reason": "absolute/traversal"})
++            if ((info.external_attr >> 16) & 0o170000) == 0o120000:
++                unsafe.append({"name": name, "reason": "symlink"})
++        if unsafe:
++            raise SystemExit("unsafe sealed members: %r" % (unsafe,))
++        archive.extractall(target)
++    return {"path": str(zip_path), "sha256": sha_file(zip_path),
++            "members": len(zipfile.ZipFile(zip_path).namelist())}
++
++
++def verify_delivery_seal(allow_unsealed: bool) -> dict:
++    path = ROOT / "SHA256.json"
++    if not path.exists():
++        return {"mode": "staging", "manifestMissing": True, "manifestSha256": None,
++                "listed": 0, "problems": [], "unlistedExtras": [], "pass": False,
++                "allowedUnsealed": bool(allow_unsealed),
++                "note": "delivery manifest is missing: this is an UNSEALED STAGING run. "
++                        "It is only allowed with --allow-unsealed and is never a final "
++                        "delivery verification."}
++    manifest = json.loads(path.read_text(encoding="utf-8"))
++    files = manifest["files"]
++    problems = []
++    for rel, info in files.items():
++        target = ROOT / rel
++        if not target.is_file():
++            problems.append({"path": rel, "problem": "missing"})
++        elif sha_file(target) != info["sha256"]:
++            problems.append({"path": rel, "problem": "sha256 mismatch"})
++    extras = sorted(set(tree_hashes(ROOT, skip=EXCLUDED_SEAL)) - set(files))
++    return {"mode": "sealed", "manifestMissing": False,
++            "manifestSha256": sha_file(path), "listed": len(files),
++            "problems": problems, "unlistedExtras": extras,
++            "allowedUnsealed": False,
++            "pass": not problems and not extras}
++
++
++def main(argv=None) -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--base", type=Path)
++    parser.add_argument("--allow-unsealed", action="store_true",
++                        help="STAGING ONLY: allow a run without SHA256.json; the "
++                             "FINAL-CHECKS seal gate then records mode=staging / "
++                             "manifestMissing=true / pass=false")
++    args = parser.parse_args(argv)
++    workspace = Path(os.environ.get("PI_ANDROID_WORKSPACE_ROOT",
++                                   "D:/PiAndroidTemp/workspaces")).resolve()
++    for key in ("TEMP", "TMP", "TMPDIR"):
++        if Path(os.environ.get(key, "")).resolve() != Path("D:/PiAndroidTemp/temp").resolve():
++            raise SystemExit("environment mismatch: %s (use the D-drive Run entry)" % key)
++    if args.base is None:
++        stamp = time.strftime("%Y%m%d-%H%M%S")
++        nonce = hashlib.sha256(os.urandom(16)).hexdigest()[:8]
++        base = workspace / ("DS3-r3-replay-%s-%s" % (stamp, nonce))
++    else:
++        base = args.base.resolve()
++        base.relative_to(workspace)
++    if base.exists():
++        raise SystemExit("base directory already exists; refusing to reuse: %s" % base)
++    base.mkdir(parents=True)
++    checks = base / "checks"
++    checks.mkdir()
++    print("REPLAY-BASE", base)
++    operations = []
++
++    # 0. the delivery's own seal must hold before its bytes are used.  A missing manifest
++    # is a hard failure (manifestMissing=true, pass=false) unless this is an explicitly
++    # labeled staging run (--allow-unsealed), which can never be a final verification.
++    delivery_seal = verify_delivery_seal(args.allow_unsealed)
++    seal_accepted = bool(delivery_seal["pass"] or (
++        delivery_seal.get("manifestMissing") and delivery_seal.get("allowedUnsealed")))
++    if not seal_accepted:
++        raise SystemExit("delivery seal does not hold: %r" % delivery_seal)
++
++    # 1. copy the delivery test code + patches into the owned root (read-only source)
++    shutil.copytree(ROOT / "tests", base / "tests")
++    patches_dir = base / "patches"
++    patches_dir.mkdir()
++    r3_patch_names = [p.name for p in (ROOT / "patches").glob("DS3-R3-*.patch")]
++    if not r3_patch_names:
++        raise SystemExit("the delivery has no DS3-R3-*.patch")
++    for name in r3_patch_names:
++        shutil.copy2(ROOT / "patches" / name, patches_dir / name)
++    for name in R2_PATCHES:
++        shutil.copy2(R2DIR / "patches" / name, patches_dir / name)
++    for name in R1B_PATCHES:
++        shutil.copy2(R1BDIR / "patches" / name, patches_dir / name)
++
++    # 2. build the three trees
++    work = base / "work"
++    extract_sealed(ZIP37, work)
++    steps = []
++    for name in R2_PATCHES:
++        steps.extend(git_apply(patches_dir / name, work))
++    r2_post = json.loads((R2DIR / "checks" / "post-image-r2.json").read_text(encoding="utf-8"))
++    r2_tree = tree_hashes(work)
++    if r2_tree != r2_post["files"]:
++        raise SystemExit("R2 post-image does not match the sealed manifest")
++    pristine = base / "pristine-r2"
++    shutil.copytree(work, pristine)
++
++    r3_patches = sorted(patches_dir.glob("DS3-R3-request-contract.patch"))
++    if len(r3_patches) != 1:
++        raise SystemExit("expected exactly one R3 tool patch, got %r"
++                         % [p.name for p in r3_patches])
++    for patch in r3_patches:
++        steps.extend(git_apply(patch, work))
++    r3_post = json.loads((ROOT / "checks" / "post-image-r3.json").read_text(encoding="utf-8"))
++    r3_tree = tree_hashes(work)
++    if r3_tree != r3_post["files"]:
++        raise SystemExit("R3 post-image does not match the delivered post-image")
++    if tree_digest(r3_tree) != r3_post["treeSha256"]:
++        raise SystemExit("R3 tree digest mismatch")
++
++    r1b = base / "r1b"
++    extract_sealed(ZIP37, r1b)
++    for name in R1B_PATCHES:
++        steps.extend(git_apply(patches_dir / name, r1b))
++    r1b_post = json.loads((R1BDIR / "checks" / "post-image.json").read_text(encoding="utf-8"))
++    r1b_expected = {rel: info["sha256"] for rel, info in r1b_post["files"].items()}
++    r1b_tree = tree_hashes(r1b)
++    if r1b_tree != r1b_expected:
++        raise SystemExit("R1b tree does not match the sealed R1b post-image")
++
++    # 3. run every gate against the rebuilt trees
++    gates = {}
++
++    def record(name, argv_list, cwd=base, timeout=2400):
++        step = run(argv_list, cwd, timeout=timeout)
++        operations.append(step)
++        gates.setdefault(name, []).append(step)
++        return step
++
++    record("build-fixtures", [PY, "-X", "utf8", "-B", str(base / "tests" / "build_fixtures.py")])
++    record("repro-r1b", [PY, "-X", "utf8", "-B", str(base / "tests" / "repro_r2.py"),
++                         "--tree", str(r1b), "--kind", "r1b",
++                         "--out", str(checks / "repro-r1b.json")])
++    record("repro-r3", [PY, "-X", "utf8", "-B", str(base / "tests" / "repro_r2.py"),
++                        "--tree", str(work), "--kind", "r2",
++                        "--out", str(checks / "repro-r3.json")])
++    record("negatives-37", [PY, "-X", "utf8", "-B", str(base / "tests" / "run_negatives.py"),
++                            str(work), str(checks / "negatives-37.json")])
++    record("cli-suite", [PY, "-X", "utf8", "-B", str(base / "tests" / "run_cli_suite_r2.py")])
++    record("real-request-contract",
++           [PY, "-X", "utf8", "-B", str(base / "tests" / "real_request_contract.py"),
++            "--out", str(checks / "real-request-contract.json"),
++            "--evidence-dir", str(checks / "real-server")])
++    record("faux-metadata", [NODE, str(base / "tests" / "faux-metadata-check.mjs"),
++                             str(checks / "metadata" / "run1")], cwd=base)
++    record("faux-equivalence", [NODE, str(base / "tests" / "faux-equivalence-check.mjs"),
++                                str(checks / "equivalence" / "run1")], cwd=base)
++
++    # 4. aggregate: every gate must pass, both by exit code and by its own summary
++    repro_r3 = json.loads((checks / "repro-r3.json").read_text(encoding="utf-8"))
++    repro_r1b = json.loads((checks / "repro-r1b.json").read_text(encoding="utf-8"))
++    negatives = json.loads((checks / "negatives-37.json").read_text(encoding="utf-8"))
++    cli = json.loads((checks / "cli-suite-r3.json").read_text(encoding="utf-8"))
++    real = json.loads((checks / "real-request-contract.json").read_text(encoding="utf-8"))
++    meta = json.loads((checks / "metadata" / "run1" / "metadata-check.json").read_text(encoding="utf-8"))
++    equiv = json.loads((checks / "equivalence" / "run1" / "equivalence.json").read_text(encoding="utf-8"))
++    r2_historical = {
++        "negatives37": {"total": 37, "passed": negatives.get("passed"),
++                        "checks": negatives.get("tests"),
++                        "failed": negatives.get("failed")},
++        "cliOriginal41": cli["summary"]["originalHistorical"],
++        "metadataOriginal9": {
++            "total": 9,
++            "rerun": "subsumed by stronger client-side checks in this R3 run",
++            "carriedBy": "checks/metadata/run1/metadata-check.json",
++            "failed": [c["name"] for c in meta["checks"] if not c["ok"]]},
++        "equivalenceOriginal10": {
++            "total": 10,
++            "rerun": "re-established as 10 client-byte pairs in this R3 run",
++            "carriedBy": "checks/equivalence/run1/equivalence.json",
++            "failed": equiv["summary"]["failed"]},
++    }
++    semantic = {
++        "delivery-seal-present-or-staging": seal_accepted,
++        "negatives-37": negatives.get("passed") == 37 and not negatives.get("failed"),
++        "repro-r1b-reds": (repro_r1b.get("meetsExpectation") == repro_r1b.get("tests")
++                           and len(repro_r1b.get("defects") or []) == 6),
++        "repro-r3": repro_r3.get("meetsExpectation") == repro_r3.get("tests")
++                    and not repro_r3.get("failures"),
++        "cli-original-41": cli["summary"]["originalHistorical"]["failed"] == [],
++        "cli-all": cli["summary"]["failed"] == [],
++        "real-request-contract": real.get("allExpected") is True,
++        "faux-metadata": meta.get("allPassed") is True,
++        "faux-equivalence": equiv.get("allPassed") is True,
++    }
++    exits = {}
++    for name, steps in gates.items():
++        exits[name] = [step["exit"] for step in steps]
++    gate_pass = all(all(v == 0 for v in value) for value in exits.values()) \
++        and all(semantic.values())
++    delivery_hashes = {
++        "tests": tree_hashes(base / "tests"),
++        "patches": tree_hashes(patches_dir),
++    }
++    real_expected = real.get("expected") or {}
++    real_groups = len(real_expected)
++    real_assertions = sum(len(value) if isinstance(value, dict) else 1
++                          for value in real_expected.values())
++    unrun = [
++        "device layer (no phone/tablet command in this round; DS6 owns device evidence)",
++        "real human visual review of screenshots (host --approve-visual is a protocol "
++        "simulation only)",
++        "real process kill (both boundary recoveries are constructed cross-process "
++        "simulations with the file-backed transport)",
++        "real late old-generation frames on a device",
++        "512K semantic label cost",
++        "subagent status.json terminal source",
++        "Android emulator host transport (not run this round)",
++    ]
++    final = {
++        "classification": "FACT: full replay from sealed fixed inputs in a new owned D "
++                          "root; all gates host-side only; no device/model operation",
++        "deliveryRevision": "R3b (narrow evidence/coverage revision of R3; no product byte)",
++        "base": str(base),
++        "delivery": {"path": str(ROOT), "seal": delivery_seal,
++                     "sealPolicy": "missing manifest => manifestMissing=true/pass=false "
++                                   "unless --allow-unsealed (staging only)",
++                     "testsTreeSha256": tree_digest(delivery_hashes["tests"]),
++                     "patchesTreeSha256": tree_digest(delivery_hashes["patches"])},
++        "inputs": {"zip37": {"path": str(ZIP37), "sha256": sha_file(ZIP37)},
++                   "r2PostImageTree": r2_post["treeSha256"],
++                   "r3PostImageTree": r3_post["treeSha256"],
++                   "r1bTree": {
++                       "treeSha256": tree_digest(r1b_tree),
++                       "method": "tree_digest(): sha256 of json.dumps({rel: sha256}, "
++                                 "sort_keys=True) over the 51-file R1b tree; the R1b "
++                                 "delivery's own 0629addad… value uses its own method"}},
++        "rebuildSteps": steps,
++        "steps": operations,
++        "gates": {"exits": exits, "semantic": semantic},
++        "historicalR2Counts": r2_historical,
++        "newR3Counts": {
++            "reproR1bTests": repro_r1b.get("tests"),
++            "reproR1bDefects": len(repro_r1b.get("defects") or []),
++            "reproR3Tests": repro_r3.get("tests"),
++            "negatives": negatives.get("tests"),
++            "cliTotal": cli["summary"]["checks"],
++            "cliAdded": cli["summary"]["addedR3"],
++            "realRequestChecks": {"groups": real_groups, "assertions": real_assertions},
++            "metadataChecks": meta["summary"]["checks"],
++            "equivalenceChecks": equiv["summary"]["checks"],
++            "equivalencePairs": len(equiv.get("pairs") or []),
++        },
++        "notRun": unrun,
++        "allPassed": gate_pass,
++    }
++    (checks / "FINAL-CHECKS.json").write_text(json.dumps(final, indent=1, ensure_ascii=False),
++                                              encoding="utf-8")
++    (base / "OPERATIONS.jsonl").write_text(
++        "".join(json.dumps(step, ensure_ascii=False) + "\n" for step in operations),
++        encoding="utf-8")
++    print(json.dumps({"base": str(base), "allPassed": gate_pass,
++                      "exits": exits, "semantic": semantic,
++                      "newR3Counts": final["newR3Counts"]}, indent=1))
++    return 0 if gate_pass else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+--- a/tests/build_patches.py
++++ /dev/null
+@@ -1,200 +0,0 @@
+-"""Build and verify the two DS3-R2 cumulative patches on the exact sealed 37ae baseline.
+-
+-  patches/DS3-R2-baseline-narrow.patch      = fixes to existing sealed script files
+-  patches/DS3-R2-lifecycle-additions.patch  = new C/D/E stage files, fixtures, sample
+-
+-Verification: fresh extraction of the sealed zip, git apply --check then apply for both,
+-resulting tree byte-identical to work/, twice (deterministic).
+-"""
+-from __future__ import annotations
+-
+-import difflib
+-import hashlib
+-import json
+-import re
+-import shutil
+-import subprocess
+-import sys
+-import zipfile
+-from pathlib import Path
+-
+-ROOT = Path(__file__).resolve().parent.parent
+-WORK = ROOT / "work"
+-BASE = ROOT / "baseline-37ae"
+-PATCHES = ROOT / "patches"
+-CHECKS = ROOT / "checks"
+-ZIP37 = Path("F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/DS3/candidate-script-source.zip")
+-
+-
+-def sha(path: Path) -> str:
+-    return hashlib.sha256(path.read_bytes()).hexdigest()
+-
+-
+-def tree(root: Path):
+-    return {p.relative_to(root).as_posix(): sha(p)
+-            for p in sorted(root.rglob("*"))
+-            if p.is_file() and "__pycache__" not in p.as_posix()}
+-
+-
+-def _fix_no_newline(lines):
+-    out = []
+-    for line in lines:
+-        if line.endswith("\n"):
+-            out.append(line)
+-        else:
+-            out.append(line + "\n")
+-            out.append("\\ No newline at end of file\n")
+-    return out
+-
+-
+-def _recount_hunks(lines):
+-    out = []
+-    index = 0
+-    while index < len(lines):
+-        line = lines[index]
+-        match = re.match(r"^@@ -(\d+),(\d+) \+(\d+),(\d+) @@", line)
+-        if not match:
+-            out.append(line)
+-            index += 1
+-            continue
+-        old_start, new_start = int(match.group(1)), int(match.group(3))
+-        index += 1
+-        body = []
+-        while index < len(lines) and not lines[index].startswith("@@ ") \
+-                and not lines[index].startswith("--- a/") \
+-                and not lines[index].startswith("--- /dev/null"):
+-            body.append(lines[index])
+-            index += 1
+-        old_count = new_count = 0
+-        for entry in body:
+-            if entry.startswith("\\"):
+-                continue
+-            if entry.startswith(" "):
+-                old_count += 1
+-                new_count += 1
+-            elif entry.startswith("-"):
+-                old_count += 1
+-            elif entry.startswith("+"):
+-                new_count += 1
+-        out.append("@@ -%d,%d +%d,%d @@\n" % (old_start, old_count, new_start, new_count))
+-        out.extend(body)
+-    return "".join(out)
+-
+-
+-def unified(rel: str, old: str, new: str) -> str:
+-    lines = list(difflib.unified_diff(old.splitlines(keepends=True),
+-                                      new.splitlines(keepends=True),
+-                                      fromfile="a/" + rel, tofile="b/" + rel, n=3))
+-    return _recount_hunks(_fix_no_newline(lines))
+-
+-
+-def new_file(rel: str, content: str) -> str:
+-    lines = list(difflib.unified_diff([], content.splitlines(keepends=True),
+-                                      fromfile="/dev/null", tofile="b/" + rel, n=3))
+-    return _recount_hunks(_fix_no_newline(lines))
+-
+-
+-def run(cmd, cwd):
+-    proc = subprocess.run([str(x) for x in cmd], cwd=str(cwd), capture_output=True, text=True,
+-                          encoding="utf8", errors="replace")
+-    return {"argv": [str(x) for x in cmd], "cwd": str(cwd), "exit": proc.returncode,
+-            "stdout": proc.stdout[-2000:], "stderr": proc.stderr[-2000:]}
+-
+-
+-def main():
+-    PATCHES.mkdir(parents=True, exist_ok=True)
+-    CHECKS.mkdir(parents=True, exist_ok=True)
+-    r1b_manifest = json.loads(Path("F:/workspace/pi-mobile/docs/pi-1.5-handoff/"
+-                                   "deepseek-workers/DS3-after-lead16-R1b/checks/"
+-                                   "baseline-37ae-manifest.json").read_text(encoding="utf8"))
+-    expected = {name: info["sha256"] for name, info in r1b_manifest["manifest"].items()}
+-    if tree(BASE) != expected:
+-        raise SystemExit("baseline-37ae tree no longer matches the sealed 37ae manifest")
+-    fresh = ROOT / "verify-fresh"
+-    if fresh.exists():
+-        shutil.rmtree(fresh)
+-    fresh.mkdir(parents=True)
+-    with zipfile.ZipFile(ZIP37) as archive:
+-        archive.extractall(fresh)
+-    if tree(fresh) != expected:
+-        raise SystemExit("fresh extraction from the sealed zip does not match the manifest")
+-    work_tree = tree(WORK)
+-    baseline_files = sorted(set(expected) & set(work_tree))
+-    added_files = sorted(set(work_tree) - set(expected))
+-    removed = sorted(set(expected) - set(work_tree))
+-    if removed:
+-        raise SystemExit("work tree dropped sealed files: %r" % (removed,))
+-    baseline_parts, changed = [], []
+-    for rel in baseline_files:
+-        if expected[rel] == work_tree[rel]:
+-            continue
+-        changed.append(rel)
+-        baseline_parts.append(unified(rel, (BASE / rel).read_text(encoding="utf8"),
+-                                      (WORK / rel).read_text(encoding="utf8")))
+-    add_parts = [new_file(rel, (WORK / rel).read_text(encoding="utf8")) for rel in added_files]
+-    patch_a = PATCHES / "DS3-R2-baseline-narrow.patch"
+-    patch_b = PATCHES / "DS3-R2-lifecycle-additions.patch"
+-    patch_a.write_text("".join(baseline_parts), encoding="utf8", newline="\n")
+-    patch_b.write_text("".join(add_parts), encoding="utf8", newline="\n")
+-
+-    def cycle(label):
+-        target = ROOT / ("verify-" + label)
+-        if target.exists():
+-            shutil.rmtree(target)
+-        shutil.copytree(BASE, target)
+-        steps = []
+-        for patch in (patch_a, patch_b):
+-            check = run(["git", "-c", "core.autocrlf=false", "apply", "--check", patch], target)
+-            steps.append({"phase": "check", "patch": patch.name, **check})
+-            if check["exit"] != 0:
+-                raise SystemExit("check failed %s: %s" % (patch.name, check["stderr"]))
+-            applied = run(["git", "-c", "core.autocrlf=false", "apply", patch], target)
+-            steps.append({"phase": "apply", "patch": patch.name, **applied})
+-            if applied["exit"] != 0:
+-                raise SystemExit("apply failed %s: %s" % (patch.name, applied["stderr"]))
+-        result_tree = tree(target)
+-        return {"label": label, "target": str(target), "steps": steps,
+-                "treeSha256": hashlib.sha256(
+-                    json.dumps(result_tree, sort_keys=True).encode()).hexdigest(),
+-                "matchesWork": result_tree == work_tree,
+-                "unexpected": sorted(set(result_tree) - set(work_tree)),
+-                "missing": sorted(set(work_tree) - set(result_tree))}
+-
+-    first = cycle("after")
+-    second = cycle("after2")
+-    evidence = {"classification": "FACT: cumulative R2 patches generated from the isolated work "
+-                                  "tree and applied to a fresh extraction of the sealed 37ae zip",
+-                "baselineZip": {"path": str(ZIP37), "sha256": sha(ZIP37),
+-                                "members": len(expected)},
+-                "baselineTreeMatchesSealedManifest": True,
+-                "patchBaseline": {"path": str(patch_a), "bytes": patch_a.stat().st_size,
+-                                  "sha256": sha(patch_a), "changedFiles": changed},
+-                "patchAdditions": {"path": str(patch_b), "bytes": patch_b.stat().st_size,
+-                                   "sha256": sha(patch_b), "addedFiles": added_files},
+-                "removedFiles": removed,
+-                "cycles": [first, second],
+-                "postImageMatchesWork": first["matchesWork"] and second["matchesWork"],
+-                "deterministic": first["treeSha256"] == second["treeSha256"],
+-                "allCheckAndApplyExitZero": all(step["exit"] == 0 for c in (first, second)
+-                                                for step in c["steps"])}
+-    (CHECKS / "patch-verification.json").write_text(json.dumps(evidence, indent=1),
+-                                                     encoding="utf8")
+-    post = {"classification": "FACT: sha256 of the patched work tree; equals the tree produced "
+-                              "by applying both R2 patches on the sealed 37ae baseline",
+-            "baselineZipSha256": sha(ZIP37),
+-            "patchBaselineSha256": evidence["patchBaseline"]["sha256"],
+-            "patchAdditionsSha256": evidence["patchAdditions"]["sha256"],
+-            "treeSha256": first["treeSha256"], "fileCount": len(work_tree), "files": work_tree}
+-    (CHECKS / "post-image-r2.json").write_text(json.dumps(post, indent=1), encoding="utf8")
+-    print(json.dumps({k: evidence[k] for k in ("postImageMatchesWork", "deterministic",
+-                                               "allCheckAndApplyExitZero")}, indent=1))
+-    print(json.dumps({"baselineFiles": changed, "addedFiles": added_files,
+-                      "patchBaseline": evidence["patchBaseline"]["sha256"],
+-                      "patchAdditions": evidence["patchAdditions"]["sha256"],
+-                      "files": len(work_tree)}, indent=1))
+-    return 0 if (evidence["postImageMatchesWork"] and evidence["deterministic"]
+-                 and evidence["allCheckAndApplyExitZero"]) else 1
+-
+-
+-if __name__ == "__main__":
+-    sys.exit(main())

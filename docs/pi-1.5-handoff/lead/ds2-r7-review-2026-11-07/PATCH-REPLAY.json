@@ -1,0 +1,74 @@
+{
+  "steps": [
+    {
+      "patch": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\matrix\\readiness\\request-driven-r6\\readiness-candidate-v6.patch",
+      "sha256": "07460f07e0a4988ffa1a4e66b824599a51f879e34ba16415e6c1af33b4fa7cec",
+      "check": true,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "patch": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\matrix\\readiness\\request-driven-r6\\readiness-candidate-v6.patch",
+      "sha256": "07460f07e0a4988ffa1a4e66b824599a51f879e34ba16415e6c1af33b4fa7cec",
+      "check": false,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "patch": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R7\\patches\\readiness-write-failure-fix-crlf.patch",
+      "sha256": "cdc65219117bfa696a607e0b70aa71276b0b4e906745ff56148535eca3e89462",
+      "check": true,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "patch": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R7\\patches\\readiness-write-failure-fix-crlf.patch",
+      "sha256": "cdc65219117bfa696a607e0b70aa71276b0b4e906745ff56148535eca3e89462",
+      "check": false,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "patch": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R7\\patches\\orphan-cleanup.patch",
+      "sha256": "74fe10159a4ae3d0ed6f7f1915f936b0beba0b40fd28f10bf76499adb94cdaf2",
+      "check": true,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "patch": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R7\\patches\\orphan-cleanup.patch",
+      "sha256": "74fe10159a4ae3d0ed6f7f1915f936b0beba0b40fd28f10bf76499adb94cdaf2",
+      "check": false,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "reviewer_test_completion": true,
+      "check": true,
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "reviewer_test_completion": true,
+      "check": false,
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "matches": {
+    "lib/engine_orphan_cleanup.dart": true,
+    "lib/engine_service.dart": true,
+    "test/runtime/engine_orphan_cleanup_test.dart": true,
+    "test/runtime/engine_readiness_test.dart": true,
+    "test/runtime/readiness_probe_engine.dart": true,
+    "test/runtime/readiness_r6_write_red_test.dart": true,
+    "lib/ui/engine_page.dart": true,
+    "lib/ui/theme_signature.dart": true
+  }
+}

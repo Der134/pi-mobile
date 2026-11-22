@@ -1,0 +1,66 @@
+=== prior_host_suite ===
+lines=69 events=61 parseErr=0 nonDict=4 spanMs=288797
+firstEvent={"protocolVersion": "0.1.1", "runnerVersion": null, "pid": 19932, "type": "start", "time": 0} lastEvent={"test": {"id": 30, "name": "auth async-stale shares the actual FileAuthStorageBackend lock", "suiteID": 25, "groupIDs": [27], "metadata": {"skip": false, "skip
+nonDictSamples= [(6, "[{'event': 'test.startedProcess', 'params': {'vmServiceUri': None}}]"), (26, "[{'event': 'test.startedProcess', 'params': {'vmServiceUri': None}}]"), (48, "[{'event': 'test.startedProcess', 'params': {'vmServiceUri': None}}]"), (60, "[{'event': 'test.startedProcess', 'params': {'vmServiceUri': None}}]")]
+visible cases:
+  id=3   relStart=22624    dur=11658    success  ds1_r1_contract_host.dart                R1: startup never bare-writes while a real pi writer holds the lock
+  id=4   relStart=34283    dur=9799     success  ds1_r1_contract_host.dart                R2: startup lock wait is bounded and never bare-writes
+  id=5   relStart=44083    dur=9435     success  ds1_r1_contract_host.dart                R2: helper exits within its own lock budget without parent closing std
+  id=6   relStart=53518    dur=9225     success  ds1_r1_contract_host.dart                settings entry: lock budget fails before holder release and recovers
+  id=7   relStart=62744    dur=124      success  ds1_r1_contract_host.dart                pre-install save prepares runtime boundary then uses the actual helper
+  id=8   relStart=62869    dur=271      success  ds1_r1_contract_host.dart                idle helper dependency failure must not fall back to bare write
+  id=13  relStart=64981    dur=4289     success  ds1_r2_exception_host.dart               held case version-mismatch keeps the common settings lock contract
+  id=14  relStart=69271    dur=3340     success  ds1_r2_exception_host.dart               held case bad-manifest keeps the common settings lock contract
+  id=15  relStart=72612    dur=3375     success  ds1_r2_exception_host.dart               held case missing-marker keeps the common settings lock contract
+  id=16  relStart=75988    dur=3517     success  ds1_r2_exception_host.dart               held case incomplete-bundle keeps the common settings lock contract
+  id=17  relStart=79506    dur=120070   error    ds1_r2_exception_host.dart               fresh case fresh keeps the common settings lock contract
+  id=18  relStart=199577   dur=1110     failure  ds1_r2_exception_host.dart               fresh case fresh-bad-manifest keeps the common settings lock contract
+  id=23  relStart=202787   dur=22640    success  leader_auth_first_create_test.dart       auth sync creates missing file only after acquiring its own lock
+  id=24  relStart=225428   dur=17638    success  leader_auth_first_create_test.dart       auth async creates missing file only after acquiring its own lock
+  id=28  relStart=244937   dur=22922    success  leader_auth_lock_test.dart               auth save shares the actual FileAuthStorageBackend lock
+  id=29  relStart=267860   dur=20937    success  leader_auth_lock_test.dart               auth delete shares the actual FileAuthStorageBackend lock
+  id=30  relStart=288797   dur=None     None     leader_auth_lock_test.dart               auth async-stale shares the actual FileAuthStorageBackend lock
+hidden/setup events count = 6
+
+=== leader_final16_host ===
+lines=150 events=132 parseErr=0 nonDict=9 spanMs=464856
+firstEvent={"protocolVersion": "0.1.1", "runnerVersion": null, "pid": 39540, "type": "start", "time": 0} lastEvent={"success": false, "type": "done", "time": 464856}
+nonDictSamples= [(6, "[{'event': 'test.startedProcess', 'params': {'vmServiceUri': None}}]"), (26, "[{'event': 'test.startedProcess', 'params': {'vmServiceUri': None}}]"), (48, "[{'event': 'test.startedProcess', 'params': {'vmServiceUri': None}}]"), (60, "[{'event': 'test.startedProcess', 'params': {'vmServiceUri': None}}]"), (77, "[{'event': 'test.startedProcess', 'params': {'vmServiceUri': None}}]")]
+visible cases:
+  id=3   relStart=5786     dur=12013    success  ds1_r1_contract_host.dart                R1: startup never bare-writes while a real pi writer holds the lock
+  id=4   relStart=17799    dur=9701     success  ds1_r1_contract_host.dart                R2: startup lock wait is bounded and never bare-writes
+  id=5   relStart=27501    dur=9387     success  ds1_r1_contract_host.dart                R2: helper exits within its own lock budget without parent closing std
+  id=6   relStart=36888    dur=9171     success  ds1_r1_contract_host.dart                settings entry: lock budget fails before holder release and recovers
+  id=7   relStart=46060    dur=101      success  ds1_r1_contract_host.dart                pre-install save prepares runtime boundary then uses the actual helper
+  id=8   relStart=46161    dur=275      success  ds1_r1_contract_host.dart                idle helper dependency failure must not fall back to bare write
+  id=13  relStart=47319    dur=5600     success  ds1_r2_exception_host.dart               held case version-mismatch keeps the common settings lock contract
+  id=14  relStart=52919    dur=4452     success  ds1_r2_exception_host.dart               held case bad-manifest keeps the common settings lock contract
+  id=15  relStart=57371    dur=4456     success  ds1_r2_exception_host.dart               held case missing-marker keeps the common settings lock contract
+  id=16  relStart=61828    dur=4438     success  ds1_r2_exception_host.dart               held case incomplete-bundle keeps the common settings lock contract
+  id=17  relStart=66267    dur=120018   error    ds1_r2_exception_host.dart               fresh case fresh keeps the common settings lock contract
+  id=18  relStart=186286   dur=272      failure  ds1_r2_exception_host.dart               fresh case fresh-bad-manifest keeps the common settings lock contract
+  id=23  relStart=187095   dur=12757    success  leader_auth_first_create_test.dart       auth sync creates missing file only after acquiring its own lock
+  id=24  relStart=199853   dur=9950     success  leader_auth_first_create_test.dart       auth async creates missing file only after acquiring its own lock
+  id=28  relStart=210304   dur=14368    success  leader_auth_lock_test.dart               auth save shares the actual FileAuthStorageBackend lock
+  id=29  relStart=224672   dur=13716    success  leader_auth_lock_test.dart               auth delete shares the actual FileAuthStorageBackend lock
+  id=30  relStart=238388   dur=22559    success  leader_auth_lock_test.dart               auth async-stale shares the actual FileAuthStorageBackend lock
+  id=35  relStart=261445   dur=14927    success  leader_engine_first_create_test.dart     actual pi first creation locks before reading and applying change
+  id=39  relStart=276850   dur=5020     success  leader_exception_classification_test.dar version-mismatched existing bundle cannot justify unlocked settings wr
+  id=43  relStart=282352   dur=15576    success  leader_settings_closeout_test.dart       reset quarantine is existing runtime, never first installation
+  id=44  relStart=297928   dur=15473    success  leader_settings_closeout_test.dart       legacy factory migration joins the actual pi settings lock
+  id=45  relStart=313401   dur=11114    success  leader_settings_closeout_test.dart       initial settings and preservation use the same actual helper
+  id=46  relStart=324515   dur=120008   error    leader_settings_closeout_test.dart       first save prepares bundled runtime then takes the common lock
+  id=47  relStart=444525   dur=292      failure  leader_settings_closeout_test.dart       first save fails closed if bundled runtime cannot be prepared
+  id=52  relStart=445348   dur=1699     success  settings_lock_host.dart                  startup writes use the common lock and preserve unrelated keys
+  id=53  relStart=447048   dur=1281     success  settings_lock_host.dart                  custom shell/npm values are preserved byte-for-byte
+  id=54  relStart=448329   dur=2303     success  settings_lock_host.dart                  bad settings JSON is rejected during startup and bytes kept
+  id=55  relStart=450632   dur=1008     success  settings_lock_host.dart                  pre-install config save works when the installed bundle is absent
+  id=56  relStart=451641   dur=1022     success  settings_lock_host.dart                  idle helper dependency failure must not fall back to bare write
+  id=57  relStart=452663   dur=7571     success  settings_lock_host.dart                  running engine lock failure keeps bytes and reports before holder rele
+  id=58  relStart=460234   dur=2052     success  settings_lock_host.dart                  running engine write waits for the real cross-process lock
+  id=59  relStart=462287   dur=530      success  settings_lock_host.dart                  helper protocol success/truncation/timeout through runLockedSettingsTr
+  id=64  relStart=463493   dur=668      success  settings_manager_host.dart               actual SettingsManager plain write and refusal paths
+  id=65  relStart=464161   dur=673      success  settings_manager_host.dart               actual SettingsManager BOM write and refusal paths
+hidden/setup events count = 15
+
+WROTE checks/HOST-EVENTS-raw.json

@@ -1,0 +1,592 @@
+--- /dev/null
++++ b/app/test/host/settings_lock_host.dart
+@@ -0,0 +1,302 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/config_store.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/settings_file_lock.dart';
++
++Future<void> tick([int ms = 20]) => Future<void>.delayed(Duration(milliseconds: ms));
++
++class InputConsumer implements StreamConsumer<List<int>> {
++  InputConsumer(this.receive);
++  final void Function(List<int>) receive;
++  @override
++  Future<void> addStream(Stream<List<int>> stream) async {
++    await for (final bytes in stream) { receive(bytes); }
++  }
++
++  @override
++  Future<void> close() async {}
++}
++
++class LocalProcess implements Process {
++  LocalProcess(this.pid) {
++    stdin = IOSink(InputConsumer((bytes) {
++      buffer += utf8.decode(bytes);
++      while (buffer.contains('\n')) {
++        final split = buffer.indexOf('\n');
++        final command = jsonDecode(buffer.substring(0, split)) as Map<String, dynamic>;
++        buffer = buffer.substring(split + 1);
++        if (command['id'] == null) continue;
++        emit({'type': 'response', 'id': command['id'], 'success': true,
++          'data': {'commands': <dynamic>[], 'value': 'fixed'}});
++      }
++    }));
++  }
++  String buffer = '';
++  final out = StreamController<List<int>>();
++  final err = StreamController<List<int>>();
++  final exited = Completer<int>();
++  @override final int pid;
++  @override late IOSink stdin;
++  @override Stream<List<int>> get stdout => out.stream;
++  @override Stream<List<int>> get stderr => err.stream;
++  @override Future<int> get exitCode => exited.future;
++  void emit(Map<String, dynamic> frame) {
++    if (!out.isClosed) out.add(utf8.encode('${jsonEncode(frame)}\n'));
++  }
++  void finish() {
++    if (!exited.isCompleted) exited.complete(0);
++    if (!out.isClosed) unawaited(out.close());
++    if (!err.isClosed) unawaited(err.close());
++  }
++  @override bool kill([ProcessSignal signal = ProcessSignal.sigterm]) { finish(); return true; }
++  Future<void> dispose() async { finish(); await stdin.close(); }
++}
++
++class FakeStartup extends EngineStartupIo {
++  FakeStartup(this.support, this.piCliPath, this.npmCliPath);
++  final Directory support;
++  final String piCliPath;
++  final String npmCliPath;
++  @override Future<Directory> supportDir() async => support;
++  @override Future<File> piCli() async => File(piCliPath);
++  @override Future<File> npmCli() async => File(npmCliPath);
++  @override Future<void> ensureLibs() async {}
++  @override Future<void> extractNpm() async {}
++}
++
++class FakeNative extends EnginePlatform {
++  FakeNative(this.nativeDir);
++  final String nativeDir;
++  @override Future<String> nativeLibraryDir() async => nativeDir;
++  @override Future<void> notificationPermission() async {}
++  @override Future<void> startForeground() async {}
++  @override Future<void> stopForeground() async {}
++}
++
++class FakeLauncher extends EngineProcessLauncher {
++  final processes = <LocalProcess>[];
++  @override Future<Process> start(String executable, List<String> arguments,
++      {required String workingDirectory, required Map<String, String> environment}) async {
++    final p = LocalProcess(300 + processes.length);
++    processes.add(p);
++    return p;
++  }
++}
++
++String holderProgram() => r"""
++const fs = require('node:fs');
++const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');
++const file = process.argv[2];
++const holdMs = Number(process.argv[3]);
++const release = lockfile.lockSync(file, { realpath: false, stale: 10000 });
++try {
++  const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
++  settings.holderProbe = 1;
++  fs.writeFileSync(file, JSON.stringify(settings, null, 2));
++  const until = Date.now() + holdMs;
++  while (Date.now() < until) {}
++} finally {
++  release();
++}
++""";
++
++Future<void> main() async {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  final nodePath = Platform.environment['DS1_NODE'];
++  final piCli = Platform.environment['DS1_PI_CLI'];
++  if (nodePath == null || piCli == null) {
++    test('DS1 host lock cases skipped (DS1_NODE/DS1_PI_CLI unset)', () {}, skip: true);
++    return;
++  }
++  final root = Directory.systemTemp.createTempSync('ds1-settings-lock-');
++
++  ({EngineService service, Directory support, FakeLauncher launcher}) build({
++      String? piCliOverride, String nativeDirOverride = ''}) {
++    final support = Directory('${root.path}/support')..createSync(recursive: true);
++    final native = Directory('${root.path}/native-${DateTime.now().microsecondsSinceEpoch}')
++      ..createSync(recursive: true);
++    File(nodePath).copySync('${native.path}/libnode.so');
++    final npm = File('${support.path}/npm/bin/npm-cli.js')
++      ..createSync(recursive: true)..writeAsStringSync('// fixed fake npm cli');
++    final launcher = FakeLauncher();
++    final service = EngineService(
++      launcher: launcher,
++      startupIo: FakeStartup(support, piCliOverride ?? piCli, npm.path),
++      platform: FakeNative(nativeDirOverride.isEmpty ? native.path : nativeDirOverride),
++    );
++    return (service: service, support: support, launcher: launcher);
++  }
++
++  Future<Map<String, dynamic>> readJson(File f) async =>
++      jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
++
++  tearDownAll(() async {
++    if (root.existsSync()) root.deleteSync(recursive: true);
++  });
++
++  test('startup writes use the common lock and preserve unrelated keys', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({
++      'userCustom': {'keep': 'DS1'},
++      'powerline': {'placement': 'below'},
++      'sentinel': 42,
++    }));
++    // 外部持锁 700ms：启动期写入必须等同把进程放进同一互斥域（等待 + 重新读）。
++    final holder = await Process.start(nodePath, ['-e', holderProgram(), piCli, settings.path, '700']);
++    await tick(120);
++    final startedAt = DateTime.now();
++    await built.service.start();
++    final startupMs = DateTime.now().difference(startedAt).inMilliseconds;
++    await holder.exitCode;
++    expect(startupMs, greaterThanOrEqualTo(300));
++    expect(built.service.status.value, EngineStatus.running);
++    final data = await readJson(settings);
++    expect((data['shellPath'] as String).endsWith('libbash.so'), true);
++    expect(data['npmCommand'], isA<List<dynamic>>());
++    expect((data['npmCommand'] as List).last, endsWith('npm-cli.js'));
++    expect(data['userCustom'], {'keep': 'DS1'});
++    expect(data['powerline'], {'placement': 'below'});
++    expect(data['sentinel'], 42);
++    expect(data['holderProbe'], 1);
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++    await built.service.stop();
++  });
++
++  test('custom shell/npm values are preserved byte-for-byte', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    final original = jsonEncode({
++      'shellPath': '/data/custom/zsh',
++      'npmCommand': ['/custom/node', '/custom/npm.js', '--flag'],
++      'sentinel': 7,
++    });
++    settings.writeAsStringSync(original);
++    await built.service.start();
++    expect(settings.readAsStringSync(), original);
++    await built.service.stop();
++  });
++
++  test('bad settings JSON is rejected during startup and bytes kept', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    final malformed = utf8.encode('{ broken DS1 settings');
++    settings.writeAsBytesSync(malformed);
++    Object? error;
++    try { await built.service.start(); } catch (e) { error = e; }
++    expect(error, isNotNull);
++    expect(settings.readAsBytesSync(), malformed);
++    final backups = built.support.listSync(recursive: true)
++        .whereType<File>()
++        .where((f) => f.path.contains('.corrupt-')).length;
++    expect(backups, greaterThanOrEqualTo(1));
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    final retry = build();
++    await retry.service.start();
++    expect(retry.service.status.value, EngineStatus.running);
++    expect((await readJson(File('${retry.support.path}/pihome/settings.json')))['sentinel'], 1);
++    await retry.service.stop();
++  });
++
++  test('pre-install config save works without any engine asset', () async {
++    final built = build(nativeDirOverride: Directory('${root.path}/absent').path);
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    await built.service.settingsTransaction(settings, (String? text) {
++      final current = ConfigStore.decode(settings, text);
++      current['preInstallProbe'] = 1;
++      return jsonEncode(current);
++    });
++    final data = await readJson(settings);
++    expect(data['preInstallProbe'], 1);
++    expect(data['sentinel'], 1);
++  });
++
++  test('running engine never silently bare-writes when the lock helper fails', () async {
++    final invalidCli = File('${root.path}/invalid-cli.js')
++      ..writeAsStringSync('// not loadable for proper-lockfile');
++    final built = build(piCliOverride: invalidCli.path);
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    await built.service.start();
++    expect(built.service.status.value, EngineStatus.running);
++    final before = settings.readAsBytesSync();
++    await expectLater(
++      built.service.settingsTransaction(settings, (String? text) {
++        final current = ConfigStore.decode(settings, text);
++        current['mustNotLand'] = 1;
++        return jsonEncode(current);
++      }),
++      throwsA(isA<SettingsLockException>()),
++    );
++    expect(settings.readAsBytesSync(), before);
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++    await built.service.stop();
++  });
++
++  test('running engine write waits for the real cross-process lock', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    await built.service.start();
++    final holder = await Process.start(nodePath, ['-e', holderProgram(), piCli, settings.path, '700']);
++    await tick(120);
++    final started = DateTime.now();
++    await built.service.settingsTransaction(settings, (String? text) {
++      final current = ConfigStore.decode(settings, text);
++      current['runningProbe'] = 1;
++      return jsonEncode(current);
++    });
++    final elapsed = DateTime.now().difference(started).inMilliseconds;
++    await holder.exitCode;
++    final data = await readJson(settings);
++    expect(data['runningProbe'], 1);
++    expect(data['holderProbe'], 1);
++    expect(elapsed, greaterThanOrEqualTo(300));
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++    await built.service.stop();
++  });
++
++  test('helper protocol success/truncation/timeout through runLockedSettingsTransaction', () async {
++    final dir = Directory('${root.path}/protocol')..createSync(recursive: true);
++    final helper = File('${dir.path}/fake_helper.mjs')
++      ..writeAsStringSync(r"""
++import fs from 'node:fs';
++import readline from 'node:readline';
++
++const target = process.argv[2];
++const mode = process.argv[3];
++const input = readline.createInterface({ input: process.stdin });
++const messages = input[Symbol.asyncIterator]();
++process.stdout.write(JSON.stringify({ text: fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null }) + String.fromCharCode(10));
++if (mode === 'truncate') { process.exit(0); }
++if (mode === 'timeout') { setTimeout(() => process.exit(0), 30000); } else {
++  const message = await messages.next();
++  const frame = JSON.parse(message.value);
++  fs.writeFileSync(target, 'frame:' + (frame.next === null ? 'null' : 'next'));
++  process.stdout.write(JSON.stringify({ committed: true }) + String.fromCharCode(10));
++  input.close();
++}
++""");
++    final target = File('${dir.path}/target.json')..writeAsStringSync('{"a":1}');
++    final ok = await Process.start(nodePath, [helper.path, target.path, 'ok']);
++    await runLockedSettingsTransaction(ok, (text) => '{"next":2}');
++    expect(target.readAsStringSync(), 'frame:next');
++
++    final truncated = await Process.start(nodePath, [helper.path, target.path, 'truncate']);
++    await expectLater(runLockedSettingsTransaction(truncated, (text) => '{"x":1}'),
++        throwsA(isA<SettingsLockException>()));
++
++    final hanging = await Process.start(nodePath, [helper.path, target.path, 'timeout']);
++    await expectLater(
++      runLockedSettingsTransaction(hanging, (text) => '{"x":1}',
++          timeout: const Duration(milliseconds: 400)),
++      throwsA(isA<SettingsLockException>()),
++    );
++  });
++}
+--- /dev/null
++++ b/app/test/logic/settings_lock_protocol_test.dart
+@@ -0,0 +1,255 @@
++// DS1 纯逻辑测试：共同 settings 锁协作的 Dart 侧协议 + ConfigStore 事务钩子。
++//
++// 覆盖：
++// ① ConfigStore.update(transaction:) 把读-改-写交给注入事务；change 返回 null 表示放弃写入；
++// ② 事务内坏 JSON 仍按 ConfigCorruptException 拒绝且原字节不变（锁事务不绕过解码）；
++// ③ 同一文件的事务仍然串行（进程内队列不被注入破坏）；
++// ④ runLockedSettingsTransaction 的协议成功、截断、畸形帧、超时、change 抛错路径。
++//
++// 运行：dart run app/test/logic/settings_lock_protocol_test.dart（或 tools/run-logic-tests.ps1）
++
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import '../../lib/config_store.dart';
++import '../../lib/settings_file_lock.dart';
++
++int failures = 0;
++void check(bool ok, String label, [String extra = '']) {
++  if (ok) {
++    print('  PASS  $label');
++  } else {
++    failures++;
++    print('  FAIL  $label $extra');
++  }
++}
++
++Future<String> readOrMissing(File f) async =>
++    f.existsSync() ? f.readAsStringSync() : '<missing>';
++
++class LineConsumer implements StreamConsumer<List<int>> {
++  LineConsumer(this.onLine, this.onClose);
++  final void Function(String) onLine;
++  final void Function() onClose;
++  String buffer = '';
++  @override
++  Future<void> addStream(Stream<List<int>> stream) async {
++    await for (final bytes in stream) {
++      buffer += utf8.decode(bytes);
++      while (buffer.contains('\n')) {
++        final split = buffer.indexOf('\n');
++        final line = buffer.substring(0, split);
++        buffer = buffer.substring(split + 1);
++        onLine(line);
++      }
++    }
++  }
++
++  @override
++  Future<void> close() async => onClose();
++}
++
++class FakeHelper implements Process {
++  FakeHelper({this.frame, this.mode = 'ok'});
++  final String? frame;
++  final String mode;
++  final received = <String>[];
++  final out = StreamController<List<int>>();
++  final err = StreamController<List<int>>();
++  final exited = Completer<int>();
++  @override final int pid = 4242;
++  @override
++  late final IOSink stdin = IOSink(LineConsumer((line) {
++    received.add(line);
++    if (mode == 'silent') return;
++    if (mode == 'throw-on-commit') { finish(3); return; }
++    out.add(utf8.encode('${jsonEncode({'committed': true})}\n'));
++    finish(0);
++  }, () {
++    if (!exited.isCompleted) finish(0);
++  }));
++
++  FakeHelper start() {
++    scheduleMicrotask(() {
++      if (mode == 'garbage') {
++        out.add(utf8.encode('not-json\n'));
++        finish(0);
++        return;
++      }
++      out.add(utf8.encode('${jsonEncode({'text': frame})}\n'));
++      if (mode == 'truncated') finish(0);
++    });
++    return this;
++  }
++
++  void finish(int code) {
++    if (!exited.isCompleted) exited.complete(code);
++    if (!out.isClosed) unawaited(out.close());
++    if (!err.isClosed) unawaited(err.close());
++  }
++
++  @override Stream<List<int>> get stdout => out.stream;
++  @override Stream<List<int>> get stderr => err.stream;
++  @override Future<int> get exitCode => exited.future;
++  @override bool kill([ProcessSignal signal = ProcessSignal.sigterm]) {
++    finish(9);
++    return true;
++  }
++}
++
++Future<void> main() async {
++  final root = Directory.systemTemp.createTempSync('ds1-logic-lock-');
++  try {
++    // ① 注入事务：读-改-写在事务内完成，after 为事务写出的结果。
++    final f1 = File('${root.path}/a/settings.json');
++    String? handedText;
++    var calls = 0;
++    await ConfigStore.update(f1, (text) {
++      calls++;
++      handedText = text;
++      final cur = ConfigStore.decode(f1, text);
++      cur['app'] = 1;
++      return jsonEncode(cur);
++    }, transaction: (file, change) async {
++      final text = await ConfigStore.readText(file);
++      final next = change(text);
++      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++    });
++    check(calls == 1, 'transaction change runs exactly once');
++    check(handedText == null, 'missing file is handed to change as null');
++    check(await readOrMissing(f1) == '{"app":1}', 'transaction write landed',
++        await readOrMissing(f1));
++
++    // ② change 返回 null：事务放弃写入，原字节不变。
++    final f2 = File('${root.path}/b/settings.json')..createSync(recursive: true);
++    f2.writeAsStringSync('{"keep":true}');
++    await ConfigStore.update(f2, (text) => null, transaction: (file, change) async {
++      final text = await ConfigStore.readText(file);
++      final next = change(text);
++      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++    });
++    check(await readOrMissing(f2) == '{"keep":true}', 'null change keeps original bytes');
++
++    // ③ 事务内坏 JSON：仍抛 ConfigCorruptException 且原字节保持、有备份。
++    final f3 = File('${root.path}/c/settings.json')..createSync(recursive: true);
++    final malformed = '{ broken ds1';
++    f3.writeAsStringSync(malformed);
++    Object? error;
++    try {
++      await ConfigStore.update(f3, (text) {
++        final cur = ConfigStore.decode(f3, text);
++        cur['x'] = 1;
++        return jsonEncode(cur);
++      }, transaction: (file, change) async {
++        final text = await ConfigStore.readText(file);
++        final next = change(text);
++        if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++      });
++    } catch (e) {
++      error = e;
++    }
++    final backups = Directory('${root.path}/c')
++        .listSync()
++        .where((e) => e.path.contains('.corrupt-'))
++        .length;
++    check(error is ConfigCorruptException, 'corrupt JSON rejected inside transaction',
++        error.toString());
++    check(await readOrMissing(f3) == malformed, 'corrupt bytes preserved');
++    check(backups >= 1, 'corrupt backup created');
++
++    // ④ 进程内队列仍然串行：第二个事务必须等第一个事务完成。
++    final f4 = File('${root.path}/d/settings.json')..createSync(recursive: true);
++    f4.writeAsStringSync('{}');
++    final events = <String>[];
++    Future<void> slowUpdate(String name) => ConfigStore.update(f4, (text) {
++      final cur = ConfigStore.decode(f4, text);
++      cur[name] = true;
++      return jsonEncode(cur);
++    }, transaction: (file, change) async {
++      events.add('start-$name');
++      await Future<void>.delayed(const Duration(milliseconds: 30));
++      final text = await ConfigStore.readText(file);
++      final next = change(text);
++      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++      events.add('end-$name');
++    });
++    await Future.wait([slowUpdate('one'), slowUpdate('two')]);
++    check(events.join(',') == 'start-one,end-one,start-two,end-two',
++        'in-process queue serializes transactions', events.join(','));
++    final data4 = jsonDecode(f4.readAsStringSync()) as Map<String, dynamic>;
++    check(data4['one'] == true && data4['two'] == true,
++        'both serialized transactions landed');
++
++    // ⑤ 协议成功路径。
++    final ok = FakeHelper(frame: '{"a":1}').start();
++    await runLockedSettingsTransaction(ok, (text) => '{"a":2}');
++    check(ok.received.length == 1 &&
++            (jsonDecode(ok.received.single) as Map<String, dynamic>)['next'] == '{"a":2}',
++        'success: next frame delivered to helper');
++
++    // ⑥ next=null 表示放弃写入，仍按协议传递。
++    final skip = FakeHelper(frame: null).start();
++    await runLockedSettingsTransaction(skip, (text) => null);
++    check((jsonDecode(skip.received.single) as Map<String, dynamic>)['next'] == null,
++        'null next is transmitted as abandon');
++
++    // ⑦ 截断：辅助进程只发 text 帧就退出 ⇒ SettingsLockException。
++    final truncated = FakeHelper(frame: '{"a":1}', mode: 'truncated').start();
++    Object? truncatedError;
++    try {
++      await runLockedSettingsTransaction(truncated, (text) => '{"a":2}');
++    } catch (e) {
++      truncatedError = e;
++    }
++    check(truncatedError is SettingsLockException, 'truncated protocol rejected',
++        truncatedError.toString());
++
++    // ⑧ 畸形帧：非 JSON 行 ⇒ SettingsLockException。
++    final garbage = FakeHelper(frame: null, mode: 'garbage').start();
++    Object? garbageError;
++    try {
++      await runLockedSettingsTransaction(garbage, (text) => '{"a":2}');
++    } catch (e) {
++      garbageError = e;
++    }
++    check(garbageError is SettingsLockException, 'malformed frame rejected',
++        garbageError.toString());
++
++    // ⑨ 超时：辅助进程不提交 ⇒ SettingsLockException 且进程被终止。
++    final silent = FakeHelper(frame: '{"a":1}', mode: 'silent').start();
++    Object? timeoutError;
++    try {
++      await runLockedSettingsTransaction(silent, (text) => '{"a":2}',
++          timeout: const Duration(milliseconds: 300));
++    } catch (e) {
++      timeoutError = e;
++    }
++    check(timeoutError is SettingsLockException, 'timeout rejected with lock exception',
++        timeoutError.toString());
++    check(await silent.exitCode.timeout(const Duration(seconds: 2),
++            onTimeout: () => -1) == 9,
++        'timeout kills the helper process');
++
++    // ⑩ change 抛错：原异常透出（不被吞），辅助进程收到 EOF 后退出。
++    final throwing = FakeHelper(frame: '{"a":1}').start();
++    Object? changeError;
++    try {
++      await runLockedSettingsTransaction(throwing, (text) => throw StateError('change-failed'));
++    } catch (e) {
++      changeError = e;
++    }
++    check(changeError is StateError && changeError.toString().contains('change-failed'),
++        'change error propagates unchanged', changeError.toString());
++    check(await throwing.exitCode.timeout(const Duration(seconds: 2),
++            onTimeout: () => -1) == 0,
++        'helper exits after stdin EOF on change error');
++  } finally {
++    if (root.existsSync()) root.deleteSync(recursive: true);
++  }
++  if (failures > 0) {
++    print('DS1 锁协议逻辑测试：$failures 项失败');
++    exit(1);
++  }
++  print('DS1 锁协议逻辑测试：全部通过');
++}
+--- a/app/test/logic/npm_degrade_test.dart
++++ b/app/test/logic/npm_degrade_test.dart
+@@ -74,14 +74,21 @@
+   final tail = iMissing < 0 ? '' : fn.substring(iMissing);
+   check(tail.contains("conf.remove('npmCommand')"), '入口缺失时**移除** npmCommand（不是留着）');
+   check(tail.contains("endsWith('npm-cli.js')"), '只清自己写过的那条（用户自定义命令不动）');
+-  check(tail.contains('writeAsString'), '清理要落盘');
+-  check(tail.indexOf('return;') > tail.indexOf('conf.remove'), '清完才 return');
++  // DS1：清理与注入改为 ConfigStore.update(…, transaction: _startupSettingsTransaction) 的锁内
++  // 读-改-写，落盘由 return jsonEncode(conf) 交给共同锁事务（不再是裸 writeAsString）。
++  check(tail.contains('return jsonEncode(conf)'), '清理交给锁内读-改-写落盘');
++  check(tail.indexOf('return jsonEncode(conf)') > tail.indexOf('conf.remove'), '清完才 return');
+ 
+   print('== 入口存在的分支：口径不回归 ==');
+-  final iExists = fn.indexOf("final cur = conf['npmCommand'];");
+-  check(iExists > iMissing, '入口存在时才会走到注入逻辑');
++  final iInject = fn.indexOf("conf['npmCommand'] = ['\$nativeDir/libnode.so', cli];");
++  check(iInject > iMissing, '入口存在时才会走到注入逻辑');
+   check(fn.contains("conf['npmCommand'] = ['\$nativeDir/libnode.so', cli];"), '注入形态不变');
+-  check(fn.contains("endsWith('npm-cli.js')"), '用户自定义 npmCommand 仍被尊重（判据存在）');
++  check(fn.contains("if (cur is List && cur.isNotEmpty && !'"),
++      '用户自定义 npmCommand 仍被尊重（原字节不改写）');
++
++  print('== DS1：共同锁接线不回归 ==');
++  check(fn.contains('ConfigStore.decode(f, text)'), '写入仍以严格解码开始（坏 JSON 拒绝）');
++  check(fn.contains('transaction: _startupSettingsTransaction'), '启动期写入接入共同锁事务');
+ 
+   print('== 3B.3：npm 缺失时拒绝混合资产，提示整组重装 ==');
+   final iStart = svc.indexOf("await _prepare(attempt, startupIo.extractNpm());");

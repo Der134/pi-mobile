@@ -1,0 +1,90 @@
+{
+  "unchangedSchemaBuildInputs": 43,
+  "originalSchema14ArchiveSha256": "b1d98f425c34cae3787c32bfb82c9cf57b3c1071971771949512e9b8661c6801",
+  "actualCliCases": 11,
+  "originalNineAreNotAllTheseEleven": true,
+  "mapping": [
+    {
+      "originalId": 0,
+      "originalName": "draft2020-12/optional/cross-draft > refs to historic drafts are processed as historic drafts > first item not a string is valid",
+      "originalExpected": true,
+      "packageEvidence": "lead/schema-nine-fix/runtime-suite.json watched; preserved schema byte hashes in BUNDLE-V2/BUILD.json",
+      "relatedAdaptedCliCase": 6,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT"
+    },
+    {
+      "originalId": 1,
+      "originalName": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: false > format-assertion: false: invalid string",
+      "originalExpected": false,
+      "packageEvidence": "lead/schema-nine-fix/runtime-suite.json watched; preserved schema byte hashes in BUNDLE-V2/BUILD.json",
+      "relatedAdaptedCliCase": null,
+      "externalRegistryRequired": true,
+      "currentCliCoverage": "NOT_COVERED_EXTERNAL_REGISTRY"
+    },
+    {
+      "originalId": 2,
+      "originalName": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: true > format-assertion: true: invalid string",
+      "originalExpected": false,
+      "packageEvidence": "lead/schema-nine-fix/runtime-suite.json watched; preserved schema byte hashes in BUNDLE-V2/BUILD.json",
+      "relatedAdaptedCliCase": null,
+      "externalRegistryRequired": true,
+      "currentCliCoverage": "NOT_COVERED_EXTERNAL_REGISTRY"
+    },
+    {
+      "originalId": 3,
+      "originalName": "draft2020-12/vocabulary > schema that uses custom metaschema with with no validation vocabulary > no validation: invalid number, but it still validates",
+      "originalExpected": true,
+      "packageEvidence": "lead/schema-nine-fix/runtime-suite.json watched; preserved schema byte hashes in BUNDLE-V2/BUILD.json",
+      "relatedAdaptedCliCase": null,
+      "externalRegistryRequired": true,
+      "currentCliCoverage": "NOT_COVERED_EXTERNAL_REGISTRY"
+    },
+    {
+      "originalId": 4,
+      "originalName": "draft7/optional/content > validation of string-encoded content based on media type > an invalid JSON document",
+      "originalExpected": false,
+      "packageEvidence": "lead/schema-nine-fix/runtime-suite.json watched; preserved schema byte hashes in BUNDLE-V2/BUILD.json",
+      "relatedAdaptedCliCase": 0,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT"
+    },
+    {
+      "originalId": 5,
+      "originalName": "draft7/optional/content > validation of binary string-encoding > an invalid base64 string (% is not a valid character)",
+      "originalExpected": false,
+      "packageEvidence": "lead/schema-nine-fix/runtime-suite.json watched; preserved schema byte hashes in BUNDLE-V2/BUILD.json",
+      "relatedAdaptedCliCase": 2,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT"
+    },
+    {
+      "originalId": 6,
+      "originalName": "draft7/optional/content > validation of binary-encoded media type documents > a validly-encoded invalid JSON document",
+      "originalExpected": false,
+      "packageEvidence": "lead/schema-nine-fix/runtime-suite.json watched; preserved schema byte hashes in BUNDLE-V2/BUILD.json",
+      "relatedAdaptedCliCase": 3,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT"
+    },
+    {
+      "originalId": 7,
+      "originalName": "draft7/optional/content > validation of binary-encoded media type documents > an invalid base64 string that is valid JSON",
+      "originalExpected": false,
+      "packageEvidence": "lead/schema-nine-fix/runtime-suite.json watched; preserved schema byte hashes in BUNDLE-V2/BUILD.json",
+      "relatedAdaptedCliCase": 4,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT"
+    },
+    {
+      "originalId": 8,
+      "originalName": "draft7/optional/cross-draft > refs to future drafts are processed as future drafts > missing bar is invalid",
+      "originalExpected": false,
+      "packageEvidence": "lead/schema-nine-fix/runtime-suite.json watched; preserved schema byte hashes in BUNDLE-V2/BUILD.json",
+      "relatedAdaptedCliCase": 7,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT"
+    }
+  ],
+  "boundary": "pi-ai packaged validation compile(schema,{formats,coerce:true,unresolvedRefs:reject}) has no external schemas registry; no new product support claimed"
+}

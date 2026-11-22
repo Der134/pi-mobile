@@ -1,0 +1,20 @@
+diff --git "a/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\repo\\app\\lib\\engine_asset_transaction.dart" "b/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\v2\\app\\lib\\engine_asset_transaction.dart"
+index 82acdd6..4302722 100644
+--- "a/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\repo\\app\\lib\\engine_asset_transaction.dart"
++++ "b/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\v2\\app\\lib\\engine_asset_transaction.dart"
+@@ -133,6 +133,7 @@ class EngineAssetTransaction {
+     void Function(int)? onProgress,
+     void Function()? beforeMarker,
+     void Function()? beforeCommit,
++    void Function(Directory)? validateStage,
+   }) async {
+     if (version <= 0) throw StateError('引擎资产清单版本无效');
+     final dest = Directory('${support.path}/$name');
+@@ -173,6 +174,7 @@ class EngineAssetTransaction {
+         onProgress: onProgress,
+       );
+       beforeMarker?.call();
++      validateStage?.call(stage);
+       if (dest.existsSync()) {
+         await dest.rename(backup.path);
+         oldMoved = true;

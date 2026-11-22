@@ -1,0 +1,240 @@
+--- a/app/lib/engine_setup.dart
++++ b/app/lib/engine_setup.dart
+@@ -9,7 +9,7 @@
+ import 'package:flutter/services.dart' show rootBundle;
+ import 'package:path_provider/path_provider.dart';
+ 
+-import 'settings_merge.dart';
++import 'settings_manager.dart';
+ import 'engine_asset_transaction.dart';
+ import 'asset_quarantine.dart';
+ 
+@@ -45,10 +45,9 @@
+ 
+ /// 引擎资产**从未安装**（DS1-R2 分类）。
+ ///
+-/// 仅当该 support 目录里没有任何运行资产（无 marker、无 pi-apk/npm、无安装残留）时抛出：
+-/// 没有 pi-apk 就没有 proper-lockfile，也没有可达的旧 pi/powerline 写者，因此
+-/// “安装前设置保存”才有可复核的无第二写者论据。已有的资产即使版本不匹配/不完整/
+-/// 清单不可读，一律抛 [EngineAssetsUnusableException]，不得归入本类型。
++/// support 未检出当前或隔离运行资产时抛出；设置首存仍须先准备依赖并取得共同锁。
++/// 已有的资产即使版本不匹配/不完整/清单不可读，一律抛
++/// [EngineAssetsUnusableException]，不得归入本类型。
+ class EngineAssetsNotInstalledException implements Exception {
+   const EngineAssetsNotInstalledException();
+   @override
+@@ -109,7 +108,7 @@
+   /// 引擎入口。失败分类决定设置写入能否在无锁条件下进行（DS1-R2）：
+   /// - 资产可用 → 返回 cli；
+   /// - 已有任何运行资产但不可用 → [EngineAssetsUnusableException]（不得无锁写）；
+-  /// - 从未有过任何运行资产 → [EngineAssetsNotInstalledException]（可证无第二写者）。
++  /// - 未检出运行资产 → [EngineAssetsNotInstalledException]（保存前须准备共同锁依赖）。
+   static Future<File> piCli() async {
+     final support = await supportDir();
+     await _installer.recoverBundle(support);
+@@ -126,7 +125,7 @@
+         want == null || piVersion == null ? '引擎资产清单不可读' : '资产版本不匹配或文件不完整');
+   }
+ 
+-  /// 该 support 是否曾经解出过任何引擎运行资产（含安装残留）。
++  /// 该 support 是否仍含运行资产、隔离/安装残留或设置共同锁。
+   ///
+   /// 判据取“存在性”而不是“可用性”：版本不匹配、缺 marker、缺 required 文件时仍为 true。
+   /// 它只用于否决“从未安装”分类，本身不是任何写权限证明。
+@@ -138,13 +137,15 @@
+     if (exists('.engine-assets-active.json') ||
+         exists('.engine-assets-journal.json') ||
+         exists('pi-apk') ||
+-        exists('npm')) {
++        exists('npm') ||
++        exists('pihome/settings.json.lock')) {
+       return true;
+     }
+     try {
+       for (final entry in support.listSync(followLinks: false)) {
+         final name = entry.path.split(Platform.pathSeparator).last;
+-        if (name.startsWith('.engine-assets-') ||
++        if (name.startsWith('asset-quarantine-') ||
++            name.startsWith('.engine-assets-') ||
+             name.startsWith('.pi-apk-') ||
+             name.startsWith('.npm-')) {
+           return true;
+@@ -246,17 +247,23 @@
+   /// 解压 pi.tgz → staging，校验完成后替换 pi-apk/；失败保留旧目录。
+   /// onProgress(已解压文件数)，-1 表示已安装跳过。
+   static Future<void> extractPi({void Function(int)? onProgress, bool force = false}) async {
++    await _extractRuntimeAssets(onProgress: onProgress, force: force);
++    await _ensurePiHome();
++  }
++
++  /// 设置首存只准备共同锁依赖，不初始化配置，也不启动常驻引擎。
++  static Future<void> prepareSettingsRuntime() => _extractRuntimeAssets();
++
++  static Future<void> _extractRuntimeAssets({void Function(int)? onProgress, bool force = false}) async {
+     final support = await supportDir();
+     await _installer.recoverBundle(support);
+     final want = await manifestAssetVersion();
+     final piVersion = await manifestPiVersion();
+     if (want == null || piVersion == null) throw StateError('引擎资产清单损坏，未替换旧资产');
+     if (!force && _installer.isBundleInstalled(support, want, piVersion, _piRequired, _npmRequired)) {
+-      await _ensurePiHome();
+       onProgress?.call(-1); // -1 = 已安装
+       return;
+     }
+-    await _ensurePiHome();
+     final pi = await rootBundle.load(_tgzAsset);
+     final npm = await rootBundle.load(_npmTgzAsset);
+     await _installer.installBundle(support,
+@@ -298,23 +305,8 @@
+       final seed = await rootBundle.load('assets/engine/models-store.json');
+       await models.writeAsBytes(seed.buffer.asUint8List(), flush: true);
+     }
+-    final settings = File('${home.path}/settings.json');
+-    if (!settings.existsSync()) {
+-      final s = await rootBundle.loadString('assets/engine/settings.json');
+-      await settings.writeAsString(s, flush: true);
+-      return;
+-    }
+-    // ISSUE-074/A2 一次性迁移：老设备里的旧出厂对（deepseek/deepseek-v4-flash）
+-    // 逐字清除，使「不设默认模型」对新老装机一致；用户改过的值一律不动。
+-    // 解析失败（手改坏 JSON）则跳过，不碰文件。
+-    try {
+-      final cur = jsonDecode(await settings.readAsString());
+-      if (cur is Map<String, dynamic> && isLegacyFactoryDefault(cur)) {
+-        cur.remove('defaultProvider');
+-        cur.remove('defaultModel');
+-        await settings.writeAsString(jsonEncode(cur), flush: true);
+-      }
+-    } catch (_) {}
++    final seed = await rootBundle.loadString('assets/engine/settings.json');
++    await SettingsManager.instance.ensureInitialSettings(seed);
+   }
+ 
+   /// 沙盒内运行 `pi --version`（node 于 nativeLibraryDir，LD_LIBRARY_PATH 指向私有 node_libs）。
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -1554,9 +1554,7 @@
+         cwd: cwdOverride ?? supportPath,
+       );
+     } on EngineAssetsNotInstalledException {
+-      // 安装前保存需要区分“从未安装”（可证无第二写者）与“已有资产但不可用”；
+-      // 前者保留类型直接上抛，后者也保留类型（不按路径/环境错误包装），
+-      // 由 settingsTransaction 明确拒绝无锁写。
++      // 未安装时由 settingsTransaction 准备锁依赖；不可用时保留分类并拒绝写入。
+       rethrow;
+     } on EngineAssetsUnusableException {
+       rethrow;
+@@ -1567,60 +1565,36 @@
+     }
+   }
+ 
+-  /// DS1-R1：settings.json 的跨进程共同锁事务（App / pi 1.5.0 / powerline 同一 .lock）。
+-  /// Node 辅助进程由这里启动（EngineService 是唯一受控辅助进程入口）；proper-lockfile
+-  /// 来自已安装的 pi 资产自带依赖，不新增第三方库。
+-  ///
+-  /// 失败语义（leader 复审 R1）：
+-  /// - 锁/辅助进程/协议/写入失败一律**保持原字节**并把错误抛给调用方；绝不以“本实例当前空闲”
+-  ///   推断外部没有写者，也绝不裸写；启动期两处写入没有任何本地 idle 退路。
+-  /// - 唯一的进程内写例外是**可证的“引擎资产从未安装”**：EngineSetup.piCli 只有在
+-  ///   support 目录没有任何运行资产时才抛 EngineAssetsNotInstalledException；此时提供
+-  ///   proper-lockfile 的同一份资产与可达的旧 pi/powerline 都不存在 ⇒ 安装前设置保存保持可用
+-  ///   （_preInstallSettingsWrite）。已有资产但版本不匹配/不完整/清单不可读属于
+-  ///   EngineAssetsUnusableException：必须让错误可见并保持原字节，绝不裸写。
++  /// settings.json 的读改写一律与 pi/powerline 使用同一 proper-lockfile。
++  /// 首装前先准备 APK 内运行资产以提供锁依赖，不启动常驻引擎；准备或锁失败均不写入。
+   Future<void> settingsTransaction(
+       File file, String? Function(String? text) change) async {
+     final override = settingsTransactionOverride ?? debugSettingsTransactionOverride;
+     if (override != null) return override(file, change);
+     try {
+-      final ctx = await _cliContext();
+-      final helper = await Process.start(
+-        ctx.node,
+-        ['-e', settingsLockProgram, ctx.cli, file.absolute.path],
+-        workingDirectory: ctx.cwd,
+-        environment: ctx.env,
+-      );
+-      await runLockedSettingsTransaction(helper, change);
++      try {
++        await _lockedSettingsWrite(file, change);
++      } on EngineAssetsNotInstalledException {
++        await startupIo.prepareSettingsRuntime();
++        await _lockedSettingsWrite(file, change);
++      }
+     } on SettingsFileInvalidUtf8Exception {
+       ConfigStore.rejectCorrupt(file);
+-    } on EngineAssetsNotInstalledException {
+-      await _preInstallSettingsWrite(file, change);
+     } on EngineAssetsUnusableException catch (e) {
+-      // 已有资产但版本不匹配/不完整/清单不可读：不能证明外部旧 pi/powerline 不在持锁，
+-      // 明确失败并保持原字节（不回退到进程内裸写）。
+       throw RpcException(e.toString());
+     }
+   }
+ 
+-  /// 引擎资产**从未安装**时的设置保存（首装前配置入口）。
+-  /// 可证性：只有 [EngineSetup.hasRuntimeAssets] 为 false —— support 目录里没有任何运行
+-  /// 资产（marker/pi-apk/npm/安装残留）—— 才会走到这里；没有 pi-apk 就没有 proper-lockfile，
+-  /// 也没有可达的旧 pi/powerline 写者。已有资产但不可用走 EngineAssetsUnusableException，
+-  /// 不会进入本方法。若本实例仍可能有引擎代/一次性 CLI 在写，一律拒绝，不做任何裸写猜测。
+-  Future<void> _preInstallSettingsWrite(
++  Future<void> _lockedSettingsWrite(
+       File file, String? Function(String? text) change) async {
+-    if (_current != null ||
+-        _stopping != null ||
+-        _spawns.isNotEmpty ||
+-        _orphans.isNotEmpty ||
+-        cliRunning.value ||
+-        (_restartTimer?.isActive ?? false)) {
+-      throw const RpcException('引擎进程状态未知，已拒绝在无锁条件下写 settings');
+-    }
+-    final text = await ConfigStore.readText(file);
+-    final next = change(text);
+-    if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++    final ctx = await _cliContext();
++    final helper = await Process.start(
++      ctx.node,
++      ['-e', settingsLockProgram, ctx.cli, file.absolute.path],
++      workingDirectory: ctx.cwd,
++      environment: ctx.env,
++    );
++    await runLockedSettingsTransaction(helper, change);
+   }
+ 
+   /// 沙盒内一次性执行 pi CLI，输出逐行流入 [cliLog]。
+--- a/app/lib/engine_runtime_deps.dart
++++ b/app/lib/engine_runtime_deps.dart
+@@ -61,6 +61,7 @@
+   const EngineStartupIo();
+   Future<Directory> supportDir() => EngineSetup.supportDir();
+   Future<File> piCli() => EngineSetup.piCli();
++  Future<void> prepareSettingsRuntime() => EngineSetup.prepareSettingsRuntime();
+   Future<File> npmCli() => EngineSetup.npmCli();
+   Future<void> ensureLibs() => EngineSetup.ensureLibs();
+   Future<void> extractNpm() => EngineSetup.extractNpm();
+--- a/app/lib/settings_manager.dart
++++ b/app/lib/settings_manager.dart
+@@ -44,6 +44,23 @@
+   /// 读-改-写经 [mergeSettingsPatch]（W4：保留扩展直接写入的未知键，如 powerline）。
+   Future<void> writeSettings(Map<String, dynamic> patch) =>
+       _updateSettings((cur) => mergeSettingsPatch(cur, patch));
++
++  /// 首次设置种子及旧出厂模型迁移；与 pi/powerline 在同一共同锁内判断和提交。
++  Future<void> ensureInitialSettings(String seed) async {
++    final file = File('${(await EngineSetup.piHome()).path}/settings.json');
++    await _svc.settingsTransaction(file, (text) {
++      if (text == null) return seed;
++      Object? current;
++      try { current = jsonDecode(text); }
++      on FormatException { return null; }
++      if (current is! Map<String, dynamic> || !isLegacyFactoryDefault(current)) {
++        return null;
++      }
++      current.remove('defaultProvider');
++      current.remove('defaultModel');
++      return jsonEncode(current);
++    });
++  }
+ 
+   // ---------- 通用键值读写（ISSUE-013 设置页） ----------
+ 

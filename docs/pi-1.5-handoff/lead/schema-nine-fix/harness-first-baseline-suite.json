@@ -1,0 +1,5635 @@
+{
+  "cases": 4213,
+  "assertions": 8426,
+  "failures": [
+    {
+      "name": "draft2020-12/optional/cross-draft > refs to historic drafts are processed as historic drafts > first item not a string is valid",
+      "expected": true,
+      "actual": false,
+      "errors": [
+        {
+          "path": "/0",
+          "keyword": "type",
+          "message": "expected string, got integer"
+        }
+      ]
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid date-time past leap second, UTC",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid date-time with leap second on a wrong minute, UTC",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid date-time with leap second on a wrong hour, UTC",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid day in date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid offset in date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid closing Z after time-zone offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid hour in date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid minute in date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid offset minute in date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > only RFC3339 not all of ISO 8601 are valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > invalid non-padded month dates",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > invalid non-padded day dates",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > invalid non-ASCII '৪' (a Bengali 4) in date portion",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > invalid non-ASCII '৪' (a Bengali 4) in time portion",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > invalid extended year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > a numeric offset without minutes is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > hour 24 is invalid even with a leap second",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > a trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid date-time string without seconds",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid date-time string with trailing content after the offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid minute in date-time string, with a numeric offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > an invalid date-time string with 30 days in February (leap)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > 2021 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > century year 0100 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > century year 2100 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > a second fraction with no digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > a comma decimal separator with a time-offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > leading whitespace before a valid date-time",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date-time > validation of date-time strings > trailing whitespace after a valid date-time",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 32 days in January",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 30 days in February (leap)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 32 days in March",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 31 days in April",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 32 days in May",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 31 days in June",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 32 days in July",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 32 days in August",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 31 days in September",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 32 days in October",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 31 days in November",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > a invalid date string with 32 days in December",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > an invalid date string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > only RFC3339 not all of ISO 8601 are valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > non-padded month dates are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > non-padded day dates are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid month",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > 2021 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid non-ASCII '৪' (a Bengali 4)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: non-ASCII Bengali digit in month field",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > ISO8601 / non-RFC3339: YYYYMMDD without dashes (2023-03-28)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > ISO8601 / non-RFC3339: week number implicit day of week (2023-01-02)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > ISO8601 / non-RFC3339: week number with day of week (2023-03-28)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > ISO8601 / non-RFC3339: week number rollover to next year (2023-01-01)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > an invalid time string in date-time format",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > century year 0100 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > century year 2100 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: leading whitespace is not permitted",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: trailing whitespace is not permitted",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: month 00 is not valid per date-month range 01-12",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: day 00 is not valid per date-mday minimum of 01",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: empty string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: embedded whitespace between year and month",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: trailing character after valid full-date",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: trailing Z after full-date",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: full-date followed by space and time component",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: two-digit year (N-2 digits)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: three-digit year (N-1 digits)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: five-digit year (N+1 digits)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: positive sign prefix on year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: negative sign prefix on year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: non-ASCII Bengali digit in year field",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: alphabetic characters in year field",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: three-digit month (N+1 digits)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: alphabetic characters in month field",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: three-digit day (N+1 digits)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: alphabetic characters in day field",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: colon separators",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: dot separators",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: space separators",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: mixed slash and hyphen separators",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: duplicated first hyphen",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: duplicated second hyphen",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: year field numerically larger than a 32-bit signed integer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: character just above '9' as the second digit of the day",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: non-ASCII digit leaving ten UTF-8 bytes but eight characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: en dash separators instead of hyphen-minus",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/date > validation of date strings > invalid: NUL character after an otherwise valid full-date",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > an invalid duration string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > must start with P",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > no elements present",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > no time elements present",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > no date or time elements present",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > elements out of order",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > missing time separator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > time element in the date position",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > weeks cannot be combined with other units",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > invalid non-ASCII '২' (a Bengali 2)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > element without unit",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > fractional duration is not allowed by RFC 3339 ABNF",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > leading whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > trailing whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > empty string is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > years and days cannot appear without months",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > hours and seconds cannot appear without minutes",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > a leading sign is not allowed",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > a number before the time separator has no unit",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > exponent notation is not allowed in a component",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > a trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > weeks cannot be combined with a time component",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > weeks cannot be combined with a zero-valued component",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > a comma as the decimal separator is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/duration > validation of duration strings > a sign inside a component is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ecmascript-regex > \\a is not an ECMA 262 control escape > when used as a pattern",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > Python named group (?P<name>...) is not ECMA 262",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > Python named backreference (?P=name) is not ECMA 262",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > inline comment group (?#...) is not ECMA 262",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ecmascript-regex > global inline flag groups are not valid ECMA 262 > a single global inline flag (?i)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ecmascript-regex > global inline flag groups are not valid ECMA 262 > multiple global inline flags (?ims)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > an invalid e-mail address",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > dot before local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > dot after local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > two subsequent dots inside local part are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > an invalid domain",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > an invalid IPv4-address-literal",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > two email addresses is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > full \"From\" header is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > local part is required",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > domain is required",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > unquoted space in local part is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a non-ASCII character in the local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a non-ASCII character in the domain is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a fullwidth commercial at is not a valid separator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a non-ASCII character in a quoted pair is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a trailing line feed is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a trailing carriage return is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a trailing space is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a leading space is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a tab in the local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a delete character in the local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > an unescaped double quote in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > text after the closing double quote in the local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > an unclosed double quote in the local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > two unquoted @ signs are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a backslash-escaped @ in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > an address literal in the local part position is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > an empty string is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a domain label starting with a hyphen is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a domain label ending with a hyphen is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a domain starting with a dot is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a domain ending with a dot is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > two subsequent dots inside the domain are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > an unclosed address literal is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > empty brackets after the @ are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > an IPv4-address-literal with three octets is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > an IPv4-address-literal with five octets is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > bracketed content that is not an address is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a domain label before the opening bracket is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a comma in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a semicolon in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a colon in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a parenthesis in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/email > validation of e-mail addresses > a parenthesis in the domain is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > empty string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > single dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > leading dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > trailing dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > IDN label separator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > starts with hyphen",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > ends with hyphen",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > contains underscore",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > exceeds maximum overall length (256)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > exceeds maximum label length (63)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > leading space is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > space inside a label is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of host names > invalid non-ASCII KELVIN SIGN (U+212A)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > invalid Punycode",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > contains illegal char U+302E Hangul single dot tone mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Begins with a Spacing Combining Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Begins with a Nonspacing Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Begins with an Enclosing Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Exceptions that are DISALLOWED, right-to-left chars",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Exceptions that are DISALLOWED, left-to-right chars",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > MIDDLE DOT with no preceding 'l'",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > MIDDLE DOT with nothing preceding",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > MIDDLE DOT with no following 'l'",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > MIDDLE DOT with nothing following",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Greek KERAIA not followed by Greek",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Greek KERAIA not followed by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Hebrew GERESH not preceded by Hebrew",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Hebrew GERESH not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Hebrew GERSHAYIM not preceded by Hebrew",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Hebrew GERSHAYIM not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > KATAKANA MIDDLE DOT with no other characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > Arabic-Indic digits mixed with Extended Arabic-Indic digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > ZERO WIDTH JOINER not preceded by Virama",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > ZERO WIDTH JOINER not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/hostname > validation of A-label (punycode) host names > contains \"--\" in the 3rd and 4th position",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-email > validation of an internationalized e-mail addresses > an invalid e-mail/idn e-mail address",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-email > validation of an internationalized e-mail addresses > a fullwidth commercial at is not a local-part separator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-email > validation of an internationalized e-mail addresses > a domain label starting with a hyphen is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-email > validation of an internationalized e-mail addresses > a domain label ending with a hyphen is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-email > validation of an internationalized e-mail addresses > a domain starting with a dot is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-email > validation of an internationalized e-mail addresses > a domain ending with a dot is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-email > validation of an internationalized e-mail addresses > two subsequent dots inside the domain are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-email > validation of an internationalized e-mail addresses > domain is required",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > illegal first char U+302E Hangul single dot tone mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > contains illegal char U+302E Hangul single dot tone mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > a single label of 64 characters is too long",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > invalid label, correct Punycode",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > invalid Punycode",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > U-label contains \"--\" in the 3rd and 4th position",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > U-label starts with a dash",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > U-label ends with a dash",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > U-label starts and ends with a dash",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Begins with a Spacing Combining Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Begins with a Nonspacing Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Begins with an Enclosing Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Exceptions that are DISALLOWED, right-to-left chars",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Exceptions that are DISALLOWED, left-to-right chars",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > MIDDLE DOT with no preceding 'l'",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > MIDDLE DOT with nothing preceding",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > MIDDLE DOT with no following 'l'",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > MIDDLE DOT with nothing following",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Greek KERAIA not followed by Greek",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Greek KERAIA not followed by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Hebrew GERESH not preceded by Hebrew",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Hebrew GERESH not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Hebrew GERSHAYIM not preceded by Hebrew",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Hebrew GERSHAYIM not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > KATAKANA MIDDLE DOT with no other characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Arabic-Indic digits mixed with Extended Arabic-Indic digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > ZERO WIDTH JOINER not preceded by Virama",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > ZERO WIDTH JOINER not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > empty string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > leading space is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > space inside a label is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > a label of only Arabic-Indic digits is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > zero width non-joiner must pass at every occurrence",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > Bidi domain name with a digit-first label is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > label starting with a digit before a right-to-left letter is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > left-to-right label containing a right-to-left letter is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > right-to-left label mixing both digit types is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > A-label that decodes to a disallowed code point is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > A-label that decodes to a Bidi rule violation is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > a U-label whose A-label form is longer than 63 octets is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > empty label between two dots is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > a name longer than 253 characters is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > A-label that decodes to only ASCII is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of internationalized host names > non-canonical Punycode that does not re-encode to itself is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > single dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > single ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > single fullwidth full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > single halfwidth ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > leading dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > leading ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > leading fullwidth full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > leading halfwidth ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > trailing dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > trailing ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > trailing fullwidth full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/idn-hostname > validation of separators in internationalized host names > trailing halfwidth ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > an IP address with too many components",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > an IP address with out-of-range values",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > an IP address without 4 components",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > a 2-part address resolving to a routable IP (inet_aton shorthand)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > a 3-part address resolving to a routable IP (inet_aton shorthand)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > an IP address as an integer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > an IP address as an integer (decimal)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > invalid non-ASCII '২' (a Bengali 2)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > invalid fullwidth digits (non-ASCII)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > invalid mathematical bold digits (non-ASCII)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > netmask is not a part of ipv4 address",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > leading whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > trailing whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > hexadecimal notation is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > octal notation explicit is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > empty part (double dot) is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > leading dot is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > trailing dot is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > empty string is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > plus sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > negative sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > exponential notation is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > alpha characters are invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > internal whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > tab character is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > additional content after an embedded NUL byte",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > with port number is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > an IPv4-mapped IPv6 address is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv4 > validation of IP addresses > single octet out of range in last position",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > a group with 5 hex digits is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > trailing 5 hex symbols is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > an IPv6 address with too many components",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > an IPv6 address containing illegal characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > missing leading octet is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > missing trailing octet is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > missing leading octet with omitted octets later",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > two sets of double colons is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > mixed format with ipv4 section with octet out of range",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > mixed format with ipv4 section with a hex octet",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > triple colons is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > insufficient octets without double colons",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > no colons is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > ipv4 is not ipv6",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > ipv4 segment must have 4 octets",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > leading whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > trailing whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > netmask is not a part of ipv6 address",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > zone id is not a part of ipv6 address",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > a long invalid ipv6, below length limit, first",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > a long invalid ipv6, below length limit, second",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > invalid non-ASCII '৪' (a Bengali 4)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > invalid non-ASCII '৪' (a Bengali 4) in the IPv4 portion",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > a bracketed address is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > a leading zero in the last IPv4 octet is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > eight groups alongside '::' is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/ipv6 > validation of IPv6 addresses > an out-of-range first octet in the embedded IPv4 is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri-reference > validation of IRI References > an invalid IRI Reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri-reference > validation of IRI References > an invalid IRI fragment",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri-reference > validation of IRI References > an embedded IPv4 with a leading zero is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri-reference > validation of IRI References > a trailing newline after a valid IRI Reference is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri-reference > validation of IRI References > invalid percent-encoding with non-hex digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri-reference > validation of IRI References > incomplete percent-encoding triplet",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri-reference > validation of IRI References > lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri > validation of IRIs > invalid percent-encoding with non-hex digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri > validation of IRIs > incomplete percent-encoding triplet",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri > validation of IRIs > lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri > validation of IRIs > an IPv6 address without enclosing brackets is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri > validation of IRIs > an invalid relative IRI Reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri > validation of IRIs > an invalid IRI",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri > validation of IRIs > an invalid IRI though valid IRI reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri > validation of IRIs > an IPv6 host whose embedded IPv4 has a leading zero is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/iri > validation of IRIs > a trailing newline after a valid IRI is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (~ not escaped)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #1",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #2",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #3",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (some escaped, but not all) #1",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (some escaped, but not all) #2",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (wrong escape character) #1",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (wrong escape character) #2",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (multiple characters not escaped)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #1",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #2",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #3",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/regex > validation of regular expressions > a regular expression with unclosed parens is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/regex > validation of regular expressions > a quantifier with nothing to repeat is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/regex > validation of regular expressions > a character class range in reverse order is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/regex > validation of regular expressions > a trailing backslash is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/regex > validation of regular expressions > an unmatched closing parenthesis is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/regex > validation of regular expressions > an unterminated character class is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > an invalid RJP that is a valid JSON Pointer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > a json-pointer part that does not start with a slash is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > negative prefix",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > explicit positive prefix",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > non-ASCII digit in the prefix is not allowed",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > ## is not a valid json-pointer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > zero cannot be followed by other digits, plus json-pointer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > zero cannot be followed by other digits, plus octothorpe",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > empty string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > tilde not followed by 0 or 1 in the json-pointer part",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > unescaped tilde at the end of the json-pointer part",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > octothorpe followed by a json-pointer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > trailing newline after the non-negative integer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid time string with extra leading zeros",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid time string with no leading zero for single digit",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > hour, minute, second must be two digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid leap second, Zulu (wrong hour)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid leap second, Zulu (wrong minute)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid leap second, zero time-offset (wrong hour)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid leap second, zero time-offset (wrong minute)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid leap second, positive time-offset (wrong hour)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid leap second, positive time-offset (wrong minute)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid leap second, negative time-offset (wrong hour)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid leap second, negative time-offset (wrong minute)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > hour, minute in time-offset must be two digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > an invalid time string with invalid hour",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > an invalid time string with invalid minute",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > an invalid time string with invalid second",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > an invalid time string with invalid time numoffset hour",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > an invalid time string with invalid time numoffset minute",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > an invalid time string with invalid time with both Z and numoffset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > an invalid offset indicator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > only RFC3339 not all of ISO 8601 are valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > no time offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > no time offset with second fraction",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > invalid non-ASCII '২' (a Bengali 2)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > offset not starting with plus or minus",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > contains letters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > an invalid time string in date-time format",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > a numeric time-offset requires the colon separator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > a numeric time-offset requires the minutes component",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > a trailing newline after a valid time",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > hour 24 is invalid with a numeric time-offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > minute 60 is invalid with a numeric time-offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > a second fraction with no digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > partial-time requires the seconds component",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > a comma decimal separator with a time-offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > leading whitespace before a valid time",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/time > validation of time strings > trailing whitespace after a valid time",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > an invalid URI Reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > an invalid URI fragment",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > unescaped non US-ASCII characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > invalid backslash character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > an incomplete percent-encoding",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > incomplete percent-encoding triplet",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > a double quote in a path",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > square brackets outside an authority",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > a non-numeric port in a network-path reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > more than one at-sign in the authority",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > a leading zero in the IPv4 part of an IPv6 literal",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > a colon in the first segment of a relative-path reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-reference > validation of URI References > a trailing line feed",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > an invalid uri-template",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > an empty expression is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > an empty varspec inside the variable list is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a zero prefix max-length is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a five-digit prefix max-length is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > an unmatched closing brace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a literal with a lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a literal with an incomplete percent-encoded triplet is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a literal with non-hex percent encoding is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > combined prefix and explode modifiers are invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a trailing dot in a variable name is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a double dot in a variable name is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a variable name with a lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a variable name with an incomplete percent-encoded triplet is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a variable name with non-hex percent encoding is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a leading zero in the prefix max-length is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a space in a literal is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a delete character in a literal is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a trailing comma in the variable list is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > a default value in a varspec is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri-template > format: uri-template > an operator in place of the first varspec is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > an invalid protocol-relative URI Reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > an invalid relative URI Reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > an invalid URI",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > an invalid URI though valid URI reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > an invalid URI with spaces",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > an invalid URI with spaces and missing scheme",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > an invalid URI with comma in scheme",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid userinfo",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > unescaped non US-ASCII characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid backslash character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid \" character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid <> characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid {} characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid ^ character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid ` character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid SPACE character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid | character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid percent-encoding with non-hex digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > incomplete percent-encoding triplet",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > scheme must start with a letter",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > invalid character in scheme",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > non-numeric port is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > leading zero in an embedded IPv4 address is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > square brackets are not allowed in a path segment",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > a trailing newline after a valid URI is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uri > validation of URIs > an IPv6 address without enclosing brackets is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > wrong length",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > missing section",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > bad characters (not hex)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > no dashes",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > too few dashes",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > too many dashes",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > dashes in the wrong spot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > shifted dashes",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > URN prefixed UUID is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > a UUID wrapped in curly braces is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > trailing hyphen after a complete UUID is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > non-ASCII digit '২' (a Bengali 2) is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > an underscore in place of a hex digit is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format/uuid > uuid format > a trailing newline after a complete UUID is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: false > format-assertion: false: invalid string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: true > format-assertion: true: invalid string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/vocabulary > schema that uses custom metaschema with with no validation vocabulary > no validation: invalid number, but it still validates",
+      "expected": true,
+      "actual": false,
+      "errors": [
+        {
+          "path": "/numberProperty",
+          "keyword": "minimum",
+          "message": "expected >= 10"
+        }
+      ]
+    },
+    {
+      "name": "draft7/optional/content > validation of string-encoded content based on media type > an invalid JSON document",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/content > validation of binary string-encoding > an invalid base64 string (% is not a valid character)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/content > validation of binary-encoded media type documents > a validly-encoded invalid JSON document",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/content > validation of binary-encoded media type documents > an invalid base64 string that is valid JSON",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/cross-draft > refs to future drafts are processed as future drafts > missing bar is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid date-time past leap second, UTC",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid date-time with leap second on a wrong minute, UTC",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid date-time with leap second on a wrong hour, UTC",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid hour in date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid minute in date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid offset minute in date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid day in date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid offset in date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid closing Z after time-zone offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid date-time string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > only RFC3339 not all of ISO 8601 are valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > invalid non-padded month dates",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > invalid non-padded day dates",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > invalid non-ASCII '৪' (a Bengali 4) in date portion",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > invalid non-ASCII '৪' (a Bengali 4) in time portion",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > invalid extended year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > a numeric offset without minutes is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > hour 24 is invalid even with a leap second",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > a trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid date-time string without seconds",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid date-time string with trailing content after the offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid minute in date-time string, with a numeric offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > an invalid date-time string with 30 days in February (leap)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > 2021 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > century year 0100 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > century year 2100 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > a second fraction with no digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > a comma decimal separator with a time-offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > leading whitespace before a valid date-time",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date-time > validation of date-time strings > trailing whitespace after a valid date-time",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 32 days in January",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 30 days in February (leap)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 32 days in March",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 31 days in April",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 32 days in May",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 31 days in June",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 32 days in July",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 32 days in August",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 31 days in September",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 32 days in October",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 31 days in November",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > a invalid date string with 32 days in December",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > an invalid date string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > only RFC3339 not all of ISO 8601 are valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > non-padded month dates are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > non-padded day dates are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid month",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > 2021 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid non-ASCII '৪' (a Bengali 4)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: non-ASCII Bengali digit in month field",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > ISO8601 / non-RFC3339: YYYYMMDD without dashes (2023-03-28)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > ISO8601 / non-RFC3339: week number implicit day of week (2023-01-02)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > ISO8601 / non-RFC3339: week number with day of week (2023-03-28)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > ISO8601 / non-RFC3339: week number rollover to next year (2023-01-01)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > an invalid time string in date-time format",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > century year 0100 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > century year 2100 is not a leap year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: leading whitespace is not permitted",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: trailing whitespace is not permitted",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: month 00 is not valid per date-month range 01-12",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: day 00 is not valid per date-mday minimum of 01",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: empty string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: embedded whitespace between year and month",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: trailing character after valid full-date",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: trailing Z after full-date",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: full-date followed by space and time component",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: two-digit year (N-2 digits)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: three-digit year (N-1 digits)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: five-digit year (N+1 digits)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: positive sign prefix on year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: negative sign prefix on year",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: non-ASCII Bengali digit in year field",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: alphabetic characters in year field",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: three-digit month (N+1 digits)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: alphabetic characters in month field",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: three-digit day (N+1 digits)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: alphabetic characters in day field",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: colon separators",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: dot separators",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: space separators",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: mixed slash and hyphen separators",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: duplicated first hyphen",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: duplicated second hyphen",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: year field numerically larger than a 32-bit signed integer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: character just above '9' as the second digit of the day",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: non-ASCII digit leaving ten UTF-8 bytes but eight characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: en dash separators instead of hyphen-minus",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/date > validation of date strings > invalid: NUL character after an otherwise valid full-date",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ecmascript-regex > \\a is not an ECMA 262 control escape > when used as a pattern",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > Python named group (?P<name>...) is not ECMA 262",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > Python named backreference (?P=name) is not ECMA 262",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > inline comment group (?#...) is not ECMA 262",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ecmascript-regex > global inline flag groups are not valid ECMA 262 > a single global inline flag (?i)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ecmascript-regex > global inline flag groups are not valid ECMA 262 > multiple global inline flags (?ims)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > an invalid e-mail address",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > dot before local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > dot after local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > two subsequent dots inside local part are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > an invalid domain",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > an invalid IPv4-address-literal",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > two email addresses is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > full \"From\" header is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > local part is required",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > domain is required",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > unquoted space in local part is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a non-ASCII character in the local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a non-ASCII character in the domain is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a fullwidth commercial at is not a valid separator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a non-ASCII character in a quoted pair is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a trailing line feed is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a trailing carriage return is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a trailing space is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a leading space is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a tab in the local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a delete character in the local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > an unescaped double quote in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > text after the closing double quote in the local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > an unclosed double quote in the local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > two unquoted @ signs are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a backslash-escaped @ in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > an address literal in the local part position is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > an empty string is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a domain label starting with a hyphen is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a domain label ending with a hyphen is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a domain starting with a dot is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a domain ending with a dot is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > two subsequent dots inside the domain are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > an unclosed address literal is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > empty brackets after the @ are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > an IPv4-address-literal with three octets is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > an IPv4-address-literal with five octets is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > bracketed content that is not an address is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a domain label before the opening bracket is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a comma in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a semicolon in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a colon in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a parenthesis in an unquoted local part is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/email > validation of e-mail addresses > a parenthesis in the domain is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > empty string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > single dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > leading dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > trailing dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > IDN label separator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > starts with hyphen",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > ends with hyphen",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > contains underscore",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > exceeds maximum overall length (256)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > exceeds maximum label length (63)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > leading space is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > space inside a label is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of host names > invalid non-ASCII KELVIN SIGN (U+212A)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > invalid Punycode",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > contains illegal char U+302E Hangul single dot tone mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Begins with a Spacing Combining Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Begins with a Nonspacing Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Begins with an Enclosing Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Exceptions that are DISALLOWED, right-to-left chars",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Exceptions that are DISALLOWED, left-to-right chars",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > MIDDLE DOT with no preceding 'l'",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > MIDDLE DOT with nothing preceding",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > MIDDLE DOT with no following 'l'",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > MIDDLE DOT with nothing following",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Greek KERAIA not followed by Greek",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Greek KERAIA not followed by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Hebrew GERESH not preceded by Hebrew",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Hebrew GERESH not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Hebrew GERSHAYIM not preceded by Hebrew",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Hebrew GERSHAYIM not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > KATAKANA MIDDLE DOT with no other characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > Arabic-Indic digits mixed with Extended Arabic-Indic digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > ZERO WIDTH JOINER not preceded by Virama",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > ZERO WIDTH JOINER not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/hostname > validation of A-label (punycode) host names > contains \"--\" in the 3rd and 4th position",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-email > validation of an internationalized e-mail addresses > an invalid e-mail/idn e-mail address",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-email > validation of an internationalized e-mail addresses > a fullwidth commercial at is not a local-part separator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-email > validation of an internationalized e-mail addresses > a domain label starting with a hyphen is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-email > validation of an internationalized e-mail addresses > a domain label ending with a hyphen is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-email > validation of an internationalized e-mail addresses > a domain starting with a dot is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-email > validation of an internationalized e-mail addresses > a domain ending with a dot is not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-email > validation of an internationalized e-mail addresses > two subsequent dots inside the domain are not valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-email > validation of an internationalized e-mail addresses > domain is required",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > illegal first char U+302E Hangul single dot tone mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > contains illegal char U+302E Hangul single dot tone mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > a single label of 64 characters is too long",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > invalid label, correct Punycode",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > invalid Punycode",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > U-label contains \"--\" in the 3rd and 4th position",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > U-label starts with a dash",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > U-label ends with a dash",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > U-label starts and ends with a dash",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Begins with a Spacing Combining Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Begins with a Nonspacing Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Begins with an Enclosing Mark",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Exceptions that are DISALLOWED, right-to-left chars",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Exceptions that are DISALLOWED, left-to-right chars",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > MIDDLE DOT with no preceding 'l'",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > MIDDLE DOT with nothing preceding",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > MIDDLE DOT with no following 'l'",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > MIDDLE DOT with nothing following",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Greek KERAIA not followed by Greek",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Greek KERAIA not followed by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Hebrew GERESH not preceded by Hebrew",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Hebrew GERESH not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Hebrew GERSHAYIM not preceded by Hebrew",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Hebrew GERSHAYIM not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > KATAKANA MIDDLE DOT with no other characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Arabic-Indic digits mixed with Extended Arabic-Indic digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > ZERO WIDTH JOINER not preceded by Virama",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > ZERO WIDTH JOINER not preceded by anything",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > empty string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > leading space is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > space inside a label is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > a label of only Arabic-Indic digits is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > zero width non-joiner must pass at every occurrence",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > Bidi domain name with a digit-first label is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > label starting with a digit before a right-to-left letter is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > left-to-right label containing a right-to-left letter is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > right-to-left label mixing both digit types is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > A-label that decodes to a disallowed code point is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > A-label that decodes to a Bidi rule violation is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > a U-label whose A-label form is longer than 63 octets is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > empty label between two dots is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > a name longer than 253 characters is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > A-label that decodes to only ASCII is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of internationalized host names > non-canonical Punycode that does not re-encode to itself is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > single dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > single ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > single fullwidth full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > single halfwidth ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > leading dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > leading ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > leading fullwidth full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > leading halfwidth ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > trailing dot",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > trailing ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > trailing fullwidth full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/idn-hostname > validation of separators in internationalized host names > trailing halfwidth ideographic full stop",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > an IP address with too many components",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > an IP address with out-of-range values",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > an IP address without 4 components",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > a 2-part address resolving to a routable IP (inet_aton shorthand)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > a 3-part address resolving to a routable IP (inet_aton shorthand)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > an IP address as an integer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > an IP address as an integer (decimal)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > invalid non-ASCII '২' (a Bengali 2)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > invalid fullwidth digits (non-ASCII)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > invalid mathematical bold digits (non-ASCII)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > netmask is not a part of ipv4 address",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > leading whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > trailing whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > hexadecimal notation is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > octal notation explicit is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > empty part (double dot) is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > leading dot is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > trailing dot is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > empty string is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > plus sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > negative sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > exponential notation is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > alpha characters are invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > internal whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > tab character is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > additional content after an embedded NUL byte",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > with port number is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > an IPv4-mapped IPv6 address is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv4 > validation of IP addresses > single octet out of range in last position",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > a group with 5 hex digits is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > trailing 5 hex symbols is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > an IPv6 address with too many components",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > an IPv6 address containing illegal characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > missing leading octet is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > missing trailing octet is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > missing leading octet with omitted octets later",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > two sets of double colons is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > mixed format with ipv4 section with octet out of range",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > mixed format with ipv4 section with a hex octet",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > triple colons is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > insufficient octets without double colons",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > no colons is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > ipv4 is not ipv6",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > ipv4 segment must have 4 octets",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > leading whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > trailing whitespace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > netmask is not a part of ipv6 address",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > zone id is not a part of ipv6 address",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > a long invalid ipv6, below length limit, first",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > a long invalid ipv6, below length limit, second",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > invalid non-ASCII '৪' (a Bengali 4)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > invalid non-ASCII '৪' (a Bengali 4) in the IPv4 portion",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > a bracketed address is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > a leading zero in the last IPv4 octet is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > eight groups alongside '::' is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > trailing newline is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/ipv6 > validation of IPv6 addresses > an out-of-range first octet in the embedded IPv4 is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri-reference > validation of IRI References > an invalid IRI Reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri-reference > validation of IRI References > an invalid IRI fragment",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri-reference > validation of IRI References > an embedded IPv4 with a leading zero is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri-reference > validation of IRI References > a trailing newline after a valid IRI Reference is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri-reference > validation of IRI References > invalid percent-encoding with non-hex digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri-reference > validation of IRI References > incomplete percent-encoding triplet",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri-reference > validation of IRI References > lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri > validation of IRIs > invalid percent-encoding with non-hex digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri > validation of IRIs > incomplete percent-encoding triplet",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri > validation of IRIs > lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri > validation of IRIs > an IPv6 address without enclosing brackets is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri > validation of IRIs > an invalid relative IRI Reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri > validation of IRIs > an invalid IRI",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri > validation of IRIs > an invalid IRI though valid IRI reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri > validation of IRIs > an IPv6 host whose embedded IPv4 has a leading zero is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/iri > validation of IRIs > a trailing newline after a valid IRI is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (~ not escaped)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #1",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #2",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #3",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (some escaped, but not all) #1",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (some escaped, but not all) #2",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (wrong escape character) #1",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (wrong escape character) #2",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (multiple characters not escaped)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #1",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #2",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #3",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/regex > validation of regular expressions > a regular expression with unclosed parens is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/regex > validation of regular expressions > a quantifier with nothing to repeat is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/regex > validation of regular expressions > a character class range in reverse order is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/regex > validation of regular expressions > a trailing backslash is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/regex > validation of regular expressions > an unmatched closing parenthesis is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/regex > validation of regular expressions > an unterminated character class is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > an invalid RJP that is a valid JSON Pointer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > a json-pointer part that does not start with a slash is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > negative prefix",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > explicit positive prefix",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > non-ASCII digit in the prefix is not allowed",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > ## is not a valid json-pointer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > zero cannot be followed by other digits, plus json-pointer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > zero cannot be followed by other digits, plus octothorpe",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > empty string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > tilde not followed by 0 or 1 in the json-pointer part",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > unescaped tilde at the end of the json-pointer part",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > octothorpe followed by a json-pointer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/relative-json-pointer > validation of Relative JSON Pointers (RJP) > trailing newline after the non-negative integer",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid time string with extra leading zeros",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid time string with no leading zero for single digit",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > hour, minute, second must be two digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid leap second, Zulu (wrong hour)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid leap second, Zulu (wrong minute)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid leap second, zero time-offset (wrong hour)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid leap second, zero time-offset (wrong minute)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid leap second, positive time-offset (wrong hour)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid leap second, positive time-offset (wrong minute)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid leap second, negative time-offset (wrong hour)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid leap second, negative time-offset (wrong minute)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > hour, minute in time-offset must be two digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > an invalid time string with invalid hour",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > an invalid time string with invalid minute",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > an invalid time string with invalid second",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > an invalid time string with invalid time numoffset hour",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > an invalid time string with invalid time numoffset minute",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > an invalid time string with invalid time with both Z and numoffset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > an invalid offset indicator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > only RFC3339 not all of ISO 8601 are valid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > no time offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > no time offset with second fraction",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > invalid non-ASCII '২' (a Bengali 2)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > offset not starting with plus or minus",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > contains letters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > an invalid time string in date-time format",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > a numeric time-offset requires the colon separator",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > a numeric time-offset requires the minutes component",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > a trailing newline after a valid time",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > hour 24 is invalid with a numeric time-offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > minute 60 is invalid with a numeric time-offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > a second fraction with no digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > partial-time requires the seconds component",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > a comma decimal separator with a time-offset",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > leading whitespace before a valid time",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/time > validation of time strings > trailing whitespace after a valid time",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > an invalid URI Reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > an invalid URI fragment",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > unescaped non US-ASCII characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > invalid backslash character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > an incomplete percent-encoding",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > incomplete percent-encoding triplet",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > a double quote in a path",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > square brackets outside an authority",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > a non-numeric port in a network-path reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > more than one at-sign in the authority",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > a leading zero in the IPv4 part of an IPv6 literal",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > a colon in the first segment of a relative-path reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-reference > validation of URI References > a trailing line feed",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > an invalid uri-template",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > an empty expression is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > an empty varspec inside the variable list is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a zero prefix max-length is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a five-digit prefix max-length is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > an unmatched closing brace is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a literal with a lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a literal with an incomplete percent-encoded triplet is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a literal with non-hex percent encoding is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > combined prefix and explode modifiers are invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a trailing dot in a variable name is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a double dot in a variable name is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a variable name with a lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a variable name with an incomplete percent-encoded triplet is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a variable name with non-hex percent encoding is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a leading zero in the prefix max-length is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a space in a literal is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a delete character in a literal is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a trailing comma in the variable list is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > a default value in a varspec is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri-template > format: uri-template > an operator in place of the first varspec is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > an invalid protocol-relative URI Reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > an invalid relative URI Reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > an invalid URI",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > an invalid URI though valid URI reference",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > an invalid URI with spaces",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > an invalid URI with spaces and missing scheme",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > an invalid URI with comma in scheme",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid userinfo",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > unescaped non US-ASCII characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid backslash character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid \" character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid <> characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid {} characters",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid ^ character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid ` character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid SPACE character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid | character",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid percent-encoding with non-hex digits",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > incomplete percent-encoding triplet",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > lone percent sign is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > scheme must start with a letter",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > invalid character in scheme",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > non-numeric port is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > leading zero in an embedded IPv4 address is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > square brackets are not allowed in a path segment",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > a trailing newline after a valid URI is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/format/uri > validation of URIs > an IPv6 address without enclosing brackets is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    }
+  ],
+  "disagreements": []
+}

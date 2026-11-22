@@ -1,0 +1,62 @@
+{
+  "files": [
+    {
+      "path": "app/lib/settings_manager.dart",
+      "beforeSha256": "bde0ab294e2ec4d0896d91faf68978c58f12cfb3d808d523145e769c3bb72ba4",
+      "afterSha256": "83bb66aab24a786a4bd0daa99b056b3cf1f319251c73bfe40b99f16d7e53ee09"
+    },
+    {
+      "path": "app/lib/settings_file_lock.dart",
+      "beforeSha256": "bd688079bbea58411c630da702e3ea9ea58f68062e7259869f5fd04c8b57ab3c",
+      "afterSha256": "b536c71ed33c08c0f55eb8bb4a62a83c39b595caf783e4300e4fcaed5e8f0af9"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS1\\product-auth-common-lock.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS1\\product-auth-common-lock.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS1\\tests-auth-common-lock.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS1\\tests-auth-common-lock.patch"
+      ],
+      "exit": 0
+    }
+  ],
+  "patchSha256": "02fa5be27a7aba3ee34c2c87059e6537954759f094489b59c47761dde7b363e8",
+  "testSha256": "a10f11e594d55c4ebc217baac8e544c40e22db95f5e14aaefc5cc2c0af0ac4ee",
+  "appliesAfter": "product-settings-closeout-on-ds1-r2.patch",
+  "scope": "App auth save/delete + matching actual auth async stale30s; settings stale10s and wait budget5s unchanged"
+}

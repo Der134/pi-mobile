@@ -1,0 +1,13 @@
+--- a/app/test/host/leader_settings_closeout_test.dart
++++ b/app/test/host/leader_settings_closeout_test.dart
+@@ -217,7 +217,9 @@
+       'modelsStoreWritten': File('${support.path}/pihome/models-store.json').existsSync(),
+       'scope': 'Actual bundled archives installed and actual proper-lockfile helper; fake path/native boundary; no resident engine/device/model request',
+     }));
+-  }, timeout: const Timeout(Duration(seconds: 120)));
++  // RFC (DS1-after-lead16): this case performs the real asset16 unpack; same
++  // measured budget reasoning as the r2 fresh case. Not applied by the worker.
++  }, timeout: const Timeout(Duration(seconds: 240)));
+ 
+   test('first save fails closed if bundled runtime cannot be prepared', () async {
+     final support = Directory('${root.path}/$phase-first-save-bad/support')..createSync(recursive: true);

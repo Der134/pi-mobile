@@ -1,0 +1,286 @@
+[
+  {
+    "file": "pi-apk/node_modules/@earendil-works/pi-ai/dist/models.js",
+    "sha256": "b2730ffa727d4a19a212172d031344fd6e0992082df233952233a15116824ac4",
+    "hits": [
+      {
+        "line": 195,
+        "terms": [
+          "readCredential("
+        ],
+        "context": "                let storedCredential;\n                let credentialError;\n                try {\n                    storedCredential = await this.readCredential(provider.id, signal);\n                }\n                catch (error) {\n                    credentialError = error;\n                }\n                // Restore cached provider state before auth resolution or network access.\n                await this.runProviderRefreshPhase(provider, storedCredential, false, undefined, generation, signal);\n                if (credentialError !== undefined)\n                    throw credentialError;\n                if (!allowNetwork || signal.aborted)\n                    return;\n                const credential = await this.resolveRefreshCredential(provider, storedCredential, signal);\n                if (!credential)\n                    return;\n                await this.runProviderRefreshPhase(provider, credential, true, options.force, generation, signal);\n            })();\n            try {\n                await raceWithAbortSignal(operation, signal);\n            }\n            catch (error) {\n                if (!signal.aborted) {\n                    errors.set(provider.id, error instanceof Error\n                        ? error\n                        : new ModelsError(\"model_source\", `Model refresh failed for ${provider.id}`, { cause: error }));"
+      },
+      {
+        "line": 258,
+        "terms": [
+          "readCredential("
+        ],
+        "context": "            return undefined;\n        return { type: \"api_key\", key: result.auth.apiKey, env: result.env };\n    }\n    async readCredential(providerId, signal) {\n        try {\n            return await this.credentials.read(providerId, { signal });\n        }\n        catch (error) {\n            throw new ModelsError(\"auth\", `Credential store read failed for ${providerId}`, { cause: error });\n        }\n    }\n    async checkProviderAuth(provider, credential, signal) {\n        if (credential?.type === \"oauth\") {\n            return provider.auth.oauth ? { source: \"OAuth\", type: \"oauth\" } : undefined;\n        }\n        const apiKey = provider.auth.apiKey;\n        if (!apiKey)\n            return undefined;\n        if (apiKey.check) {\n            try {\n                return await apiKey.check({\n                    ctx: this.authContext,\n                    credential: credential?.type === \"api_key\" ? credential : undefined,\n                    signal,\n                });\n            }\n            catch (error) {"
+      },
+      {
+        "line": 266,
+        "terms": [
+          "checkProviderAuth("
+        ],
+        "context": "            throw new ModelsError(\"auth\", `Credential store read failed for ${providerId}`, { cause: error });\n        }\n    }\n    async checkProviderAuth(provider, credential, signal) {\n        if (credential?.type === \"oauth\") {\n            return provider.auth.oauth ? { source: \"OAuth\", type: \"oauth\" } : undefined;\n        }\n        const apiKey = provider.auth.apiKey;\n        if (!apiKey)\n            return undefined;\n        if (apiKey.check) {\n            try {\n                return await apiKey.check({\n                    ctx: this.authContext,\n                    credential: credential?.type === \"api_key\" ? credential : undefined,\n                    signal,\n                });\n            }\n            catch (error) {\n                throw new ModelsError(\"auth\", `API key auth check failed for provider ${provider.id}`, { cause: error });\n            }\n        }\n        const resolution = await resolveProviderAuth(provider, this.credentials, this.authContext, { signal });\n        return resolution ? { source: resolution.source, type: \"api_key\" } : undefined;\n    }\n    checkAuth(providerId, options) {\n        const signal = operationSignal(options?.signal);"
+      },
+      {
+        "line": 295,
+        "terms": [
+          "readCredential(",
+          "checkProviderAuth("
+        ],
+        "context": "            const provider = this.providers.get(providerId);\n            if (!provider)\n                return undefined;\n            return this.checkProviderAuth(provider, await this.readCredential(providerId, signal), signal);\n        })();\n        return raceWithAbortSignal(check, signal);\n    }\n    async getAuthenticatedProviders(providerId, signal) {\n        signal.throwIfAborted();\n        const providers = providerId\n            ? [this.providers.get(providerId)].filter((entry) => entry !== undefined)\n            : this.getProviders();\n        const checks = await Promise.all(providers.map(async (provider) => {\n            const credential = await this.readCredential(provider.id, signal);\n            return { provider, credential, auth: await this.checkProviderAuth(provider, credential, signal) };\n        }));\n        return checks.filter((entry) => entry.auth !== undefined);\n    }\n    getAvailable(providerId, options) {\n        const signal = operationSignal(options?.signal);\n        const available = (async () => {\n            const providers = await this.getAuthenticatedProviders(providerId, signal);\n            return providers.flatMap(({ provider, credential }) => {\n                const models = provider.getModels();\n                return provider.filterModels?.(models, credential) ?? models;\n            });\n        })();"
+      },
+      {
+        "line": 305,
+        "terms": [
+          "readCredential("
+        ],
+        "context": "            ? [this.providers.get(providerId)].filter((entry) => entry !== undefined)\n            : this.getProviders();\n        const checks = await Promise.all(providers.map(async (provider) => {\n            const credential = await this.readCredential(provider.id, signal);\n            return { provider, credential, auth: await this.checkProviderAuth(provider, credential, signal) };\n        }));\n        return checks.filter((entry) => entry.auth !== undefined);\n    }\n    getAvailable(providerId, options) {\n        const signal = operationSignal(options?.signal);\n        const available = (async () => {\n            const providers = await this.getAuthenticatedProviders(providerId, signal);\n            return providers.flatMap(({ provider, credential }) => {\n                const models = provider.getModels();\n                return provider.filterModels?.(models, credential) ?? models;\n            });\n        })();\n        return raceWithAbortSignal(available, signal);\n    }\n    async getAvailableOfType(type, providerId, options) {\n        return (await this.getAllAvailable(providerId, options)).filter((model) => isModelType(model, type));\n    }\n    getAllAvailable(providerId, options) {\n        const signal = operationSignal(options?.signal);\n        const available = (async () => {\n            const providers = await this.getAuthenticatedProviders(providerId, signal);\n            return providers.flatMap(({ provider, credential }) => {"
+      },
+      {
+        "line": 306,
+        "terms": [
+          "checkProviderAuth("
+        ],
+        "context": "            : this.getProviders();\n        const checks = await Promise.all(providers.map(async (provider) => {\n            const credential = await this.readCredential(provider.id, signal);\n            return { provider, credential, auth: await this.checkProviderAuth(provider, credential, signal) };\n        }));\n        return checks.filter((entry) => entry.auth !== undefined);\n    }\n    getAvailable(providerId, options) {\n        const signal = operationSignal(options?.signal);\n        const available = (async () => {\n            const providers = await this.getAuthenticatedProviders(providerId, signal);\n            return providers.flatMap(({ provider, credential }) => {\n                const models = provider.getModels();\n                return provider.filterModels?.(models, credential) ?? models;\n            });\n        })();\n        return raceWithAbortSignal(available, signal);\n    }\n    async getAvailableOfType(type, providerId, options) {\n        return (await this.getAllAvailable(providerId, options)).filter((model) => isModelType(model, type));\n    }\n    getAllAvailable(providerId, options) {\n        const signal = operationSignal(options?.signal);\n        const available = (async () => {\n            const providers = await this.getAuthenticatedProviders(providerId, signal);\n            return providers.flatMap(({ provider, credential }) => {\n                const models = provider.getAllModels?.() ?? provider.getModels();"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/modes/rpc/rpc-mode.js",
+    "sha256": "631697cd35928fc827f4a423538c43ff227b8cbf63c2a2f11060616f55eba6db",
+    "hits": [
+      {
+        "line": 23,
+        "terms": [
+          "runRpcMode("
+        ],
+        "context": " * Run in RPC mode.\n * Listens for JSON commands on stdin, outputs events and responses on stdout.\n */\nexport async function runRpcMode(runtimeHost) {\n    takeOverStdout();\n    let session = runtimeHost.session;\n    let unsubscribe;\n    let unsubscribeBackpressure;\n    const output = (obj) => {\n        writeRawStdout(serializeJsonLine(obj));\n    };\n    const success = (id, command, data) => {\n        if (data === undefined) {\n            return { id, type: \"response\", command, success: true };\n        }\n        return { id, type: \"response\", command, success: true, data };\n    };\n    const error = (id, command, message) => {\n        return { id, type: \"response\", command, success: false, error: message };\n    };\n    // Pending extension UI requests waiting for response\n    const pendingExtensionRequests = new Map();\n    // Shutdown request flag\n    let shutdownRequested = false;\n    let shuttingDown = false;\n    const signalCleanupHandlers = [];\n    /** Helper for dialog methods with signal/timeout support */"
+      },
+      {
+        "line": 230,
+        "terms": [
+          "bindExtensions("
+        ],
+        "context": "    });\n    const rebindSession = async () => {\n        session = runtimeHost.session;\n        await session.bindExtensions({\n            uiContext: createExtensionUIContext(),\n            mode: \"rpc\",\n            commandContextActions: {\n                waitForIdle: () => session.waitForIdle(),\n                newSession: async (options) => runtimeHost.newSession(options),\n                fork: async (entryId, forkOptions) => {\n                    const result = await runtimeHost.fork(entryId, forkOptions);\n                    return { cancelled: result.cancelled };\n                },\n                navigateTree: async (targetId, options) => {\n                    const result = await session.navigateTree(targetId, {\n                        summarize: options?.summarize,\n                        customInstructions: options?.customInstructions,\n                        replaceInstructions: options?.replaceInstructions,\n                        label: options?.label,\n                    });\n                    return { cancelled: result.cancelled };\n                },\n                switchSession: async (sessionPath, options) => {\n                    return runtimeHost.switchSession(sessionPath, options);\n                },\n                reload: async () => {\n                    await session.reload();"
+      },
+      {
+        "line": 345,
+        "terms": [
+          "get_state"
+        ],
+        "context": "            // =================================================================\n            // State\n            // =================================================================\n            case \"get_state\": {\n                const state = {\n                    model: session.model,\n                    thinkingLevel: session.thinkingLevel,\n                    isStreaming: session.isStreaming,\n                    isCompacting: session.isCompacting,\n                    steeringMode: session.steeringMode,\n                    followUpMode: session.followUpMode,\n                    sessionFile: session.sessionFile,\n                    sessionId: session.sessionId,\n                    sessionName: session.sessionName,\n                    autoCompactionEnabled: session.autoCompactionEnabled,\n                    messageCount: session.messages.length,\n                    pendingMessageCount: session.pendingMessageCount,\n                };\n                return success(id, \"get_state\", state);\n            }\n            // =================================================================\n            // Model\n            // =================================================================\n            case \"set_model\": {\n                const models = session.modelRuntime.getAvailableSnapshot();\n                const model = models.find((m) => m.provider === command.provider && m.id === command.modelId);\n                if (!model) {"
+      },
+      {
+        "line": 360,
+        "terms": [
+          "get_state"
+        ],
+        "context": "                    messageCount: session.messages.length,\n                    pendingMessageCount: session.pendingMessageCount,\n                };\n                return success(id, \"get_state\", state);\n            }\n            // =================================================================\n            // Model\n            // =================================================================\n            case \"set_model\": {\n                const models = session.modelRuntime.getAvailableSnapshot();\n                const model = models.find((m) => m.provider === command.provider && m.id === command.modelId);\n                if (!model) {\n                    return error(id, \"set_model\", `Model not found: ${command.provider}/${command.modelId}`);\n                }\n                await session.setModel(model);\n                return success(id, \"set_model\", model);\n            }\n            case \"cycle_model\": {\n                const result = await session.cycleModel();\n                if (!result) {\n                    return success(id, \"cycle_model\", null);\n                }\n                return success(id, \"cycle_model\", result);\n            }\n            case \"get_available_models\": {\n                const models = session.modelRuntime.getAvailableSnapshot();\n                return success(id, \"get_available_models\", { models });"
+      },
+      {
+        "line": 444,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "                    type: \"user_bash\",\n                    command: command.command,\n                    excludeFromContext: command.excludeFromContext ?? false,\n                    cwd: session.sessionManager.getCwd(),\n                });\n                if (eventResult?.result) {\n                    session.recordBashResult(command.command, eventResult.result, {\n                        excludeFromContext: command.excludeFromContext,\n                    });\n                    return success(id, \"bash\", eventResult.result);\n                }\n                const result = await session.executeBash(command.command, undefined, {\n                    excludeFromContext: command.excludeFromContext,\n                    id,\n                    operations: eventResult?.operations,\n                });\n                return success(id, \"bash\", result);\n            }\n            case \"abort_bash\": {\n                session.abortBash();\n                return success(id, \"abort_bash\");\n            }\n            // =================================================================\n            // Session\n            // =================================================================\n            case \"get_session_stats\": {\n                const stats = session.getSessionStats();"
+      },
+      {
+        "line": 489,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "                return success(id, \"fork\", { text: result.selectedText, cancelled: result.cancelled });\n            }\n            case \"clone\": {\n                const leafId = session.sessionManager.getLeafId();\n                if (!leafId) {\n                    return error(id, \"clone\", \"Cannot clone session: no current entry selected\");\n                }\n                const result = await runtimeHost.fork(leafId, { position: \"at\" });\n                if (!result.cancelled) {\n                    await rebindSession();\n                }\n                return success(id, \"clone\", { cancelled: result.cancelled });\n            }\n            case \"get_fork_messages\": {\n                const messages = session.getUserMessagesForForking();\n                return success(id, \"get_fork_messages\", { messages });\n            }\n            case \"get_entries\": {\n                const sessionManager = session.sessionManager;\n                let entries = sessionManager.getEntries();\n                if (command.since !== undefined) {\n                    const sinceIndex = entries.findIndex((e) => e.id === command.since);\n                    if (sinceIndex === -1) {\n                        return error(id, \"get_entries\", `Entry not found: ${command.since}`);\n                    }\n                    entries = entries.slice(sinceIndex + 1);\n                }"
+      },
+      {
+        "line": 504,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "                return success(id, \"get_fork_messages\", { messages });\n            }\n            case \"get_entries\": {\n                const sessionManager = session.sessionManager;\n                let entries = sessionManager.getEntries();\n                if (command.since !== undefined) {\n                    const sinceIndex = entries.findIndex((e) => e.id === command.since);\n                    if (sinceIndex === -1) {\n                        return error(id, \"get_entries\", `Entry not found: ${command.since}`);\n                    }\n                    entries = entries.slice(sinceIndex + 1);\n                }\n                return success(id, \"get_entries\", { entries, leafId: sessionManager.getLeafId() });\n            }\n            case \"get_tree\": {\n                const sessionManager = session.sessionManager;\n                return success(id, \"get_tree\", { tree: sessionManager.getTree(), leafId: sessionManager.getLeafId() });\n            }\n            case \"get_last_assistant_text\": {\n                const text = session.getLastAssistantText();\n                return success(id, \"get_last_assistant_text\", { text });\n            }\n            case \"set_session_name\": {\n                const name = command.name.trim();\n                if (!name) {\n                    return error(id, \"set_session_name\", \"Session name cannot be empty\");\n                }"
+      },
+      {
+        "line": 505,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "            }\n            case \"get_entries\": {\n                const sessionManager = session.sessionManager;\n                let entries = sessionManager.getEntries();\n                if (command.since !== undefined) {\n                    const sinceIndex = entries.findIndex((e) => e.id === command.since);\n                    if (sinceIndex === -1) {\n                        return error(id, \"get_entries\", `Entry not found: ${command.since}`);\n                    }\n                    entries = entries.slice(sinceIndex + 1);\n                }\n                return success(id, \"get_entries\", { entries, leafId: sessionManager.getLeafId() });\n            }\n            case \"get_tree\": {\n                const sessionManager = session.sessionManager;\n                return success(id, \"get_tree\", { tree: sessionManager.getTree(), leafId: sessionManager.getLeafId() });\n            }\n            case \"get_last_assistant_text\": {\n                const text = session.getLastAssistantText();\n                return success(id, \"get_last_assistant_text\", { text });\n            }\n            case \"set_session_name\": {\n                const name = command.name.trim();\n                if (!name) {\n                    return error(id, \"set_session_name\", \"Session name cannot be empty\");\n                }\n                session.setSessionName(name);"
+      },
+      {
+        "line": 513,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "                    }\n                    entries = entries.slice(sinceIndex + 1);\n                }\n                return success(id, \"get_entries\", { entries, leafId: sessionManager.getLeafId() });\n            }\n            case \"get_tree\": {\n                const sessionManager = session.sessionManager;\n                return success(id, \"get_tree\", { tree: sessionManager.getTree(), leafId: sessionManager.getLeafId() });\n            }\n            case \"get_last_assistant_text\": {\n                const text = session.getLastAssistantText();\n                return success(id, \"get_last_assistant_text\", { text });\n            }\n            case \"set_session_name\": {\n                const name = command.name.trim();\n                if (!name) {\n                    return error(id, \"set_session_name\", \"Session name cannot be empty\");\n                }\n                session.setSessionName(name);\n                return success(id, \"set_session_name\");\n            }\n            // =================================================================\n            // Messages\n            // =================================================================\n            case \"get_messages\": {\n                return success(id, \"get_messages\", { messages: session.messages });\n            }"
+      },
+      {
+        "line": 516,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "                return success(id, \"get_entries\", { entries, leafId: sessionManager.getLeafId() });\n            }\n            case \"get_tree\": {\n                const sessionManager = session.sessionManager;\n                return success(id, \"get_tree\", { tree: sessionManager.getTree(), leafId: sessionManager.getLeafId() });\n            }\n            case \"get_last_assistant_text\": {\n                const text = session.getLastAssistantText();\n                return success(id, \"get_last_assistant_text\", { text });\n            }\n            case \"set_session_name\": {\n                const name = command.name.trim();\n                if (!name) {\n                    return error(id, \"set_session_name\", \"Session name cannot be empty\");\n                }\n                session.setSessionName(name);\n                return success(id, \"set_session_name\");\n            }\n            // =================================================================\n            // Messages\n            // =================================================================\n            case \"get_messages\": {\n                return success(id, \"get_messages\", { messages: session.messages });\n            }\n            // =================================================================\n            // Commands (available for invocation via prompt)\n            // ================================================================="
+      },
+      {
+        "line": 517,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "            }\n            case \"get_tree\": {\n                const sessionManager = session.sessionManager;\n                return success(id, \"get_tree\", { tree: sessionManager.getTree(), leafId: sessionManager.getLeafId() });\n            }\n            case \"get_last_assistant_text\": {\n                const text = session.getLastAssistantText();\n                return success(id, \"get_last_assistant_text\", { text });\n            }\n            case \"set_session_name\": {\n                const name = command.name.trim();\n                if (!name) {\n                    return error(id, \"set_session_name\", \"Session name cannot be empty\");\n                }\n                session.setSessionName(name);\n                return success(id, \"set_session_name\");\n            }\n            // =================================================================\n            // Messages\n            // =================================================================\n            case \"get_messages\": {\n                return success(id, \"get_messages\", { messages: session.messages });\n            }\n            // =================================================================\n            // Commands (available for invocation via prompt)\n            // =================================================================\n            case \"get_commands\": {"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/extensions/runner.js",
+    "sha256": "0e659fb4338069d91c4d0a3b032b51bf8d179a99e6417bc3e39e59b672aaec76",
+    "hits": [
+      {
+        "line": 170,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "    uiContext;\n    mode = \"print\";\n    cwd;\n    sessionManager;\n    modelRegistry;\n    errorListeners = new Set();\n    getModel = () => undefined;\n    getScopedModels = () => [];\n    isIdleFn = () => true;\n    isProjectTrustedFn = () => true;\n    getSignalFn = () => undefined;\n    waitForIdleFn = async () => { };\n    abortFn = () => { };\n    hasPendingMessagesFn = () => false;\n    getContextUsageFn = () => undefined;\n    compactFn = () => { };\n    getSystemPromptFn = () => \"\";\n    getSystemPromptOptionsFn = () => normalizeBuildSystemPromptOptions({ cwd: this.cwd });\n    executeToolFn;\n    getCallableToolsFn = () => [];\n    /** Registered MCP servers already reported as unhandled. */\n    reportedMcpServers = new Set();\n    newSessionHandler = async () => ({ cancelled: false });\n    forkHandler = async () => ({ cancelled: false });\n    navigateTreeHandler = async () => ({ cancelled: false });\n    switchSessionHandler = async () => ({ cancelled: false });\n    reloadHandler = async () => { };"
+      },
+      {
+        "line": 200,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "    staleMessage;\n    uiPromptDepth = 0;\n    activeUIPrompt;\n    constructor(extensions, runtime, cwd, sessionManager, modelRegistry) {\n        this.extensions = extensions;\n        this.runtime = runtime;\n        this.uiContext = noOpUIContext;\n        this.cwd = cwd;\n        this.sessionManager = sessionManager;\n        this.modelRegistry = modelRegistry;\n    }\n    bindCore(actions, contextActions, providerActions) {\n        // Copy actions into the shared runtime (all extension APIs reference this)\n        this.runtime.sendMessage = actions.sendMessage;\n        this.runtime.sendUserMessage = actions.sendUserMessage;\n        this.runtime.appendEntry = actions.appendEntry;\n        this.runtime.setSessionName = actions.setSessionName;\n        this.runtime.getSessionName = actions.getSessionName;\n        this.runtime.setLabel = actions.setLabel;\n        this.runtime.getActiveTools = actions.getActiveTools;\n        this.runtime.getAllTools = actions.getAllTools;\n        this.runtime.getSettings = actions.getSettings;\n        this.runtime.setActiveTools = actions.setActiveTools;\n        this.runtime.refreshTools = actions.refreshTools;\n        this.runtime.getCommands = actions.getCommands;\n        this.runtime.setModel = actions.setModel;\n        this.runtime.getThinkingLevel = actions.getThinkingLevel;"
+      },
+      {
+        "line": 205,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "        this.runtime = runtime;\n        this.uiContext = noOpUIContext;\n        this.cwd = cwd;\n        this.sessionManager = sessionManager;\n        this.modelRegistry = modelRegistry;\n    }\n    bindCore(actions, contextActions, providerActions) {\n        // Copy actions into the shared runtime (all extension APIs reference this)\n        this.runtime.sendMessage = actions.sendMessage;\n        this.runtime.sendUserMessage = actions.sendUserMessage;\n        this.runtime.appendEntry = actions.appendEntry;\n        this.runtime.setSessionName = actions.setSessionName;\n        this.runtime.getSessionName = actions.getSessionName;\n        this.runtime.setLabel = actions.setLabel;\n        this.runtime.getActiveTools = actions.getActiveTools;\n        this.runtime.getAllTools = actions.getAllTools;\n        this.runtime.getSettings = actions.getSettings;\n        this.runtime.setActiveTools = actions.setActiveTools;\n        this.runtime.refreshTools = actions.refreshTools;\n        this.runtime.getCommands = actions.getCommands;\n        this.runtime.setModel = actions.setModel;\n        this.runtime.getThinkingLevel = actions.getThinkingLevel;\n        this.runtime.setThinkingLevel = actions.setThinkingLevel;\n        this.runtime.createContext = () => this.createContext();\n        // Context actions (required)\n        this.getModel = contextActions.getModel;\n        this.getScopedModels = contextActions.getScopedModels;"
+      },
+      {
+        "line": 243,
+        "terms": [
+          "session_start"
+        ],
+        "context": "        this.executeToolFn = contextActions.executeTool;\n        this.getCallableToolsFn = contextActions.getCallableTools ?? (() => []);\n        // Servers registered from now on reach the extension that connects them right away. Servers\n        // registered during loading are read on session_start.\n        this.runtime.mcpServers.setChangeListener(() => {\n            void this.emit({ type: \"mcp_servers_change\", servers: this.runtime.mcpServers.list() });\n            this.reportUnhandledMcpServers();\n        });\n        // Flush provider registrations queued during extension loading\n        for (const { name, config, extensionPath } of this.runtime.pendingProviderRegistrations) {\n            try {\n                if (providerActions?.registerProvider) {\n                    providerActions.registerProvider(name, config);\n                }\n                else {\n                    this.modelRegistry.registerProvider(name, config);\n                }\n            }\n            catch (err) {\n                this.emitError({\n                    extensionPath,\n                    event: \"register_provider\",\n                    error: err instanceof Error ? err.message : String(err),\n                    stack: err instanceof Error ? err.stack : undefined,\n                });\n            }\n        }"
+      },
+      {
+        "line": 600,
+        "terms": [
+          "bindExtensions("
+        ],
+        "context": "    }\n    /**\n     * Request a graceful shutdown. Called by extension tools and event handlers.\n     * The actual shutdown behavior is provided by the mode via bindExtensions().\n     */\n    shutdown() {\n        this.shutdownHandler();\n    }\n    getActiveTools() {\n        this.assertActive();\n        return this.runtime.getActiveTools();\n    }\n    /**\n     * Create an ExtensionContext for use in event handlers and tool execution.\n     * Context values are resolved at call time, so changes via bindCore/bindUI are reflected.\n     */\n    createContext() {\n        const runner = this;\n        const getModel = this.getModel;\n        const getScopedModels = this.getScopedModels;\n        return {\n            get ui() {\n                runner.assertActive();\n                return runner.uiContext;\n            },\n            get mode() {\n                runner.assertActive();"
+      },
+      {
+        "line": 634,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "                runner.assertActive();\n                return runner.cwd;\n            },\n            get sessionManager() {\n                runner.assertActive();\n                return runner.sessionManager;\n            },\n            get modelRegistry() {\n                runner.assertActive();\n                return runner.modelRegistry;\n            },\n            get model() {\n                runner.assertActive();\n                return getModel();\n            },\n            get scopedModels() {\n                runner.assertActive();\n                return getScopedModels();\n            },\n            get thinkingLevel() {\n                runner.assertActive();\n                return runner.runtime.getThinkingLevel();\n            },\n            isIdle: () => {\n                runner.assertActive();\n                return runner.isIdleFn();\n            },"
+      },
+      {
+        "line": 636,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "            },\n            get sessionManager() {\n                runner.assertActive();\n                return runner.sessionManager;\n            },\n            get modelRegistry() {\n                runner.assertActive();\n                return runner.modelRegistry;\n            },\n            get model() {\n                runner.assertActive();\n                return getModel();\n            },\n            get scopedModels() {\n                runner.assertActive();\n                return getScopedModels();\n            },\n            get thinkingLevel() {\n                runner.assertActive();\n                return runner.runtime.getThinkingLevel();\n            },\n            isIdle: () => {\n                runner.assertActive();\n                return runner.isIdleFn();\n            },\n            isProjectTrusted: () => {\n                runner.assertActive();"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/sdk.js",
+    "sha256": "c43e4e1d49ac3ec4b9f48465bf2081bc5980b55f23d44040d02e9046dea45725",
+    "hits": [
+      {
+        "line": 65,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": " *   model: myModel,\n *   tools: [\"read\", \"bash\"],\n *   resourceLoader: loader,\n *   sessionManager: SessionManager.inMemory(),\n * });\n * ```\n */\nexport async function createAgentSession(options = {}) {\n    const cwd = resolvePath(options.cwd ?? options.sessionManager?.getCwd() ?? process.cwd());\n    const agentDir = options.agentDir ? resolvePath(options.agentDir) : getDefaultAgentDir();\n    let resourceLoader = options.resourceLoader;\n    const authPath = options.agentDir ? join(agentDir, \"auth.json\") : undefined;\n    const modelsPath = options.agentDir ? join(agentDir, \"models.json\") : undefined;\n    const modelRuntime = options.modelRuntime ?? (await ModelRuntime.create({ authPath, modelsPath }));\n    const settingsManager = options.settingsManager ?? SettingsManager.create(cwd, agentDir);\n    const sessionManager = options.sessionManager ?? SessionManager.create(cwd, getDefaultSessionDir(cwd, agentDir));\n    if (!resourceLoader) {\n        resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager });\n        await resourceLoader.reload();\n        time(\"resourceLoader.reload\");\n    }\n    // Check if session has existing data to restore\n    const existingSession = sessionManager.buildSessionContext();\n    const hasExistingSession = existingSession.messages.length > 0;\n    const hasThinkingEntry = sessionManager.getBranch().some((entry) => entry.type === \"thinking_level_change\");\n    let model = options.model;\n    let modelFallbackMessage;"
+      },
+      {
+        "line": 70,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": " * ```\n */\nexport async function createAgentSession(options = {}) {\n    const cwd = resolvePath(options.cwd ?? options.sessionManager?.getCwd() ?? process.cwd());\n    const agentDir = options.agentDir ? resolvePath(options.agentDir) : getDefaultAgentDir();\n    let resourceLoader = options.resourceLoader;\n    const authPath = options.agentDir ? join(agentDir, \"auth.json\") : undefined;\n    const modelsPath = options.agentDir ? join(agentDir, \"models.json\") : undefined;\n    const modelRuntime = options.modelRuntime ?? (await ModelRuntime.create({ authPath, modelsPath }));\n    const settingsManager = options.settingsManager ?? SettingsManager.create(cwd, agentDir);\n    const sessionManager = options.sessionManager ?? SessionManager.create(cwd, getDefaultSessionDir(cwd, agentDir));\n    if (!resourceLoader) {\n        resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager });\n        await resourceLoader.reload();\n        time(\"resourceLoader.reload\");\n    }\n    // Check if session has existing data to restore\n    const existingSession = sessionManager.buildSessionContext();\n    const hasExistingSession = existingSession.messages.length > 0;\n    const hasThinkingEntry = sessionManager.getBranch().some((entry) => entry.type === \"thinking_level_change\");\n    let model = options.model;\n    let modelFallbackMessage;\n    // Assistant messages name the physical model that answered, so a virtual selection is only in\n    // model_change entries.\n    const sessionModel = getBranchSelection(sessionManager.getBranch(), (provider, modelId) => modelRuntime.getModel(provider, modelId));\n    // If session has data, try to restore model from it\n    if (!model && hasExistingSession && sessionModel) {"
+      },
+      {
+        "line": 77,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "    const modelsPath = options.agentDir ? join(agentDir, \"models.json\") : undefined;\n    const modelRuntime = options.modelRuntime ?? (await ModelRuntime.create({ authPath, modelsPath }));\n    const settingsManager = options.settingsManager ?? SettingsManager.create(cwd, agentDir);\n    const sessionManager = options.sessionManager ?? SessionManager.create(cwd, getDefaultSessionDir(cwd, agentDir));\n    if (!resourceLoader) {\n        resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager });\n        await resourceLoader.reload();\n        time(\"resourceLoader.reload\");\n    }\n    // Check if session has existing data to restore\n    const existingSession = sessionManager.buildSessionContext();\n    const hasExistingSession = existingSession.messages.length > 0;\n    const hasThinkingEntry = sessionManager.getBranch().some((entry) => entry.type === \"thinking_level_change\");\n    let model = options.model;\n    let modelFallbackMessage;\n    // Assistant messages name the physical model that answered, so a virtual selection is only in\n    // model_change entries.\n    const sessionModel = getBranchSelection(sessionManager.getBranch(), (provider, modelId) => modelRuntime.getModel(provider, modelId));\n    // If session has data, try to restore model from it\n    if (!model && hasExistingSession && sessionModel) {\n        const restoredModel = modelRuntime.getModel(sessionModel.provider, sessionModel.modelId);\n        if (restoredModel && modelRuntime.hasConfiguredAuth(restoredModel.provider)) {\n            model = restoredModel;\n        }\n        if (!model) {\n            modelFallbackMessage = `Could not restore model ${sessionModel.provider}/${sessionModel.modelId}`;\n        }"
+      },
+      {
+        "line": 84,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "        time(\"resourceLoader.reload\");\n    }\n    // Check if session has existing data to restore\n    const existingSession = sessionManager.buildSessionContext();\n    const hasExistingSession = existingSession.messages.length > 0;\n    const hasThinkingEntry = sessionManager.getBranch().some((entry) => entry.type === \"thinking_level_change\");\n    let model = options.model;\n    let modelFallbackMessage;\n    // Assistant messages name the physical model that answered, so a virtual selection is only in\n    // model_change entries.\n    const sessionModel = getBranchSelection(sessionManager.getBranch(), (provider, modelId) => modelRuntime.getModel(provider, modelId));\n    // If session has data, try to restore model from it\n    if (!model && hasExistingSession && sessionModel) {\n        const restoredModel = modelRuntime.getModel(sessionModel.provider, sessionModel.modelId);\n        if (restoredModel && modelRuntime.hasConfiguredAuth(restoredModel.provider)) {\n            model = restoredModel;\n        }\n        if (!model) {\n            modelFallbackMessage = `Could not restore model ${sessionModel.provider}/${sessionModel.modelId}`;\n        }\n    }\n    // If still no model, use findInitialModel (checks settings default, then provider defaults)\n    if (!model) {\n        const result = await findInitialModel({\n            scopedModels: [],\n            isContinuing: hasExistingSession,\n            defaultProvider: settingsManager.getDefaultProvider(),"
+      },
+      {
+        "line": 86,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "    // Check if session has existing data to restore\n    const existingSession = sessionManager.buildSessionContext();\n    const hasExistingSession = existingSession.messages.length > 0;\n    const hasThinkingEntry = sessionManager.getBranch().some((entry) => entry.type === \"thinking_level_change\");\n    let model = options.model;\n    let modelFallbackMessage;\n    // Assistant messages name the physical model that answered, so a virtual selection is only in\n    // model_change entries.\n    const sessionModel = getBranchSelection(sessionManager.getBranch(), (provider, modelId) => modelRuntime.getModel(provider, modelId));\n    // If session has data, try to restore model from it\n    if (!model && hasExistingSession && sessionModel) {\n        const restoredModel = modelRuntime.getModel(sessionModel.provider, sessionModel.modelId);\n        if (restoredModel && modelRuntime.hasConfiguredAuth(restoredModel.provider)) {\n            model = restoredModel;\n        }\n        if (!model) {\n            modelFallbackMessage = `Could not restore model ${sessionModel.provider}/${sessionModel.modelId}`;\n        }\n    }\n    // If still no model, use findInitialModel (checks settings default, then provider defaults)\n    if (!model) {\n        const result = await findInitialModel({\n            scopedModels: [],\n            isContinuing: hasExistingSession,\n            defaultProvider: settingsManager.getDefaultProvider(),\n            defaultModelId: settingsManager.getDefaultModel(),\n            defaultThinkingLevel: settingsManager.getDefaultThinkingLevel(),"
+      },
+      {
+        "line": 91,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "    let modelFallbackMessage;\n    // Assistant messages name the physical model that answered, so a virtual selection is only in\n    // model_change entries.\n    const sessionModel = getBranchSelection(sessionManager.getBranch(), (provider, modelId) => modelRuntime.getModel(provider, modelId));\n    // If session has data, try to restore model from it\n    if (!model && hasExistingSession && sessionModel) {\n        const restoredModel = modelRuntime.getModel(sessionModel.provider, sessionModel.modelId);\n        if (restoredModel && modelRuntime.hasConfiguredAuth(restoredModel.provider)) {\n            model = restoredModel;\n        }\n        if (!model) {\n            modelFallbackMessage = `Could not restore model ${sessionModel.provider}/${sessionModel.modelId}`;\n        }\n    }\n    // If still no model, use findInitialModel (checks settings default, then provider defaults)\n    if (!model) {\n        const result = await findInitialModel({\n            scopedModels: [],\n            isContinuing: hasExistingSession,\n            defaultProvider: settingsManager.getDefaultProvider(),\n            defaultModelId: settingsManager.getDefaultModel(),\n            defaultThinkingLevel: settingsManager.getDefaultThinkingLevel(),\n            modelThinkingLevels: settingsManager.getAllModelThinkingLevels(),\n            modelRuntime,\n        });\n        model = result.model;\n        if (!model) {"
+      },
+      {
+        "line": 192,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "        });\n    };\n    const extensionRunnerRef = {};\n    const cacheWarmer = new CacheWarmer(modelRuntime, sessionManager, () => settingsManager.getCacheWarmingMode(), async (event) => extensionRunnerRef.current?.emitCacheWarmingDecision(event) ?? event.action);\n    const buildRequestOptions = (options = {}) => {\n        const providerRetrySettings = settingsManager.getProviderRetrySettings();\n        const httpIdleTimeoutMs = settingsManager.getHttpIdleTimeoutMs();\n        const effectiveTimeoutMs = httpIdleTimeoutMs === 0 ? 2147483647 : httpIdleTimeoutMs;\n        const headerRunner = extensionRunnerRef.current;\n        return {\n            ...options,\n            timeoutMs: options.timeoutMs ?? providerRetrySettings.timeoutMs ?? effectiveTimeoutMs,\n            websocketConnectTimeoutMs: options.websocketConnectTimeoutMs ?? settingsManager.getWebSocketConnectTimeoutMs(),\n            maxRetries: options.maxRetries ?? providerRetrySettings.maxRetries,\n            maxRetryDelayMs: options.maxRetryDelayMs ?? providerRetrySettings.maxRetryDelayMs,\n            // Replaces the agent loop's default identity; read per request so telemetry changes apply at once.\n            identity: getClientIdentity(settingsManager),\n            transformHeaders: async (headers) => headerRunner?.hasHandlers(\"before_provider_headers\")\n                ? headerRunner.emitBeforeProviderHeaders(headers)\n                : headers,\n        };\n    };\n    // Warm only requests for the selected model. Requests a virtual selection routed, or that an\n    // extension redirected, may not be repeated by the next request, so warming them could be wasted.\n    const cacheContextIsCurrent = (requestModel) => {\n        const messages = agent.state.messages;\n        return () => {"
+      },
+      {
+        "line": 268,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "            // the current transcript still extends the request's prefix. Agent state may\n            // shallow-copy the messages array or refresh the model object without changing\n            // the provider request, so top-level object identity is not a valid cache key.\n            if (options?.sessionId === sessionManager.getSessionId()) {\n                cacheWarmer.start({ model, context, options: requestOptions }, cacheContextIsCurrent(model));\n            }\n            return modelRuntime.streamSimple(model, context, requestOptions);\n        },\n        onPayload: transformProviderPayload,\n        onResponse: handleProviderResponse,\n        onProviderStreamEvent: handleProviderStreamEvent,\n        sessionId: sessionManager.getSessionId(),\n        transformContext: async (messages) => {\n            const runner = extensionRunnerRef.current;\n            if (!runner)\n                return messages;\n            return runner.emitContext(messages);\n        },\n        steeringMode: settingsManager.getSteeringMode(),\n        followUpMode: settingsManager.getFollowUpMode(),\n        transport: settingsManager.getTransport(),\n        thinkingBudgets: settingsManager.getThinkingBudgets(),\n        maxRetryDelayMs: settingsManager.getProviderRetrySettings().maxRetryDelayMs,\n    });\n    // This stream resolves auth through modelRuntime, so summaries must not pre-resolve it (#11520).\n    markRuntimeStreamFunction(agent.streamFunction, modelRuntime);\n    // Restore missing settings metadata for older sessions."
+      },
+      {
+        "line": 276,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "        onPayload: transformProviderPayload,\n        onResponse: handleProviderResponse,\n        onProviderStreamEvent: handleProviderStreamEvent,\n        sessionId: sessionManager.getSessionId(),\n        transformContext: async (messages) => {\n            const runner = extensionRunnerRef.current;\n            if (!runner)\n                return messages;\n            return runner.emitContext(messages);\n        },\n        steeringMode: settingsManager.getSteeringMode(),\n        followUpMode: settingsManager.getFollowUpMode(),\n        transport: settingsManager.getTransport(),\n        thinkingBudgets: settingsManager.getThinkingBudgets(),\n        maxRetryDelayMs: settingsManager.getProviderRetrySettings().maxRetryDelayMs,\n    });\n    // This stream resolves auth through modelRuntime, so summaries must not pre-resolve it (#11520).\n    markRuntimeStreamFunction(agent.streamFunction, modelRuntime);\n    // Restore missing settings metadata for older sessions.\n    if (hasExistingSession) {\n        if (!hasThinkingEntry) {\n            sessionManager.appendThinkingLevelChange(thinkingLevel);\n        }\n    }\n    else {\n        // Save initial model and thinking level for new sessions so they can be restored on resume\n        if (model) {"
+      },
+      {
+        "line": 294,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "    // Restore missing settings metadata for older sessions.\n    if (hasExistingSession) {\n        if (!hasThinkingEntry) {\n            sessionManager.appendThinkingLevelChange(thinkingLevel);\n        }\n    }\n    else {\n        // Save initial model and thinking level for new sessions so they can be restored on resume\n        if (model) {\n            sessionManager.appendModelChange(model.provider, model.id);\n        }\n        sessionManager.appendThinkingLevelChange(thinkingLevel);\n    }\n    const session = new AgentSession({\n        agent,\n        sessionManager,\n        settingsManager,\n        cwd,\n        scopedModels: options.scopedModels,\n        resourceLoader,\n        customTools: options.customTools,\n        modelRuntime,\n        cacheWarmer,\n        initialActiveToolNames,\n        usesDefaultTools: (options.tools === undefined || toolModifiers !== undefined) && !options.noTools,\n        defaultToolModifiers: toolModifiers,\n        allowedToolNames,"
+      },
+      {
+        "line": 300,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "    else {\n        // Save initial model and thinking level for new sessions so they can be restored on resume\n        if (model) {\n            sessionManager.appendModelChange(model.provider, model.id);\n        }\n        sessionManager.appendThinkingLevelChange(thinkingLevel);\n    }\n    const session = new AgentSession({\n        agent,\n        sessionManager,\n        settingsManager,\n        cwd,\n        scopedModels: options.scopedModels,\n        resourceLoader,\n        customTools: options.customTools,\n        modelRuntime,\n        cacheWarmer,\n        initialActiveToolNames,\n        usesDefaultTools: (options.tools === undefined || toolModifiers !== undefined) && !options.noTools,\n        defaultToolModifiers: toolModifiers,\n        allowedToolNames,\n        excludedToolNames,\n        extensionRunnerRef,\n        sessionStartEvent: options.sessionStartEvent,\n    });\n    const extensionsResult = resourceLoader.getExtensions();\n    return {"
+      },
+      {
+        "line": 302,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "        if (model) {\n            sessionManager.appendModelChange(model.provider, model.id);\n        }\n        sessionManager.appendThinkingLevelChange(thinkingLevel);\n    }\n    const session = new AgentSession({\n        agent,\n        sessionManager,\n        settingsManager,\n        cwd,\n        scopedModels: options.scopedModels,\n        resourceLoader,\n        customTools: options.customTools,\n        modelRuntime,\n        cacheWarmer,\n        initialActiveToolNames,\n        usesDefaultTools: (options.tools === undefined || toolModifiers !== undefined) && !options.noTools,\n        defaultToolModifiers: toolModifiers,\n        allowedToolNames,\n        excludedToolNames,\n        extensionRunnerRef,\n        sessionStartEvent: options.sessionStartEvent,\n    });\n    const extensionsResult = resourceLoader.getExtensions();\n    return {\n        session,\n        extensionsResult,"
+      },
+      {
+        "line": 306,
+        "terms": [
+          "sessionManager"
+        ],
+        "context": "    }\n    const session = new AgentSession({\n        agent,\n        sessionManager,\n        settingsManager,\n        cwd,\n        scopedModels: options.scopedModels,\n        resourceLoader,\n        customTools: options.customTools,\n        modelRuntime,\n        cacheWarmer,\n        initialActiveToolNames,\n        usesDefaultTools: (options.tools === undefined || toolModifiers !== undefined) && !options.noTools,\n        defaultToolModifiers: toolModifiers,\n        allowedToolNames,\n        excludedToolNames,\n        extensionRunnerRef,\n        sessionStartEvent: options.sessionStartEvent,\n    });\n    const extensionsResult = resourceLoader.getExtensions();\n    return {\n        session,\n        extensionsResult,\n        modelFallbackMessage,\n    };\n}\n//# sourceMappingURL=sdk.js.map"
+      }
+    ]
+  }
+]

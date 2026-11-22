@@ -1,0 +1,84 @@
+COMMAND: F:/flutter-sdk/bin/flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime --plain-name session_lane
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/engine_lifecycle_test.dart
+00:00 +0: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_continuous_A_B_is_serial
+00:00 +0 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_continuous_A_B_is_serial [E]
+  Expected: <1>
+    Actual: <2>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\session_runtime_test.dart 65:5         main.<fn>
+  
+00:00 +0 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_nested_rename_restores_before_next_switch
+00:00 +0 -2: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_nested_rename_restores_before_next_switch [E]
+  Expected: [
+              'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-ae67a75c/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-ae67a75c-B--/2026-11-03T09-20-57-251785Z_01a1a0b6-31a3-7a8b-8fba-e8ff7892d44c.jsonl',
+              'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-ae67a75c/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-ae67a75c-A--/2026-11-03T09-20-57-237030Z_01a1a0b6-3195-77a1-8724-e8033e9dcbda.jsonl',
+              'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-ae67a75c/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-ae67a75c-B--/2026-11-03T09-20-57-251785Z_01a1a0b6-31a3-7a8b-8fba-e8ff7892d44c.jsonl'
+            ]
+    Actual: [
+              'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-ae67a75c/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-ae67a75c-B--/2026-11-03T09-20-57-251785Z_01a1a0b6-31a3-7a8b-8fba-e8ff7892d44c.jsonl',
+              'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-ae67a75c/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-ae67a75c-B--/2026-11-03T09-20-57-251785Z_01a1a0b6-31a3-7a8b-8fba-e8ff7892d44c.jsonl',
+              'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-ae67a75c/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-ae67a75c-A--/2026-11-03T09-20-57-237030Z_01a1a0b6-3195-77a1-8724-e8033e9dcbda.jsonl'
+            ]
+     Which: at location [1] is 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-ae67a75c/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-ae67a75c-B--/2026-11-03T09-20-57-251785Z_01a1a0b6-31a3-7a8b-8fba-e8ff7892d44c.jsonl' instead of 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-ae67a75c/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-ae67a75c-A--/2026-11-03T09-20-57-237030Z_01a1a0b6-3195-77a1-8724-e8033e9dcbda.jsonl'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\session_runtime_test.dart 82:5         main.<fn>
+  
+00:00 +0 -2: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_start_then_workspace_waits_for_runtime
+00:00 +0 -3: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_start_then_workspace_waits_for_runtime [E]
+  Expected: 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-75be8895/A'
+    Actual: 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-75be8895/B'
+     Which: is different.
+            Expected: ... -75be8895/A
+              Actual: ... -75be8895/B
+                                    ^
+             Differ at offset 73
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\session_runtime_test.dart 93:5         main.<fn>
+  
+00:01 +0 -3: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_external_stop_never_triggers_fallback
+00:01 +0 -4: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_external_stop_never_triggers_fallback [E]
+  Expected: false
+    Actual: <true>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\session_runtime_test.dart 106:5        main.<fn>
+  
+00:02 +0 -4: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_old_sync_cannot_overwrite_new_switch
+00:02 +0 -5: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_old_sync_cannot_overwrite_new_switch [E]
+  Expected: 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-fe1ceb76/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-fe1ceb76-B--/2026-11-03T09-20-58-833608Z_01a1a0b6-37d1-75b2-8103-aaef1417de72.jsonl'
+    Actual: 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-fe1ceb76/sessions/--C--Users-12648-AppData-Local-Temp-pipocket-lifecycle-case-fe1ceb76-A--/2026-11-03T09-20-58-827608Z_01a1a0b6-37cb-73d7-8525-c335b59d2ac4.jsonl'
+     Which: is different.
+            Expected: ... -fe1ceb76-B--/2026-1 ...
+              Actual: ... -fe1ceb76-A--/2026-1 ...
+                                    ^
+             Differ at offset 151
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\session_runtime_test.dart 123:5        main.<fn>
+  
+00:02 +0 -5: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_save_failure_does_not_restart_switched_process
+00:02 +0 -6: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_save_failure_does_not_restart_switched_process [E]
+  Expected: true
+    Actual: <false>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\session_runtime_test.dart 132:5        main.<fn>
+  
+00:02 +0 -6: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_continuous_A_B_is_serial
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_external_stop_never_triggers_fallback
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_nested_rename_restores_before_next_switch
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-9ktuzclf/test/runtime/session_runtime_test.dart: session_lane_old_sync_cannot_overwrite_new_switch
+  ... and 2 more
+TEMP_CLEANED

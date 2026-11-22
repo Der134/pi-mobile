@@ -1,0 +1,299 @@
+{
+  "classification": "FACT",
+  "package": {
+    "name": "pi-web-access",
+    "version": "0.46.0",
+    "distSha256": "5c29722416ef5dd2a6e075899f8bdeb8ef285ee32258ac5e9c61ac5f6bee31e6",
+    "distBytes": 1187815,
+    "packageJsonSha256": "345febd367115949c9b002011e09db3406389be7a8b221e45934f6f92ed1b5e8"
+  },
+  "engine": {
+    "cli": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\runtime\\pi-apk\\dist\\bundle\\cli.js",
+    "cliSha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+    "node": "v24.21.0",
+    "piVersion": "1.5.0",
+    "fauxModel": "w1faux/w1-model (local faux provider; no real model, no billing)"
+  },
+  "runs": [
+    {
+      "label": "local",
+      "argv": [
+        "D:\\Programs\\nodejs\\node.exe",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\tools\\scenarios\\replay-web-ds4.mjs"
+      ],
+      "exit": 0,
+      "seconds": 10.017,
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "label": "public-iana",
+      "argv": [
+        "D:\\Programs\\nodejs\\node.exe",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\tools\\scenarios\\replay-web-ds4.mjs",
+        "--iana"
+      ],
+      "exit": 0,
+      "seconds": 5.763,
+      "stdoutTail": "",
+      "stderrTail": "",
+      "networkDependent": true
+    }
+  ],
+  "localControlled": {
+    "url": "http://127.0.0.1:4667/article",
+    "toolResults": [
+      {
+        "toolName": "fetch_content",
+        "isError": false,
+        "textHead": "## DS4 local evidence\n\nThe fixture marker is DS4-LOCAL-731. This sentence belongs to a controlled local sample, not a public search result.\n\nSearch and source checks use this paragraph through the fixed web-access package.\n---\nFull content is stored as responseId \"mw3y9q9tlw3gtm\". Use get_search_content({ responseId: \"mw3y9q9tlw3gtm\", urlIndex: 0, offset: 0 }) to retrieve it.",
+        "successful": 1,
+        "urlCount": 1,
+        "totalChars": 222,
+        "title": "C4 controlled source",
+        "totalLines": 5,
+        "totalResults": null,
+        "sourceCount": null,
+        "passageCount": null,
+        "successfulQueries": null,
+        "status": null,
+        "confidence": null
+      },
+      {
+        "toolName": "web_search",
+        "isError": false,
+        "textHead": "**Provider:** searxng\n\nThe C4 controlled source states the fixture marker is DS4-LOCAL-731.\nSource: C4 controlled source (http://127.0.0.1:4667/article)\n\n---\n\n**Sources:**\n1. C4 controlled source\n   http://127.0.0.1:4667/article\n---\nFull search results are stored as responseId \"mw3y9qapgdpggv\". Use get_search_content({ responseId: \"mw3y9qapgdpggv\", queryIndex: 0, offset: 0, limit: 30000 }) to retr",
+        "successful": null,
+        "urlCount": null,
+        "totalChars": null,
+        "title": null,
+        "totalLines": null,
+        "totalResults": 1,
+        "sourceCount": null,
+        "passageCount": null,
+        "successfulQueries": 1,
+        "status": null,
+        "confidence": null
+      },
+      {
+        "toolName": "source_check",
+        "isError": false,
+        "textHead": "# Source check: The fixture marker is DS4-LOCAL-731.\n\n**Status:** unclear (confidence 0.30)\n**Rationale:** Passages were retrieved, but automated semantic support or contradiction assessment is unavailable; review the cited passages manually.\n\n## Sources\n1. [unknown] C4 controlled source\n   http://127.0.0.1:4667/article\n   - p-1-0: The C4 controlled source states the fixture marker is DS4-LOCAL-73",
+        "successful": null,
+        "urlCount": null,
+        "totalChars": null,
+        "title": null,
+        "totalLines": null,
+        "totalResults": null,
+        "sourceCount": 1,
+        "passageCount": 4,
+        "successfulQueries": null,
+        "status": null,
+        "confidence": null
+      },
+      {
+        "toolName": "fetch_content",
+        "isError": false,
+        "textHead": "Certain domains are set aside, and nominally registered to “IANA”, for specific policy or technical purposes.\n\n## Example domains\n\nAs described in [RFC 2606](/go/rfc2606) and [RFC 6761](/go/rfc6761), a number of domains such as example.com and example.org are maintained for documentation purposes. These domains may be used as illustrative examples in documents without prior coordination with us. T",
+        "successful": 1,
+        "urlCount": 1,
+        "totalChars": 3200,
+        "title": "IANA-managed Reserved Domains",
+        "totalLines": 154,
+        "totalResults": null,
+        "sourceCount": null,
+        "passageCount": null,
+        "successfulQueries": null,
+        "status": null,
+        "confidence": null
+      },
+      {
+        "toolName": "web_search",
+        "isError": true,
+        "textHead": "**Provider:** openai\n\nError: OpenAI web search unavailable. Either:\n  1. Use /login to sign in with a Codex subscription\n  2. Create C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\webcase\\agent\\web-search.json with { \"openaiApiKey\": \"your-key\" }\n  3. Set OPENAI_API_KEY environment variable\n---\nFull search results are stored as responseId \"mw3y9qi6xn442g\". Use get",
+        "successful": null,
+        "urlCount": null,
+        "totalChars": null,
+        "title": null,
+        "totalLines": null,
+        "totalResults": 0,
+        "sourceCount": null,
+        "passageCount": null,
+        "successfulQueries": 0,
+        "status": null,
+        "confidence": null
+      }
+    ],
+    "serverRequests": [
+      {
+        "method": "GET",
+        "path": "/article",
+        "query": ""
+      },
+      {
+        "method": "GET",
+        "path": "/search",
+        "query": "?q=DS4+controlled+fixture&format=json"
+      },
+      {
+        "method": "GET",
+        "path": "/search",
+        "query": "?q=The+fixture+marker+is+DS4-LOCAL-731.&format=json"
+      },
+      {
+        "method": "GET",
+        "path": "/article",
+        "query": ""
+      }
+    ]
+  },
+  "publicNoCredential": {
+    "url": "https://www.iana.org/domains/reserved",
+    "toolResults": [
+      {
+        "toolName": "fetch_content",
+        "isError": false,
+        "textHead": "## DS4 local evidence\n\nThe fixture marker is DS4-LOCAL-731. This sentence belongs to a controlled local sample, not a public search result.\n\nSearch and source checks use this paragraph through the fixed web-access package.\n---\nFull content is stored as responseId \"mw3y9uo433w29j\". Use get_search_content({ responseId: \"mw3y9uo433w29j\", urlIndex: 0, offset: 0 }) to retrieve it.",
+        "successful": 1,
+        "urlCount": 1,
+        "totalChars": 222,
+        "title": "C4 controlled source",
+        "totalLines": 5,
+        "totalResults": null,
+        "sourceCount": null,
+        "passageCount": null,
+        "successfulQueries": null,
+        "status": null,
+        "confidence": null
+      },
+      {
+        "toolName": "web_search",
+        "isError": false,
+        "textHead": "**Provider:** searxng\n\nThe C4 controlled source states the fixture marker is DS4-LOCAL-731.\nSource: C4 controlled source (http://127.0.0.1:8179/article)\n\n---\n\n**Sources:**\n1. C4 controlled source\n   http://127.0.0.1:8179/article\n---\nFull search results are stored as responseId \"mw3y9upz5u45ip\". Use get_search_content({ responseId: \"mw3y9upz5u45ip\", queryIndex: 0, offset: 0, limit: 30000 }) to retr",
+        "successful": null,
+        "urlCount": null,
+        "totalChars": null,
+        "title": null,
+        "totalLines": null,
+        "totalResults": 1,
+        "sourceCount": null,
+        "passageCount": null,
+        "successfulQueries": 1,
+        "status": null,
+        "confidence": null
+      },
+      {
+        "toolName": "source_check",
+        "isError": false,
+        "textHead": "# Source check: The fixture marker is DS4-LOCAL-731.\n\n**Status:** unclear (confidence 0.30)\n**Rationale:** Passages were retrieved, but automated semantic support or contradiction assessment is unavailable; review the cited passages manually.\n\n## Sources\n1. [unknown] C4 controlled source\n   http://127.0.0.1:8179/article\n   - p-1-0: The C4 controlled source states the fixture marker is DS4-LOCAL-73",
+        "successful": null,
+        "urlCount": null,
+        "totalChars": null,
+        "title": null,
+        "totalLines": null,
+        "totalResults": null,
+        "sourceCount": 1,
+        "passageCount": 4,
+        "successfulQueries": null,
+        "status": null,
+        "confidence": null
+      },
+      {
+        "toolName": "fetch_content",
+        "isError": false,
+        "textHead": "Certain domains are set aside, and nominally registered to “IANA”, for specific policy or technical purposes.\n\n## Example domains\n\nAs described in [RFC 2606](/go/rfc2606) and [RFC 6761](/go/rfc6761), a number of domains such as example.com and example.org are maintained for documentation purposes. These domains may be used as illustrative examples in documents without prior coordination with us. T",
+        "successful": 1,
+        "urlCount": 1,
+        "totalChars": 3200,
+        "title": "IANA-managed Reserved Domains",
+        "totalLines": 154,
+        "totalResults": null,
+        "sourceCount": null,
+        "passageCount": null,
+        "successfulQueries": null,
+        "status": null,
+        "confidence": null
+      },
+      {
+        "toolName": "web_search",
+        "isError": true,
+        "textHead": "**Provider:** openai\n\nError: OpenAI web search unavailable. Either:\n  1. Use /login to sign in with a Codex subscription\n  2. Create C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\webcase-public-iana\\agent\\web-search.json with { \"openaiApiKey\": \"your-key\" }\n  3. Set OPENAI_API_KEY environment variable\n---\nFull search results are stored as responseId \"mw3y9ux2zskq",
+        "successful": null,
+        "urlCount": null,
+        "totalChars": null,
+        "title": null,
+        "totalLines": null,
+        "totalResults": 0,
+        "sourceCount": null,
+        "passageCount": null,
+        "successfulQueries": 0,
+        "status": null,
+        "confidence": null
+      }
+    ]
+  },
+  "notifications": [
+    "Opening web search curator..."
+  ],
+  "widgetFrames": {
+    "keys": [],
+    "webActivityFrames": []
+  },
+  "configAfter": {
+    "searxngBaseUrl": "http://127.0.0.1:4667",
+    "workflow": "none",
+    "ssrf": {
+      "allowRanges": [
+        "127.0.0.0/8"
+      ]
+    },
+    "fetchRouting": {
+      "providers": [
+        "http"
+      ],
+      "allowRemoteHostedProviders": false
+    }
+  },
+  "realCallScope": {
+    "controlledLocal": [
+      "fetch_content",
+      "web_search(searxng)",
+      "source_check(searxng)"
+    ],
+    "publicNoCredential": [
+      "fetch_content(https://www.iana.org/domains/reserved)"
+    ],
+    "noCredentialFailurePath": [
+      "web_search(openai) -> unavailable, 0 successfulQueries"
+    ]
+  },
+  "webActivityFinding": {
+    "observed": "NO setWidget(frame widgetKey=web-activity) under RPC in either run",
+    "sourceBasis": "pi-web-access dist/index.js: widgetVisible=false init; setWidget only from updateWidget() after TUI shortcut toggle; RPC has no shortcut channel",
+    "appConsumer": "app/lib/extension_ui.dart renders any setWidget by widgetKey; engine_page.dart component card renders bridge.widgets",
+    "classification": "FACT (no frame) + INFERENCE (TUI-shortcut gated)"
+  },
+  "websearchTurnFinding": {
+    "observed": "/curator off then /websearch: notify only; no extra turn_start in this run",
+    "sourceBasis": "sendFollowUpFromReturn -> pi.sendMessage(..., {triggerTurn:true, deliverAs:'followUp'}) after curator returns results",
+    "boundary": "cannot claim pure-local zero model cost for /websearch; follow-up turn did not occur in this run"
+  },
+  "checks": {
+    "localRunExit0": true,
+    "publicRunExit0": true,
+    "fiveToolResults": true,
+    "localFetchHasMarker": true,
+    "localSearchOneResult": true,
+    "sourceCheckHasSource": true,
+    "publicIanaFetched": true,
+    "openaiNoCredentialUnavailable": true,
+    "curatorOffWroteWorkflowNone": true,
+    "curatorDidNotWriteBrowserFallbackKeys": true,
+    "websearchCommandRan": true,
+    "websearchNotifySeen": true,
+    "localServerOnlyLoopback": true,
+    "noWebActivityFrameEmitted": true
+  },
+  "pass": true,
+  "failedChecks": []
+}

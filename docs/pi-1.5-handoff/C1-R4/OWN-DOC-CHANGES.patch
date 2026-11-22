@@ -1,0 +1,24 @@
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,4 +1,10 @@
+ # CHANGELOG.md
++
++## 2026-11-05 — C1-R4本地增量续做
++
++- **FACT**：134编号不变，52行增量处置后为119本地/12部分/3未知；本轮37行新增本地满足，仍15行开放。真实运行、失败原始日志、补丁链及来源/依赖/资产hash见[C1-R4报告](docs/pi-1.5-handoff/C1-R4/REPORT.md)。
++- **FACT**：共享App未改，七文件与R2一致；本轮未重跑App analyze/63逻辑，直接回源未变源码对应的R3检查。当前C3 final-ui新候选七文件已含R2，不能继续套用旧候选缺修复结论。
++- **UNKNOWN**：设备/外部OAuth、C4消费、Pi完整diagnostics契约、官方9项规范失败及benchmark仍按[逐行剩余判据](docs/pi-1.5-handoff/C1-R4/OPEN-ITEMS.json)执行。本轮无设备和外部授权操作。
+ 
+ ## 2026-11-05 — C1-R3证据复核与交接修正
+ 
+--- a/TODO.md
++++ b/TODO.md
+@@ -6,7 +6,7 @@
+ 
+ ## 0. 当前阻塞
+ 
+-- [ ] **UNKNOWN：C1-R4及C3组合**：134行现有82本地满足、23部分、29未知；继续[C1剩余52行提示词](docs/pi-1.5-handoff/lead/C1-R3-review/C1-CONTINUE.md)，逐项取得剩余断言证据。指定C3旧候选缺R2归并修复，按[C3集成提示词](docs/pi-1.5-handoff/lead/C1-R3-review/C3-CONTINUE.md)核对最新源码、补齐并验最终设备组合。依据：[leader复核](docs/pi-1.5-handoff/lead/C1-R3-review/REVIEW.md)；本地满足不等于设备通过。
++- [ ] **UNKNOWN：C1-R4及C3组合**：134行当前119本地满足、12部分、3未知，剩余15行；原52行均有处置及负责人，见[C1-R4报告](docs/pi-1.5-handoff/C1-R4/REPORT.md)和[剩余判据](docs/pi-1.5-handoff/C1-R4/OPEN-ITEMS.json)。当前C3 final-ui新归档七个C1文件已含R2修复；最终设备组合及外部OAuth仍开放，本地满足不等于设备通过。
+ 
+ - [ ] C3-R3：按[新续做提示词](docs/pi-1.5-handoff/lead/C3-R2-review/C3-CONTINUE.md)在通过退出/回环及构建入口检查的环境生成最终APK，接入C1并验证Android生命周期、startup、六包内存与两设备；stopped的writer-close-unverified仍需关闭，历史测试记录按精确ID清理。leader相同旧组合的62/62及33项宿主测试不替代最终设备验收。C3与C3-R2被拒绝删除的目录保留，不绕过。
+ 

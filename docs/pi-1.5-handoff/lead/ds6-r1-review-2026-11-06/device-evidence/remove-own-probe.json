@@ -1,0 +1,54 @@
+{
+  "owner": {
+    "apkSha256": "7b89de2e8fff109cdc491720e6dce78932844371d331f3483e89de198ee2b0e9",
+    "nonce": "lead-tablet-ui-78cf5ddd84814076b2965649a5a89ef4",
+    "owner": "leader-ds56-direct",
+    "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+  },
+  "commands": [
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+        "cat",
+        "files/leader-ui-owner.json"
+      ],
+      "exit": 0,
+      "stdout": "{\"apkSha256\": \"7b89de2e8fff109cdc491720e6dce78932844371d331f3483e89de198ee2b0e9\", \"nonce\": \"lead-tablet-ui-78cf5ddd84814076b2965649a5a89ef4\", \"owner\": \"leader-ds56-direct\", \"package\": \"com.pipocket.pipoc.leadinspect973396fcfbcb.debug\"}",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "uninstall",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+      ],
+      "exit": 0,
+      "stdout": "Success\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "pm",
+        "list",
+        "packages",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "packageAbsent": true,
+  "formalPackageTouched": false
+}

@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(!active.requests[0].body.messages.some(m=>m.tool_call_id==='truncated-r3'||m.tool_calls?.some(c=>c.id==='truncated-r3')))
+
+    at file:///C:/Users/12648/AppData/Local/Temp/pipocket-C1-R3-f118c53630d24889b61e17a0a48a89fa/recovery-r3-v2.mjs:48:1607 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

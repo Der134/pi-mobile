@@ -1,0 +1,27 @@
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -35300,6 +35300,14 @@
+     if (__require("node:fs").existsSync(cmdSibling)) {
+       execPath = cmdSibling;
+     }
++  }
++  // Android app data JS shims are not directly executable; use embedded Node.
++  if (process.platform === "android" && [
++    path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server"),
++    path53.join(TOOLS_DIR, "node_modules", ".bin", "tsc")
++  ].includes(binPath)) {
++    execPath = process.execPath;
++    verificationArgs = [binPath, ...verificationArgs];
+   }
+   const useShell = isWindows3 && /\.(cmd|bat)$/i.test(execPath);
+   void useShell;
+@@ -43653,7 +43661,8 @@
+         if (tsserverPath)
+           source = "managed";
+         const env = await getToolEnvironment();
+-        const proc = await launchLSP(lspPath, ["--stdio"], {
++        const androidManagedLsp = process.platform === "android" && lspPath === path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server");
++        const proc = await launchLSP(androidManagedLsp ? process.execPath : lspPath, androidManagedLsp ? [lspPath, "--stdio"] : ["--stdio"], {
+           cwd: root,
+           env: {
+             ...env,

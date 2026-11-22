@@ -1,0 +1,28 @@
+COMMAND: F:/flutter-sdk/bin/flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime --plain-name atomic_
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-44kb9sm9/test/runtime/data_safety_test.dart
+00:00 +0: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-44kb9sm9/test/runtime/data_safety_test.dart: atomic_write_cleans_temp_on_failure
+00:00 +0 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-44kb9sm9/test/runtime/data_safety_test.dart: atomic_write_cleans_temp_on_failure [E]
+  Expected: contains 'injected write failure'
+    Actual: 'null'
+     Which: does not contain 'injected write failure'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 124:5            main.<fn>
+  
+00:00 +0 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-44kb9sm9/test/runtime/data_safety_test.dart: atomic_replace_failure_keeps_old_file_and_cleans_temp
+00:00 +0 -2: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-44kb9sm9/test/runtime/data_safety_test.dart: atomic_replace_failure_keeps_old_file_and_cleans_temp [E]
+  Expected: contains 'injected replace failure'
+    Actual: 'null'
+     Which: does not contain 'injected replace failure'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 135:5            main.<fn>
+  
+00:01 +0 -2: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-44kb9sm9/test/runtime/data_safety_test.dart: atomic_replace_failure_keeps_old_file_and_cleans_temp
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-44kb9sm9/test/runtime/data_safety_test.dart: atomic_write_cleans_temp_on_failure
+TEMP_CLEANED

@@ -1,0 +1,13 @@
+{
+  "owner": "current leader session; no DS5/DS6 rework dispatch",
+  "items": [
+    {"id": "FINAL-DS2-INPUT", "status": "UNKNOWN", "closeWhen": "Review and accept the actual DS2 source, assets and implementation evidence; directory existence is insufficient"},
+    {"id": "FINAL-IDENTITY", "status": "BLOCKED_BY_FINAL_DS2_INPUT", "closeWhen": "Freeze one actual source/APK/engine/lens/native/signature/ABI identity and allocate fresh version identities; provisional asset17 cannot be relabeled"},
+    {"id": "FINAL-APP-GATES", "status": "BLOCKED_BY_FINAL_IDENTITY", "closeWhen": "Run required analysis, original logic/runtime and isolated installation cases against the actual final source/assets, preserving original assertions and all failures"},
+    {"id": "SIGNED-RECOVERY-PAIR", "status": "BLOCKED_BY_FINAL_IDENTITY", "closeWhen": "Build and inspect the actual same-package, same-certificate higher-versionCode/higher-assetVersion recovery APK; verify the intended known-good bytes and preservation plan before any formal installation"},
+    {"id": "FINAL-DEVICE-MATRIX", "status": "BLOCKED_BY_FINAL_IDENTITY", "closeWhen": "Use the accepted final APK and scripts on the actual available tablet; capture UI, engine frames and authoritative states under the same identity; absent phone remains UNKNOWN"},
+    {"id": "EXTERNAL-AUTHORIZATION", "status": "UNKNOWN", "closeWhen": "Separately authorized real-provider/OAuth/platform evidence; no fake or local provider result closes these rows"}
+  ],
+  "coverage134RowsChanged": false,
+  "formalAppInstalledOrRestored": false
+}

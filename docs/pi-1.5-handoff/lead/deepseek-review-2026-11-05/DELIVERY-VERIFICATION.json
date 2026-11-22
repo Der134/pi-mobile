@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-05T18:50:41.715553+08:00",
+  "checks": [
+    {
+      "worker": "DS1",
+      "manifestSha256": "21c102d1e6ed979903459fca9958b79f52414bac626c1a5d68c8b928b96cc215",
+      "rows": 76,
+      "actualMembersExcludingManifest": 76,
+      "duplicateManifestPaths": 0,
+      "twoReads": true,
+      "errors": [],
+      "unlisted": [],
+      "missingListed": []
+    },
+    {
+      "worker": "DS2",
+      "manifestSha256": "0e3cb3275a986fc86e085c265c64339b1ac55b5a23e99500e61424f0a2d753f7",
+      "rows": 628,
+      "actualMembersExcludingManifest": 628,
+      "duplicateManifestPaths": 0,
+      "twoReads": true,
+      "errors": [],
+      "unlisted": [],
+      "missingListed": []
+    },
+    {
+      "worker": "DS3",
+      "manifestSha256": "529c972c8c3c7c8eae6934238e05eafb401b036ab2cd2f68770599fd3bc9b483",
+      "rows": 1074,
+      "actualMembersExcludingManifest": 1074,
+      "duplicateManifestPaths": 0,
+      "twoReads": true,
+      "errors": [
+        {
+          "turn": 0,
+          "path": "checks/SHA256-VERIFY.json",
+          "error": "mismatch"
+        },
+        {
+          "turn": 1,
+          "path": "checks/SHA256-VERIFY.json",
+          "error": "mismatch"
+        }
+      ],
+      "unlisted": [],
+      "missingListed": []
+    },
+    {
+      "worker": "DS4",
+      "manifestSha256": "9534764635a9b8db594af937774509d96426beb1fc3be83091f3756ee5bd18fa",
+      "rows": 97,
+      "actualMembersExcludingManifest": 98,
+      "duplicateManifestPaths": 0,
+      "twoReads": true,
+      "errors": [],
+      "unlisted": [
+        "checks/P11-delivery-verify.json"
+      ],
+      "missingListed": []
+    }
+  ]
+}

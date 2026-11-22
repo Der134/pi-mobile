@@ -1,0 +1,9 @@
+PASS fresh install creates managed asset dir
+PASS fresh install writes marker
+PASS fresh install links ast-grep to nativeLibraryDir path
+MEASURE warm ensure (hash native+archive+1678 files): 1960 ms
+Unhandled exception:
+Bad state: CHECK FAILED: stale committed backup dir is reclaimed on ensure
+#0      check (file:///root/ds2linux/proj/test/lens_recovery_linux_test.dart:12:15)
+#1      main (file:///root/ds2linux/proj/test/lens_recovery_linux_test.dart:62:5)
+<asynchronous suspension>

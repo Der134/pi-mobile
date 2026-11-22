@@ -1,0 +1,8 @@
+file:///C:/Users/12648/AppData/Local/Temp/pipocket-C1-4d515a5afae84ebab9d6b69fe7631625/c-classifier-v2.mjs:17
+const {session}=await createAgentSession({cwd:path.join(dir,'cwd'),agentDir:path.join(dir,'agent'),modelRuntime:runtime,model:runtime.getModel('c1','c1'),settingsManager:settings,sessionManager:SessionManager.create(path.join(dir,'cwd'),path.join(dir,'sessions')),resourceLoader:loader,noTools:false});await session.bindExtensions({});session.setActiveTools(["read","codemode"]);
+                                                                                                                                                                                                                                                                                                                                                       ^
+
+TypeError: session.setActiveTools is not a function
+    at file:///C:/Users/12648/AppData/Local/Temp/pipocket-C1-4d515a5afae84ebab9d6b69fe7631625/c-classifier-v2.mjs:17:344
+
+Node.js v24.21.0

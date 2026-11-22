@@ -1,0 +1,39 @@
+{
+  "scope": "Exact DS3-R2 methods with controlled host inputs; no network/ADB/device",
+  "source": "D:/PiAndroidTemp/workspaces/review-ds3-r2-job-20261106-8b71e4da/source",
+  "checks": [
+    {
+      "case": "followup-serial-1",
+      "ok": true,
+      "status": "PASS",
+      "failedChecks": [],
+      "reasons": []
+    },
+    {
+      "case": "followup-serial-2",
+      "ok": false,
+      "status": "DISCONNECT_INCOMPLETE",
+      "failedChecks": [
+        {
+          "name": "followup-row-bound-to-round",
+          "ok": false,
+          "detail": {
+            "serial": 2,
+            "index": 1,
+            "toolRequestIndex": 0
+          }
+        }
+      ],
+      "reasons": [
+        "followup row bound to round"
+      ]
+    },
+    {
+      "case": "K3-before-followup-arrives",
+      "exception": "GateBlocked",
+      "reasons": [
+        "expected the tool request row and the truncated follow-up row, got 1"
+      ]
+    }
+  ]
+}

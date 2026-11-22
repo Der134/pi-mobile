@@ -1,0 +1,59 @@
+diff --git "a/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\repo\\app\\lib\\engine_service.dart" "b/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\v2\\app\\lib\\engine_service.dart"
+index c51d541..f28647b 100644
+--- "a/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\repo\\app\\lib\\engine_service.dart"
++++ "b/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\v2\\app\\lib\\engine_service.dart"
+@@ -655,6 +655,7 @@ fi
+       }
+       Directory(home).createSync(recursive: true);
+       await _prepare(attempt, startupIo.ensureLibs());
++      final lens = await _prepare(attempt, startupIo.ensureLens(nativeDir));
+       await _prepare(attempt, _ensureShellPath(nativeDir, home));
+       final nodeShimDir = _ensureNodeShim(support.path, nativeDir);
+       final tempDir = Directory('${support.path}/../cache');
+@@ -686,6 +687,10 @@ fi
+           'PATH': '$nodeShimDir:${Platform.environment['PATH'] ?? ''}',
+           for (final e in ((extra['env'] as Map?) ?? const {}).entries)
+             e.key.toString(): e.value.toString(),
++          if (lens != null) ...{
++            ...lens.environment,
++            'PATH': '${lens.bin}:$nodeShimDir:${((extra['env'] as Map?) ?? const {})['PATH'] ?? Platform.environment['PATH'] ?? ''}',
++          },
+         });
+       attempt.check(_stopIntent);
+       if (!userInitiated && !appForeground) {
+@@ -1490,7 +1495,7 @@ fi
+       _cliContext() async {
+     final trace = <String>[];
+     try {
+-      final support = await EngineSetup.supportDir();
++      final support = await startupIo.supportDir();
+       final supportPath = support.path;
+       trace.add('support="$supportPath"');
+       if (supportPath.isEmpty) {
+@@ -1518,7 +1523,7 @@ fi
+       if (!nodeBin.existsSync()) {
+         throw RpcException('找不到 node 二进制：$nativeDir/libnode.so');
+       }
+-      final cli = _supportPath == supportPath && _cliPath != null ? File(_cliPath!) : await EngineSetup.piCli();
++      final cli = _supportPath == supportPath && _cliPath != null ? File(_cliPath!) : await startupIo.piCli();
+       trace.add('cli="$cli"');
+       if (!cli.existsSync()) {
+         throw const RpcException('引擎资产尚未安装：请先到「引擎」页安装引擎资产');
+@@ -1530,6 +1535,7 @@ fi
+       // 一次性 CLI 通道也带上同一个 node 垫片（pi install 等可能 spawn node）。
+       final shimDir = _ensureNodeShim(supportPath, nativeDir);
+       trace.add('nodeShim="$shimDir"');
++      final lens = await startupIo.ensureLens(nativeDir);
+       final tempDir = Directory('$supportPath/../cache');
+       tempDir.createSync(recursive: true);
+ 
+@@ -1543,7 +1549,8 @@ fi
+           'HOME': supportPath,
+           'TMPDIR': tempDir.path,
+           'PI_CODING_AGENT_DIR': home,
+-          'PATH': '$shimDir:${Platform.environment['PATH'] ?? ''}',
++          'PATH': '${lens == null ? '' : '${lens.bin}:'}$shimDir:${Platform.environment['PATH'] ?? ''}',
++          ...?lens?.environment,
+         },
+         // ISSUE-029：CLI 通道也用用户的工作区，否则 `pi install ./x` 之类
+         // 会在私有目录里找相对路径，跟引擎看到的目录不是一回事。

@@ -1,0 +1,17 @@
+=== PM10 2026-10-10 13:42:19 ===
+???? = (False, False)
+pm10_01_engine                         size=(3200, 2136) nonwhite=0.0343 OK
+???????:
+    [180, 125, 464, 180] MCP ����������
+    [40, 252, 3160, 672] probe-http http ������ URL: http://127.0.0.1:8899/mcp ��¶����: direct �� ����̬���� ��1
+MCP ??????? 6 ?????????? tools/list?:
+    POST /mcp << {"jsonrpc":"2.0","method":"notifications/initialized"}
+    127.0.0.1 - "POST /mcp HTTP/1.1" 202 -
+    GET /mcp
+    127.0.0.1 - "GET /mcp HTTP/1.1" 405 -
+    POST /mcp << {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+    127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+MCP ?????: ['Back', 'MCP ?????', '??', '?? Server', 'probe-http http ??? URL: http://127.0.0.1:8899/mcp ????: direct ? ????? ?1', '?? OAuth', '????', '??', 'Expanded', '?????????? ? CLI ???, Expanded']
+???: [([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], ''), ([0, 0, 3200, 2136], '')]
+pm10_02_mcp_list                       size=(3200, 2136) nonwhite=0.3859 OK
+done

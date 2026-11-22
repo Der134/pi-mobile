@@ -1,0 +1,9 @@
+ts	phase	decision	why	evidence	result
+	GOAL	DS5 phase A per DS5.md 2026-11-06	execute handed-off worker task	this workspace	done-condition: phase A delivery incl hashes+open items
+2026-11-06T07:37:26.246Z	A2	DS4 narrow increment verified + official build reproduces DS4 bundle + asset17 repack deterministic and baseline-reproducible	phase A item 2/3 evidence	evidence/DS4-INCREMENT.json; evidence/REPACK.json	PASS
+2026-11-06T07:53:09.019Z	DS5	A3-A6	DS4 increment replicated: official build byte-equal to DS4 ZIP; asset17 provisional 74b423ee built and fully member-verified; repack tooling proven by reproducing leader asset16 0b38ddf1	evidence/DS4-INCREMENT.json; evidence/REPACK.json; evidence/DS4-SOURCE-PATCH.json	PASS
+2026-11-06T07:53:09.019Z	DS5	A7-A8	isolated precheck debug APK built (11a781ea..., com.pipocket.pipoc.ds5precheck.debug, arm64, debug cert) and internals verified	evidence/PRECHECK-BUILD.json; evidence/PRECHECK-APK-VERIFY.json	PASS
+2026-11-06T07:53:09.019Z	DS5	A9	host entries on APK-inner bytes: cli.js 1.5.0/help, npm CLI 11.19.0, six packages metadata	evidence/HOST-SMOKE.json	PASS
+2026-11-06T07:53:09.019Z	DS5	A10	recovery readiness skeleton + release identity inventory; nothing executed	evidence/RECOVERY-READINESS.json	READY-WITH-OPEN-ITEMS
+2026-11-06T07:53:09.019Z	DS5	A11	DS2 gate reviewed and paused; no merge/freeze/final build	REPORT.md section 7; OPEN-ITEMS.json O-01/O-02	PAUSED
+2026-11-06T07:53:09.019Z	DS5	A12	durable delivery staged incl. precheck APK and asset17; D root cleanup and hash double-read	DELIVERY-VALIDATION.json; CLEANUP.json	PENDING-at-write

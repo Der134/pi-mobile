@@ -1,0 +1,190 @@
+[
+  {
+    "name": "prefixItems ignored",
+    "annotating": false,
+    "expected": true,
+    "actual": true,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "name": "prefixItems ignored",
+    "annotating": true,
+    "expected": true,
+    "actual": true,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "name": "content remains annotation",
+    "annotating": false,
+    "expected": true,
+    "actual": true,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "name": "content remains annotation",
+    "annotating": true,
+    "expected": true,
+    "actual": true,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "name": "minContains enforced",
+    "annotating": false,
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "",
+        "keyword": "contains",
+        "message": "expected at least 2 matching items"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "minContains enforced",
+    "annotating": true,
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "",
+        "keyword": "contains",
+        "message": "expected at least 2 matching items"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "maxContains enforced",
+    "annotating": false,
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "",
+        "keyword": "contains",
+        "message": "expected between 1 and 0 matching items"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "maxContains enforced",
+    "annotating": true,
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "",
+        "keyword": "contains",
+        "message": "expected between 1 and 0 matching items"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "dependentSchemas enforced",
+    "annotating": false,
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "",
+        "keyword": "false",
+        "message": "no value is allowed here"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "dependentSchemas enforced",
+    "annotating": true,
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "",
+        "keyword": "false",
+        "message": "no value is allowed here"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "dependentRequired enforced",
+    "annotating": false,
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "/bar",
+        "keyword": "dependentRequired",
+        "message": "required when foo is present"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "dependentRequired enforced",
+    "annotating": true,
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "/bar",
+        "keyword": "dependentRequired",
+        "message": "required when foo is present"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "unevaluatedProperties enforced",
+    "annotating": false,
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "/bar",
+        "keyword": "unevaluatedProperties",
+        "message": "unknown field"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "unevaluatedProperties enforced",
+    "annotating": true,
+    "expected": false,
+    "actual": false,
+    "errors": [
+      {
+        "path": "/bar",
+        "keyword": "unevaluatedProperties",
+        "message": "unknown field"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "$dynamicRef ignored",
+    "annotating": false,
+    "expected": true,
+    "actual": true,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "name": "$dynamicRef ignored",
+    "annotating": true,
+    "expected": true,
+    "actual": true,
+    "errors": [],
+    "pass": true
+  }
+]

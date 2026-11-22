@@ -1,0 +1,19 @@
+00:00 +0: loading D:/PiAndroidTemp/workspaces/lead-r8-verify-20261107-7f3a9b/host-app/test/runtime/r8_recheck_cleanup_test.dart
+00:00 +0: a failed post-stop observation is retried before reset succeeds
+00:00 +1: a missing pre-stop snapshot cannot become a successful reset
+00:00 +2: a missing root in the pre-stop snapshot cannot report a clean stop
+00:01 +3: a changed root generation cannot report a clean stop
+00:01 +4: a child pid reused after selection is checked before kill
+00:02 +4 -1: a child pid reused after selection is checked before kill [E]
+  Expected: <0>
+    Actual: <1>
+  the observed pid now belongs to another generation
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\r8_recheck_cleanup_test.dart 140:7     main.<fn>
+  
+00:02 +4 -1: Some tests failed.
+
+Failing tests:
+  D:/PiAndroidTemp/workspaces/lead-r8-verify-20261107-7f3a9b/host-app/test/runtime/r8_recheck_cleanup_test.dart: a child pid reused after selection is checked before kill

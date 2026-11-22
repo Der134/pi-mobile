@@ -1,0 +1,30 @@
+probe_same_process_budget_1500_install_6000 cases=2 success=False
+    id=3  error     dur=1516    installer overruns its own budget and keeps running afterwards
+    id=4  success   dur=8       next case reads the same installation state
+probe_control_budget_15000_install_6000    cases=2 success=False
+    id=3  success   dur=6084    installer overruns its own budget and keeps running afterwards
+    id=4  failure   dur=20      next case reads the same installation state
+probe_fresh_process_on_polluted_dir        cases=1 success=True
+    id=3  success   dur=15      fresh process starts with no installation guard and sees the residual
+real_entry_pair_budget_2s                  cases=2 success=False
+    id=3  error     dur=2014    first save prepares bundled runtime then takes the common lock
+    id=4  failure   dur=154     first save fails closed if bundled runtime cannot be prepared
+real_victim_alone_plain_flutter            cases=1 success=True
+    id=3  success   dur=161     first save fails closed if bundled runtime cannot be prepared
+entry_demo_victim_alone                    cases=1 success=True
+    id=3  success   dur=146     first save fails closed if bundled runtime cannot be prepared
+accidental_plain_name_split_run            cases=12 success=False
+    id=3  success   dur=11622   reset quarantine is existing runtime, never first installation
+    id=4  success   dur=78203   first save prepares bundled runtime then takes the common lock
+    id=5  success   dur=135     first save fails closed if bundled runtime cannot be prepared
+    id=8  error     dur=4       loading D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/a
+    id=10 error     dur=1       loading D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/a
+    id=12 error     dur=1       loading D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/a
+    id=14 error     dur=2       loading D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/a
+    id=16 error     dur=2       loading D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/a
+    id=18 error     dur=1       loading D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/a
+    id=20 error     dur=2       loading D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/a
+    id=22 error     dur=3       loading D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/a
+    id=24 error     dur=1       loading D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/a
+perfile 46/47: []
+SUITE-STATUS written

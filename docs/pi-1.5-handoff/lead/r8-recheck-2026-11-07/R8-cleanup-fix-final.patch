@@ -1,0 +1,56 @@
+diff --git a/lib/engine_service.dart b/lib/engine_service.dart
+index ed39ad8..d64d929 100644
+--- a/lib/engine_service.dart
++++ b/lib/engine_service.dart
+@@ -1601,6 +1601,7 @@ fi
+     g.acceptingRpc = false;
+     Object? observationError;
+     if (!g.exitSeen) {
++      g.auxCleanupUnconfirmed = true;
+       // Snapshot ownership proof while the engine is still the parent. After it
+       // exits, auxiliary children (e.g. LSP servers) are reparented to init and
+       // can no longer be attributed to this generation.
+@@ -1647,20 +1648,29 @@ fi
+   /// it throws so `_stopInternal` records `cleanupError` and the user cannot see
+   /// a clean stop when ownership evidence is missing or a kill was refused.
+   Future<void> _reapOwnedDescendants(EngineGeneration g, {Object? observationError}) async {
++    g.auxCleanupUnconfirmed = true;
+     if (observationError != null) {
+-      g.auxCleanupUnconfirmed = true;
+       throw RpcException('辅助进程清理未确认：进程树观察不可得（$observationError）');
+     }
+     final before = g.ownedBefore;
+-    if (before == null || before.isEmpty) return;
++    if (before == null || before.isEmpty) {
++      final tree = processTree;
++      if (before != null && Platform.isWindows && tree is ProcEngineProcessTree &&
++          !Directory(tree.root).existsSync()) {
++        g.auxCleanupUnconfirmed = false;
++        return;
++      }
++      throw const RpcException('辅助进程清理未确认：缺少停止前进程树');
++    }
+     EngineProcessRow? root;
+     for (final row in before) {
+       if (row.pid == g.process.pid) { root = row; break; }
+     }
+-    if (root == null) return;
+-    if (g.rootStartTime == null) {
+-      g.auxCleanupUnconfirmed = true;
+-      throw const RpcException('辅助进程清理未确认：引擎启动身份不可得');
++    if (root == null) {
++      throw const RpcException('辅助进程清理未确认：停止前进程树缺少引擎');
++    }
++    if (g.rootStartTime == null || root.startTime != g.rootStartTime) {
++      throw const RpcException('辅助进程清理未确认：引擎启动身份不可得或不匹配');
+     }
+     final after = await processTree.snapshot();
+     final kills = engineDescendantsToKill(before: before, after: after,
+@@ -1673,6 +1683,7 @@ fi
+     final original = {for (final row in before) row.pid: row};
+     final failures = <String>[];
+     for (final childPid in kills) {
++      if (!await _ownedProcessAlive(childPid, root, original[childPid])) continue;
+       bool killed;
+       try {
+         killed = await processTree.kill(childPid);

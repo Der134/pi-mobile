@@ -1,0 +1,376 @@
+Compiled from "LayoutV2.kt"
+public final class com.android.cli.ui.commands.LayoutV2 extends com.android.cli.ui.AndroidCommand {
+  private final com.android.cli.flagflinger.Option<java.lang.String> outputOpt;
+
+  private final com.android.cli.flagflinger.Option<java.lang.Boolean> prettyOpt;
+
+  private final com.android.cli.flagflinger.Option<java.lang.Boolean> diffOpt;
+
+  private final com.android.cli.flagflinger.Option<java.lang.Boolean> flattenOpt;
+
+  private final com.android.cli.flagflinger.Option<java.lang.Boolean> noIdleOpt;
+
+  private final com.android.cli.flagflinger.Option<java.lang.Boolean> fullOpt;
+
+  private final com.android.cli.flagflinger.Option<java.lang.String> deviceOpt;
+
+  public com.android.cli.ui.commands.LayoutV2();
+    Code:
+       0: aload_0
+       1: invokespecial #8                  // Method com/android/cli/ui/AndroidCommand."<init>":()V
+       4: aload_0
+       5: ldc           #10                 // String output
+       7: astore_1
+       8: bipush        111
+      10: invokestatic  #16                 // Method java/lang/Character.valueOf:(C)Ljava/lang/Character;
+      13: astore_2
+      14: ldc           #18                 // String Writes the layout to the specified file or directory. If omitted, prints to standard output
+      16: astore_3
+      17: nop
+      18: aconst_null
+      19: astore        4
+      21: iconst_0
+      22: istore        5
+      24: iconst_0
+      25: istore        6
+      27: new           #20                 // class com/android/cli/flagflinger/Option
+      30: dup
+      31: aload_1
+      32: aload_2
+      33: aload_3
+      34: aload         4
+      36: ldc           #22                 // class java/lang/String
+      38: invokestatic  #28                 // Method kotlin/jvm/internal/Reflection.nullableTypeOf:(Ljava/lang/Class;)Lkotlin/reflect/KType;
+      41: iload         5
+      43: invokespecial #31                 // Method com/android/cli/flagflinger/Option."<init>":(Ljava/lang/String;Ljava/lang/Character;Ljava/lang/String;Ljava/lang/Object;Lkotlin/reflect/KType;Z)V
+      46: putfield      #35                 // Field outputOpt:Lcom/android/cli/flagflinger/Option;
+      49: aload_0
+      50: ldc           #37                 // String pretty
+      52: astore_1
+      53: bipush        112
+      55: invokestatic  #16                 // Method java/lang/Character.valueOf:(C)Ljava/lang/Character;
+      58: astore_2
+      59: ldc           #39                 // String Pretty-prints the returned JSON
+      61: astore_3
+      62: iconst_0
+      63: invokestatic  #44                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+      66: astore        4
+      68: iconst_0
+      69: istore        5
+      71: iconst_0
+      72: istore        6
+      74: new           #20                 // class com/android/cli/flagflinger/Option
+      77: dup
+      78: aload_1
+      79: aload_2
+      80: aload_3
+      81: aload         4
+      83: getstatic     #48                 // Field java/lang/Boolean.TYPE:Ljava/lang/Class;
+      86: invokestatic  #51                 // Method kotlin/jvm/internal/Reflection.typeOf:(Ljava/lang/Class;)Lkotlin/reflect/KType;
+      89: iload         5
+      91: invokespecial #31                 // Method com/android/cli/flagflinger/Option."<init>":(Ljava/lang/String;Ljava/lang/Character;Ljava/lang/String;Ljava/lang/Object;Lkotlin/reflect/KType;Z)V
+      94: putfield      #54                 // Field prettyOpt:Lcom/android/cli/flagflinger/Option;
+      97: aload_0
+      98: ldc           #56                 // String diff
+     100: astore_1
+     101: bipush        100
+     103: invokestatic  #16                 // Method java/lang/Character.valueOf:(C)Ljava/lang/Character;
+     106: astore_2
+     107: ldc           #58                 // String Deprecated; no-op flag. Will be removed in a future release
+     109: astore_3
+     110: iconst_0
+     111: invokestatic  #44                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     114: astore        4
+     116: nop
+     117: iconst_0
+     118: istore        5
+     120: iconst_0
+     121: istore        6
+     123: new           #20                 // class com/android/cli/flagflinger/Option
+     126: dup
+     127: aload_1
+     128: aload_2
+     129: aload_3
+     130: aload         4
+     132: getstatic     #48                 // Field java/lang/Boolean.TYPE:Ljava/lang/Class;
+     135: invokestatic  #51                 // Method kotlin/jvm/internal/Reflection.typeOf:(Ljava/lang/Class;)Lkotlin/reflect/KType;
+     138: iload         5
+     140: invokespecial #31                 // Method com/android/cli/flagflinger/Option."<init>":(Ljava/lang/String;Ljava/lang/Character;Ljava/lang/String;Ljava/lang/Object;Lkotlin/reflect/KType;Z)V
+     143: putfield      #61                 // Field diffOpt:Lcom/android/cli/flagflinger/Option;
+     146: aload_0
+     147: ldc           #63                 // String flat
+     149: astore_1
+     150: ldc           #65                 // String Returns a flat list instead of a tree
+     152: astore_3
+     153: iconst_0
+     154: invokestatic  #44                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     157: astore        4
+     159: aconst_null
+     160: astore_2
+     161: iconst_0
+     162: istore        5
+     164: iconst_0
+     165: istore        6
+     167: new           #20                 // class com/android/cli/flagflinger/Option
+     170: dup
+     171: aload_1
+     172: aload_2
+     173: aload_3
+     174: aload         4
+     176: getstatic     #48                 // Field java/lang/Boolean.TYPE:Ljava/lang/Class;
+     179: invokestatic  #51                 // Method kotlin/jvm/internal/Reflection.typeOf:(Ljava/lang/Class;)Lkotlin/reflect/KType;
+     182: iload         5
+     184: invokespecial #31                 // Method com/android/cli/flagflinger/Option."<init>":(Ljava/lang/String;Ljava/lang/Character;Ljava/lang/String;Ljava/lang/Object;Lkotlin/reflect/KType;Z)V
+     187: putfield      #68                 // Field flattenOpt:Lcom/android/cli/flagflinger/Option;
+     190: aload_0
+     191: ldc           #70                 // String no-idle
+     193: astore_1
+     194: ldc           #72                 // String Don\'t wait for layout idle state when fetching layout
+     196: astore_3
+     197: iconst_0
+     198: invokestatic  #44                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     201: astore        4
+     203: aconst_null
+     204: astore_2
+     205: iconst_0
+     206: istore        5
+     208: iconst_0
+     209: istore        6
+     211: new           #20                 // class com/android/cli/flagflinger/Option
+     214: dup
+     215: aload_1
+     216: aload_2
+     217: aload_3
+     218: aload         4
+     220: getstatic     #48                 // Field java/lang/Boolean.TYPE:Ljava/lang/Class;
+     223: invokestatic  #51                 // Method kotlin/jvm/internal/Reflection.typeOf:(Ljava/lang/Class;)Lkotlin/reflect/KType;
+     226: iload         5
+     228: invokespecial #31                 // Method com/android/cli/flagflinger/Option."<init>":(Ljava/lang/String;Ljava/lang/Character;Ljava/lang/String;Ljava/lang/Object;Lkotlin/reflect/KType;Z)V
+     231: putfield      #75                 // Field noIdleOpt:Lcom/android/cli/flagflinger/Option;
+     234: aload_0
+     235: ldc           #77                 // String full
+     237: astore_1
+     238: ldc           #79                 // String Returns the full tree, including non-interactive and hidden elements
+     240: astore_3
+     241: iconst_0
+     242: invokestatic  #44                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     245: astore        4
+     247: aconst_null
+     248: astore_2
+     249: iconst_0
+     250: istore        5
+     252: iconst_0
+     253: istore        6
+     255: new           #20                 // class com/android/cli/flagflinger/Option
+     258: dup
+     259: aload_1
+     260: aload_2
+     261: aload_3
+     262: aload         4
+     264: getstatic     #48                 // Field java/lang/Boolean.TYPE:Ljava/lang/Class;
+     267: invokestatic  #51                 // Method kotlin/jvm/internal/Reflection.typeOf:(Ljava/lang/Class;)Lkotlin/reflect/KType;
+     270: iload         5
+     272: invokespecial #31                 // Method com/android/cli/flagflinger/Option."<init>":(Ljava/lang/String;Ljava/lang/Character;Ljava/lang/String;Ljava/lang/Object;Lkotlin/reflect/KType;Z)V
+     275: putfield      #82                 // Field fullOpt:Lcom/android/cli/flagflinger/Option;
+     278: aload_0
+     279: ldc           #84                 // String device
+     281: astore_1
+     282: ldc           #86                 // String The device serial number
+     284: astore_3
+     285: aconst_null
+     286: astore_2
+     287: aconst_null
+     288: astore        4
+     290: iconst_0
+     291: istore        5
+     293: iconst_0
+     294: istore        6
+     296: new           #20                 // class com/android/cli/flagflinger/Option
+     299: dup
+     300: aload_1
+     301: aload_2
+     302: aload_3
+     303: aload         4
+     305: ldc           #22                 // class java/lang/String
+     307: invokestatic  #28                 // Method kotlin/jvm/internal/Reflection.nullableTypeOf:(Ljava/lang/Class;)Lkotlin/reflect/KType;
+     310: iload         5
+     312: invokespecial #31                 // Method com/android/cli/flagflinger/Option."<init>":(Ljava/lang/String;Ljava/lang/Character;Ljava/lang/String;Ljava/lang/Object;Lkotlin/reflect/KType;Z)V
+     315: putfield      #89                 // Field deviceOpt:Lcom/android/cli/flagflinger/Option;
+     318: return
+
+  public com.android.cli.flagflinger.Command spec();
+    Code:
+       0: new           #107                // class com/android/cli/flagflinger/Command
+       3: dup
+       4: ldc           #109                // String layout
+       6: ldc           #111                // String Returns the layout tree of an app
+       8: ldc           #113                // String `android layout` captures the live UI hierarchy of the active screen on a connected Android device or emulator and outputs it in JSON format.\n\nAI agents and test scripts can use `android layout` to inspect visible text, resource IDs, accessibility descriptions, interaction states, and element bounds without relying solely on visual screenshots.\n\n### Format and filter layout output\n\n- `-p, --pretty`: Formats the JSON output with indentation and line breaks for human readability.\n- `-o, --output`: Writes the layout JSON to the specified file path instead of standard output.\n- `--flat`: Outputs a flat JSON list of UI nodes instead of a nested hierarchy tree.\n- `--full`: Includes non-interactive and hidden UI elements that are filtered out by default.\n- `--no-idle`: Captures the layout immediately without waiting for the app UI thread to reach an idle state.\n\n### Examples\n\nPrint the pretty-formatted UI layout tree of the active screen:\n\n```bash\nandroid layout --pretty\n```\n\nSave the full UI hierarchy (including non-interactive elements) to a file:\n\n```bash\nandroid layout --pretty --full --output=./hierarchy.json\n```
+      10: iconst_0
+      11: bipush        8
+      13: aconst_null
+      14: invokespecial #116                // Method com/android/cli/flagflinger/Command."<init>":(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+      17: astore_1
+      18: aload_1
+      19: aload_0
+      20: getfield      #35                 // Field outputOpt:Lcom/android/cli/flagflinger/Option;
+      23: invokevirtual #120                // Method com/android/cli/flagflinger/Command.addOption:(Lcom/android/cli/flagflinger/Option;)V
+      26: aload_1
+      27: aload_0
+      28: getfield      #68                 // Field flattenOpt:Lcom/android/cli/flagflinger/Option;
+      31: invokevirtual #120                // Method com/android/cli/flagflinger/Command.addOption:(Lcom/android/cli/flagflinger/Option;)V
+      34: aload_1
+      35: aload_0
+      36: getfield      #54                 // Field prettyOpt:Lcom/android/cli/flagflinger/Option;
+      39: invokevirtual #120                // Method com/android/cli/flagflinger/Command.addOption:(Lcom/android/cli/flagflinger/Option;)V
+      42: aload_1
+      43: aload_0
+      44: getfield      #61                 // Field diffOpt:Lcom/android/cli/flagflinger/Option;
+      47: invokevirtual #120                // Method com/android/cli/flagflinger/Command.addOption:(Lcom/android/cli/flagflinger/Option;)V
+      50: aload_1
+      51: aload_0
+      52: getfield      #89                 // Field deviceOpt:Lcom/android/cli/flagflinger/Option;
+      55: invokevirtual #120                // Method com/android/cli/flagflinger/Command.addOption:(Lcom/android/cli/flagflinger/Option;)V
+      58: aload_1
+      59: aload_0
+      60: getfield      #82                 // Field fullOpt:Lcom/android/cli/flagflinger/Option;
+      63: invokevirtual #120                // Method com/android/cli/flagflinger/Command.addOption:(Lcom/android/cli/flagflinger/Option;)V
+      66: aload_1
+      67: aload_0
+      68: getfield      #75                 // Field noIdleOpt:Lcom/android/cli/flagflinger/Option;
+      71: invokevirtual #120                // Method com/android/cli/flagflinger/Command.addOption:(Lcom/android/cli/flagflinger/Option;)V
+      74: aload_1
+      75: new           #122                // class com/android/cli/ui/commands/LayoutV2$spec$1
+      78: dup
+      79: aload_0
+      80: invokespecial #125                // Method com/android/cli/ui/commands/LayoutV2$spec$1."<init>":(Ljava/lang/Object;)V
+      83: checkcast     #127                // class kotlin/jvm/functions/Function1
+      86: invokevirtual #131                // Method com/android/cli/flagflinger/Command.addAction:(Lkotlin/jvm/functions/Function1;)V
+      89: aload_1
+      90: areturn
+
+  private final com.android.cli.flagflinger.InvocationResult runAction(com.android.cli.flagflinger.Invocation);
+    Code:
+       0: aload_1
+       1: astore_3
+       2: iconst_0
+       3: istore        4
+       5: aload_3
+       6: invokevirtual #143                // Method com/android/cli/flagflinger/Invocation.getExtra:()Ljava/lang/Object;
+       9: dup
+      10: ifnonnull     23
+      13: new           #145                // class java/lang/NullPointerException
+      16: dup
+      17: ldc           #147                // String null cannot be cast to non-null type com.android.cli.ui.Context
+      19: invokespecial #150                // Method java/lang/NullPointerException."<init>":(Ljava/lang/String;)V
+      22: athrow
+      23: checkcast     #152                // class com/android/cli/ui/Context
+      26: astore_2
+      27: aload_1
+      28: aload_0
+      29: getfield      #61                 // Field diffOpt:Lcom/android/cli/flagflinger/Option;
+      32: invokevirtual #156                // Method com/android/cli/flagflinger/Invocation.getOptionValue:(Lcom/android/cli/flagflinger/Option;)Ljava/lang/Object;
+      35: checkcast     #41                 // class java/lang/Boolean
+      38: invokevirtual #160                // Method java/lang/Boolean.booleanValue:()Z
+      41: ifeq          52
+      44: getstatic     #166                // Field java/lang/System.err:Ljava/io/PrintStream;
+      47: ldc           #168                // String WARNING: The --diff flag is deprecated; it is currently a no-op and will be removed in a future release
+      49: invokevirtual #173                // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      52: aload_1
+      53: aload_0
+      54: getfield      #35                 // Field outputOpt:Lcom/android/cli/flagflinger/Option;
+      57: invokevirtual #156                // Method com/android/cli/flagflinger/Invocation.getOptionValue:(Lcom/android/cli/flagflinger/Option;)Ljava/lang/Object;
+      60: checkcast     #22                 // class java/lang/String
+      63: astore_3
+      64: aload_3
+      65: dup
+      66: ifnull        122
+      69: astore        6
+      71: iconst_0
+      72: istore        7
+      74: nop
+      75: aload         6
+      77: iconst_0
+      78: anewarray     #22                 // class java/lang/String
+      81: invokestatic  #179                // Method java/nio/file/Paths.get:(Ljava/lang/String;[Ljava/lang/String;)Ljava/nio/file/Path;
+      84: dup
+      85: ldc           #181                // String get(...)
+      87: invokestatic  #187                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      90: astore        8
+      92: goto          116
+      95: astore        9
+      97: new           #189                // class com/android/cli/flagflinger/InvocationException
+     100: dup
+     101: iconst_1
+     102: aload         9
+     104: invokevirtual #193                // Method java/nio/file/InvalidPathException.getMessage:()Ljava/lang/String;
+     107: invokedynamic #205,  0            // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     112: invokespecial #208                // Method com/android/cli/flagflinger/InvocationException."<init>":(ILjava/lang/String;)V
+     115: athrow
+     116: aload         8
+     118: nop
+     119: goto          124
+     122: pop
+     123: aconst_null
+     124: astore        4
+     126: new           #210                // class com/android/cli/interact/commands/LayoutV2Command$Args
+     129: dup
+     130: aload         4
+     132: aload_1
+     133: aload_0
+     134: getfield      #89                 // Field deviceOpt:Lcom/android/cli/flagflinger/Option;
+     137: invokevirtual #156                // Method com/android/cli/flagflinger/Invocation.getOptionValue:(Lcom/android/cli/flagflinger/Option;)Ljava/lang/Object;
+     140: checkcast     #22                 // class java/lang/String
+     143: aload_1
+     144: aload_0
+     145: getfield      #54                 // Field prettyOpt:Lcom/android/cli/flagflinger/Option;
+     148: invokevirtual #156                // Method com/android/cli/flagflinger/Invocation.getOptionValue:(Lcom/android/cli/flagflinger/Option;)Ljava/lang/Object;
+     151: checkcast     #41                 // class java/lang/Boolean
+     154: invokevirtual #160                // Method java/lang/Boolean.booleanValue:()Z
+     157: aload_1
+     158: aload_0
+     159: getfield      #68                 // Field flattenOpt:Lcom/android/cli/flagflinger/Option;
+     162: invokevirtual #156                // Method com/android/cli/flagflinger/Invocation.getOptionValue:(Lcom/android/cli/flagflinger/Option;)Ljava/lang/Object;
+     165: checkcast     #41                 // class java/lang/Boolean
+     168: invokevirtual #160                // Method java/lang/Boolean.booleanValue:()Z
+     171: aload_1
+     172: aload_0
+     173: getfield      #75                 // Field noIdleOpt:Lcom/android/cli/flagflinger/Option;
+     176: invokevirtual #156                // Method com/android/cli/flagflinger/Invocation.getOptionValue:(Lcom/android/cli/flagflinger/Option;)Ljava/lang/Object;
+     179: checkcast     #41                 // class java/lang/Boolean
+     182: invokevirtual #160                // Method java/lang/Boolean.booleanValue:()Z
+     185: aload_1
+     186: aload_0
+     187: getfield      #82                 // Field fullOpt:Lcom/android/cli/flagflinger/Option;
+     190: invokevirtual #156                // Method com/android/cli/flagflinger/Invocation.getOptionValue:(Lcom/android/cli/flagflinger/Option;)Ljava/lang/Object;
+     193: checkcast     #41                 // class java/lang/Boolean
+     196: invokevirtual #160                // Method java/lang/Boolean.booleanValue:()Z
+     199: invokespecial #213                // Method com/android/cli/interact/commands/LayoutV2Command$Args."<init>":(Ljava/nio/file/Path;Ljava/lang/String;ZZZZ)V
+     202: astore        5
+     204: new           #215                // class com/android/cli/interact/commands/LayoutV2Command
+     207: dup
+     208: aload_2
+     209: getfield      #219                // Field com/android/cli/ui/Context.adb:Lcom/android/cli/services/AdbService;
+     212: aload         5
+     214: invokespecial #222                // Method com/android/cli/interact/commands/LayoutV2Command."<init>":(Lcom/android/cli/services/AdbService;Lcom/android/cli/interact/commands/LayoutV2Command$Args;)V
+     217: invokevirtual #225                // Method com/android/cli/interact/commands/LayoutV2Command.execute:()Z
+     220: istore        6
+     222: new           #227                // class com/android/cli/flagflinger/InvocationResult
+     225: dup
+     226: iload         6
+     228: ifeq          235
+     231: iconst_0
+     232: goto          236
+     235: iconst_1
+     236: invokespecial #230                // Method com/android/cli/flagflinger/InvocationResult."<init>":(I)V
+     239: areturn
+    Exception table:
+       from    to  target type
+          74    92    95   Class java/nio/file/InvalidPathException
+
+  public static final com.android.cli.flagflinger.InvocationResult access$runAction(com.android.cli.ui.commands.LayoutV2, com.android.cli.flagflinger.Invocation);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #253                // Method runAction:(Lcom/android/cli/flagflinger/Invocation;)Lcom/android/cli/flagflinger/InvocationResult;
+       5: areturn
+}

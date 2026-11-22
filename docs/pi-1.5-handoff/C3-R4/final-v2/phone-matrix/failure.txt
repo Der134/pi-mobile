@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\phone_matrix.py", line 338, in <module>
+    try:main()
+        ~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\phone_matrix.py", line 313, in main
+    ui(mode+'-review-'+str(i));swipe_scroll('up',mode+'-scroll-'+str(i))
+                               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\phone_matrix.py", line 124, in swipe_scroll
+    nodes=ui(tag)
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\phone_matrix.py", line 69, in ui
+    dims=snap(tag)
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\phone_matrix.py", line 57, in snap
+    focus=guard()
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\phone_matrix.py", line 33, in guard
+    f=current()
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\phone_matrix.py", line 28, in current
+    raw=text(['shell','dumpsys','window'])
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\phone_matrix.py", line 25, in text
+    p=call(args,required,timeout)
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\phone_matrix.py", line 22, in call
+    if required and p.returncode: raise RuntimeError('adb failed: '+repr(args)+' '+p.stderr.decode('utf8','replace')[:600])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: adb failed: ['D:\\Android\\sdk\\platform-tools\\adb.exe', '-s', '3B1647011PA00000', 'shell', 'dumpsys', 'window'] * daemon still not running
+adb.exe: cannot connect to daemon at tcp:5037: cannot connect to 127.0.0.1:5037: 由于连接方在一段时间后没有正确答复或连接的主机没有反应，连接尝试失败。 (10060)
+

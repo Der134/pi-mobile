@@ -1,0 +1,27 @@
+{
+ "probe": "P-M",
+ "scope": "directory-level only (W0-F P-M)",
+ "startSuccess": true,
+ "getAvailableModels": {
+  "success": true,
+  "count": 0,
+  "sample": []
+ },
+ "setModelInvalid": {
+  "success": false,
+  "error": "Model not found: w4-no-such-provider/w4-no-such-model"
+ },
+ "setThinkingLevelLow": {
+  "success": true,
+  "error": null,
+  "observed": "off"
+ },
+ "exit": {
+  "code": 0,
+  "signal": null
+ },
+ "limits": [
+  "只断言 chat 目录可读与选择/持久化入口；未证明请求参数、重试、SDK 兼容（W0-F P-M）",
+  "无凭证，目录可能为空"
+ ]
+}

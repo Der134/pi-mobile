@@ -1,0 +1,98 @@
+diff --git a/lib/engine_service.dart b/lib/engine_service.dart
+index d64d929..d11044b 100644
+--- a/lib/engine_service.dart
++++ b/lib/engine_service.dart
+@@ -1433,7 +1433,6 @@ fi
+     _foregroundResumeCwd = null;
+     _sessionCancellationEpoch++;
+     if (_stopping != null) return _stopping!;
+-    final deadline = scheduler.now().add(const Duration(seconds: 3));
+     final support = _attempt?.supportPath ?? _current?.spec.supportPath ?? _supportPath;
+     final supportLookup = _resumeSupport;
+     final intent = ++_stopIntent;
+@@ -1446,7 +1445,14 @@ fi
+     rpcReadiness.value = EngineRpcReadiness.offline;
+     if (_current != null) _clearRunState(_current!);
+     status.value = EngineStatus.stopping;
+-    final result = _enqueue(() => _stopInternal(intent, support, deadline, supportLookup: supportLookup));
++    // The 3s budget bounds the cleanup work only. It must start when the lane
++    // actually picks this action up: time spent queued behind a start tail (or
++    // another lane action) used to be charged to cleanup, collapsing the
++    // kill/step budgets to zero and reporting 清理超时 with a live engine.
++    final result = _enqueue(() {
++      final deadline = scheduler.now().add(const Duration(seconds: 3));
++      return _stopInternal(intent, support, deadline, supportLookup: supportLookup);
++    });
+     _stopping = result;
+     result.then<void>((_) { if (identical(_stopping, result)) { _stopping = null; availabilityVersion.value++; } },
+       onError: (Object _, StackTrace _) { if (identical(_stopping, result)) { _stopping = null; availabilityVersion.value++; } });
+@@ -1463,7 +1469,6 @@ fi
+     if (status.value == EngineStatus.stopping) {
+       throw const RpcException('清理未完成，请等待或显式强制复位');
+     }
+-    final deadline = scheduler.now().add(const Duration(seconds: 3));
+     final support = _attempt?.supportPath ?? _current?.spec.supportPath ?? _supportPath;
+     final supportLookup = _resumeSupport;
+     final intent = ++_stopIntent;
+@@ -1474,6 +1479,7 @@ fi
+     if (_current != null) _clearRunState(_current!);
+     status.value = EngineStatus.stopping;
+     return _enqueue(() async {
++      final deadline = scheduler.now().add(const Duration(seconds: 3));
+       await _stopInternal(intent, support, deadline, supportLookup: supportLookup);
+       if (saving != null) await _bounded(saving, const Duration(seconds: 1));
+       await _startInternal(intent,
+@@ -1488,7 +1494,6 @@ fi
+     if (status.value != EngineStatus.stopping || cleanupError.value == null) {
+       return Future.error(const RpcException('仅清理超时后可强制复位'));
+     }
+-    final deadline = scheduler.now().add(const Duration(seconds: 3));
+     final intent = ++_stopIntent;
+     if (_current != null) _clearRunState(_current!);
+     _attempt?.cancel(); _restartTimer?.cancel(); _userStopped = true;
+@@ -1496,6 +1501,7 @@ fi
+     final supportLookup = _resumeSupport;
+     cleanupError.value = null;
+     final result = _enqueue(() async {
++      final deadline = scheduler.now().add(const Duration(seconds: 3));
+       for (final g in [?_current, ..._orphans]) {
+         if (g.cleanupRunning) {
+           await _bounded(g.cleanupFuture!.then<void>((_) {},
+@@ -1543,13 +1549,18 @@ fi
+         } on RpcException { rethrow; }
+         catch (_) { markerError.value = '恢复标记路径未知：support 查询失败'; }
+       }
++      // Compensating side effects run after the process cleanup. They must not
++      // inherit a deadline that the cleanup already consumed, and the foreground
++      // wait must cover the platform's own completion contract: Android's
++      // FgsCompletion answers every request within 2000 ms, so waiting less than
++      // that reports UNKNOWN even though the service stop still settles.
+       if (support != null) {
+         final markerPath = support;
+-        await _bounded(_effect(() => marker.set(markerPath, false), markerOnly: true), _minBudget(deadline));
++        await _bounded(_effect(() => marker.set(markerPath, false), markerOnly: true), _markerStopBudget);
+         markerError.value = null;
+       }
+       try {
+-        await _bounded(_effect(() => platform.stopForeground()), _minBudget(deadline));
++        await _bounded(_effect(() => platform.stopForeground()), _foregroundStopBudget);
+       } catch (e) {
+         throw RpcException('UNKNOWN：保活停止尚未确认，原 FGS 调用可能仍在执行；请等待后复位或重启 App。$e');
+       }
+@@ -1584,6 +1595,16 @@ fi
+     return left < const Duration(seconds: 1) ? left : const Duration(seconds: 1);
+   }
+ 
++  /// Fixed budget for removing the engine_active marker. A local file delete is
++  /// fast; keeping it independent of [deadline] means a slow cleanup cannot turn
++  /// a successful stop into a marker failure.
++  static const Duration _markerStopBudget = Duration(seconds: 1);
++
++  /// Fixed budget for stopping the foreground service. Android's FgsCompletion
++  /// reports every request within 2000 ms (its fallback timer), so a shorter
++  /// wait can only produce a false UNKNOWN while the stop still settles.
++  static const Duration _foregroundStopBudget = Duration(seconds: 3);
++
+   Future<void> _cleanup(EngineGeneration g, DateTime deadline, {bool force = false}) {
+     if (g.cleanupFuture != null) return g.cleanupFuture!;
+     g.cleanupRunning = true;

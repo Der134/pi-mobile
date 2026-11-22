@@ -1,0 +1,52 @@
+{
+ "classification": "FACT: leader's original FOREIGN-RUN counterexample replayed against the R3 gate; test-only, no device",
+ "leaderObservation": "only the resume CLI tag was changed to FOREIGN-RUN: the new process is BLOCKED/exit4 at the identity gate, phaseIndex stays 2 and phases is empty, yet the old four checks all passed",
+ "argv": [
+  "F:\\Program Files\\Python314\\python.exe",
+  "-X",
+  "utf8",
+  "-B",
+  "-m",
+  "ds3r1.cli_lifecycle",
+  "case-d",
+  "--config",
+  "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-gate-resume-foreign-tag\\config.json",
+  "--tag",
+  "FOREIGN-RUN",
+  "--fake-world",
+  "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-gate-resume-foreign-tag\\world.json",
+  "--resume"
+ ],
+ "status": "BLOCKED",
+ "exit": 4,
+ "phaseIndex": 2,
+ "phases": [],
+ "driverMarker": {
+  "status": "DRIVER-STOPPED-AFTER-SEND",
+  "boundary": "round-persisted-phase-open",
+  "roundId": "case-d-success-r01",
+  "caseId": "CLI-CRASH-case-d-success-r01",
+  "phaseIndex": 2,
+  "sendsPersisted": 1,
+  "roundsPersisted": 1,
+  "phaseRounds": {
+   "2": "case-d-success-r01"
+  },
+  "roundGate": "allowed",
+  "sendPersistedForRound": true
+ },
+ "oldFourChecks": {
+  "driver-left-sent-record": true,
+  "resume-no-resend": true,
+  "single-round-id": true,
+  "phase-round-mapping-persisted": true
+ },
+ "oldFourChecksWouldPass": true,
+ "newPauseGate": {
+  "pass": false,
+  "status": "BLOCKED",
+  "exit": 4,
+  "pendingTag": null,
+  "pendingRound": null
+ }
+}

@@ -1,0 +1,268 @@
+{
+ "classification": "FACT: full replay from sealed fixed inputs in a new owned D root; all gates host-side only; no device/model operation",
+ "deliveryRevision": "R3b (narrow evidence/coverage revision of R3; no product byte)",
+ "base": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+ "delivery": {
+  "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R3b",
+  "seal": {
+   "mode": "sealed",
+   "manifestMissing": false,
+   "manifestSha256": "b2c002d111ce292a0e051eebdceeedaeef2216dcc800e00298a959418776cbe9",
+   "listed": 128,
+   "problems": [],
+   "unlistedExtras": [],
+   "allowedUnsealed": false,
+   "pass": true
+  },
+  "sealPolicy": "missing manifest => manifestMissing=true/pass=false unless --allow-unsealed (staging only)",
+  "testsTreeSha256": "f1132e05cf585c854324dee2e12657e3050bbd5d365410ee2375b61715bcac04",
+  "patchesTreeSha256": "11048491828c6bbb7d9396f5a1b1a9a03cdb4c3c98e3d24454186929f0b4e972"
+ },
+ "inputs": {
+  "zip37": {
+   "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS3\\candidate-script-source.zip",
+   "sha256": "37aeed0d5450afa9d41016414a1586eb6eee902303083c464e884253391356fd"
+  },
+  "r2PostImageTree": "778abdd674dfaa319ecac8a81c991f4bceebde19d0bff7c05466e70308f181b8",
+  "r3PostImageTree": "c46e7190039f01b7c6b847e01c2d8bb6b2487c625f1860bbd81d760f7dfc5fb5",
+  "r1bTree": {
+   "treeSha256": "69ffb03a6ba85cb620a6dedf2ec673fdf28719b8542d5ba2d9ba00682a910964",
+   "method": "tree_digest(): sha256 of json.dumps({rel: sha256}, sort_keys=True) over the 51-file R1b tree; the R1b delivery's own 0629addad… value uses its own method"
+  }
+ },
+ "rebuildSteps": [
+  {
+   "argv": [
+    "node",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\tests\\faux-equivalence-check.mjs",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\equivalence\\run1"
+   ],
+   "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+   "startedAtUnix": 1793947909.134874,
+   "exit": 0,
+   "stdout": "{\n \"allPassed\": true,\n \"summary\": {\n  \"checks\": 17,\n  \"passed\": 17,\n  \"failed\": []\n },\n \"negatives\": [\n  {\n   \"name\": \"both-sides-500\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"success:false-client-byte-pair\",\n    \"success:true-client-byte-pair\",\n    \"error:false-client-byte-pair\",\n    \"error:true-client-byte-pair\"\n   ]\n  },\n  {\n   \"name\": \"single-side-wrong-body\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"success:false-client-byte-pair\"\n   ]\n  },\n  {\n   \"name\": \"single-side-wrong-end-marker\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"interrupt:false-client-byte-pair\"\n   ]\n  },\n  {\n   \"name\": \"missing-pair\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"ten-mode-pairs\",\n    \"error:true-client-byte-pair\"\n   ]\n  }\n ],\n \"roundStable\": true\n}\n",
+   "stderr": ""
+  }
+ ],
+ "steps": [
+  {
+   "argv": [
+    "F:\\Program Files\\Python314\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\tests\\build_fixtures.py"
+   ],
+   "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+   "startedAtUnix": 1793947794.7132597,
+   "exit": 0,
+   "stdout": "{\n \"derived\": \"D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-ds3r3b-04bd418344\\\\replay\\\\work\\\\fixtures\\\\faux-server-r2.mjs\",\n \"sha256\": \"931d38f6a5061f7de0c9ff89050e110fe28265d101fa90e9bfee3e1f9f52652d\",\n \"onlyModePatternAndStageInjectionDifferBeforeLog\": true,\n \"patchBytes\": 4027\n}\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "F:\\Program Files\\Python314\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\tests\\repro_r2.py",
+    "--tree",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\r1b",
+    "--kind",
+    "r1b",
+    "--out",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\repro-r1b.json"
+   ],
+   "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+   "startedAtUnix": 1793947795.0576434,
+   "exit": 0,
+   "stdout": "{\"kind\": \"r1b\", \"tests\": 14, \"meetsExpectation\": 14, \"failures\": [], \"defects\": [\"LEADER-DISCONNECT-UNKNOWN-TO-PASS\", \"EMPTY-ARGS-NO-IMAGE-NOT-PASS\", \"LEADER-E-CYCLE-OLD-PID-REPARENTED-ALIVE\", \"SAME-PHASE-RESUME-NO-RESEND\", \"TERMINAL-TIMEOUT-NOT-ACCEPTED\", \"REOBSERVE-CARDHASHES-LAYER-SWAP\"]}\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "F:\\Program Files\\Python314\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\tests\\repro_r2.py",
+    "--tree",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\work",
+    "--kind",
+    "r2",
+    "--out",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\repro-r3.json"
+   ],
+   "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+   "startedAtUnix": 1793947798.21249,
+   "exit": 0,
+   "stdout": "{\"kind\": \"r2\", \"tests\": 20, \"meetsExpectation\": 20, \"failures\": [], \"defects\": []}\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "F:\\Program Files\\Python314\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\tests\\run_negatives.py",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\work",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\negatives-37.json"
+   ],
+   "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+   "startedAtUnix": 1793947801.756331,
+   "exit": 0,
+   "stdout": "{\"argv\": [\"F:\\\\Program Files\\\\Python314\\\\python.exe\", \"-X\", \"utf8\", \"-B\", \"-m\", \"ds3r1.cli\", \"negatives\", \"--out\", \"D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-ds3r3b-04bd418344\\\\replay\\\\checks\\\\negatives-37.json\"], \"cwd\": \"D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-ds3r3b-04bd418344\\\\replay\\\\work\\\\tools\"}\nexit 0\n{\"tests\": 37, \"passed\": 37, \"realSubprocessCalls\": 0, \"failed\": []}\n\n",
+   "stderr": "\n"
+  },
+  {
+   "argv": [
+    "F:\\Program Files\\Python314\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\tests\\run_cli_suite_r2.py"
+   ],
+   "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+   "startedAtUnix": 1793947847.945493,
+   "exit": 0,
+   "stdout": "{\"out\": \"D:\\\\PiAndroidTemp\\\\workspaces\\\\lead-ds3r3b-04bd418344\\\\replay\\\\checks\\\\cli-suite-r3.json\", \"summary\": {\"originalHistorical\": {\"checks\": 41, \"passed\": 41, \"failed\": []}, \"addedR3\": {\"checks\": 37, \"passed\": 37, \"failed\": []}, \"checks\": 78, \"passed\": 78, \"failed\": []}, \"statuses\": {\"case-c-early\": {\"status\": \"FAILED\", \"exit\": 1}, \"case-c-tools\": {\"status\": \"PASS\", \"exit\": 0}, \"case-d\": {\"status\": \"PASS\", \"exit\": 0}, \"case-e\": {\"status\": \"PASS\", \"exit\": 0}, \"neg-swap-cards\": {\"status\": null, \"exit\": null}, \"neg-e-identity-change\": {\"status\": null, \"exit\": null}, \"neg-c-tools-good\": {\"status\": \"PASS\", \"exit\": 0}, \"neg-c-tools-missing-image\": {\"status\": \"FAILED\", \"exit\": 1}, \"neg-c-tools-metadata-missing\": {\"status\": \"BLOCKED\", \"exit\": 4}, \"neg-phase-crash-resume\": {\"status\": null, \"exit\": null}, \"neg-phase-crash-early-adopt\": {\"status\": null, \"exit\": null}, \"neg-followup-missing\": {\"status\": \"BLOCKED\", \"exit\": 4}, \"neg-followup-serial-skip\": {\"status\": \"BLOCKED\", \"exit\": 4}, \"neg-followup-late-old\": {\"status\": \"BLOCKED\", \"exit\": 4}, \"neg-gate-driver-failure-modes\": {\"status\": null, \"exit\": null}, \"neg-gate-resume-foreign-tag\": {\"status\": null, \"exit\": null}}}\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "F:\\Program Files\\Python314\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\tests\\real_request_contract.py",
+    "--out",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\real-request-contract.json",
+    "--evidence-dir",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\real-server"
+   ],
+   "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+   "startedAtUnix": 1793947907.0566719,
+   "exit": 0,
+   "stdout": "{\n \"allExpected\": true,\n \"expected\": {\n  \"client\": {\n   \"tool-request-status-200\": true,\n   \"followup-status-200\": true,\n   \"tool-request-client-bytes\": true,\n   \"tool-request-client-sha256\": true,\n   \"tool-request-ended\": true,\n   \"followup-client-bytes\": true,\n   \"followup-client-sha256\": true,\n   \"followup-truncated\": true,\n   \"two-distinct-serials\": true\n  },\n  \"r2_old_true_sample_wrongly_rejected\": true,\n  \"r2_old_same_serial_wrongly_accepted\": true,\n  \"r3_true_sample_passes\": true,\n  \"r3_rejects_old_same_serial\": true,\n  \"r3_rejects_wrong_round\": true,\n  \"r3_rejects_late_old_row\": true,\n  \"r3_rejects_reversed_order\": true,\n  \"r3_rejects_missing_followup\": true,\n  \"r3_rejects_wrong_tool_ids\": true\n }\n}\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "node",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\tests\\faux-metadata-check.mjs",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\metadata\\run1"
+   ],
+   "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+   "startedAtUnix": 1793947908.6302323,
+   "exit": 0,
+   "stdout": "{\n \"allPassed\": true,\n \"summary\": {\n  \"checks\": 46,\n  \"passed\": 46,\n  \"failed\": []\n },\n \"negatives\": [\n  {\n   \"name\": \"http500\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"interrupt-toolrequest-status-200\"\n   ]\n  },\n  {\n   \"name\": \"wrong-client-byte-length\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"interrupt-tools-toolrequest-client-bytes\"\n   ]\n  },\n  {\n   \"name\": \"wrong-client-sha256\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"interrupt-tools-toolrequest-client-sha256\"\n   ]\n  },\n  {\n   \"name\": \"wrong-end-marker\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"interrupt-tools-followup-client-end-marker\",\n    \"interrupt-tools-followup-declared-truncation\"\n   ]\n  },\n  {\n   \"name\": \"wrong-request-order\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"one-serial-per-http-request\",\n    \"interrupt-tools-toolrequest-row-identity\",\n    \"interrupt-tools-toolrequest-client-bytes\",\n    \"interrupt-tools-toolrequest-client-sha256\"\n   ]\n  },\n  {\n   \"name\": \"missing-row\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"five-rows-logged\",\n    \"success-toolrequest-row-identity\",\n    \"success-toolrequest-client-bytes\",\n    \"success-toolrequest-client-sha256\"\n   ]\n  }\n ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "node",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\tests\\faux-equivalence-check.mjs",
+    "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\equivalence\\run1"
+   ],
+   "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+   "startedAtUnix": 1793947909.134874,
+   "exit": 0,
+   "stdout": "{\n \"allPassed\": true,\n \"summary\": {\n  \"checks\": 17,\n  \"passed\": 17,\n  \"failed\": []\n },\n \"negatives\": [\n  {\n   \"name\": \"both-sides-500\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"success:false-client-byte-pair\",\n    \"success:true-client-byte-pair\",\n    \"error:false-client-byte-pair\",\n    \"error:true-client-byte-pair\"\n   ]\n  },\n  {\n   \"name\": \"single-side-wrong-body\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"success:false-client-byte-pair\"\n   ]\n  },\n  {\n   \"name\": \"single-side-wrong-end-marker\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"interrupt:false-client-byte-pair\"\n   ]\n  },\n  {\n   \"name\": \"missing-pair\",\n   \"rejected\": true,\n   \"failedChecks\": [\n    \"ten-mode-pairs\",\n    \"error:true-client-byte-pair\"\n   ]\n  }\n ],\n \"roundStable\": true\n}\n",
+   "stderr": ""
+  }
+ ],
+ "gates": {
+  "exits": {
+   "build-fixtures": [
+    0
+   ],
+   "repro-r1b": [
+    0
+   ],
+   "repro-r3": [
+    0
+   ],
+   "negatives-37": [
+    0
+   ],
+   "cli-suite": [
+    0
+   ],
+   "real-request-contract": [
+    0
+   ],
+   "faux-metadata": [
+    0
+   ],
+   "faux-equivalence": [
+    0
+   ]
+  },
+  "semantic": {
+   "delivery-seal-present-or-staging": true,
+   "negatives-37": true,
+   "repro-r1b-reds": true,
+   "repro-r3": true,
+   "cli-original-41": true,
+   "cli-all": true,
+   "real-request-contract": true,
+   "faux-metadata": true,
+   "faux-equivalence": true
+  }
+ },
+ "historicalR2Counts": {
+  "negatives37": {
+   "total": 37,
+   "passed": 37,
+   "checks": 37,
+   "failed": null
+  },
+  "cliOriginal41": {
+   "checks": 41,
+   "passed": 41,
+   "failed": []
+  },
+  "metadataOriginal9": {
+   "total": 9,
+   "rerun": "subsumed by stronger client-side checks in this R3 run",
+   "carriedBy": "checks/metadata/run1/metadata-check.json",
+   "failed": []
+  },
+  "equivalenceOriginal10": {
+   "total": 10,
+   "rerun": "re-established as 10 client-byte pairs in this R3 run",
+   "carriedBy": "checks/equivalence/run1/equivalence.json",
+   "failed": []
+  }
+ },
+ "newR3Counts": {
+  "reproR1bTests": 14,
+  "reproR1bDefects": 6,
+  "reproR3Tests": 20,
+  "negatives": 37,
+  "cliTotal": 78,
+  "cliAdded": {
+   "checks": 37,
+   "passed": 37,
+   "failed": []
+  },
+  "realRequestChecks": {
+   "groups": 10,
+   "assertions": 18
+  },
+  "metadataChecks": 46,
+  "equivalenceChecks": 17,
+  "equivalencePairs": 10
+ },
+ "notRun": [
+  "device layer (no phone/tablet command in this round; DS6 owns device evidence)",
+  "real human visual review of screenshots (host --approve-visual is a protocol simulation only)",
+  "real process kill (both boundary recoveries are constructed cross-process simulations with the file-backed transport)",
+  "real late old-generation frames on a device",
+  "512K semantic label cost",
+  "subagent status.json terminal source",
+  "Android emulator host transport (not run this round)"
+ ],
+ "allPassed": true
+}

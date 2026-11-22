@@ -1,0 +1,54 @@
+{
+  "requests": 28,
+  "plainExecutions": [
+    {
+      "id": "validation-valid-0",
+      "args": {
+        "path": "p",
+        "limit": 12,
+        "tags": [
+          "one"
+        ]
+      }
+    }
+  ],
+  "mcpCalls": [
+    {
+      "time": 1793826080580,
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "name": "echo",
+        "arguments": {
+          "path": "p",
+          "limit": 12,
+          "tags": [
+            "one"
+          ]
+        },
+        "_meta": {
+          "progressToken": 3
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    "mcp-startup",
+    "validation-valid",
+    "validation-invalid",
+    "order-initial",
+    "order-reversed",
+    "order-appended",
+    "search-mcp__peekaboo__app",
+    "codemode-search-mcp__peekaboo__app",
+    "search-zh",
+    "codemode-search-zh",
+    "search-ja",
+    "codemode-search-ja",
+    "search-th",
+    "codemode-search-th",
+    "search-fr",
+    "codemode-search-fr"
+  ]
+}

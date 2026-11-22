@@ -1,0 +1,192 @@
+{
+  "scope": "own new UI probe only, phase A",
+  "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+  "serial": "02888C1205441540",
+  "apkSha256": "7b89de2e8fff109cdc491720e6dce78932844371d331f3483e89de198ee2b0e9",
+  "apk": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\ui-probe-build\\pipocket-ui-probe-debug.apk",
+  "taskRoot": "D:\\PiAndroidTemp\\workspaces\\lead-tablet-ui-78cf5ddd84814076b2965649a5a89ef4",
+  "commands": [
+    {
+      "name": "devices",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "devices",
+        "-l"
+      ],
+      "startedAt": "2026-11-06T08:39:39.824251+00:00",
+      "finishedAt": "2026-11-06T08:39:39.907184+00:00",
+      "exit": 0
+    },
+    {
+      "name": "packages-before",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "pm",
+        "list",
+        "packages",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+      ],
+      "startedAt": "2026-11-06T08:39:39.908873+00:00",
+      "finishedAt": "2026-11-06T08:39:40.070387+00:00",
+      "exit": 0
+    },
+    {
+      "name": "badging",
+      "argv": [
+        "D:/Android/sdk/build-tools/36.0.0/aapt.exe",
+        "dump",
+        "badging",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\ui-probe-build\\pipocket-ui-probe-debug.apk"
+      ],
+      "startedAt": "2026-11-06T08:39:40.071249+00:00",
+      "finishedAt": "2026-11-06T08:39:40.137355+00:00",
+      "exit": 0
+    },
+    {
+      "name": "install",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "install",
+        "-t",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\ui-probe-build\\pipocket-ui-probe-debug.apk"
+      ],
+      "startedAt": "2026-11-06T08:39:40.139127+00:00",
+      "finishedAt": "2026-11-06T08:39:49.284737+00:00",
+      "exit": 0
+    },
+    {
+      "name": "force-stop-own-new-package",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "am",
+        "force-stop",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+      ],
+      "startedAt": "2026-11-06T08:39:49.285665+00:00",
+      "finishedAt": "2026-11-06T08:39:49.449308+00:00",
+      "exit": 0
+    },
+    {
+      "name": "prepare-owner-directory",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+        "mkdir",
+        "-p",
+        "files"
+      ],
+      "startedAt": "2026-11-06T08:39:49.450206+00:00",
+      "finishedAt": "2026-11-06T08:39:49.560430+00:00",
+      "exit": 0
+    },
+    {
+      "name": "write-owner",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+        "tee",
+        "files/leader-ui-owner.json"
+      ],
+      "startedAt": "2026-11-06T08:39:49.561894+00:00",
+      "finishedAt": "2026-11-06T08:39:49.678766+00:00",
+      "exit": 0
+    },
+    {
+      "name": "read-owner",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+        "cat",
+        "files/leader-ui-owner.json"
+      ],
+      "startedAt": "2026-11-06T08:39:49.679926+00:00",
+      "finishedAt": "2026-11-06T08:39:49.803578+00:00",
+      "exit": 0
+    },
+    {
+      "name": "pm-path",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "pm",
+        "path",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+      ],
+      "startedAt": "2026-11-06T08:39:49.804814+00:00",
+      "finishedAt": "2026-11-06T08:39:49.919267+00:00",
+      "exit": 0
+    },
+    {
+      "name": "pull-installed-apk",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "pull",
+        "/data/app/~~zzRKJ8C1CMvXgZ2m9ucEWg==/com.pipocket.pipoc.leadinspect973396fcfbcb.debug-hNLhqlx1QuDfj6Dyel79XA==/base.apk",
+        "D:\\PiAndroidTemp\\workspaces\\lead-tablet-ui-78cf5ddd84814076b2965649a5a89ef4\\installed.apk"
+      ],
+      "startedAt": "2026-11-06T08:39:49.920376+00:00",
+      "finishedAt": "2026-11-06T08:39:54.911692+00:00",
+      "exit": 0
+    },
+    {
+      "name": "start-own-new-package",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "am",
+        "start",
+        "-W",
+        "-n",
+        "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity"
+      ],
+      "startedAt": "2026-11-06T08:39:55.321383+00:00",
+      "finishedAt": "2026-11-06T08:39:57.178279+00:00",
+      "exit": 0
+    },
+    {
+      "name": "focus-after-start",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "dumpsys",
+        "window"
+      ],
+      "startedAt": "2026-11-06T08:39:57.179070+00:00",
+      "finishedAt": "2026-11-06T08:39:57.317938+00:00",
+      "exit": 0
+    }
+  ],
+  "activity": "com.pipocket.pipocket.MainActivity",
+  "ownerSha256": "60bc2b403d6be4f5dc5ece19e8c8c6fc81e23c0f0d0a89ef9bc609d27d062c31",
+  "installedApkSha256": "7b89de2e8fff109cdc491720e6dce78932844371d331f3483e89de198ee2b0e9",
+  "foregroundAfterStart": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+  "foregroundMatches": true
+}

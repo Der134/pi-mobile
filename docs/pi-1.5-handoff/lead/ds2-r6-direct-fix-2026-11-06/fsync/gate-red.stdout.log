@@ -1,0 +1,15 @@
+00:00 +0: loading D:/PiAndroidTemp/workspaces/lifecycle-400147f3f34e448d8175b9ea29fa2484/assetgate/app/test/runtime/engine_lifecycle_test.dart
+00:00 +0: install_page_rejects_while_real_engine_service_running
+01:43 +0 -1: install_page_rejects_while_real_engine_service_running [E]
+  Expected: false
+    Actual: <true>
+  install must not mutate runtime assets while engine is running
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 494:7       main.<fn>
+  
+01:48 +0 -1: Some tests failed.
+
+Failing tests:
+  D:/PiAndroidTemp/workspaces/lifecycle-400147f3f34e448d8175b9ea29fa2484/assetgate/app/test/runtime/engine_lifecycle_test.dart: install_page_rejects_while_real_engine_service_running

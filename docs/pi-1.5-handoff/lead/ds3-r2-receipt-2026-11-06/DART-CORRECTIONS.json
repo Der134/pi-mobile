@@ -1,0 +1,155 @@
+{
+  "records": [
+    {
+      "target": "app/lib/lens_assets.dart",
+      "sourceSha256": "c3f793d0437f6596827e76fd25b6349e38e0501fcbb66b28bb351fea2f4fd80e",
+      "candidatePatch": "DS2-0001-app-lens_assets-tools-symlinks.patch",
+      "postImageSha256": "66d9416f208af194e811a2a11f91a453c369588dd76ca299592f609398ca04e2",
+      "redFormatExit": 0
+    },
+    {
+      "target": "app/lib/engine_service.dart",
+      "sourceSha256": "dd13c77ef4936199c2fe72b74d526698c298902dcbb460a92f26102812dec73a",
+      "candidatePatch": "DS2-0002-app-engine_service-heap.patch",
+      "postImageSha256": "ebf94ce6c88e25f1729e959dc0be22039febc3d7a474b7783f7a9f04b2be380c",
+      "redFormatExit": 65
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+        "format",
+        "--output=none",
+        "D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\red\\app\\lib\\lens_assets.dart"
+      ],
+      "cwd": "F:\\workspace\\pi-mobile",
+      "exitCode": 0,
+      "stdout": "Changed D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\red\\app\\lib\\lens_assets.dart\nFormatted 1 file (1 changed) in 0.01 seconds.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds-r3-receipts-2026-11-06\\DS2-0001-app-lens_assets-tools-symlinks.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\check",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds-r3-receipts-2026-11-06\\DS2-0001-app-lens_assets-tools-symlinks.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\check",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+        "format",
+        "--output=none",
+        "D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\check\\app\\lib\\lens_assets.dart"
+      ],
+      "cwd": "F:\\workspace\\pi-mobile",
+      "exitCode": 0,
+      "stdout": "Changed D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\check\\app\\lib\\lens_assets.dart\nFormatted 1 file (1 changed) in 0.01 seconds.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+        "format",
+        "--output=none",
+        "D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\red\\app\\lib\\engine_service.dart"
+      ],
+      "cwd": "F:\\workspace\\pi-mobile",
+      "exitCode": 65,
+      "stdout": "Formatted no files in 0.01 seconds.\n",
+      "stderr": "Could not format because the source could not be parsed:\n\nline 110, column 16 of d:/PiAndroidTemp/workspaces/lead-r3-syntax-3jamfred/red/app/lib/engine_service.dart: Expected to find ';'.\n    ╷\n110 │   static const _npmTgzAsset\n    │                ^^^^^^^^^^^^\n    ╵\n"
+    },
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds-r3-receipts-2026-11-06\\DS2-0002-app-engine_service-heap.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\check",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds-r3-receipts-2026-11-06\\DS2-0002-app-engine_service-heap.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\check",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+        "F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+        "format",
+        "--output=none",
+        "D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\check\\app\\lib\\engine_service.dart"
+      ],
+      "cwd": "F:\\workspace\\pi-mobile",
+      "exitCode": 0,
+      "stdout": "Changed D:\\PiAndroidTemp\\workspaces\\lead-r3-syntax-3jamfred\\check\\app\\lib\\engine_service.dart\nFormatted 1 file (1 changed) in 0.03 seconds.\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "Syntax, known directory alignment and occupied-file refusal only; not a validated heap policy, full analyzer/build or tool/device pass."
+}

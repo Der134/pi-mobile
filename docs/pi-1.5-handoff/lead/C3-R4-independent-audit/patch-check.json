@@ -1,0 +1,55 @@
+{
+  "commands": [
+    {
+      "name": "product.patch",
+      "action": "check",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "name": "product.patch",
+      "action": "apply",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "name": "tests.patch",
+      "action": "check",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "name": "tests.patch",
+      "action": "apply",
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "files": [
+    {
+      "path": "app/lib/chat_page.dart",
+      "byteMatch": true,
+      "logicalMatch": true
+    },
+    {
+      "path": "app/lib/chat_reducer.dart",
+      "byteMatch": true,
+      "logicalMatch": true
+    },
+    {
+      "path": "app/lib/session_manager.dart",
+      "byteMatch": true,
+      "logicalMatch": true
+    },
+    {
+      "path": "app/test/logic/compact_stop_test.dart",
+      "byteMatch": true,
+      "logicalMatch": true
+    },
+    {
+      "path": "app/test/runtime/c3_abort_wiring_test.dart",
+      "byteMatch": true,
+      "logicalMatch": true
+    }
+  ]
+}

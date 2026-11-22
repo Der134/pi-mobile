@@ -1,0 +1,12 @@
+{
+  "args": [
+    "F:/flutter-sdk/bin/flutter.bat",
+    "test",
+    "--no-pub",
+    "test/runtime/owned_pipe_stop_test.dart",
+    "--reporter",
+    "expanded"
+  ],
+  "exit": 1,
+  "stdout": "00:00 +0: loading D:/PiAndroidTemp/workspaces/codex-integration-58e79cf5bd8447fa/source/app/test/runtime/owned_pipe_stop_test.dart\n00:00 +0: stop stays unconfirmed while real descendant holds pipe, then force reset succeeds\nPIPE_TREE parent=2880 child=36136 stop=null status=EngineStatus.stopped before=2 after=2\n00:09 +0 -1: stop stays unconfirmed while real descendant holds pipe, then force reset succeeds [E]\n  TimeoutException: owned pipe probe deadline\n  test\\runtime\\owned_pipe_stop_test.dart 23:38  _waitFor\n  \n00:09 +0 -1: Some tests failed.\n\nFailing tests:\n  D:/PiAndroidTemp/workspaces/codex-integration-58e79cf5bd8447fa/source/app/test/runtime/owned_pipe_stop_test.dart: stop stays unconfirmed while real descendant holds pipe, then force reset succeeds\n"
+}

@@ -1,0 +1,53 @@
+===== RESEARCH.md (total 281 lines) =====
+[5] > 生成 2026-10-06 ｜ **时点基线**：pi 0.87.1 + Node 26.4.0，assetVersion 6，交付 v1.1.10/122。
+[6] > **2026-10-09 现状校正（勿混用）**：引擎已换代 **pi 1.0.4 / assetVersion 7**（`pipocket/app/assets/engine/engine_manifest.json:1`），
+[7] > 当前交付 **v1.2.36 / 225**（**单包**，2026-10-10 phase-148；[CHANGELOG.md](CHANGELOG.md) 代码基线节）⇒ 本文凡称「当前」的引擎/交付口径均须按此校正。复核依据：`VS`=`_scratch/standards-reorg/VERIFY-STALE.md`；`VS-A`=`…/VERIFY-STALE-ADDENDUM.md`。
+[101]   ④ **硬前置 = ISSUE-098**（pi 1.0.4 资产缺 jiti ⇒ 任何扩展加载即崩溃循环）；引擎版本 1.0.4 vs 本机 1.1.0 的 API 兼容性未测。
+[107]   修 ISSUE-098 后（v1.2.37 / 226，assetVersion 8）本机预演显示**同一 pi 1.0.4 直接加载 `pi-subagents@0.77.0` ⇒ 19 条命令、stderr 空**
+[111] - **阶段 1 已落地（2026-10-11，v1.2.38 / 227 / assetVersion 9）**：装包 PASS；扩展加载 `扩展命令 ×21`；`/subagents-doctor` 零成本执行；
+[115]   ② **pi 1.0.4 的 RPC 不回吐扩展命令的报告文本**（本机 1.1.0 有）⇒ App 侧只弹「已由扩展处理」，L2 团队页需自建展示面。
+[141] - **D1 `acc:35`**：写「当前资产 = 5」，同文件 `:101` 已写「5→6」⇒ 文件内自相矛盾，**实际 7**（2026-10-09 复核；`engine_manifest.json:1`）。（VS-A:97-105）
+[143] - **D3 `rpc-probe.md:3`**：写 pi 0.85.1 / Node 24.21.0；当前 **1.0.4 / 26.4.0**（2026-10-09 复核）；`:66-74` 仍标 7 项「尚未实测」（多数已补齐未回填）。（VS:48-55,178-185）
+[161] - **U2 R3 的 7 处差异在 1.0.4 是否仍成立**（原写 0.87.1；引擎已于 v1.1.12 换代 1.0.4）：用 `_scratch/probe-*.mjs` 重跑对照。（`rpc-probe.md:3`）
+[183] ## 6. pi 引擎 0.87.1 → 1.0.4 升级研究（R11~R16；2026-10-06 重做，为 ISSUE-079 供证）
+[185] > **2026-10-09 状态**：升级**已执行**（v1.1.12/124，assetVersion 6→7）⇒ 本节读作**历史研究**；
+
+===== DECISIONS.md (total 605 lines) =====
+[99] - **更新 `pi.tgz` / `.so` 必须 bump `assetVersion`**，否则升级不生效；历史序列：**2 → 3 → 4 → 5 → 6 → 7**（`49fb2f4` 引入 / `984c265` / `4cbd072` / `c59752a` / `6718864` / 引擎 1.0.4 换代）；**四个易混时点值**：**4** = phase-56 升级 pi 0.87.1 当时 / **5** = phase-61~85 / **6** = phase-86~87（内置 npm）/ **7** = **当前**（phase-88 引擎 1.0.4）⇒ 引用「assetVersion 5/6」时必须标历史时点；过期时冷启动引擎**起不来**，运行中改 marker 则提示条**不可达**（→ [TROUBLESHOOTING.md](TROUBLESHOOTING.md) T6）；资产升级时必须回头核对所有「未做 / 待做」类记录（→ [FAILURES.md](FAILURES.md) F-013）。
+[100] （来源：commit `49fb2f4`（phase-31「engine_manifest.json(assetVersion=2)+marker改JSON带版本」）；根 `项目记忆.md:624-627`；`pipocket/app/assets/engine/engine_manifest.json:1`（2026-10-09 实测 = 7）；`pipocket/docs/acceptance.md:101`；`pipocket/issues/ISSUE-078.md:30`；`_scratch/standards-reorg/VERIFY-STALE.md` S2/A-05、`VERIFY-STALE-ADDENDUM.md` A-23）
+[548] - **前置（已完成）**：ISSUE-098 修复（v1.2.37 / 226，assetVersion 8）—— 扩展加载不再崩溃；真机验证见 acceptance §56。
+[559]   理由（FACT）：pi 1.0.4 的 RPC 不回吐扩展命令文本；扩展 run artifacts 在 App 私有路径且格式随版本变；
+[575]      不依赖 RPC 回吐（pi 1.0.4 不回吐扩展文本）。
+[583] ### D28 模型选择要固化：App 写 pi 的 `settings.json`（2026-10-11，**v1.2.49 / 238**，用户拍板「需要固化」）
+[592] - 证据 `_scratch/model-persist-2026-10-11/`；交付 `pipocket/releases/VERSIONS-v1.2.49.md`；验收 §62。
+[594] ### D29 中止一轮后**保持现状**：不保留被丢弃的部分消息（2026-10-11，**v1.2.49**，用户拍板「保持现状」）
+
+===== LESSONS.md (total 1130 lines) =====
+[450] ### 问题 用户要求「完整阅读根目录所有文档」后逐条回源复核，发现 **12 处把过期值当「当前值」写**：
+[451] 交付版本（`MEMORY.md:14` 写 v1.1.12/124、`PROJECT.md:16` 写 v1.1.16/128，实际 v1.1.75/187）、
+[452] 引擎（pi 0.87.1 / assetVersion 6 → 实际 1.0.4 / 7，散落 6 份文档）、测试基线（24/24 → 27/27，散落 4 份文档），
+[453] 外加 `CHANGELOG.md:18` 指针错文件、`TROUBLESHOOTING.md:268` 交叉引用错号、`LESSONS.md` 索引漏 11 条。
+[464]   （本节所述 v1.1.75/187、24/24→27/27 等均为**该次事故的时点值**，非当前值——当前值见 [CHANGELOG.md](CHANGELOG.md) 代码基线节。）
+[957] - **FACT**：pi 1.0.4 的 `pi-apk/package.json` 声明 `"jiti": "2.7.0"`，扩展 loader 直接
+[958]   `export { createJiti } from "jiti"`；但 assetVersion 7 的 `pi.tgz`/`npm.tgz` **都没有打包 jiti 包**
+[969] - **FACT（本轮实际踩到，代价 5 次重跑）**：
+[970]   ① **假 PASS：内嵌 `assetVersion` ≠ 设备 `assetVersion`**。引擎页 KPI 卡的 `assetVersion 8` 来自 **APK 内 manifest**（恒为 8），
+[971]      与「设备已装 marker」无关；我误当「资产重装完成」判据 ⇒ 假 PASS（marker 仍 7、横幅仍写「设备已装 assetVersion 7」）。
+[972]      **正确判据 = 「引擎资产已过期：设备已装 assetVersion N…」横幅是否消失**（或按钮文案由「重装引擎资产」变回「安装引擎资产」）。
+[1003] - **FACT（pi-subagents 在 1.0.4 上的行为差异）**：`subagent` 工具 **默认 `async:true`**（后台）——Android 上必败
+[1004]   （`spawn node EACCES`）；前台必须调用方显式 `async:false`。且 **pi 1.0.4 的 RPC 不把扩展命令的报告文本作为聊天消息回吐**
+[1005]   （本机 1.1.0 有、设备没有）⇒ 前端要么自建展示面（团队页），要么别把「命令报告文本」当验收判据（改看状态/工具卡/子会话）。
+
+===== UI-Design-Gemini/00-MASTER-INDEX-DESIGN-SYSTEM.md (total 109 lines) =====
+[63]   - 运行时卡片（pi 1.0.4、Node 26.4.0 arm64、assetVersion 6、前台保活白名单 ✓、自愈退避 1s/2s/4s ×3）；
+
+===== pipocket/README.md (total 147 lines) =====
+[20] | 内嵌引擎：ARM64 Node 26.4.0 + pi 0.87.1（RPC 模式，资产 assetVersion 6），沙盒内拉起 | ✅ 真机实测 |
+[48] > ⚠️ 本轮 `assetVersion` 由 5 升到 6：**覆盖安装新 APK 后首次启动会提示「引擎资产已过期」**，
+[132] 的 `assetVersion`**（ISSUE-032）。否则升级 APK 后 `assetsStatus()` 认为版本没变，
+
+===== pipocket/docs/acceptance.md (total 1097 lines) =====
+[35] | ISSUE-018 | 引擎资产入 APK + 首启落盘 + 通信实测 | ✅ PASS | phase-08；后续 ISSUE-032 加了 `assetVersion` 版本判定，当前资产 = **5（pi 0.87.1）** |
+[101] | 09-29（phase-86） | v1.1.10/122 真机验收摘要 | ✅ **资产升级链路（assetVersion 5→6 顺带触发，真实一次）**：新包首启出现「引擎资产已过期：设备已装 assetVersion 5、内嵌 assetVersion 6，停止引擎后点『重装引擎资产』，下次启动生效。」→ 点「重装引擎资产」→ 进度 `已解压 9808 个文件…` → 过期条消失 → 引擎可启动 ⇒ 同时验证 **ISSUE-032 版本防线**与 **ISSUE-073 D-C 的文案修复**（修复前此处把内嵌期望值误写成「设备 assetVersion」）。**O8**：诊断包 `settings.json` 含 `"npmCommand": ["/data/app/~~…/lib/arm64/libnode.so", "/data/user/0/com.pipocket.pipoc/files/npm/bin/npm-cli.js"]`（该注入只在入口文件存在时发生 ⇒ 同时证明 npm 资产已真机解压落盘），`npm:` 装/查/卸三项退出码均 0（详见 §6 O8）。**ISSUE-069**：手机 IME 态 rail 四项与 IME 矩形交集 0px、点击穿透 PASS（详见 §6 O14）。**ISSUE-075**：平板同会话 toast「已是当前会话」+ 草稿会话下切历史会话真的成功（详见 §6 O19）。**ISSUE-061 诊断面**：落盘命中，**stall 仍「不可判定」**（详见 §6 O12）。**回归**：平板 rail 显示 `v1.1.10`；四栏并置（rail `x=62..128` + 聊天统计条 `x=2072..2348` + 引擎面板 `x=2498..3165`）；同屏三处自检回执同为 `上次自检 1.7s ✓`（**ISSUE-072 / F3 不回归**）；平板 `logcat -d` **321,296 行**，`overflowed` / `RenderFlex` / `FlutterError` **0 命中** |
+[370] | 6 | 签名模块支持「标题 / 大值 / 副行」三行结构（`assetVersion 7`、`内置工具集`） | ✅ | 同上（副行可见） |
+[379] > 背景：v1.1.15 修掉「手机资产仍是 assetVersion 5」后，手机端才具备完整回归条件（此前 MCP 页按钮置灰即由此而来）。

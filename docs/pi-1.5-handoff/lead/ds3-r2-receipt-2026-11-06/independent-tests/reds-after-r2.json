@@ -1,0 +1,275 @@
+{
+ "tree": "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\work",
+ "kind": "r2",
+ "results": [
+  {
+   "test": "LEADER-DISCONNECT-UNKNOWN-TO-PASS",
+   "targetGate": "verify_disconnect",
+   "rejected": true,
+   "status": "DISCONNECT_BINDING",
+   "reasons": [
+    "OPEN: early-truncation card labels are not decidable",
+    "disconnect images present",
+    "non empty arguments consistent",
+    "OPEN: this early-truncation stage cannot pass; tool-started, image-kept and cancel-recovery items remain OPEN"
+   ],
+   "defectExpectedOn": [
+    "r1b"
+   ],
+   "detail": {
+    "cards": 3,
+    "arguments": "WRONG/success",
+    "images": 0,
+    "labels": "none"
+   },
+   "meetsExpectation": true
+  },
+  {
+   "test": "EMPTY-ARGS-NO-IMAGE-NOT-PASS",
+   "targetGate": "verify_disconnect",
+   "rejected": true,
+   "status": "OPEN_EARLY_TRUNCATION",
+   "reasons": [
+    "OPEN: early-truncation card labels are not decidable",
+    "disconnect images present",
+    "OPEN: this early-truncation stage cannot pass; tool-started, image-kept and cancel-recovery items remain OPEN"
+   ],
+   "defectExpectedOn": [
+    "r1b"
+   ],
+   "detail": {},
+   "meetsExpectation": true
+  },
+  {
+   "test": "LEADER-E-CYCLE-OLD-PID-REPARENTED-ALIVE",
+   "targetGate": "CaseE.e_cycle stop",
+   "rejected": true,
+   "status": "DeviceError",
+   "reasons": [
+    "E4-stop: the old engine PID(s) [200] are still alive after the expected stop (a reparented process still counts as alive); page text alone is not accepted"
+   ],
+   "defectExpectedOn": [
+    "r1b"
+   ],
+   "detail": {
+    "oldPid": 200,
+    "psRowPpid": 1,
+    "engineChild": null
+   },
+   "meetsExpectation": true
+  },
+  {
+   "test": "E-CYCLE-PS-UNREADABLE-BLOCKED",
+   "targetGate": "CaseE.e_cycle process identity",
+   "rejected": true,
+   "status": "GateBlocked",
+   "reasons": [
+    "E4-stop: the device process table is unreadable, so engine stop/start cannot be proven (page text alone is not proof)"
+   ],
+   "defectExpectedOn": [],
+   "detail": {},
+   "meetsExpectation": true
+  },
+  {
+   "test": "SAME-PHASE-RESUME-NO-RESEND",
+   "targetGate": "CaseRunner._send_mode phase reuse",
+   "rejected": true,
+   "status": "sends=1",
+   "reasons": [
+    "rounds=['case-d-success-r01']",
+    "firstRunSends=1",
+    "laterPhaseException=None"
+   ],
+   "defectExpectedOn": [
+    "r1b"
+   ],
+   "detail": {
+    "phaseIndexRestoredAt": 2
+   },
+   "meetsExpectation": true
+  },
+  {
+   "test": "TERMINAL-TIMEOUT-NOT-ACCEPTED",
+   "targetGate": "CaseRunner._terminal timeout",
+   "rejected": true,
+   "status": "DeviceError",
+   "reasons": [
+    "TIMEOUT-terminal: a terminal state was not observed within 0s (1 polls); the last snapshot is never accepted as a terminal (diagnostic=BINDING_INCOMPLETE)"
+   ],
+   "defectExpectedOn": [
+    "r1b"
+   ],
+   "detail": {},
+   "meetsExpectation": true
+  },
+  {
+   "test": "REOBSERVE-CARDHASHES-LAYER-SWAP",
+   "targetGate": "ExtraCase._reobserve",
+   "rejected": true,
+   "status": "DeviceError",
+   "reasons": [
+    "SWAP: post-approval state does not match the pause: page swung between the terminal observation and the post-approval re-observation: stored=3 current=3"
+   ],
+   "defectExpectedOn": [
+    "r1b"
+   ],
+   "detail": {
+    "stored": 3,
+    "current": 3,
+    "cardSetChanged": true
+   },
+   "meetsExpectation": true
+  },
+  {
+   "test": "FIXED-R1-RUNNING-CARDS-BINDING-ERROR",
+   "targetGate": "verify_round",
+   "rejected": true,
+   "status": "BINDING_INCOMPLETE",
+   "reasons": [
+    "cards without authoritative terminal: ['A', 'B', 'C']",
+    "tool outcomes {'A': None, 'B': None, 'C': None} != fixture semantics {'A': 'success', 'B': 'success', 'C': 'success'}",
+    "session binding available"
+   ],
+   "defectExpectedOn": [],
+   "detail": {
+    "expectedRejectStatus": [
+     "STILL_RUNNING",
+     "BINDING_INCOMPLETE"
+    ]
+   },
+   "meetsExpectation": true
+  },
+  {
+   "test": "FIXED-R3-WRONG-TOOL-NAME-ARGS",
+   "targetGate": "verify_round",
+   "rejected": true,
+   "status": "BINDING_INCOMPLETE",
+   "reasons": [
+    "tool names c1_multi",
+    "tool arguments label mode",
+    "tool labels ABC",
+    "card content bound to tool result"
+   ],
+   "defectExpectedOn": [],
+   "detail": {
+    "expectedRejectStatus": [
+     "BINDING_INCOMPLETE",
+     "WRONG_ROUND"
+    ]
+   },
+   "meetsExpectation": true
+  },
+  {
+   "test": "FIXED-R4-FOREIGN-FINALS",
+   "targetGate": "verify_round",
+   "rejected": true,
+   "status": "MISSING_TOOL_TERMINAL",
+   "reasons": [
+    "FINAL markers wrong: {'A': \"card carries other cards' FINAL markers: ['B', 'C']\", 'B': \"card carries other cards' FINAL markers: ['A', 'C']\", 'C': \"card carries other cards' FINAL markers: ['A', 'B']\"}",
+    "card content bound to tool result"
+   ],
+   "defectExpectedOn": [],
+   "detail": {
+    "expectedRejectStatus": [
+     "MISSING_TOOL_TERMINAL",
+     "BINDING_INCOMPLETE"
+    ]
+   },
+   "meetsExpectation": true
+  },
+  {
+   "test": "FIXED-R7-CARD-TEXT-NOT-BOUND",
+   "targetGate": "verify_round",
+   "rejected": true,
+   "status": "BINDING_INCOMPLETE",
+   "reasons": [
+    "card content bound to tool result"
+   ],
+   "defectExpectedOn": [],
+   "detail": {
+    "expectedRejectStatus": [
+     "BINDING_INCOMPLETE",
+     "MISSING_TOOL_TERMINAL"
+    ]
+   },
+   "meetsExpectation": true
+  },
+  {
+   "test": "FIXED-R8-NO-TOOL-RESULTS",
+   "targetGate": "verify_round",
+   "rejected": true,
+   "status": "BINDING_INCOMPLETE",
+   "reasons": [
+    "one tool result per id",
+    "card content bound to tool result"
+   ],
+   "defectExpectedOn": [],
+   "detail": {
+    "expectedRejectStatus": [
+     "BINDING_INCOMPLETE",
+     "MISSING_TOOL_TERMINAL",
+     "WRONG_ROUND"
+    ]
+   },
+   "meetsExpectation": true
+  },
+  {
+   "test": "FIXED-R6-SEVEN-CARDS-DUPLICATE",
+   "targetGate": "verify_round",
+   "rejected": true,
+   "status": "WRONG_CARDS",
+   "reasons": [
+    "expected exactly 3 new tool cards for this round, got 7 (baseline cards=0)"
+   ],
+   "defectExpectedOn": [],
+   "detail": {
+    "expectedRejectStatus": [
+     "DUPLICATE_CARDS",
+     "WRONG_CARDS"
+    ]
+   },
+   "meetsExpectation": true
+  },
+  {
+   "test": "TOOL-STARTED-GATE-POSITIVE",
+   "targetGate": "verify_tool_started_truncation",
+   "rejected": false,
+   "status": "PASS",
+   "reasons": [],
+   "defectExpectedOn": [],
+   "detail": {},
+   "meetsExpectation": true
+  },
+  {
+   "test": "TOOL-STARTED-GATE-MISSING-IMAGE",
+   "targetGate": "verify_tool_started_truncation",
+   "rejected": true,
+   "status": "MISSING_IMAGE",
+   "reasons": [
+    "cards have image",
+    "card content bound to tool result",
+    "stable card set"
+   ],
+   "defectExpectedOn": [],
+   "detail": {},
+   "meetsExpectation": true
+  },
+  {
+   "test": "TOOL-STARTED-GATE-WRONG-ARGS",
+   "targetGate": "verify_tool_started_truncation",
+   "rejected": true,
+   "status": "DISCONNECT_BINDING",
+   "reasons": [
+    "tool arguments label mode",
+    "tool labels ABC",
+    "card content bound to tool result"
+   ],
+   "defectExpectedOn": [],
+   "detail": {},
+   "meetsExpectation": true
+  }
+ ],
+ "tests": 16,
+ "meetsExpectation": 16,
+ "failures": []
+}

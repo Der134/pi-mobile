@@ -1,0 +1,379 @@
+[
+  {
+    "window-title": "",
+    "type": "APPLICATION",
+    "layer": 2,
+    "bounds": "[1575,36][1625,46]",
+    "content": [
+      {
+        "class": "android.view.View",
+        "content-desc": "窗口控制器",
+        "bounds": "[1575,36][1625,46]",
+        "center": "[1600,41]"
+      }
+    ]
+  },
+  {
+    "window-title": "",
+    "type": "SYSTEM",
+    "layer": 1,
+    "bounds": "[0,0][3200,82]",
+    "content": [
+      {
+        "class": "android.widget.FrameLayout",
+        "bounds": "[0,0][3200,82]",
+        "center": "[1600,41]",
+        "children": [
+          {
+            "class": "android.widget.FrameLayout",
+            "resource-id": "com.android.systemui:id/status_bar_launch_animation_container",
+            "bounds": "[0,0][3200,82]",
+            "center": "[1600,41]"
+          },
+          {
+            "class": "android.widget.FrameLayout",
+            "resource-id": "com.android.systemui:id/status_bar_container",
+            "bounds": "[0,0][3200,82]",
+            "center": "[1600,41]",
+            "children": [
+              {
+                "class": "androidx.compose.ui.platform.ComposeView",
+                "bounds": "[0,0][3200,82]",
+                "center": "[1600,41]",
+                "children": [
+                  {
+                    "class": "android.view.View",
+                    "bounds": "[0,0][3200,82]",
+                    "center": "[1600,41]",
+                    "children": [
+                      {
+                        "class": "androidx.compose.ui.viewinterop.ViewFactoryHolder",
+                        "hidden": true,
+                        "children": [
+                          {
+                            "class": "android.widget.FrameLayout",
+                            "resource-id": "com.android.systemui:id/status_bar",
+                            "bounds": "[0,0][3200,82]",
+                            "center": "[1600,41]",
+                            "children": [
+                              {
+                                "class": "android.widget.FrameLayout",
+                                "resource-id": "com.android.systemui:id/status_bar_icons",
+                                "bounds": "[0,0][3200,82]",
+                                "center": "[1600,41]",
+                                "children": [
+                                  {
+                                    "class": "android.widget.LinearLayout",
+                                    "resource-id": "com.android.systemui:id/status_bar_contents",
+                                    "bounds": "[40,0][3160,82]",
+                                    "center": "[1600,41]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.ViewGroup",
+                                        "resource-id": "com.android.systemui:id/system_icon_area",
+                                        "bounds": "[40,12][3156,82]",
+                                        "center": "[1598,47]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.FrameLayout",
+                                            "resource-id": "com.android.systemui:id/fullscreen_notification_icon_area",
+                                            "bounds": "[418,12][1993,82]",
+                                            "center": "[1205,47]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.ViewGroup",
+                                                "resource-id": "com.android.systemui:id/notificationIcons",
+                                                "bounds": "[418,12][508,82]",
+                                                "center": "[463,47]",
+                                                "children": [
+                                                  {
+                                                    "content-desc": "Outlook通知：",
+                                                    "bounds": "[418,12][463,82]",
+                                                    "center": "[440,47]"
+                                                  },
+                                                  {
+                                                    "content-desc": "Android 系统通知：",
+                                                    "bounds": "[463,12][508,82]",
+                                                    "center": "[485,47]"
+                                                  },
+                                                  {
+                                                    "content-desc": "小米社区通知：",
+                                                    "bounds": "[463,12][508,82]",
+                                                    "center": "[485,47]"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.ViewGroup",
+                                            "resource-id": "com.android.systemui:id/system_icons",
+                                            "bounds": "[1993,12][3156,82]",
+                                            "center": "[2574,47]",
+                                            "children": [
+                                              {
+                                                "class": "androidx.compose.ui.platform.ComposeView",
+                                                "off-screen": true,
+                                                "hidden": true,
+                                                "children": [
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "off-screen": true,
+                                                    "hidden": true
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.widget.LinearLayout",
+                                                "resource-id": "com.android.systemui:id/statusIcons",
+                                                "bounds": "[1997,12][3066,82]",
+                                                "center": "[2531,47]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.FrameLayout",
+                                                    "off-screen": true,
+                                                    "hidden": true
+                                                  },
+                                                  {
+                                                    "class": "android.widget.LinearLayout",
+                                                    "resource-id": "com.android.systemui:id/fullscreen_network_speed_view",
+                                                    "content-desc": "0.13KB/s",
+                                                    "bounds": "[2924,22][2973,72]",
+                                                    "center": "[2948,47]",
+                                                    "children": [
+                                                      {
+                                                        "class": "android.widget.FrameLayout",
+                                                        "resource-id": "com.android.systemui:id/network_speed_container",
+                                                        "bounds": "[2928,22][2973,72]",
+                                                        "center": "[2950,47]",
+                                                        "children": [
+                                                          {
+                                                            "class": "android.widget.TextView",
+                                                            "resource-id": "com.android.systemui:id/network_speed_unit",
+                                                            "text": "KB/s ",
+                                                            "bounds": "[2928,45][2973,67]",
+                                                            "center": "[2950,56]"
+                                                          },
+                                                          {
+                                                            "class": "android.widget.TextView",
+                                                            "resource-id": "com.android.systemui:id/network_speed_number",
+                                                            "text": "0.13 ",
+                                                            "bounds": "[2930,23][2971,48]",
+                                                            "center": "[2950,35]"
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "content-desc": "振铃器静音。",
+                                                    "bounds": "[2973,22][3016,72]",
+                                                    "center": "[2994,47]"
+                                                  },
+                                                  {
+                                                    "class": "android.widget.FrameLayout",
+                                                    "resource-id": "com.android.systemui:id/wifi_combo",
+                                                    "content-desc": "WLAN 信号强度为三格。",
+                                                    "bounds": "[3016,22][3066,72]",
+                                                    "center": "[3041,47]",
+                                                    "children": [
+                                                      {
+                                                        "class": "android.widget.FrameLayout",
+                                                        "resource-id": "com.android.systemui:id/wifi_group",
+                                                        "bounds": "[3016,22][3066,72]",
+                                                        "center": "[3041,47]",
+                                                        "children": [
+                                                          {
+                                                            "class": "android.widget.ImageView",
+                                                            "resource-id": "com.android.systemui:id/wifi_signal",
+                                                            "bounds": "[3016,22][3066,72]",
+                                                            "center": "[3041,47]"
+                                                          },
+                                                          {
+                                                            "class": "android.widget.ImageView",
+                                                            "resource-id": "com.android.systemui:id/wifi_activity",
+                                                            "bounds": "[3051,22][3066,72]",
+                                                            "center": "[3058,47]"
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.widget.LinearLayout",
+                                                "resource-id": "com.android.systemui:id/battery",
+                                                "content-desc": "正在充电，已完成百分之 100。",
+                                                "bounds": "[3066,12][3156,82]",
+                                                "center": "[3111,47]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.FrameLayout",
+                                                    "resource-id": "com.android.systemui:id/battery_icon_container",
+                                                    "bounds": "[3066,12][3136,82]",
+                                                    "center": "[3101,47]",
+                                                    "children": [
+                                                      {
+                                                        "class": "android.widget.ImageView",
+                                                        "resource-id": "com.android.systemui:id/hollow_battery_image",
+                                                        "bounds": "[3066,22][3136,72]",
+                                                        "center": "[3101,47]"
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "class": "android.widget.ImageView",
+                                                    "resource-id": "com.android.systemui:id/battery_charge_out_image",
+                                                    "bounds": "[3136,12][3156,82]",
+                                                    "center": "[3146,47]"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.widget.LinearLayout",
+                                                "resource-id": "com.android.systemui:id/home_privacy_container",
+                                                "off-screen": true,
+                                                "hidden": true,
+                                                "children": [
+                                                  {
+                                                    "class": "android.view.ViewGroup",
+                                                    "resource-id": "com.android.systemui:id/privacy_chip_container",
+                                                    "off-screen": true,
+                                                    "hidden": true,
+                                                    "children": [
+                                                      {
+                                                        "class": "android.widget.ImageView",
+                                                        "resource-id": "com.android.systemui:id/privacy_chip",
+                                                        "off-screen": true,
+                                                        "hidden": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.widget.LinearLayout",
+                                        "resource-id": "com.android.systemui:id/phone_status_bar_left_container",
+                                        "bounds": "[44,12][418,82]",
+                                        "center": "[231,47]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.FrameLayout",
+                                            "resource-id": "com.android.systemui:id/operator_name_frame",
+                                            "off-screen": true,
+                                            "hidden": true
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "resource-id": "com.android.systemui:id/clock",
+                                            "text": "21:20",
+                                            "bounds": "[52,12][143,82]",
+                                            "center": "[97,47]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "resource-id": "com.android.systemui:id/pad_clock",
+                                            "text": "11月20日 周五",
+                                            "bounds": "[157,12][408,82]",
+                                            "center": "[282,47]"
+                                          },
+                                          {
+                                            "class": "androidx.compose.ui.platform.ComposeView",
+                                            "off-screen": true,
+                                            "hidden": true,
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "off-screen": true,
+                                                "hidden": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "class": "android.widget.LinearLayout",
+                                "resource-id": "com.android.systemui:id/privacy_area",
+                                "bounds": "[3156,0][3196,82]",
+                                "center": "[3176,41]",
+                                "children": [
+                                  {
+                                    "class": "android.widget.LinearLayout",
+                                    "resource-id": "com.android.systemui:id/privacy_container",
+                                    "bounds": "[3164,12][3180,82]",
+                                    "center": "[3172,47]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.ViewGroup",
+                                        "resource-id": "com.android.systemui:id/privacy_chip_container",
+                                        "off-screen": true,
+                                        "hidden": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "window-title": "PiPocket",
+    "type": "APPLICATION",
+    "active": true,
+    "focused": true,
+    "layer": 0,
+    "bounds": "[0,0][3200,2136]",
+    "content": [
+      {
+        "class": "android.widget.FrameLayout",
+        "bounds": "[0,0][3200,2136]",
+        "center": "[1600,1068]",
+        "children": [
+          {
+            "class": "android.widget.LinearLayout",
+            "bounds": "[0,0][3200,2136]",
+            "center": "[1600,1068]",
+            "children": [
+              {
+                "class": "android.widget.FrameLayout",
+                "resource-id": "android:id/content",
+                "bounds": "[0,0][3200,2136]",
+                "center": "[1600,1068]",
+                "children": [
+                  {
+                    "class": "android.widget.FrameLayout",
+                    "interactions": [
+                      "FOCUSABLE"
+                    ],
+                    "bounds": "[0,0][3200,2136]",
+                    "center": "[1600,1068]"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

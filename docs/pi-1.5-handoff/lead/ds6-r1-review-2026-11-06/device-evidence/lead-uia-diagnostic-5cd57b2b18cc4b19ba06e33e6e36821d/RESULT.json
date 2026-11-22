@@ -1,0 +1,60 @@
+[
+  {
+    "name": "compressed-dump",
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "shell",
+      "uiautomator",
+      "dump",
+      "--compressed",
+      "/data/local/tmp/lead-uia-diagnostic-5cd57b2b18cc4b19ba06e33e6e36821d.xml"
+    ],
+    "exit": 137
+  },
+  {
+    "name": "read-dump",
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "shell",
+      "cat",
+      "/data/local/tmp/lead-uia-diagnostic-5cd57b2b18cc4b19ba06e33e6e36821d.xml"
+    ],
+    "exit": 1
+  },
+  {
+    "name": "remove-own-dump",
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "shell",
+      "rm",
+      "-f",
+      "/data/local/tmp/lead-uia-diagnostic-5cd57b2b18cc4b19ba06e33e6e36821d.xml"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "automation-logs",
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "logcat",
+      "-d",
+      "-v",
+      "brief",
+      "-t",
+      "400",
+      "UiAutomation:V",
+      "UiAutomationConnection:V",
+      "UiAutomationManager:V",
+      "*:S"
+    ],
+    "exit": 0
+  }
+]

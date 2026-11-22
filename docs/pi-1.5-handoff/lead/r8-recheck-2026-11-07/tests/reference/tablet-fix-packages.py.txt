@@ -1,0 +1,48 @@
+#!/usr/bin/env python
+"""Restore pi settings packages for pi-lens, drop the engine_args override, restart engine."""
+import json
+import pathlib
+import subprocess
+import time
+
+ADB = r"D:\Android\sdk\platform-tools\adb.exe"
+SER = "02888C1205441540"
+PKG = "com.pipocket.pipoc.codexlifecycle.debug"
+FILES = "/data/user/0/%s/files" % PKG
+PROJ = "/storage/emulated/0/Android/data/%s/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1" % PKG
+INITIAL = "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+
+
+def run(args, data=None, timeout=180):
+    return subprocess.run([ADB, "-s", SER] + args, input=data, capture_output=True, timeout=timeout)
+
+
+def shell(cmd, timeout=180):
+    return run(["shell", cmd], timeout=timeout).stdout.decode("utf-8", "replace")
+
+
+def readas(cmd, timeout=180):
+    return run(["exec-out", "run-as", PKG, "sh", "-c", cmd], timeout=timeout).stdout.decode(
+        "utf-8", "replace")
+
+
+def writeas(cmd, data):
+    p = run(["exec-in", "run-as", PKG, "sh", "-c", cmd], data=data)
+    assert p.returncode == 0, (cmd, p.stderr[-300:])
+
+
+shell("am force-stop " + PKG)
+time.sleep(1)
+text = readas("cat %s/pihome/settings.json 2>/dev/null" % FILES)
+settings = json.loads(text) if text.strip().startswith("{") else {}
+settings.setdefault("defaultThinkingLevel", "off")
+settings["packages"] = ["npm:pi-lens@4.4.8"]
+body = json.dumps(settings, ensure_ascii=False).encode()
+writeas("umask 077; cat > %s/pihome/settings.json" % FILES, body)
+writeas("rm -f %s/engine_args.json" % FILES, None)
+print("settings:", readas("cat %s/pihome/settings.json" % FILES).strip())
+shell("rm -f %s/device-events.jsonl" % PROJ)
+shell("cp -f %s/sample.initial.ts %s/sample.ts" % (PROJ, PROJ))
+print("sample:", shell("sha256sum %s/sample.ts" % PROJ).split()[0], "expected", INITIAL)
+shell("am start -n %s/com.pipocket.pipocket.MainActivity" % PKG)
+print("app restarted")

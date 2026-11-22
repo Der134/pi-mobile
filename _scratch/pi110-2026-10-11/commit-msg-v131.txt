@@ -1,0 +1,12 @@
+feat(v1.3.1/241): 4B 工具开关纯增量 + 3B 新模型 NEW 标记 + 2C-C1 分类器分区只读
+
+- settings_merge: 新增 toolDeltaFrom / toggleTool 永远输出纯 +/- 增量（基线 = pi DEFAULT_TOOL_NAMES；
+  plain 与 +/- 混用非法）；toolStatesFrom 语义逐字未动；settings_page 内置工具卡说明同步增量口径
+- model_picker(新) + chat_page._pickModel: 按 type 分区（对话模型 / 分类器·决策模型）+ 1.1.0 新增模型 NEW 胶囊
+  （claude-haiku-5-5 / gpt-6-luna，颜色走主题令牌）；非 chat 行只读 + 用途说明
+- 测试: 新增 tool_delta_test(42 断言) 与 model_picker_test(34 断言)；pi110_features_test 27->29；
+  连带修 tool_list_test 的 plain 写回断言 => 逻辑测试 52/52；dart analyze 0
+- 真机（平板 02888C1205441540, v1.3.1/241）: NEW 胶囊可见（haiku + gpt-6-luna）；
+  拨 grep 开/关并逐项还原无差；诊断包 settings.json.defaultTools = ["+powershell"]（纯增量；
+  旧基线同目录上一份为 plain 全列表 => 迁移路径真机生效）
+- 交付记录 releases/VERSIONS-v1.3.1.md（含 UNKNOWN：release 非 debuggable，私有 settings.json 本体不可直读）

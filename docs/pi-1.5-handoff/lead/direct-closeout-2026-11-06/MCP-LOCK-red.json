@@ -1,0 +1,27 @@
+{
+  "scope": "Actual archived App lock program and actual pi MCP config module, self-created mcp.json; Node fs timing hook delays only the actual target read, not its implementation; zero device/network/model actions",
+  "phase": "red",
+  "mcpModuleSha256": "9cf28bcb84556828c8ae2b24c769df293fe3dc37ca8057920b28e91273657332",
+  "helperSha256": "3fddfdc3da10a44cdfa126ee75aeae9303b28cc16b8020f5a1b1e559181d92c4",
+  "cases": [
+    {
+      "case": "actual App lock program holds; actual MCP module must reject until released",
+      "actorExitWhileLocked": 0,
+      "lockErrorObserved": false,
+      "bytesUnchangedWhileAppHolds": false,
+      "retryExitAfterRelease": 0,
+      "appFieldPreserved": true,
+      "piEntryPresent": true,
+      "passed": false
+    },
+    {
+      "case": "actual MCP read/edit transaction overlaps actual App lock program",
+      "piLockObservedAtActualRead": false,
+      "actorExit": 0,
+      "appFieldPreserved": false,
+      "piEntryPresent": true,
+      "passed": false
+    }
+  ],
+  "allPass": false
+}

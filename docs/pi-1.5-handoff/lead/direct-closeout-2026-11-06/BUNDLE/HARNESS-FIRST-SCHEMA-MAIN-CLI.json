@@ -1,0 +1,322 @@
+{
+  "argv": [
+    "D:/Programs/nodejs/node.exe",
+    "--import",
+    "file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/BUNDLE/cli-hook.mjs",
+    "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\pi-apk\\dist\\bundle\\cli.js",
+    "--mode",
+    "rpc",
+    "--no-extensions",
+    "--no-skills",
+    "--no-prompt-templates",
+    "--no-themes",
+    "--no-mcp",
+    "--no-approve",
+    "-e",
+    "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\schema-main-cli-cr1bw8kw\\schema-extension.mjs",
+    "--provider",
+    "faux",
+    "--model",
+    "faux-1",
+    "--tools",
+    "probe_schema_0,probe_schema_1,probe_schema_2,probe_schema_3,probe_schema_4,probe_schema_5,probe_schema_6,probe_schema_7,probe_schema_8,probe_schema_9,probe_schema_10"
+  ],
+  "exit": 0,
+  "scope": "Actual unchanged dist/bundle/cli.js JSONL RPC entry with only explicit local extension, fixed eleven prior runtime-check cases, local faux provider and actual bundled agent/validator/tool executors; hook rejects network; no real model/credentials/device",
+  "fixtureSha256": "62286c62c84d1a5201eb148650bf94e59055b55a1098b939196a01e265e743b2",
+  "sourceRuntimeCheckSha256": "124ed36d82efe01b23972f892ecdb3d34b9ac13334cc37b31c261e084a9dcdd7",
+  "fauxState": {
+    "calls": 0,
+    "cases": [
+      {
+        "i": 0,
+        "name": "draft7 JSON rejects invalid text",
+        "valid": false,
+        "expected": {
+          "payload": "{:}"
+        }
+      },
+      {
+        "i": 1,
+        "name": "draft7 JSON accepts actual JSON",
+        "valid": true,
+        "expected": {
+          "payload": "{\"n\":1}"
+        }
+      },
+      {
+        "i": 2,
+        "name": "draft7 base64 rejects invalid alphabet",
+        "valid": false,
+        "expected": {
+          "payload": "%not-base64"
+        }
+      },
+      {
+        "i": 3,
+        "name": "draft7 base64 rejects encoded invalid JSON",
+        "valid": false,
+        "expected": {
+          "payload": "ezp9Cg=="
+        }
+      },
+      {
+        "i": 4,
+        "name": "draft7 base64 rejects JSON that is not base64",
+        "valid": false,
+        "expected": {
+          "payload": "{}"
+        }
+      },
+      {
+        "i": 5,
+        "name": "draft7 base64 JSON accepts UTF8",
+        "valid": true,
+        "expected": {
+          "payload": "eyJ0ZXh0Ijoi5Lit5paH8J+YgCJ9"
+        }
+      },
+      {
+        "i": 6,
+        "name": "historic resource ignores prefixItems",
+        "valid": true,
+        "expected": {
+          "payload": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "i": 7,
+        "name": "future resource enforces dependentRequired",
+        "valid": false,
+        "expected": {
+          "payload": {
+            "foo": 1
+          }
+        }
+      },
+      {
+        "i": 8,
+        "name": "future resource accepts dependency present",
+        "valid": true,
+        "expected": {
+          "payload": {
+            "foo": 1,
+            "bar": 2
+          }
+        }
+      },
+      {
+        "i": 9,
+        "name": "2020 content remains annotation",
+        "valid": true,
+        "expected": {
+          "payload": "{}"
+        }
+      },
+      {
+        "i": 10,
+        "name": "existing numeric coercion remains",
+        "valid": true,
+        "expected": {
+          "count": 42
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "i": 0,
+      "name": "draft7 JSON rejects invalid text",
+      "valid": false,
+      "expected": {
+        "payload": "{:}"
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    },
+    {
+      "i": 1,
+      "name": "draft7 JSON accepts actual JSON",
+      "valid": true,
+      "expected": {
+        "payload": "{\"n\":1}"
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    },
+    {
+      "i": 2,
+      "name": "draft7 base64 rejects invalid alphabet",
+      "valid": false,
+      "expected": {
+        "payload": "%not-base64"
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    },
+    {
+      "i": 3,
+      "name": "draft7 base64 rejects encoded invalid JSON",
+      "valid": false,
+      "expected": {
+        "payload": "ezp9Cg=="
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    },
+    {
+      "i": 4,
+      "name": "draft7 base64 rejects JSON that is not base64",
+      "valid": false,
+      "expected": {
+        "payload": "{}"
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    },
+    {
+      "i": 5,
+      "name": "draft7 base64 JSON accepts UTF8",
+      "valid": true,
+      "expected": {
+        "payload": "eyJ0ZXh0Ijoi5Lit5paH8J+YgCJ9"
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    },
+    {
+      "i": 6,
+      "name": "historic resource ignores prefixItems",
+      "valid": true,
+      "expected": {
+        "payload": [
+          1,
+          2,
+          3
+        ]
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    },
+    {
+      "i": 7,
+      "name": "future resource enforces dependentRequired",
+      "valid": false,
+      "expected": {
+        "payload": {
+          "foo": 1
+        }
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    },
+    {
+      "i": 8,
+      "name": "future resource accepts dependency present",
+      "valid": true,
+      "expected": {
+        "payload": {
+          "foo": 1,
+          "bar": 2
+        }
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    },
+    {
+      "i": 9,
+      "name": "2020 content remains annotation",
+      "valid": true,
+      "expected": {
+        "payload": "{}"
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    },
+    {
+      "i": 10,
+      "name": "existing numeric coercion remains",
+      "valid": true,
+      "expected": {
+        "count": 42
+      },
+      "toolEnd": null,
+      "executions": [],
+      "passed": false
+    }
+  ],
+  "trace": [],
+  "responses": [
+    {
+      "id": "state",
+      "type": "response",
+      "command": "get_state",
+      "success": true,
+      "data": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux Model",
+          "api": "faux:1793898271052:zzlfj065ywh",
+          "provider": "faux",
+          "baseUrl": "http://localhost:0",
+          "reasoning": false,
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 16384
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionFile": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\schema-main-cli-cr1bw8kw\\agent\\sessions\\--C--Users-12648-AppData-Local-Temp-pipocket-bundle-closeout-20261106-knfg8ys6-schema-main-cli-cr1bw8kw-cwd--\\2026-11-05T17-04-30-969Z_01a1acab-50f9-7718-be66-ad3be2f2788b.jsonl",
+        "sessionId": "01a1acab-50f9-7718-be66-ad3be2f2788b",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      }
+    },
+    {
+      "id": "commands",
+      "type": "response",
+      "command": "get_commands",
+      "success": true,
+      "data": {
+        "commands": []
+      }
+    },
+    {
+      "id": "prompt",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "started"
+      }
+    }
+  ],
+  "allPass": false
+}

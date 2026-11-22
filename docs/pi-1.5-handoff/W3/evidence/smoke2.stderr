@@ -1,0 +1,11 @@
+file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/W3/smoke.mjs:36
+ const responses=commands.map((type,i)=>{const f=frames.find(f=>f.id===String(i));if(!f||f.success!==true) throw Error(label+': '+type+' failed');return {type,success:f.success};});
+                                                                                                                 ^
+
+Error: rpc-old-session: get_state failed
+    at file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/W3/smoke.mjs:36:114
+    at Array.map (<anonymous>)
+    at rpc (file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/W3/smoke.mjs:36:27)
+    at async file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/W3/smoke.mjs:43:17
+
+Node.js v24.21.0

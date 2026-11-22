@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final\phone_abort_recovery_simple.py", line 302, in <module>
+    try:main()
+        ~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final\phone_abort_recovery_simple.py", line 281, in main
+    navigate_engine();process_snapshot('before-engine-stop');tap('停止引擎');waitlabel('启动引擎',120);process_snapshot('after-engine-stop')
+    ~~~~~~~~~~~~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final\phone_abort_recovery_simple.py", line 157, in navigate_engine
+    raise RuntimeError('engine navigation unavailable after semantic dialog; current UI retained')
+RuntimeError: engine navigation unavailable after semantic dialog; current UI retained

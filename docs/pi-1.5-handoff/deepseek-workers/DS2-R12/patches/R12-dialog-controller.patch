@@ -1,0 +1,98 @@
+diff --git a/lib/extension_ui_host.dart b/lib/extension_ui_host.dart
+index 1879312..163421c 100644
+--- a/lib/extension_ui_host.dart
++++ b/lib/extension_ui_host.dart
+@@ -205,28 +205,20 @@ class _ExtensionUiHostState extends State<ExtensionUiHost> {
+     final nav = _nav;
+     if (nav == null) return;
+     final stream = _arm(r.id, r.timeoutMs);
+-    final ctrl = TextEditingController(text: prefill ?? '');
+     final value = await showDialog<String>(
+       context: nav.context,
+       builder: (bc) => _DismissOn(
+         stream: stream,
+-        child: AlertDialog(
+-          title: r.title == null ? null : Text(r.title!, style: const TextStyle(fontSize: 15.5)),
+-          content: TextField(
+-            controller: ctrl,
+-            autofocus: true,
+-            maxLines: multiline ? 8 : 1,
+-            minLines: multiline ? 4 : 1,
+-            decoration: InputDecoration(hintText: r.placeholder),
+-          ),
+-          actions: [
+-            TextButton(onPressed: () => Navigator.pop(bc), child: const Text('取消')),
+-            FilledButton(onPressed: () => Navigator.pop(bc, ctrl.text), child: const Text('发送')),
+-          ],
++        child: _InputDialog(
++          title: r.title,
++          placeholder: r.placeholder,
++          multiline: multiline,
++          initialText: prefill ?? '',
++          onCancel: () => Navigator.pop(bc),
++          onSend: (String text) => Navigator.pop(bc, text),
+         ),
+       ),
+     );
+-    ctrl.dispose();
+     if (!_settle(r.id)) return;
+     await EngineService.instance.replyExtensionUi(
+         r.id, value == null ? r.cancelPayload : {'value': value});
+@@ -251,6 +243,57 @@ class _ExtensionUiHostState extends State<ExtensionUiHost> {
+   }
+ }
+ 
++/// 输入弹窗：TextEditingController 的生命周期必须跟弹窗路由一致。
++/// 若由调用方在 showDialog() 返回后立即 dispose()，退场动画期间 TextField 仍会
++/// 重建并访问已释放的 controller（debug 下直接红屏：TextEditingController was
++/// used after being disposed），故由本 State 持有并在 dispose() 里释放。
++class _InputDialog extends StatefulWidget {
++  const _InputDialog({
++    required this.title,
++    required this.placeholder,
++    required this.multiline,
++    required this.initialText,
++    required this.onCancel,
++    required this.onSend,
++  });
++
++  final String? title;
++  final String? placeholder;
++  final bool multiline;
++  final String initialText;
++  final VoidCallback onCancel;
++  final ValueChanged<String> onSend;
++
++  @override
++  State<_InputDialog> createState() => _InputDialogState();
++}
++
++class _InputDialogState extends State<_InputDialog> {
++  late final TextEditingController _ctrl = TextEditingController(text: widget.initialText);
++
++  @override
++  void dispose() {
++    _ctrl.dispose();
++    super.dispose();
++  }
++
++  @override
++  Widget build(BuildContext context) => AlertDialog(
++        title: widget.title == null ? null : Text(widget.title!, style: const TextStyle(fontSize: 15.5)),
++        content: TextField(
++          controller: _ctrl,
++          autofocus: true,
++          maxLines: widget.multiline ? 8 : 1,
++          minLines: widget.multiline ? 4 : 1,
++          decoration: InputDecoration(hintText: widget.placeholder),
++        ),
++        actions: [
++          TextButton(onPressed: widget.onCancel, child: const Text('取消')),
++          FilledButton(onPressed: () => widget.onSend(_ctrl.text), child: const Text('发送')),
++        ],
++      );
++}
++
+ /// 监听宿主关闭信号并关闭自身所在的弹层路由。
+ /// 用单订阅 StreamController（事件会缓冲）：宿主可能在弹层构建前就判定失效。
+ class _DismissOn extends StatefulWidget {

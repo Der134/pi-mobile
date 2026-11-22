@@ -1,0 +1,12 @@
+ts	phase	decision	why	evidence	result
+2026-11-06T10:49:00+08:00	goal	R2 补证轮：真实 SDK/registry 判别/九机制/类型分层/构建预检	leader ds-r1-receipt 条件接收与 DS4-R2 派发	PLAN.md	open
+2026-11-06T10:52:00+08:00	inputs	新入口 Verify-Environment PASS；建 DS4-R2 任务根与交付；R1 210 行清单 0 不符	先核接收输入再补证	checks/prep.json; RECEIVED-R1-VERIFY.json	pass
+2026-11-06T11:00:00+08:00	sdk-red	真实 SDK customTools 在未修 bundle 上 docs 丢弃/执行0/拒绝	先红后绿绑定真实入口	checks/SDK-CUSTOMTOOLS-RED.json	pass
+2026-11-06T11:08:00+08:00	sdk-green	createAgentSession customTools 10 工具/14 调用/7 执行全按 expected；身份/更新/不泄漏	补 R1 未覆盖的真实 SDK 消费	checks/SDK-CUSTOMTOOLS.json	pass
+2026-11-06T11:12:00+08:00	override	AgentSession+baseToolsOverride 反向+正向投影真实执行	AgentTool override 路径	checks/SDK-AGENTTOOL-OVERRIDE.json	pass
+2026-11-06T11:18:00+08:00	module	具区分力更新测试 + 旧缓存对照三红 + 修补三绿	修 R1 coercion 碰撞	checks/MODULE-REGISTRY-DISCRIMINATION.json	pass
+2026-11-06T11:25:00+08:00	nine	九反例 expected/编号不变；机制逐项标注	不把结果碰撞当机制	checks/ORIGINAL-NINE-MECHANISM.json	pass
+2026-11-06T11:33:00+08:00	types	ai 严格通过；96→91 移除5/新增0；87 TS2307+4 其他；完整 tsc 不通过	口径分层更正	checks/TSC-SUMMARY.json	pass
+2026-11-06T11:38:00+08:00	build	预检 12 输入后重建；82/8/5/5、43+4；R2 重建=R1 archive	成员实核与跨轮一致	checks/PREFLIGHT/BASELINE-BUILD/PATCHED-BUILD/BUNDLE-IDENTITY-R1	pass
+2026-11-06T11:44:00+08:00	regress	11/11 CLI 在 R2 重建字节通过	绑定新字节	checks/SCHEMA-MAIN-CLI-rebuilt.json; SCHEMA-MAIN-CLI-R2.json	pass
+2026-11-06T11:50:00+08:00	delivery	汇编 R2 交付：无新运行字节，产品补丁/bundle 不变，证据/构建归档/类型文件新增	边界与可复核	INPUTS/CHANGED_FILES/REPORT	in-progress

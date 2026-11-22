@@ -1,0 +1,14 @@
+ts	phase	decision	why	evidence	result
+2026-11-06T11:36:00+08:00	goal	R3：所有权同代校验 + 观测失败硬拒绝 + 短命父后代受控（Job Object）	R2审核：父PID复用误归属、空视图当cleanup、短父未采到不能证明后代消失	lead REVIEW.md	open
+2026-11-06T11:35:48+08:00	env	新入口核验 PASS，任务根 DS1-after-lead16-R3-20261106-113548	AGENTS 5.8	checks/ENV-VERIFY.json	PASS
+2026-11-06T11:36:30+08:00	scope	R2 交付只读；不派 worker；不自批	派发文件	DS1.md	done
+2026-11-06T11:38:00+08:00	entry	R2 入口在本包脚本下复现两处缺陷（父PID复用误纳、根exit99→0）	先复现再修	checks/REPRODUCTION-PACKAGE-R3.json	done
+2026-11-06T11:40:00+08:00	entry	改为父代当前CreationDate同代校验 + 子代时序 + unproven 分类	PID身份须在纳入时验证	harness A/C 用例	done
+2026-11-06T11:41:00+08:00	entry	Get-ProcRows 失败不再当空表；注入故障放 try 内	error 必须可区分	r3-process-query-fault exit 8	done
+2026-11-06T11:42:00+08:00	entry	Job Object + ready/go 握手；根先入 job 再派生 runner	短命中间父无法靠轮询枚举	GATE-MATRIX leaf 观测	done
+2026-11-06T11:45:00+08:00	entry	树杀模式超时改 exit 9 拒绝（不宣称已处理）	无枚举手段即无证据	check 说明与实测	done
+2026-11-06T11:46:00+08:00	gate	8/8 门：0/6/0/7/8/0/124/9 全中	真实进程出口	checks/GATE-MATRIX-R3.json	done
+2026-11-06T11:48:00+08:00	real	真资产：安装 92,642 ms、受害者 218 ms 各自进程通过	原 120 s 门未动	checks/REAL-CASE-RUNS-R3.json	done
+2026-11-06T11:50:00+08:00	cleanup	首次失败抓到原始 stderr；根外删除 55,138 文件	不推断不重试	checks/CLEANUP-R3.json	done
+2026-11-06T11:52:00+08:00	repro	本包两脚本原样复现 leader 结论	证据必须回源	checks/REPRODUCTION-PACKAGE-R3.json	done
+2026-11-06T11:56:00+08:00	summary	未改产品/共享/设备；未跑整套；未自批	派发边界	REPORT.md	closed

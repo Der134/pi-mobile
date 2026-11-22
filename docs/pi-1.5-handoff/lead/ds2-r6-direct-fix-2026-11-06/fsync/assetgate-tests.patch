@@ -1,0 +1,198 @@
+diff --git a/app/test/runtime/engine_lifecycle_test.dart b/app/test/runtime/engine_lifecycle_test.dart
+index 7cae44a..b050045 100644
+--- a/app/test/runtime/engine_lifecycle_test.dart
++++ b/app/test/runtime/engine_lifecycle_test.dart
+@@ -5,6 +5,7 @@ import 'dart:io';
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:flutter/services.dart';
+ import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_setup.dart';
+ import 'package:pipocket/engine_runtime_deps.dart';
+ import 'package:pipocket/ui/engine_page.dart';
+ import 'settings_override.dart';
+@@ -175,6 +176,13 @@ class Startup extends EngineStartupIo {
+   final Directory root;
+   Completer<void>? supportGate;
+   Completer<void>? libsGate;
++  Completer<void>? assetGate;
++  Completer<void>? prepareGate;
++  bool missingRuntime = false;
++  final prepareEntered = Completer<void>();
++  bool failAsset = false;
++  int assetCalls = 0;
++  final assetEntered = Completer<void>();
+   bool failSupport = false;
+   final supportEntered = Completer<void>();
+   final libsEntered = Completer<void>();
+@@ -184,13 +192,32 @@ class Startup extends EngineStartupIo {
+     if (failSupport) throw StateError("support lookup failed");
+     return root;
+   }
+-  @override Future<File> piCli() async => File('${root.path}/cli.js');
++  @override Future<File> piCli() async {
++    if (missingRuntime) throw const EngineAssetsNotInstalledException();
++    return File('${root.path}/cli.js');
++  }
++  @override Future<void> prepareSettingsRuntime() async {
++    if (prepareGate == null) return super.prepareSettingsRuntime();
++    if (!prepareEntered.isCompleted) prepareEntered.complete();
++    await prepareGate!.future;
++    missingRuntime = false;
++  }
+   @override Future<File> npmCli() async => File('${root.path}/absent-npm.js');
+   @override Future<void> ensureLibs() async {
+     if (!libsEntered.isCompleted) libsEntered.complete();
+     if (libsGate != null) await libsGate!.future;
+   }
+   @override Future<void> extractNpm() async {}
++  @override Future<void> installEngineAssets({bool force = false, void Function(int)? onProgress}) async {
++    assetCalls++;
++    if (!assetEntered.isCompleted) assetEntered.complete();
++    if (assetGate != null) await assetGate!.future;
++    if (failAsset) throw StateError('controlled install failure');
++  }
++  @override Future<int> resetEngineAssets({void Function(int)? onProgress}) async {
++    await installEngineAssets(onProgress: onProgress);
++    return 0;
++  }
+ }
+ 
+ class Native extends EnginePlatform {
+@@ -228,20 +255,21 @@ class Fixture {
+     native = Native(root);
+     service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: launcher, startupIo: startup, platform: native);
+   }
+-  final root = Directory.systemTemp.createTempSync('pipocket-lifecycle-case-');
++  final sandbox = Directory.systemTemp.createTempSync('pipocket-assetgate-case-');
++  late final root = Directory('${sandbox.path}${Platform.pathSeparator}support')..createSync();
+   final launcher = Launcher();
+   late final Startup startup;
+   late final Native native;
+   late final EngineService service;
+   void release(Completer<void>? gate) { if (gate != null && !gate.isCompleted) gate.complete(); }
+   Future<void> dispose() async {
+-    release(startup.supportGate); release(startup.libsGate); release(launcher.gate);
++    release(startup.supportGate); release(startup.libsGate); release(startup.assetGate); release(startup.prepareGate); release(launcher.gate);
+     release(native.startGate); release(native.stopGate);
+     for (final p in launcher.processes) { p.killExits = true; p.keepStdout = false; }
+     await outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => 'timeout');
+     for (final p in launcher.processes) { await p.dispose(); }
+     await tick(50);
+-    if (root.existsSync()) root.deleteSync(recursive: true);
++    if (sandbox.existsSync()) sandbox.deleteSync(recursive: true);
+   }
+ }
+ 
+@@ -483,6 +511,112 @@ void main() {
+     expect(f.service.foregroundError.value, isNull);
+   });
+ 
++  test('install_page_rejects_while_real_engine_service_running', () async {
++    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++    messenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'), (call) async => f.root.path);
++    final page = EngineViewModel(service: f.service);
++    try {
++      await f.service.start();
++      expect(f.service.isRunning, isTrue);
++      await page.installAssets();
++      expect(Directory('${f.root.path}/pi-apk').existsSync(), isFalse,
++          reason: 'install must not mutate runtime assets while engine is running');
++      expect(page.installMsg, contains('失败'));
++    } finally {
++      page.dispose();
++      messenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'), null);
++    }
++  }, timeout: const Timeout(Duration(minutes: 5)));
++
++  test('asset_gate_install_reservation_blocks_start_and_second_install', () async {
++    f.startup.assetGate = Completer<void>();
++    final install = outcome(f.service.installEngineAssets());
++    await f.startup.assetEntered.future;
++    expect(f.startup.assetCalls, 1);
++    expect(await outcome(f.service.start()), isA<RpcException>());
++    expect(await outcome(f.service.stop()), isA<RpcException>());
++    expect(await outcome(f.service.restart()), isA<RpcException>());
++    expect(f.service.status.value.name, 'stopped');
++    expect((await f.service.piVersion())['error'], contains('资产操作'));
++    expect(await f.service.refreshAssetsReady(), isFalse);
++    expect(await outcome(f.service.installEngineAssets()), isA<RpcException>());
++    expect(f.launcher.processes, isEmpty);
++    f.release(f.startup.assetGate);
++    expect(await install, isNull);
++    await f.service.start();
++    expect(f.service.isRunning, isTrue);
++  });
++
++  test('asset_gate_starting_refuses_install_without_calling_installer', () async {
++    f.startup.supportGate = Completer<void>();
++    final start = outcome(f.service.start());
++    await f.startup.supportEntered.future;
++    final install = outcome(f.service.installEngineAssets());
++    f.release(f.startup.supportGate);
++    expect(await start, isNull);
++    expect(await install, isA<RpcException>());
++    expect(f.startup.assetCalls, 0);
++    expect(f.service.isRunning, isTrue);
++  });
++
++  test('asset_gate_failure_releases_and_reader_blocks_both_mutations', () async {
++    f.startup.failAsset = true;
++    expect(await outcome(f.service.installEngineAssets()), isA<StateError>());
++    f.startup.failAsset = false;
++    final hold = Completer<void>();
++    final reading = f.service.withAssetRead(() => hold.future);
++    expect(await outcome(f.service.installEngineAssets()), isA<RpcException>());
++    expect(await outcome(f.service.resetEngineAssets()), isA<RpcException>());
++    hold.complete();
++    await reading;
++    await f.service.installEngineAssets();
++    await f.service.start();
++    expect(f.service.isRunning, isTrue);
++  });
++
++  test('asset_gate_cleanup_unknown_refuses_install_until_force_reset', () async {
++    await f.service.start();
++    final p = f.launcher.processes.single..killExits = false;
++    expect(await outcome(f.service.stop()), isA<RpcException>());
++    expect(f.service.status.value.name, 'stopping');
++    expect(await outcome(f.service.installEngineAssets()), isA<RpcException>());
++    expect(f.startup.assetCalls, 0);
++    p.killExits = true; p.finish();
++    await f.service.forceReset();
++    await f.service.installEngineAssets();
++    expect(f.startup.assetCalls, 1);
++  });
++
++  test('asset_gate_version_timeout_keeps_real_child_as_reader', () async {
++    final node = File('D:/Programs/nodejs/node.exe');
++    expect(node.existsSync(), isTrue);
++    await node.copy('${f.root.path}/libnode.so');
++    await File('${f.root.path}/cli.js').writeAsString(
++        'setTimeout(() => console.log("test-version"), 24000);');
++    final version = await f.service.piVersion();
++    expect(version['version'], isNull);
++    expect(version['error'], isNotNull);
++    expect(await outcome(f.service.installEngineAssets()), isA<RpcException>());
++    expect(f.startup.assetCalls, 0);
++    await tick(6000);
++    await f.service.installEngineAssets();
++    expect(f.startup.assetCalls, 1);
++  }, timeout: const Timeout(Duration(minutes: 2)));
++
++  test('asset_gate_first_settings_prepare_reserves_lifecycle', () async {
++    f.startup.missingRuntime = true;
++    f.startup.prepareGate = Completer<void>();
++    final service = EngineService(launcher: f.launcher, startupIo: f.startup, platform: f.native);
++    final write = outcome(service.settingsTransaction(File('${f.root.path}/settings.json'), (_) => '{}'));
++    await f.startup.prepareEntered.future.timeout(const Duration(seconds: 5));
++    expect(await outcome(service.start()), isA<RpcException>());
++    expect(await outcome(service.installEngineAssets()), isA<RpcException>());
++    expect(f.launcher.processes, isEmpty);
++    f.release(f.startup.prepareGate);
++    expect(await write, isNotNull); // fake libnode cannot launch; gate must still release
++    expect(service.canStart, isTrue);
++  });
++
+   test('marker_failure_does_not_roll_back_running', () async {
+     final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, marker: FailingMarker());

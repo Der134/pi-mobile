@@ -1,0 +1,23 @@
+{
+  "source": "F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS4-after-lead16-R1/run2-20261106-0525",
+  "sealedOriginalModified": false,
+  "corrections": [
+    {
+      "file": "FINAL-CHECKS.json",
+      "pointer": "/checksSummary/tscPass",
+      "interpretation": "The strict ai sample and same-environment error delta passed; full coding-agent tsc did not pass.",
+      "facts": {"baselineErrors": 96, "patchedErrors": 91, "addedErrors": 0, "removedSchemaDocumentsErrors": 5, "remainingTS2307": 87, "fullCodingAgentTscPassed": false}
+    },
+    {
+      "file": "REPORT.md",
+      "line": 12,
+      "interpretation": "Shared parameters object identity/interleaving is a direct module test scope; JSON-expanded bundle cases do not preserve identity and did not update a registry."
+    },
+    {
+      "file": "tests/probe_modules.mjs",
+      "lines": "48-54",
+      "interpretation": "Current update inputs cannot distinguish the old coercing string validator from the new number validator. DS4-R2 must add discriminating input and output type assertions."
+    }
+  ],
+  "decision": "Conditional runtime integration input only; SDK runtime/type consumption and original registry mechanisms remain open. No claim of complete schema compatibility."
+}

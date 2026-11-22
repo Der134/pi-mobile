@@ -1,0 +1,158 @@
+{
+  "actual": {
+    "success": {
+      "finalTools": [
+        {
+          "id": "c1-r2-1-A",
+          "output": "FINAL-A[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        },
+        {
+          "id": "c1-r2-1-B",
+          "output": "FINAL-B[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        },
+        {
+          "id": "c1-r2-1-C",
+          "output": "FINAL-C[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        }
+      ],
+      "losses": [],
+      "steps": 68
+    },
+    "error": {
+      "finalTools": [
+        {
+          "id": "c1-r2-1-A",
+          "output": "FINAL-A[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        },
+        {
+          "id": "c1-r2-1-B",
+          "output": "partial-B-3\nC1 error B",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        },
+        {
+          "id": "c1-r2-1-C",
+          "output": "FINAL-C[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        }
+      ],
+      "losses": [],
+      "steps": 68
+    },
+    "abort": {
+      "finalTools": [],
+      "losses": [
+        {
+          "index": 60,
+          "event": "message_end",
+          "role": "assistant",
+          "before": [
+            "c1-r2-1-A",
+            "c1-r2-1-B",
+            "c1-r2-1-C"
+          ],
+          "after": []
+        }
+      ],
+      "steps": 66
+    }
+  },
+  "counterfactual-mark": {
+    "success": {
+      "finalTools": [
+        {
+          "id": "c1-r2-1-A",
+          "output": "FINAL-A[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        },
+        {
+          "id": "c1-r2-1-B",
+          "output": "FINAL-B[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        },
+        {
+          "id": "c1-r2-1-C",
+          "output": "FINAL-C[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        }
+      ],
+      "losses": [],
+      "steps": 68
+    },
+    "error": {
+      "finalTools": [
+        {
+          "id": "c1-r2-1-A",
+          "output": "FINAL-A[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        },
+        {
+          "id": "c1-r2-1-B",
+          "output": "partial-B-3\nC1 error B",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        },
+        {
+          "id": "c1-r2-1-C",
+          "output": "FINAL-C[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]",
+          "images": 1,
+          "aborted": false,
+          "running": false
+        }
+      ],
+      "losses": [],
+      "steps": 68
+    },
+    "abort": {
+      "finalTools": [
+        {
+          "id": "c1-r2-1-A",
+          "output": "partial-A-3\nC1 abort A",
+          "images": 1,
+          "aborted": true,
+          "running": false
+        },
+        {
+          "id": "c1-r2-1-B",
+          "output": "partial-B-3\nC1 abort B",
+          "images": 1,
+          "aborted": true,
+          "running": false
+        },
+        {
+          "id": "c1-r2-1-C",
+          "output": "partial-C-3\nC1 abort C",
+          "images": 1,
+          "aborted": true,
+          "running": false
+        }
+      ],
+      "losses": [],
+      "steps": 66
+    }
+  }
+}

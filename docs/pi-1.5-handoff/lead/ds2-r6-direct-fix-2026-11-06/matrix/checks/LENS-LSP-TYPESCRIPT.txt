@@ -1,0 +1,630 @@
+
+line 32573
+32570:   fs41.mkdirSync(cwd, { recursive: true });
+32571:   return { cwd, stripNpmConfig: true };
+32572: }
+32573: async function probeToolAsync(command, args, options) {
+32574:   const { cwd: _strippedCwd, ...rest } = options ?? {};
+32575:   return safeSpawnAsync(command, [...args], { ...rest });
+32576: }
+32577: var init_tool_probe = __esm({
+32578:   "dist/clients/tool-probe.js"() {
+32579:     "use strict";
+32580:     init_file_utils();
+32581:     init_safe_spawn();
+32582:   }
+32583: });
+32584: 
+32585: // dist/clients/availability-probe-flight.js
+32586: function createAvailabilityProbeFlight(options = {}) {
+32587:   const flights = createSingleFlight(options);
+32588:   return {
+32589:     run(key4, probe) {
+32590:       const joined = flights.has(key4);
+32591:       return { promise: flights.run(key4, probe), joined };
+32592:     },
+32593:     clear: () => flights.clear()
+32594:   };
+32595: }
+32596: var init_availability_probe_flight = __esm({
+32597:   "dist/clients/availability-probe-flight.js"() {
+32598:     "use strict";
+32599:     init_single_flight();
+32600:   }
+32601: });
+32602: 
+32603: // dist/clients/package-manager.js
+32604: import * as fs42 from "node:fs";
+32605: import * as os15 from "node:os";
+32606: import * as path48 from "node:path";
+32607: import { resolve as resolvePath } from "node:path";
+32608: function onWindows() {
+32609:   return process.platform === "win32";
+32610: }
+32611: function isNodePackageManager(value) {
+32612:   return value === "npm" || value === "pnpm" || value === "yarn" || value === "bun";
+32613: }
+32614: function detectNodePackageManager(targetPath) {
+32615:   if (fs42.existsSync(path48.join(targetPath, "bun.lockb")) || fs42.existsSync(path48.join(targetPath, "bun.lock"))) {
+32616:     return "bun";
+32617:   }
+32618:   if (fs42.existsSync(path48.join(targetPath, "pnpm-lock.yaml"))) {
+32619:     return "pnpm";
+32620:   }
+32621:   if (fs42.existsSync(path48.join(targetPath, "yarn.lock"))) {
+32622:     return "yarn";
+32623:   }
+32624:   if (fs42.existsSync(path48.join(targetPath, "package-lock.json"))) {
+32625:     return "npm";
+32626:   }
+32627:   return readPackageManagerField(targetPath);
+32628: }
+32629: function readPackageManagerField(targetPath) {
+32630:   try {
+32631:     const pkgPath = path48.join(targetPath, "package.json");
+32632:     if (!fs42.existsSync(pkgPath))
+32633:       return void 0;
+32634:     const pkg = JSON.parse(fs42.readFileSync(pkgPath, "utf-8"));
+32635:     if (typeof pkg.packageManager !== "string")
+32636:       return void 0;
+32637:     const name2 = pkg.packageManager.split("@")[0].trim().toLowerCase();
+32638:     return isNodePackageManager(name2) ? name2 : void 0;
+32639:   } catch {
+32640:     return void 0;
+32641:   }
+32642: }
+32643: function getLatch(pm) {
+32644:   let latch = availabilityLatches.get(pm);
+32645:   if (!latch) {
+32646:     latch = createAvailabilityLatch();
+32647:     availabilityLatches.set(pm, latch);
+32648:   }
+32649:   return latch;
+32650: }
+32651: async function probeAvailability(pm) {
+32652:   const latch = getLatch(pm);
+32653:   const startedAt = Date.now();
+32654:   const finder = onWindows() ? "where" : "which";
+32655:   const sampler = startHostStallSampler();
+32656:   let result;
+32657:   let hostStallMs;
+
+line 35669
+35666:   candidates.add(`${binaryName}.cmd`);
+35667:   return [...candidates];
+35668: }
+35669: async function findNpmGlobalToolPath(binaryName, onTransient, verificationArgs = ["--version"], verificationTimeoutMs = 1e4) {
+35670:   const isWindows3 = process.platform === "win32";
+35671:   const binDirs = await getNpmGlobalBinCandidates(onTransient);
+35672:   for (const dir of binDirs) {
+35673:     const candidates = isWindows3 ? [
+35674:       path53.join(dir, `${binaryName}.cmd`),
+35675:       path53.join(dir, `${binaryName}.exe`)
+35676:     ] : [path53.join(dir, binaryName)];
+35677:     for (const candidate of candidates) {
+35678:       try {
+35679:         await fs46.access(candidate);
+35680:         if (isUntrustedProjectPath(candidate)) {
+35681:           recordProjectCommandRefusal(candidate);
+35682:           continue;
+35683:         }
+35684:         if (await verifyToolBinary(candidate, void 0, onTransient, verificationTimeoutMs, verificationArgs)) {
+35685:           return candidate;
+35686:         }
+35687:       } catch {
+35688:       }
+35689:     }
+35690:   }
+35691:   return void 0;
+35692: }
+35693: async function getNpmGlobalBinCandidates(onTransient) {
+35694:   const dirs = [];
+35695:   const seen = /* @__PURE__ */ new Set();
+35696:   const add = (value) => {
+35697:     if (!value)
+35698:       return;
+35699:     const normalized2 = path53.resolve(value.trim());
+35700:     if (!normalized2)
+35701:       return;
+35702:     if (seen.has(normalized2))
+35703:       return;
+35704:     seen.add(normalized2);
+35705:     dirs.push(normalized2);
+35706:   };
+35707:   if (process.platform === "win32") {
+35708:     add(path53.join(process.env.APPDATA || "", "npm"));
+35709:   } else {
+35710:     add(path53.join(os16.homedir(), ".npm-global", "bin"));
+35711:   }
+35712:   for (const dir of await allAvailableGlobalBinDirs(onTransient)) {
+35713:     add(dir);
+35714:   }
+35715:   return dirs;
+35716: }
+35717: async function findPipUserToolPath(binaryName, onTransient, verificationArgs = ["--version"], verificationTimeoutMs = 1e4, piLensPrefixesOnly = false) {
+35718:   const isWindows3 = installerPlatform() === "win32";
+35719:   const userBaseCandidates = [
+35720:     path53.join(getGlobalPiLensDir(), "pip-tools"),
+35721:     path53.join(getGlobalPiLensDir(), "pip-user"),
+35722:     ...piLensPrefixesOnly ? [] : await getPythonUserBaseCandidates()
+35723:   ];
+35724:   for (const userBase of userBaseCandidates) {
+35725:     const scriptDirs = [pipScriptsDir(userBase, installerPlatform())];
+35726:     if (isWindows3) {
+35727:       try {
+35728:         const children = await fs46.readdir(userBase, { withFileTypes: true });
+35729:         for (const entry of children) {
+35730:           if (!entry.isDirectory())
+35731:             continue;
+35732:           if (!/^python\d+$/i.test(entry.name))
+35733:             continue;
+35734:           scriptDirs.push(path53.join(userBase, entry.name, "Scripts"));
+35735:         }
+35736:       } catch {
+35737:       }
+35738:     }
+35739:     for (const dir of scriptDirs) {
+35740:       const candidates = isWindows3 ? [
+35741:         path53.join(dir, `${binaryName}.exe`),
+35742:         path53.join(dir, `${binaryName}.cmd`),
+35743:         path53.join(dir, binaryName)
+35744:       ] : [path53.join(dir, binaryName)];
+35745:       for (const candidate of candidates) {
+35746:         try {
+35747:           await fs46.access(candidate);
+35748:           if (isUntrustedProjectPath(candidate)) {
+35749:             recordProjectCommandRefusal(candidate);
+35750:             continue;
+35751:           }
+35752:           if (await verifyToolBinary(candidate, void 0, onTransient, verificationTimeoutMs, verificationArgs)) {
+35753:             return candidate;
+
+line 35717
+35714:   }
+35715:   return dirs;
+35716: }
+35717: async function findPipUserToolPath(binaryName, onTransient, verificationArgs = ["--version"], verificationTimeoutMs = 1e4, piLensPrefixesOnly = false) {
+35718:   const isWindows3 = installerPlatform() === "win32";
+35719:   const userBaseCandidates = [
+35720:     path53.join(getGlobalPiLensDir(), "pip-tools"),
+35721:     path53.join(getGlobalPiLensDir(), "pip-user"),
+35722:     ...piLensPrefixesOnly ? [] : await getPythonUserBaseCandidates()
+35723:   ];
+35724:   for (const userBase of userBaseCandidates) {
+35725:     const scriptDirs = [pipScriptsDir(userBase, installerPlatform())];
+35726:     if (isWindows3) {
+35727:       try {
+35728:         const children = await fs46.readdir(userBase, { withFileTypes: true });
+35729:         for (const entry of children) {
+35730:           if (!entry.isDirectory())
+35731:             continue;
+35732:           if (!/^python\d+$/i.test(entry.name))
+35733:             continue;
+35734:           scriptDirs.push(path53.join(userBase, entry.name, "Scripts"));
+35735:         }
+35736:       } catch {
+35737:       }
+35738:     }
+35739:     for (const dir of scriptDirs) {
+35740:       const candidates = isWindows3 ? [
+35741:         path53.join(dir, `${binaryName}.exe`),
+35742:         path53.join(dir, `${binaryName}.cmd`),
+35743:         path53.join(dir, binaryName)
+35744:       ] : [path53.join(dir, binaryName)];
+35745:       for (const candidate of candidates) {
+35746:         try {
+35747:           await fs46.access(candidate);
+35748:           if (isUntrustedProjectPath(candidate)) {
+35749:             recordProjectCommandRefusal(candidate);
+35750:             continue;
+35751:           }
+35752:           if (await verifyToolBinary(candidate, void 0, onTransient, verificationTimeoutMs, verificationArgs)) {
+35753:             return candidate;
+35754:           }
+35755:         } catch {
+35756:         }
+35757:       }
+35758:     }
+35759:   }
+35760:   return void 0;
+35761: }
+35762: function userBaseProbeResult(result) {
+35763:   if (result.outputTruncated || result.error || result.status !== 0)
+35764:     return "";
+35765:   return result.stdout.trim();
+35766: }
+35767: async function probeUserBase(command) {
+35768:   return userBaseProbeResult(await safeSpawnAsync(command, ["-m", "site", "--user-base"], {
+35769:     timeout: USER_BASE_PROBE_TIMEOUT_MS,
+35770:     cwd: os16.homedir(),
+35771:     ignoreAmbientSignal: true,
+35772:     lifetimeCoupled: true
+35773:   }));
+35774: }
+35775: async function getPythonUserBaseCandidates() {
+35776:   const candidates = [];
+35777:   const seen = /* @__PURE__ */ new Set();
+35778:   const add = (value) => {
+35779:     if (!value)
+35780:       return;
+35781:     const normalized2 = value.trim();
+35782:     if (!normalized2)
+35783:       return;
+35784:     if (seen.has(normalized2))
+35785:       return;
+35786:     seen.add(normalized2);
+35787:     candidates.push(normalized2);
+35788:   };
+35789:   if (process.platform === "win32") {
+35790:     add(path53.join(process.env.APPDATA || "", "Python"));
+35791:   }
+35792:   const probes = process.platform === "win32" ? [
+35793:     { command: "py", args: ["-m", "site", "--user-base"] },
+35794:     { command: "python", args: ["-m", "site", "--user-base"] }
+35795:   ] : [
+35796:     { command: "python3", args: ["-m", "site", "--user-base"] },
+35797:     { command: "python", args: ["-m", "site", "--user-base"] }
+35798:   ];
+35799:   for (const probe of probes) {
+35800:     const userBase = await probeUserBase(probe.command);
+35801:     add(userBase);
+
+line 37637
+37634:         binaryName: "typescript-language-server"
+37635:       },
+37636:       {
+37637:         id: "typescript",
+37638:         name: "TypeScript",
+37639:         checkCommand: "tsc",
+37640:         checkArgs: ["--version"],
+37641:         installStrategy: "npm",
+37642:         // The managed compiler serves the classic typescript-language-server
+37643:         // fallback. TypeScript 7 removed lib/tsserver.js and is selected only from
+37644:         // project-local installs through the native `tsc --lsp --stdio` path.
+37645:         // Revisit when typescript-language-server supports TS 7 — refs #1436.
+37646:         packageName: "typescript@5.9.3",
+37647:         binaryName: "tsc"
+37648:       },
+37649:       {
+37650:         id: "pyright",
+37651:         name: "Pyright",
+37652:         checkCommand: "pyright",
+37653:         checkArgs: ["--version"],
+37654:         installStrategy: "npm",
+37655:         packageName: "pyright",
+37656:         binaryName: "pyright"
+37657:       },
+37658:       // Linting/formatting tools
+37659:       {
+37660:         id: "prettier",
+37661:         name: "Prettier",
+37662:         checkCommand: "prettier",
+37663:         checkArgs: ["--version"],
+37664:         installStrategy: "npm",
+37665:         packageName: "prettier",
+37666:         binaryName: "prettier"
+37667:       },
+37668:       ...MANAGED_PACKAGE_FORMATTERS.map(managedPackageFormatterTool),
+37669:       {
+37670:         id: "ruff",
+37671:         name: "Ruff",
+37672:         checkCommand: "ruff",
+37673:         checkArgs: ["--version"],
+37674:         installStrategy: "pip",
+37675:         packageName: "ruff",
+37676:         binaryName: "ruff"
+37677:       },
+37678:       {
+37679:         // Alternate Python LSP (fallback when pyright/the `python` server is
+37680:         // unavailable or disabled). Used as a managedToolId by PythonJediServer.
+37681:         id: "jedi-language-server",
+37682:         name: "Jedi Language Server",
+37683:         checkCommand: "jedi-language-server",
+37684:         checkArgs: ["--version"],
+37685:         installStrategy: "pip",
+37686:         packageName: "jedi-language-server",
+37687:         binaryName: "jedi-language-server"
+37688:       },
+37689:       {
+37690:         id: "biome",
+37691:         name: "Biome",
+37692:         checkCommand: "biome",
+37693:         checkArgs: ["--version"],
+37694:         installStrategy: "npm",
+37695:         packageName: "@biomejs/biome",
+37696:         binaryName: "biome",
+37697:         platformPackage: {
+37698:           base: "@biomejs/cli",
+37699:           suffixes: {
+37700:             "linux-x64": "linux-x64",
+37701:             "linux-arm64": "linux-arm64",
+37702:             "darwin-x64": "darwin-x64",
+37703:             "darwin-arm64": "darwin-arm64",
+37704:             "win32-x64": "win32-x64",
+37705:             "win32-arm64": "win32-arm64"
+37706:           },
+37707:           binaries: ["biome"]
+37708:         }
+37709:       },
+37710:       // Analysis tools (run at session start / turn end)
+37711:       {
+37712:         id: "madge",
+37713:         name: "Madge",
+37714:         checkCommand: "madge",
+37715:         checkArgs: ["--version"],
+37716:         installStrategy: "npm",
+37717:         packageName: "madge",
+37718:         binaryName: "madge"
+37719:       },
+37720:       {
+37721:         id: "jscpd",
+
+line 40087
+40084:         grammarExtensions: []
+40085:       },
+40086:       {
+40087:         id: "typescript",
+40088:         kind: "jsts",
+40089:         extensions: [".ts", ".mts", ".cts"],
+40090:         grammar: "typescript"
+40091:       },
+40092:       // `.tsx` needs the tsx grammar (the typescript grammar ERRORs on JSX) and
+40093:       // the LSP spec's `typescriptreact` id.
+40094:       {
+40095:         id: "typescriptreact",
+40096:         kind: "jsts",
+40097:         extensions: [".tsx"],
+40098:         grammar: "tsx"
+40099:       },
+40100:       { id: "typst", extensions: [".typ", ".typc"] },
+40101:       { id: "verilog", extensions: [".v"] },
+40102:       { id: "vhdl", extensions: [".vhd", ".vhdl"] },
+40103:       {
+40104:         id: "vue",
+40105:         kind: "jsts",
+40106:         extensions: [".vue"],
+40107:         grammar: "vue",
+40108:         // The vue grammar ships as wasm but no extension resolver routes to it;
+40109:         // the jsts fact providers deliberately skip .vue/.svelte (file-kinds.ts).
+40110:         grammarExtensions: []
+40111:       },
+40112:       {
+40113:         id: "yaml",
+40114:         kind: "yaml",
+40115:         extensions: [".yaml", ".yml"],
+40116:         grammar: "yaml",
+40117:         grammarExtensions: []
+40118:       },
+40119:       {
+40120:         id: "zig",
+40121:         kind: "zig",
+40122:         extensions: [".zig", ".zon"],
+40123:         grammar: "zig",
+40124:         grammarExtensions: [".zig"]
+40125:       }
+40126:     ];
+40127:     BY_EXTENSION = /* @__PURE__ */ new Map();
+40128:     BY_FILENAME = /* @__PURE__ */ new Map();
+40129:     for (const entry of LANGUAGES) {
+40130:       for (const extension of entry.extensions) {
+40131:         BY_EXTENSION.set(extension.toLowerCase(), entry);
+40132:       }
+40133:       for (const filename of entry.filenames ?? []) {
+40134:         BY_FILENAME.set(filename.toLowerCase(), entry);
+40135:       }
+40136:     }
+40137:     FILENAME_PATTERNS = LANGUAGES.flatMap((entry) => (entry.filenamePatterns ?? []).map((pattern) => ({ pattern, entry })));
+40138:     BY_ID = new Map(LANGUAGES.map((entry) => [entry.id, entry]));
+40139:     GRAMMAR_TO_EXTENSIONS = Object.freeze((() => {
+40140:       const byGrammar = /* @__PURE__ */ new Map();
+40141:       for (const entry of LANGUAGES) {
+40142:         if (!entry.grammar)
+40143:           continue;
+40144:         const list = byGrammar.get(entry.grammar) ?? [];
+40145:         list.push(...entry.extensions);
+40146:         byGrammar.set(entry.grammar, list);
+40147:       }
+40148:       return Object.fromEntries([...byGrammar].map(([grammar, extensions]) => [
+40149:         grammar,
+40150:         Object.freeze([...new Set(extensions)])
+40151:       ]));
+40152:     })());
+40153:     BY_KIND = /* @__PURE__ */ new Map();
+40154:     {
+40155:       const owners = /* @__PURE__ */ new Map();
+40156:       for (const entry of LANGUAGES) {
+40157:         if (!entry.kind)
+40158:           continue;
+40159:         const list = owners.get(entry.kind) ?? [];
+40160:         list.push(entry);
+40161:         owners.set(entry.kind, list);
+40162:       }
+40163:       for (const [kind, list] of owners) {
+40164:         const resolved2 = list.length === 1 ? list[0] : list.find((entry) => entry.kindFallback);
+40165:         if (resolved2)
+40166:           BY_KIND.set(kind, resolved2);
+40167:       }
+40168:     }
+40169:     EXTENSION_TO_LSP_ID = Object.freeze(Object.fromEntries(LANGUAGES.flatMap((entry) => entry.extensions.map((extension) => [extension, lspLanguageId(entry)]))));
+40170:     EXTENSION_TO_GRAMMAR = Object.freeze(Object.fromEntries(LANGUAGES.flatMap((entry) => grammarExtensionsOf(entry).map((extension) => [extension, entry.grammar]))));
+40171:     KIND_TO_GRAMMAR = Object.freeze(Object.fromEntries([...BY_KIND.entries()].filter(([, entry]) => Boolean(entry.grammar)).map(([kind, entry]) => [kind, entry.grammar])));
+
+line 43597
+43594:       return FileDirRoot(file);
+43595:     }), [...TS_CONFIG_MARKERS, ...TS_TOOLING_MARKERS]);
+43596:     TypeScriptServer = {
+43597:       id: "typescript",
+43598:       idleEviction: "transparent",
+43599:       role: "language",
+43600:       // #4782: typescript-language-server 5.3.0 (tsserver 5.9.3) answered every
+43601:       // unchanged-bytes re-send after a delayed dependency 10/10 (measured; see
+43602:       // LspResendRecheck). The native TS 7.0.2 launch is read by pull, which
+43603:       // answers in stream order: 20/20 fresh with the re-send, none inconclusive.
+43604:       resendRecheck: "rechecks",
+43605:       name: "TypeScript Language Server",
+43606:       projectLocalCommand: "typescript-language-server",
+43607:       extensions: JS_TS_LSP_EXTENSIONS,
+43608:       autoPropagateDiagnostics: true,
+43609:       root: TypeScriptRoot,
+43610:       rootMarkers: TypeScriptRoot.rootMarkers,
+43611:       async spawn(root, options) {
+43612:         const nativeLsp = await findNativeTypeScriptLsp(root);
+43613:         const effectLsp = nativeLsp ? await findEffectTsgoLsp(nativeLsp.nodeModulesDir) : void 0;
+43614:         if (nativeLsp && effectLsp && admitProjectSuppliedTsserver(effectLsp.command, root, true, options?.projectCodeAllowed)) {
+43615:           const env2 = await getToolEnvironment();
+43616:           try {
+43617:             const proc2 = await launchLSP(effectLsp.command, ["tsc", "--lsp", "--stdio"], { cwd: root, env: env2 });
+43618:             logSessionStart(`lsp typescript-effect-tsgo: version=${effectLsp.releaseTag} typescript=${nativeLsp.version} command=${effectLsp.command}`);
+43619:             return {
+43620:               process: proc2,
+43621:               source: "direct",
+43622:               launchVariant: "effect-tsgo"
+43623:             };
+43624:           } catch (launchFailure) {
+43625:             recordDegradationOnce({
+43626:               kind: "lsp-registry-decision",
+43627:               subject: `effect-tsgo-launch:g${getDegradationLedgerGeneration()}:${root}`,
+43628:               reason: `effect-tsgo launch failed, using the native launch: ${launchFailure instanceof Error ? launchFailure.message : String(launchFailure)}`,
+43629:               metadata: {
+43630:                 field: "effect-tsgo-launch",
+43631:                 launchVariant: "effect-tsgo"
+43632:               }
+43633:             });
+43634:           }
+43635:         }
+43636:         if (nativeLsp && admitProjectSuppliedTsserver(nativeLsp.command, root, true, options?.projectCodeAllowed)) {
+43637:           const env2 = await getToolEnvironment();
+43638:           logSessionStart(`lsp typescript-native: version=${nativeLsp.version} command=${nativeLsp.command}`);
+43639:           const proc2 = await launchLSP(nativeLsp.command, ["--lsp", "--stdio"], {
+43640:             cwd: root,
+43641:             env: env2
+43642:           });
+43643:           return { process: proc2, source: "direct", launchVariant: "native-ts7" };
+43644:         }
+43645:         let source = "direct";
+43646:         let lspPath = await findAncestorFileAmong(root, [
+43647:           ["node_modules", ".bin", "typescript-language-server.cmd"],
+43648:           ["node_modules", ".bin", "typescript-language-server"]
+43649:         ]);
+43650:         if (!lspPath) {
+43651:           lspPath = await ensureTool("typescript-language-server", {
+43652:             allowInstall: canInstall(options?.allowInstall)
+43653:           });
+43654:           if (lspPath)
+43655:             source = "managed";
+43656:           if (!lspPath) {
+43657:             return void 0;
+43658:           }
+43659:         }
+43660:         const tsserverPath = await findTsserverPath(root, options?.allowInstall, options);
+43661:         if (!tsserverPath) {
+43662:           admitProjectSuppliedTsserver(void 0, root, true, options?.projectCodeAllowed);
+43663:           return void 0;
+43664:         }
+43665:         if (tsserverPath)
+43666:           source = "managed";
+43667:         const env = await getToolEnvironment();
+43668:         const androidManagedLsp = process.platform === "android" && lspPath === path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server");
+43669:         const proc = await launchLSP(androidManagedLsp ? process.execPath : lspPath, androidManagedLsp ? [lspPath, "--stdio"] : ["--stdio"], {
+43670:           cwd: root,
+43671:           env: {
+43672:             ...env,
+43673:             TSSERVER_PATH: tsserverPath
+43674:           }
+43675:         });
+43676:         return {
+43677:           process: proc,
+43678:           source,
+43679:           initialization: tsserverPath ? { tsserver: { path: tsserverPath } } : void 0,
+43680:           launchVariant: "classic"
+43681:         };
+
+line 136934
+136931:     return scanEntriesForSkills(dir, entries, true).length;
+136932:   });
+136933: }
+136934: function resolveSkillPaths(importMetaUrl) {
+136935:   const packageRoot = getPackageRoot(importMetaUrl);
+136936:   const skillsDir = path98.join(packageRoot, "skills");
+136937:   const health = checkSkillsHealth(skillsDir);
+136938:   logLatency({
+136939:     type: "phase",
+136940:     phase: "skills_resolved",
+136941:     filePath: skillsDir,
+136942:     durationMs: 0,
+136943:     metadata: {
+136944:       status: health.status,
+136945:       entryCount: health.status === "healthy" ? health.entryCount : 0
+136946:     }
+136947:   });
+136948:   if (health.status !== "healthy") {
+136949:     const entryDir = path98.dirname(fileURLToPath6(importMetaUrl));
+136950:     const healthDescription = describeBundledResourceHealth(health, skillsDir, `no SKILL.md (or loadable .md) found under ${skillsDir}`);
+136951:     const notifyReason = `${healthDescription} (entry loaded from ${entryDir})`;
+136952:     const classification = health.status === "unreadable" ? `cannot read (${health.fsErrorCode})` : health.status === "empty" ? "no SKILL.md found" : "no such directory";
+136953:     const ledgerReason = `${classification} (entry loaded from ${entryDir})`;
+136954:     reportBundledResourceDirHealth(SKILLS_DIR_MISSING_KIND, skillsDir, health, "skills", ledgerReason, `pi-lens: registers zero skills \u2014 ${notifyReason}.`);
+136955:   }
+136956:   return [skillsDir];
+136957: }
+136958: 
+136959: // dist/index.js
+136960: init_widget_state();
+136961: 
+136962: // dist/clients/lsp-status.js
+136963: init_file_kinds();
+136964: init_server();
+136965: init_server_traits();
+136966: function selectLspStatus(aliveServerIds, failedServerIds, sessionKinds) {
+136967:   const aliveSet = new Set(aliveServerIds);
+136968:   const aliveLangExts = /* @__PURE__ */ new Set();
+136969:   for (const s of LSP_SERVERS) {
+136970:     if (isAuxiliary(s) || !aliveSet.has(s.id))
+136971:       continue;
+136972:     for (const ext2 of s.extensions)
+136973:       aliveLangExts.add(ext2.toLowerCase());
+136974:   }
+136975:   const sessionKindSet = new Set(sessionKinds);
+136976:   const failedIds = [];
+136977:   const seen = /* @__PURE__ */ new Set();
+136978:   for (const id of failedServerIds) {
+136979:     if (seen.has(id))
+136980:       continue;
+136981:     seen.add(id);
+136982:     const server = getServerById(id);
+136983:     if (!server || isAuxiliary(server))
+136984:       continue;
+136985:     const exts = server.extensions.map((e) => e.toLowerCase());
+136986:     if (exts.some((e) => aliveLangExts.has(e)))
+136987:       continue;
+136988:     const kinds = /* @__PURE__ */ new Set();
+136989:     for (const e of exts)
+136990:       for (const k of getFileKindsForExtension(e))
+136991:         kinds.add(k);
+136992:     if (![...kinds].some((k) => sessionKindSet.has(k)))
+136993:       continue;
+136994:     failedIds.push(id);
+136995:   }
+136996:   return { activeIds: [...aliveServerIds], failedIds };
+136997: }
+136998: 
+136999: // dist/clients/read-guard-branch.js
+137000: init_latency_logger();
+137001: init_read_guard_logger();
+137002: init_session_scope();
+137003: import { promises as fs92 } from "node:fs";
+137004: function branchToolResultIds(sessionManager) {
+137005:   const ids = /* @__PURE__ */ new Set();
+137006:   try {
+137007:     const branch = sessionManager?.getBranch?.();
+137008:     if (!Array.isArray(branch))
+137009:       return { ids, readable: false };
+137010:     for (const entry of branch) {
+137011:       const message = entry?.type === "message" ? entry.message : void 0;
+137012:       const id = sanitizeCorrelationId(message?.toolCallId);
+137013:       if (id !== void 0)
+137014:         ids.add(id);
+137015:     }
+137016:     return { ids, readable: true };
+137017:   } catch {
+137018:     return { ids: /* @__PURE__ */ new Set(), readable: false };

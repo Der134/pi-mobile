@@ -1,0 +1,3428 @@
+{
+ "stderr": "",
+ "exit": {
+  "code": 0,
+  "signal": null
+ },
+ "transcript": [
+  {
+   "t": 1793811709671,
+   "dir": "in",
+   "obj": {
+    "id": "w4-req-1",
+    "type": "get_available_models"
+   }
+  },
+  {
+   "t": 1793811710985,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "0433956a-9330-4bbc-a806-3d8fb2ef16f1",
+    "method": "setWidget",
+    "widgetKey": "subagent-async"
+   }
+  },
+  {
+   "t": 1793811711032,
+   "dir": "out",
+   "obj": {
+    "id": "w4-req-1",
+    "type": "response",
+    "command": "get_available_models",
+    "success": true,
+    "data": {
+     "models": [
+      {
+       "id": "w1-model",
+       "name": "W1 Faux",
+       "api": "w1faux",
+       "reasoning": false,
+       "input": [
+        "text"
+       ],
+       "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+       },
+       "contextWindow": 128000,
+       "maxTokens": 16384,
+       "provider": "w1faux",
+       "baseUrl": "http://127.0.0.1:0"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": 1793811711032,
+   "dir": "in",
+   "obj": {
+    "id": "w4-req-2",
+    "type": "set_model",
+    "provider": "w1faux",
+    "modelId": "w1-model"
+   }
+  },
+  {
+   "t": 1793811711033,
+   "dir": "out",
+   "obj": {
+    "id": "w4-req-2",
+    "type": "response",
+    "command": "set_model",
+    "success": true,
+    "data": {
+     "id": "w1-model",
+     "name": "W1 Faux",
+     "api": "w1faux",
+     "reasoning": false,
+     "input": [
+      "text"
+     ],
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "contextWindow": 128000,
+     "maxTokens": 16384,
+     "provider": "w1faux",
+     "baseUrl": "http://127.0.0.1:0"
+    }
+   }
+  },
+  {
+   "t": 1793811711033,
+   "dir": "in",
+   "obj": {
+    "id": "w4-req-3",
+    "type": "prompt",
+    "message": "Run the probe."
+   }
+  },
+  {
+   "t": 1793811711036,
+   "dir": "out",
+   "obj": {
+    "id": "w4-req-3",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+     "disposition": "started"
+    }
+   }
+  },
+  {
+   "t": 1793811711037,
+   "dir": "out",
+   "obj": {
+    "type": "agent_start"
+   }
+  },
+  {
+   "t": 1793811711037,
+   "dir": "out",
+   "obj": {
+    "type": "turn_start"
+   }
+  },
+  {
+   "t": 1793811711037,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "system",
+     "content": "",
+     "sections": {
+      "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+      "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- subagent: Delegate focused work to child agents; compose multi-child work in one workflow call.\n\nAdditional tools may be available.\n</tools>",
+      "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+      "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\README.md\n- Additional docs: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\docs\n- Examples: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+      "skills": "<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>council-mode</name>\n    <description>Run a bounded supervisor-mediated advisor council. Use when the user asks for council mode, asks to convene advisors, debate a decision, cross-examine recommendations, or run /council.</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\council-mode\\SKILL.md</location>\n  </skill>\n  <skill>\n    <name>pi-subagents</name>\n    <description>Delegate work to Pi subagents after the operator asks for it: one child,\nparallel or scripted workflows, async runs, resume/steer/stop, review fanout,\nand multi-lane or worktree orchestration.\n</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\pi-subagents\\SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>",
+      "cwd": "<cwd>\nC:/Users/12648/AppData/Local/Temp/pi-lead-w4-cqy8xy3c/subagents-probe/cwd\n</cwd>"
+     },
+     "timestamp": 1793811711036,
+     "toolsAdded": [
+      {
+       "name": "read",
+       "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to read (relative or absolute)"
+         },
+         "offset": {
+          "type": "number",
+          "description": "Line number to start reading from (1-indexed)"
+         },
+         "limit": {
+          "type": "number",
+          "description": "Maximum number of lines to read"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "bash",
+       "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "command"
+        ],
+        "properties": {
+         "command": {
+          "type": "string",
+          "description": "Shell command to execute"
+         },
+         "timeout": {
+          "type": "number",
+          "description": "Timeout in seconds (optional, no default timeout)"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "edit",
+       "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path",
+         "edits"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to edit (relative or absolute)"
+         },
+         "edits": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "oldText",
+            "newText"
+           ],
+           "properties": {
+            "oldText": {
+             "type": "string",
+             "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+            },
+            "newText": {
+             "type": "string",
+             "description": "Replacement text for this targeted edit."
+            }
+           }
+          },
+          "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "write",
+       "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path",
+         "content"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to write (relative or absolute)"
+         },
+         "content": {
+          "type": "string",
+          "description": "Content to write to the file"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "subagent",
+       "description": "One child: {agent,task}. Independent parallel children: {workflow:\"parallel\",args:{tasks:[{agent,task,cwd?,model?},...]}}. Dependent multi-step work: exactly one top-level subagent workflow call with async:true; write one ```js workflow block in this reply, then call subagent({workflow:true}); children launch only inside it.\nManagement: {action,id?,options:{...}}; fields not in this schema go in options.\nLaunch agents by name and pass models as exact provider/id; an unknown agent or model returns the valid choices.\nDetails: guide workflows/recommended-orchestration-pattern (async, review, failure recovery), guide workflows/scripted-workflows, guide tool-reference/retained-children, guide tool-reference/external-cli-agent-profiles.\n\nSAFETY-CRITICAL SUBAGENT GUIDANCE:\n- Delegate only when the operator asked, directly or through applicable user/project instructions; size, complexity or risk alone is not authorization.\n- Native async completion wakes this session: return control; do not sleep, poll or call bg_wait for it.\n- One writer per cwd/worktree; isolate concurrent writers.\n- After a launch or runtime failure, stop and report it; never silently switch to interactive_shell, pi -ne or another CLI.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "agent": {
+          "type": "string",
+          "description": "One-child agent or management target."
+         },
+         "task": {
+          "type": "string",
+          "description": "One-child task; requires agent."
+         },
+         "workflow": {
+          "anyOf": [
+           {
+            "type": "boolean"
+           },
+           {
+            "type": "string",
+            "minLength": 1
+           }
+          ],
+          "description": "true: run the one ```js workflow block written in this same reply (false invalid). String with '/': script file read from request cwd. Other string: named workflow resource. Raw scripts (true or path) have no runs.host."
+         },
+         "args": {
+          "type": "object",
+          "maxProperties": 16,
+          "additionalProperties": true,
+          "description": "Plain-JSON args for workflow; 16 fields/object, 64 items/array, depth 8, 16 KiB total; raw-script args are exposed deeply frozen and persisted, so do not include secrets."
+         },
+         "async": {
+          "type": "boolean",
+          "description": "Background; default asyncByDefault. false only to block parent."
+         },
+         "model": {
+          "type": "string",
+          "description": "Child model provider/id; bare id only if unique. Suffix :off/minimal/low/medium/high/xhigh/max overrides agent thinking default."
+         },
+         "cwd": {
+          "type": "string",
+          "description": "Execution/project-pane directory."
+         },
+         "worktree": {
+          "type": "boolean",
+          "description": "Isolate each workflow child in a managed git worktree; child worktree:false overrides default."
+         },
+         "output": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "boolean"
+           }
+          ],
+          "description": "Child output path or false; relative workflow paths use managed artifact routing. Bind durable output here, not task prose; return outputReference/outputPathMapping/artifactPaths."
+         },
+         "action": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Management/control only; omit for execution. validate accepts workflow: true or a script path. Discover actions with {action:\"guide\",options:{topic:\"tool-reference\"}}."
+         },
+         "id": {
+          "type": "string",
+          "description": "Run id/prefix for status/control."
+         },
+         "message": {
+          "type": "string",
+          "description": "resume/steer guidance or project.open prompt."
+         },
+         "options": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Every field not listed here, such as acceptance, timeoutMs, context, view and index; guide tool-reference/parameter-reference."
+         }
+        }
+       }
+      },
+      {
+       "name": "contact_supervisor",
+       "description": "Contact the parent/supervisor session for a blocking decision, structured interview, or progress update.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "reason"
+        ],
+        "properties": {
+         "reason": {
+          "type": "string",
+          "enum": [
+           "need_decision",
+           "interview_request",
+           "progress_update"
+          ]
+         },
+         "message": {
+          "type": "string"
+         },
+         "interview": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      {
+       "name": "bg_wait",
+       "description": "Wait for background work, then return. Ordinary async subagent runs already wake this session natively; use bg_wait only for provider, detached, or other background work without native notification, when a same-turn result is needed.\n{} — first active run or provider item to finish or need attention.\n{all:true} — all work active at call time.\n{id} — one run; a finished async run returns its result references.\n{id,nonBlocking:true} — subscribe to that run's wake and return now.\nTimeout or a user message ends the wait without error; work keeps running.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "Run id or prefix."
+         },
+         "nonBlocking": {
+          "type": "boolean",
+          "description": "Subscribe to id's wake and return immediately; requires id, not with all."
+         },
+         "all": {
+          "type": "boolean",
+          "description": "Wait for all work active at call time."
+         },
+         "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Max wait; default waitTool.defaultTimeoutMs, then 30 min."
+         },
+         "stopOnAttention": {
+          "type": "boolean",
+          "description": "false: keep waiting through all attention except supervisor requests."
+         }
+        }
+       }
+      },
+      {
+       "name": "subagent_supervisor",
+       "description": "Native pi-subagents supervisor channel. Use reply/pending/status to answer child subagent requests without overriding pi-intercom.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "action"
+        ],
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "list",
+           "pending",
+           "status",
+           "reply"
+          ]
+         },
+         "to": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "replyTo": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": 1793811711037,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "system",
+     "content": "",
+     "sections": {
+      "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+      "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- subagent: Delegate focused work to child agents; compose multi-child work in one workflow call.\n\nAdditional tools may be available.\n</tools>",
+      "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+      "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\README.md\n- Additional docs: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\docs\n- Examples: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+      "skills": "<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>council-mode</name>\n    <description>Run a bounded supervisor-mediated advisor council. Use when the user asks for council mode, asks to convene advisors, debate a decision, cross-examine recommendations, or run /council.</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\council-mode\\SKILL.md</location>\n  </skill>\n  <skill>\n    <name>pi-subagents</name>\n    <description>Delegate work to Pi subagents after the operator asks for it: one child,\nparallel or scripted workflows, async runs, resume/steer/stop, review fanout,\nand multi-lane or worktree orchestration.\n</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\pi-subagents\\SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>",
+      "cwd": "<cwd>\nC:/Users/12648/AppData/Local/Temp/pi-lead-w4-cqy8xy3c/subagents-probe/cwd\n</cwd>"
+     },
+     "timestamp": 1793811711036,
+     "toolsAdded": [
+      {
+       "name": "read",
+       "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to read (relative or absolute)"
+         },
+         "offset": {
+          "type": "number",
+          "description": "Line number to start reading from (1-indexed)"
+         },
+         "limit": {
+          "type": "number",
+          "description": "Maximum number of lines to read"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "bash",
+       "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "command"
+        ],
+        "properties": {
+         "command": {
+          "type": "string",
+          "description": "Shell command to execute"
+         },
+         "timeout": {
+          "type": "number",
+          "description": "Timeout in seconds (optional, no default timeout)"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "edit",
+       "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path",
+         "edits"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to edit (relative or absolute)"
+         },
+         "edits": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "oldText",
+            "newText"
+           ],
+           "properties": {
+            "oldText": {
+             "type": "string",
+             "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+            },
+            "newText": {
+             "type": "string",
+             "description": "Replacement text for this targeted edit."
+            }
+           }
+          },
+          "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "write",
+       "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path",
+         "content"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to write (relative or absolute)"
+         },
+         "content": {
+          "type": "string",
+          "description": "Content to write to the file"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "subagent",
+       "description": "One child: {agent,task}. Independent parallel children: {workflow:\"parallel\",args:{tasks:[{agent,task,cwd?,model?},...]}}. Dependent multi-step work: exactly one top-level subagent workflow call with async:true; write one ```js workflow block in this reply, then call subagent({workflow:true}); children launch only inside it.\nManagement: {action,id?,options:{...}}; fields not in this schema go in options.\nLaunch agents by name and pass models as exact provider/id; an unknown agent or model returns the valid choices.\nDetails: guide workflows/recommended-orchestration-pattern (async, review, failure recovery), guide workflows/scripted-workflows, guide tool-reference/retained-children, guide tool-reference/external-cli-agent-profiles.\n\nSAFETY-CRITICAL SUBAGENT GUIDANCE:\n- Delegate only when the operator asked, directly or through applicable user/project instructions; size, complexity or risk alone is not authorization.\n- Native async completion wakes this session: return control; do not sleep, poll or call bg_wait for it.\n- One writer per cwd/worktree; isolate concurrent writers.\n- After a launch or runtime failure, stop and report it; never silently switch to interactive_shell, pi -ne or another CLI.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "agent": {
+          "type": "string",
+          "description": "One-child agent or management target."
+         },
+         "task": {
+          "type": "string",
+          "description": "One-child task; requires agent."
+         },
+         "workflow": {
+          "anyOf": [
+           {
+            "type": "boolean"
+           },
+           {
+            "type": "string",
+            "minLength": 1
+           }
+          ],
+          "description": "true: run the one ```js workflow block written in this same reply (false invalid). String with '/': script file read from request cwd. Other string: named workflow resource. Raw scripts (true or path) have no runs.host."
+         },
+         "args": {
+          "type": "object",
+          "maxProperties": 16,
+          "additionalProperties": true,
+          "description": "Plain-JSON args for workflow; 16 fields/object, 64 items/array, depth 8, 16 KiB total; raw-script args are exposed deeply frozen and persisted, so do not include secrets."
+         },
+         "async": {
+          "type": "boolean",
+          "description": "Background; default asyncByDefault. false only to block parent."
+         },
+         "model": {
+          "type": "string",
+          "description": "Child model provider/id; bare id only if unique. Suffix :off/minimal/low/medium/high/xhigh/max overrides agent thinking default."
+         },
+         "cwd": {
+          "type": "string",
+          "description": "Execution/project-pane directory."
+         },
+         "worktree": {
+          "type": "boolean",
+          "description": "Isolate each workflow child in a managed git worktree; child worktree:false overrides default."
+         },
+         "output": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "boolean"
+           }
+          ],
+          "description": "Child output path or false; relative workflow paths use managed artifact routing. Bind durable output here, not task prose; return outputReference/outputPathMapping/artifactPaths."
+         },
+         "action": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Management/control only; omit for execution. validate accepts workflow: true or a script path. Discover actions with {action:\"guide\",options:{topic:\"tool-reference\"}}."
+         },
+         "id": {
+          "type": "string",
+          "description": "Run id/prefix for status/control."
+         },
+         "message": {
+          "type": "string",
+          "description": "resume/steer guidance or project.open prompt."
+         },
+         "options": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Every field not listed here, such as acceptance, timeoutMs, context, view and index; guide tool-reference/parameter-reference."
+         }
+        }
+       }
+      },
+      {
+       "name": "contact_supervisor",
+       "description": "Contact the parent/supervisor session for a blocking decision, structured interview, or progress update.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "reason"
+        ],
+        "properties": {
+         "reason": {
+          "type": "string",
+          "enum": [
+           "need_decision",
+           "interview_request",
+           "progress_update"
+          ]
+         },
+         "message": {
+          "type": "string"
+         },
+         "interview": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      {
+       "name": "bg_wait",
+       "description": "Wait for background work, then return. Ordinary async subagent runs already wake this session natively; use bg_wait only for provider, detached, or other background work without native notification, when a same-turn result is needed.\n{} — first active run or provider item to finish or need attention.\n{all:true} — all work active at call time.\n{id} — one run; a finished async run returns its result references.\n{id,nonBlocking:true} — subscribe to that run's wake and return now.\nTimeout or a user message ends the wait without error; work keeps running.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "Run id or prefix."
+         },
+         "nonBlocking": {
+          "type": "boolean",
+          "description": "Subscribe to id's wake and return immediately; requires id, not with all."
+         },
+         "all": {
+          "type": "boolean",
+          "description": "Wait for all work active at call time."
+         },
+         "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Max wait; default waitTool.defaultTimeoutMs, then 30 min."
+         },
+         "stopOnAttention": {
+          "type": "boolean",
+          "description": "false: keep waiting through all attention except supervisor requests."
+         }
+        }
+       }
+      },
+      {
+       "name": "subagent_supervisor",
+       "description": "Native pi-subagents supervisor channel. Use reply/pending/status to answer child subagent requests without overriding pi-intercom.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "action"
+        ],
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "list",
+           "pending",
+           "status",
+           "reply"
+          ]
+         },
+         "to": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "replyTo": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": 1793811711037,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "Run the probe."
+      }
+     ],
+     "timestamp": 1793811711036
+    }
+   }
+  },
+  {
+   "t": 1793811711037,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "Run the probe."
+      }
+     ],
+     "timestamp": 1793811711036
+    }
+   }
+  },
+  {
+   "t": 1793811711040,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "assistant",
+     "content": [],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 17,
+      "cacheRead": 0,
+      "cacheWrite": 3019,
+      "totalTokens": 3036,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "pending",
+     "timestamp": 1793811710696
+    }
+   }
+  },
+  {
+   "t": 1793811711040,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_start",
+     "contentIndex": 0,
+     "id": "tool:1793811710695:g2o6g0a5fz",
+     "toolName": "subagent"
+    }
+   }
+  },
+  {
+   "t": 1793811713552,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_delta",
+     "contentIndex": 0,
+     "delta": "{\"agent\":\"probe\",\"ta"
+    }
+   }
+  },
+  {
+   "t": 1793811715056,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_delta",
+     "contentIndex": 0,
+     "delta": "sk\":\"Reply W"
+    }
+   }
+  },
+  {
+   "t": 1793811717567,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_delta",
+     "contentIndex": 0,
+     "delta": "4-CHILD-OK.\",\"async\""
+    }
+   }
+  },
+  {
+   "t": 1793811718569,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_delta",
+     "contentIndex": 0,
+     "delta": ":true}"
+    }
+   }
+  },
+  {
+   "t": 1793811718569,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_end",
+     "contentIndex": 0,
+     "toolCall": {
+      "type": "toolCall",
+      "id": "tool:1793811710695:g2o6g0a5fz",
+      "name": "subagent",
+      "arguments": {
+       "agent": "probe",
+       "task": "Reply W4-CHILD-OK.",
+       "async": true
+      }
+     }
+    }
+   }
+  },
+  {
+   "t": 1793811718569,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "toolCall",
+       "id": "tool:1793811710695:g2o6g0a5fz",
+       "name": "subagent",
+       "arguments": {
+        "agent": "probe",
+        "task": "Reply W4-CHILD-OK.",
+        "async": true
+       }
+      }
+     ],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 17,
+      "cacheRead": 0,
+      "cacheWrite": 3019,
+      "totalTokens": 3036,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "toolUse",
+     "timestamp": 1793811710696,
+     "thinkingLevel": "off"
+    }
+   }
+  },
+  {
+   "t": 1793811718569,
+   "dir": "out",
+   "obj": {
+    "type": "tool_execution_start",
+    "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+    "toolName": "subagent",
+    "args": {
+     "agent": "probe",
+     "task": "Reply W4-CHILD-OK.",
+     "async": true
+    }
+   }
+  },
+  {
+   "t": 1793811718660,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "6394b0a7-efbc-41df-8b3d-c61e176e979e",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811718658,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"queued\",\"startedAt\":1793811718656,\"updatedAt\":1793811718656}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811718672,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "6eca783b-35d7-423e-9793-50b03ea03b97",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811718672,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811718633,\"updatedAt\":1793811718633,\"activity\":{\"lastActivityAt\":1793811718633},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811718672,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "b13324a2-fa1d-49d3-949d-8dc3f74b94d0",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811718672,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811718633,\"updatedAt\":1793811718633,\"activity\":{\"lastActivityAt\":1793811718633},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811718672,
+   "dir": "out",
+   "obj": {
+    "type": "tool_execution_end",
+    "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+    "toolName": "subagent",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [ce7c704b-de62-4889-b47e-14435829d529]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 22e870ae-cd1b-4463-b75f-5349a81f6a28 (active)"
+      }
+     ],
+     "details": {
+      "mode": "single",
+      "runId": "ce7c704b-de62-4889-b47e-14435829d529",
+      "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+      "results": [],
+      "asyncId": "ce7c704b-de62-4889-b47e-14435829d529",
+      "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529",
+      "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+      "launchResolvedExtensions": {
+       "version": 1,
+       "source": "launch-resolved",
+       "disableAmbientExtensions": false,
+       "runtime": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "configured": [],
+       "required": [],
+       "effective": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "omitted": {
+        "runtime": 0,
+        "configured": 0,
+        "required": 0,
+        "effective": 0
+       }
+      },
+      "context": "fresh",
+      "timeoutMs": 1800000,
+      "deadlineAt": 1793813518631,
+      "runFanoutBudget": {
+       "used": 1,
+       "limit": 64,
+       "remaining": 63
+      },
+      "missionId": "22e870ae-cd1b-4463-b75f-5349a81f6a28",
+      "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\22e870ae-cd1b-4463-b75f-5349a81f6a28.json",
+      "mission": {
+       "schemaVersion": 1,
+       "id": "22e870ae-cd1b-4463-b75f-5349a81f6a28",
+       "title": "[prompt redacted]",
+       "objective": "[prompt redacted]",
+       "status": "active",
+       "createdAt": "2026-11-04T17:01:58.619Z",
+       "updatedAt": "2026-11-04T17:01:58.662Z",
+       "runs": [
+        {
+         "runId": "ce7c704b-de62-4889-b47e-14435829d529",
+         "mode": "single",
+         "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529",
+         "status": "active",
+         "startedAt": "2026-11-04T17:01:58.662Z"
+        }
+       ],
+       "workflowChildren": [],
+       "decisions": [],
+       "artifacts": [
+        {
+         "kind": "status",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529\\status.json"
+        },
+        {
+         "kind": "other",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529\\events.jsonl",
+         "description": "Lifecycle events"
+        }
+       ],
+       "receipts": [],
+       "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+       "ownerSessionId": "01a1a782-825c-77f5-bfd9-57e42b9062a4"
+      }
+     }
+    },
+    "isError": false,
+    "durationMs": 94
+   },
+   "_seen": true
+  },
+  {
+   "t": 1793811718672,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "toolResult",
+     "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+     "toolName": "subagent",
+     "content": [
+      {
+       "type": "text",
+       "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [ce7c704b-de62-4889-b47e-14435829d529]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 22e870ae-cd1b-4463-b75f-5349a81f6a28 (active)"
+      }
+     ],
+     "details": {
+      "mode": "single",
+      "runId": "ce7c704b-de62-4889-b47e-14435829d529",
+      "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+      "results": [],
+      "asyncId": "ce7c704b-de62-4889-b47e-14435829d529",
+      "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529",
+      "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+      "launchResolvedExtensions": {
+       "version": 1,
+       "source": "launch-resolved",
+       "disableAmbientExtensions": false,
+       "runtime": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "configured": [],
+       "required": [],
+       "effective": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "omitted": {
+        "runtime": 0,
+        "configured": 0,
+        "required": 0,
+        "effective": 0
+       }
+      },
+      "context": "fresh",
+      "timeoutMs": 1800000,
+      "deadlineAt": 1793813518631,
+      "runFanoutBudget": {
+       "used": 1,
+       "limit": 64,
+       "remaining": 63
+      },
+      "missionId": "22e870ae-cd1b-4463-b75f-5349a81f6a28",
+      "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\22e870ae-cd1b-4463-b75f-5349a81f6a28.json",
+      "mission": {
+       "schemaVersion": 1,
+       "id": "22e870ae-cd1b-4463-b75f-5349a81f6a28",
+       "title": "[prompt redacted]",
+       "objective": "[prompt redacted]",
+       "status": "active",
+       "createdAt": "2026-11-04T17:01:58.619Z",
+       "updatedAt": "2026-11-04T17:01:58.662Z",
+       "runs": [
+        {
+         "runId": "ce7c704b-de62-4889-b47e-14435829d529",
+         "mode": "single",
+         "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529",
+         "status": "active",
+         "startedAt": "2026-11-04T17:01:58.662Z"
+        }
+       ],
+       "workflowChildren": [],
+       "decisions": [],
+       "artifacts": [
+        {
+         "kind": "status",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529\\status.json"
+        },
+        {
+         "kind": "other",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529\\events.jsonl",
+         "description": "Lifecycle events"
+        }
+       ],
+       "receipts": [],
+       "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+       "ownerSessionId": "01a1a782-825c-77f5-bfd9-57e42b9062a4"
+      }
+     },
+     "isError": false,
+     "durationMs": 94,
+     "timestamp": 1793811718673
+    }
+   }
+  },
+  {
+   "t": 1793811718672,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "toolResult",
+     "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+     "toolName": "subagent",
+     "content": [
+      {
+       "type": "text",
+       "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [ce7c704b-de62-4889-b47e-14435829d529]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 22e870ae-cd1b-4463-b75f-5349a81f6a28 (active)"
+      }
+     ],
+     "details": {
+      "mode": "single",
+      "runId": "ce7c704b-de62-4889-b47e-14435829d529",
+      "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+      "results": [],
+      "asyncId": "ce7c704b-de62-4889-b47e-14435829d529",
+      "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529",
+      "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+      "launchResolvedExtensions": {
+       "version": 1,
+       "source": "launch-resolved",
+       "disableAmbientExtensions": false,
+       "runtime": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "configured": [],
+       "required": [],
+       "effective": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "omitted": {
+        "runtime": 0,
+        "configured": 0,
+        "required": 0,
+        "effective": 0
+       }
+      },
+      "context": "fresh",
+      "timeoutMs": 1800000,
+      "deadlineAt": 1793813518631,
+      "runFanoutBudget": {
+       "used": 1,
+       "limit": 64,
+       "remaining": 63
+      },
+      "missionId": "22e870ae-cd1b-4463-b75f-5349a81f6a28",
+      "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\22e870ae-cd1b-4463-b75f-5349a81f6a28.json",
+      "mission": {
+       "schemaVersion": 1,
+       "id": "22e870ae-cd1b-4463-b75f-5349a81f6a28",
+       "title": "[prompt redacted]",
+       "objective": "[prompt redacted]",
+       "status": "active",
+       "createdAt": "2026-11-04T17:01:58.619Z",
+       "updatedAt": "2026-11-04T17:01:58.662Z",
+       "runs": [
+        {
+         "runId": "ce7c704b-de62-4889-b47e-14435829d529",
+         "mode": "single",
+         "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529",
+         "status": "active",
+         "startedAt": "2026-11-04T17:01:58.662Z"
+        }
+       ],
+       "workflowChildren": [],
+       "decisions": [],
+       "artifacts": [
+        {
+         "kind": "status",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529\\status.json"
+        },
+        {
+         "kind": "other",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529\\events.jsonl",
+         "description": "Lifecycle events"
+        }
+       ],
+       "receipts": [],
+       "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+       "ownerSessionId": "01a1a782-825c-77f5-bfd9-57e42b9062a4"
+      }
+     },
+     "isError": false,
+     "durationMs": 94,
+     "timestamp": 1793811718673
+    }
+   }
+  },
+  {
+   "t": 1793811718674,
+   "dir": "out",
+   "obj": {
+    "type": "turn_end",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "toolCall",
+       "id": "tool:1793811710695:g2o6g0a5fz",
+       "name": "subagent",
+       "arguments": {
+        "agent": "probe",
+        "task": "Reply W4-CHILD-OK.",
+        "async": true
+       }
+      }
+     ],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 17,
+      "cacheRead": 0,
+      "cacheWrite": 3019,
+      "totalTokens": 3036,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "toolUse",
+     "timestamp": 1793811710696,
+     "thinkingLevel": "off"
+    },
+    "toolResults": [
+     {
+      "role": "toolResult",
+      "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+      "toolName": "subagent",
+      "content": [
+       {
+        "type": "text",
+        "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [ce7c704b-de62-4889-b47e-14435829d529]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 22e870ae-cd1b-4463-b75f-5349a81f6a28 (active)"
+       }
+      ],
+      "details": {
+       "mode": "single",
+       "runId": "ce7c704b-de62-4889-b47e-14435829d529",
+       "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+       "results": [],
+       "asyncId": "ce7c704b-de62-4889-b47e-14435829d529",
+       "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529",
+       "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+       "launchResolvedExtensions": {
+        "version": 1,
+        "source": "launch-resolved",
+        "disableAmbientExtensions": false,
+        "runtime": [
+         "sha256:5fad189e9ebb03c5"
+        ],
+        "configured": [],
+        "required": [],
+        "effective": [
+         "sha256:5fad189e9ebb03c5"
+        ],
+        "omitted": {
+         "runtime": 0,
+         "configured": 0,
+         "required": 0,
+         "effective": 0
+        }
+       },
+       "context": "fresh",
+       "timeoutMs": 1800000,
+       "deadlineAt": 1793813518631,
+       "runFanoutBudget": {
+        "used": 1,
+        "limit": 64,
+        "remaining": 63
+       },
+       "missionId": "22e870ae-cd1b-4463-b75f-5349a81f6a28",
+       "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\22e870ae-cd1b-4463-b75f-5349a81f6a28.json",
+       "mission": {
+        "schemaVersion": 1,
+        "id": "22e870ae-cd1b-4463-b75f-5349a81f6a28",
+        "title": "[prompt redacted]",
+        "objective": "[prompt redacted]",
+        "status": "active",
+        "createdAt": "2026-11-04T17:01:58.619Z",
+        "updatedAt": "2026-11-04T17:01:58.662Z",
+        "runs": [
+         {
+          "runId": "ce7c704b-de62-4889-b47e-14435829d529",
+          "mode": "single",
+          "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529",
+          "status": "active",
+          "startedAt": "2026-11-04T17:01:58.662Z"
+         }
+        ],
+        "workflowChildren": [],
+        "decisions": [],
+        "artifacts": [
+         {
+          "kind": "status",
+          "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529\\status.json"
+         },
+         {
+          "kind": "other",
+          "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529\\events.jsonl",
+          "description": "Lifecycle events"
+         }
+        ],
+        "receipts": [],
+        "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+        "ownerSessionId": "01a1a782-825c-77f5-bfd9-57e42b9062a4"
+       }
+      },
+      "isError": false,
+      "durationMs": 94,
+      "timestamp": 1793811718673
+     }
+    ]
+   }
+  },
+  {
+   "t": 1793811718674,
+   "dir": "out",
+   "obj": {
+    "type": "turn_start"
+   }
+  },
+  {
+   "t": 1793811718675,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "assistant",
+     "content": [],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 4,
+      "cacheRead": 3019,
+      "cacheWrite": 102,
+      "totalTokens": 3125,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "pending",
+     "timestamp": 1793811710696
+    }
+   }
+  },
+  {
+   "t": 1793811718675,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 4,
+     "cacheRead": 3019,
+     "cacheWrite": 102,
+     "totalTokens": 3125,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "text_start",
+     "contentIndex": 0
+    }
+   }
+  },
+  {
+   "t": 1793811719661,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "75b9961a-aa0b-4bc0-9fb0-4292084fcf40",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811719661,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811718633,\"updatedAt\":1793811718633,\"activity\":{\"lastActivityAt\":1793811718633},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811719889,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "9b20c694-c360-412b-8fbe-44eaef486266",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811719889,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811719822,\"activity\":{\"lastActivityAt\":1793811719822},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811719822,\"activity\":{\"lastActivityAt\":1793811719822},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811719921,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "56029736-ef1b-4f17-85de-cb5a24c9c1ed",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811719922,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811719885,\"activity\":{\"lastActivityAt\":1793811719822},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811719822,\"activity\":{\"lastActivityAt\":1793811719822},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811720031,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "11e0d7fe-3768-4299-888c-93f83deeb652",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811720032,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811719971,\"activity\":{\"lastActivityAt\":1793811719822},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811719822,\"activity\":{\"lastActivityAt\":1793811719822},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811720147,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "9d6a71d4-fca0-49ed-b86c-16e402299371",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811720148,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811719982,\"activity\":{\"lastActivityAt\":1793811719982},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811719982,\"activity\":{\"lastActivityAt\":1793811719982},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811720662,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "acd2542d-ea6a-42a9-b8e2-53ac58769bff",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811720663,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811719982,\"activity\":{\"lastActivityAt\":1793811719982},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811719982,\"activity\":{\"lastActivityAt\":1793811719982},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811720693,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 4,
+     "cacheRead": 3019,
+     "cacheWrite": 102,
+     "totalTokens": 3125,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "text_delta",
+     "contentIndex": 0,
+     "delta": "parent queued"
+    }
+   }
+  },
+  {
+   "t": 1793811720693,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 4,
+     "cacheRead": 3019,
+     "cacheWrite": 102,
+     "totalTokens": 3125,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "text_end",
+     "contentIndex": 0,
+     "content": "parent queued"
+    }
+   }
+  },
+  {
+   "t": 1793811720693,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "parent queued"
+      }
+     ],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 4,
+      "cacheRead": 3019,
+      "cacheWrite": 102,
+      "totalTokens": 3125,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "stop",
+     "timestamp": 1793811710696,
+     "thinkingLevel": "off"
+    }
+   }
+  },
+  {
+   "t": 1793811720694,
+   "dir": "out",
+   "obj": {
+    "type": "turn_end",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "parent queued"
+      }
+     ],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 4,
+      "cacheRead": 3019,
+      "cacheWrite": 102,
+      "totalTokens": 3125,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "stop",
+     "timestamp": 1793811710696,
+     "thinkingLevel": "off"
+    },
+    "toolResults": []
+   }
+  },
+  {
+   "t": 1793811720697,
+   "dir": "out",
+   "obj": {
+    "type": "agent_end",
+    "messages": [
+     {
+      "role": "system",
+      "content": "",
+      "sections": {
+       "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+       "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- subagent: Delegate focused work to child agents; compose multi-child work in one workflow call.\n\nAdditional tools may be available.\n</tools>",
+       "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+       "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\README.md\n- Additional docs: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\docs\n- Examples: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+       "skills": "<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>council-mode</name>\n    <description>Run a bounded supervisor-mediated advisor council. Use when the user asks for council mode, asks to convene advisors, debate a decision, cross-examine recommendations, or run /council.</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\council-mode\\SKILL.md</location>\n  </skill>\n  <skill>\n    <name>pi-subagents</name>\n    <description>Delegate work to Pi subagents after the operator asks for it: one child,\nparallel or scripted workflows, async runs, resume/steer/stop, review fanout,\nand multi-lane or worktree orchestration.\n</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\pi-subagents\\SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>",
+       "cwd": "<cwd>\nC:/Users/12648/AppData/Local/Temp/pi-lead-w4-cqy8xy3c/subagents-probe/cwd\n</cwd>"
+      },
+      "timestamp": 1793811711036,
+      "toolsAdded": [
+       {
+        "name": "read",
+        "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "path"
+         ],
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "Path to the file to read (relative or absolute)"
+          },
+          "offset": {
+           "type": "number",
+           "description": "Line number to start reading from (1-indexed)"
+          },
+          "limit": {
+           "type": "number",
+           "description": "Maximum number of lines to read"
+          }
+         }
+        },
+        "constrainedSampling": {
+         "type": "json_schema",
+         "strict": "prefer"
+        }
+       },
+       {
+        "name": "bash",
+        "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "command"
+         ],
+         "properties": {
+          "command": {
+           "type": "string",
+           "description": "Shell command to execute"
+          },
+          "timeout": {
+           "type": "number",
+           "description": "Timeout in seconds (optional, no default timeout)"
+          }
+         }
+        },
+        "constrainedSampling": {
+         "type": "json_schema",
+         "strict": "prefer"
+        }
+       },
+       {
+        "name": "edit",
+        "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "path",
+          "edits"
+         ],
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "Path to the file to edit (relative or absolute)"
+          },
+          "edits": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "oldText",
+             "newText"
+            ],
+            "properties": {
+             "oldText": {
+              "type": "string",
+              "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+             },
+             "newText": {
+              "type": "string",
+              "description": "Replacement text for this targeted edit."
+             }
+            }
+           },
+           "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+          }
+         }
+        },
+        "constrainedSampling": {
+         "type": "json_schema",
+         "strict": "prefer"
+        }
+       },
+       {
+        "name": "write",
+        "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "path",
+          "content"
+         ],
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "Path to the file to write (relative or absolute)"
+          },
+          "content": {
+           "type": "string",
+           "description": "Content to write to the file"
+          }
+         }
+        },
+        "constrainedSampling": {
+         "type": "json_schema",
+         "strict": "prefer"
+        }
+       },
+       {
+        "name": "subagent",
+        "description": "One child: {agent,task}. Independent parallel children: {workflow:\"parallel\",args:{tasks:[{agent,task,cwd?,model?},...]}}. Dependent multi-step work: exactly one top-level subagent workflow call with async:true; write one ```js workflow block in this reply, then call subagent({workflow:true}); children launch only inside it.\nManagement: {action,id?,options:{...}}; fields not in this schema go in options.\nLaunch agents by name and pass models as exact provider/id; an unknown agent or model returns the valid choices.\nDetails: guide workflows/recommended-orchestration-pattern (async, review, failure recovery), guide workflows/scripted-workflows, guide tool-reference/retained-children, guide tool-reference/external-cli-agent-profiles.\n\nSAFETY-CRITICAL SUBAGENT GUIDANCE:\n- Delegate only when the operator asked, directly or through applicable user/project instructions; size, complexity or risk alone is not authorization.\n- Native async completion wakes this session: return control; do not sleep, poll or call bg_wait for it.\n- One writer per cwd/worktree; isolate concurrent writers.\n- After a launch or runtime failure, stop and report it; never silently switch to interactive_shell, pi -ne or another CLI.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "agent": {
+           "type": "string",
+           "description": "One-child agent or management target."
+          },
+          "task": {
+           "type": "string",
+           "description": "One-child task; requires agent."
+          },
+          "workflow": {
+           "anyOf": [
+            {
+             "type": "boolean"
+            },
+            {
+             "type": "string",
+             "minLength": 1
+            }
+           ],
+           "description": "true: run the one ```js workflow block written in this same reply (false invalid). String with '/': script file read from request cwd. Other string: named workflow resource. Raw scripts (true or path) have no runs.host."
+          },
+          "args": {
+           "type": "object",
+           "maxProperties": 16,
+           "additionalProperties": true,
+           "description": "Plain-JSON args for workflow; 16 fields/object, 64 items/array, depth 8, 16 KiB total; raw-script args are exposed deeply frozen and persisted, so do not include secrets."
+          },
+          "async": {
+           "type": "boolean",
+           "description": "Background; default asyncByDefault. false only to block parent."
+          },
+          "model": {
+           "type": "string",
+           "description": "Child model provider/id; bare id only if unique. Suffix :off/minimal/low/medium/high/xhigh/max overrides agent thinking default."
+          },
+          "cwd": {
+           "type": "string",
+           "description": "Execution/project-pane directory."
+          },
+          "worktree": {
+           "type": "boolean",
+           "description": "Isolate each workflow child in a managed git worktree; child worktree:false overrides default."
+          },
+          "output": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "boolean"
+            }
+           ],
+           "description": "Child output path or false; relative workflow paths use managed artifact routing. Bind durable output here, not task prose; return outputReference/outputPathMapping/artifactPaths."
+          },
+          "action": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Management/control only; omit for execution. validate accepts workflow: true or a script path. Discover actions with {action:\"guide\",options:{topic:\"tool-reference\"}}."
+          },
+          "id": {
+           "type": "string",
+           "description": "Run id/prefix for status/control."
+          },
+          "message": {
+           "type": "string",
+           "description": "resume/steer guidance or project.open prompt."
+          },
+          "options": {
+           "type": "object",
+           "additionalProperties": true,
+           "description": "Every field not listed here, such as acceptance, timeoutMs, context, view and index; guide tool-reference/parameter-reference."
+          }
+         }
+        }
+       },
+       {
+        "name": "contact_supervisor",
+        "description": "Contact the parent/supervisor session for a blocking decision, structured interview, or progress update.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "reason"
+         ],
+         "properties": {
+          "reason": {
+           "type": "string",
+           "enum": [
+            "need_decision",
+            "interview_request",
+            "progress_update"
+           ]
+          },
+          "message": {
+           "type": "string"
+          },
+          "interview": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       {
+        "name": "bg_wait",
+        "description": "Wait for background work, then return. Ordinary async subagent runs already wake this session natively; use bg_wait only for provider, detached, or other background work without native notification, when a same-turn result is needed.\n{} — first active run or provider item to finish or need attention.\n{all:true} — all work active at call time.\n{id} — one run; a finished async run returns its result references.\n{id,nonBlocking:true} — subscribe to that run's wake and return now.\nTimeout or a user message ends the wait without error; work keeps running.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "Run id or prefix."
+          },
+          "nonBlocking": {
+           "type": "boolean",
+           "description": "Subscribe to id's wake and return immediately; requires id, not with all."
+          },
+          "all": {
+           "type": "boolean",
+           "description": "Wait for all work active at call time."
+          },
+          "timeoutMs": {
+           "type": "integer",
+           "minimum": 1,
+           "description": "Max wait; default waitTool.defaultTimeoutMs, then 30 min."
+          },
+          "stopOnAttention": {
+           "type": "boolean",
+           "description": "false: keep waiting through all attention except supervisor requests."
+          }
+         }
+        }
+       },
+       {
+        "name": "subagent_supervisor",
+        "description": "Native pi-subagents supervisor channel. Use reply/pending/status to answer child subagent requests without overriding pi-intercom.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "action"
+         ],
+         "properties": {
+          "action": {
+           "type": "string",
+           "enum": [
+            "list",
+            "pending",
+            "status",
+            "reply"
+           ]
+          },
+          "to": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          },
+          "replyTo": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "Run the probe."
+       }
+      ],
+      "timestamp": 1793811711036
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "toolCall",
+        "id": "tool:1793811710695:g2o6g0a5fz",
+        "name": "subagent",
+        "arguments": {
+         "agent": "probe",
+         "task": "Reply W4-CHILD-OK.",
+         "async": true
+        }
+       }
+      ],
+      "api": "w1faux",
+      "provider": "w1faux",
+      "model": "w1-model",
+      "usage": {
+       "input": 0,
+       "output": 17,
+       "cacheRead": 0,
+       "cacheWrite": 3019,
+       "totalTokens": 3036,
+       "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0
+       }
+      },
+      "stopReason": "toolUse",
+      "timestamp": 1793811710696,
+      "thinkingLevel": "off"
+     },
+     {
+      "role": "toolResult",
+      "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+      "toolName": "subagent",
+      "content": [
+       {
+        "type": "text",
+        "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [ce7c704b-de62-4889-b47e-14435829d529]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 22e870ae-cd1b-4463-b75f-5349a81f6a28 (active)"
+       }
+      ],
+      "details": {
+       "mode": "single",
+       "runId": "ce7c704b-de62-4889-b47e-14435829d529",
+       "toolCallId": "tool:1793811710695:g2o6g0a5fz",
+       "results": [],
+       "asyncId": "ce7c704b-de62-4889-b47e-14435829d529",
+       "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529",
+       "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+       "launchResolvedExtensions": {
+        "version": 1,
+        "source": "launch-resolved",
+        "disableAmbientExtensions": false,
+        "runtime": [
+         "sha256:5fad189e9ebb03c5"
+        ],
+        "configured": [],
+        "required": [],
+        "effective": [
+         "sha256:5fad189e9ebb03c5"
+        ],
+        "omitted": {
+         "runtime": 0,
+         "configured": 0,
+         "required": 0,
+         "effective": 0
+        }
+       },
+       "context": "fresh",
+       "timeoutMs": 1800000,
+       "deadlineAt": 1793813518631,
+       "runFanoutBudget": {
+        "used": 1,
+        "limit": 64,
+        "remaining": 63
+       },
+       "missionId": "22e870ae-cd1b-4463-b75f-5349a81f6a28",
+       "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\22e870ae-cd1b-4463-b75f-5349a81f6a28.json",
+       "mission": {
+        "schemaVersion": 1,
+        "id": "22e870ae-cd1b-4463-b75f-5349a81f6a28",
+        "title": "[prompt redacted]",
+        "objective": "[prompt redacted]",
+        "status": "active",
+        "createdAt": "2026-11-04T17:01:58.619Z",
+        "updatedAt": "2026-11-04T17:01:58.662Z",
+        "runs": [
+         {
+          "runId": "ce7c704b-de62-4889-b47e-14435829d529",
+          "mode": "single",
+          "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529",
+          "status": "active",
+          "startedAt": "2026-11-04T17:01:58.662Z"
+         }
+        ],
+        "workflowChildren": [],
+        "decisions": [],
+        "artifacts": [
+         {
+          "kind": "status",
+          "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529\\status.json"
+         },
+         {
+          "kind": "other",
+          "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\ce7c704b-de62-4889-b47e-14435829d529\\events.jsonl",
+          "description": "Lifecycle events"
+         }
+        ],
+        "receipts": [],
+        "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+        "ownerSessionId": "01a1a782-825c-77f5-bfd9-57e42b9062a4"
+       }
+      },
+      "isError": false,
+      "durationMs": 94,
+      "timestamp": 1793811718673
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "parent queued"
+       }
+      ],
+      "api": "w1faux",
+      "provider": "w1faux",
+      "model": "w1-model",
+      "usage": {
+       "input": 0,
+       "output": 4,
+       "cacheRead": 3019,
+       "cacheWrite": 102,
+       "totalTokens": 3125,
+       "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0
+       }
+      },
+      "stopReason": "stop",
+      "timestamp": 1793811710696,
+      "thinkingLevel": "off"
+     }
+    ],
+    "willRetry": false
+   }
+  },
+  {
+   "t": 1793811720697,
+   "dir": "out",
+   "obj": {
+    "type": "agent_settled",
+    "aborted": false
+   }
+  },
+  {
+   "t": 1793811722165,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "1e1dc42f-fec0-4050-9c53-c6d48385c5ce",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811722166,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811721996,\"activity\":{\"lastActivityAt\":1793811721996},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811721996,\"activity\":{\"lastActivityAt\":1793811721996},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811722666,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "d6c8d8d8-c941-4cd1-9182-fda4d8398fe0",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811722667,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811721996,\"activity\":{\"lastActivityAt\":1793811721996},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811721996,\"activity\":{\"lastActivityAt\":1793811721996},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811723674,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "350a01ec-d8ff-445b-875c-4b196d3d558b",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811723675,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811723504,\"activity\":{\"lastActivityAt\":1793811723504},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811723504,\"activity\":{\"lastActivityAt\":1793811723504},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811723675,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "bc656c50-6caf-484f-932c-19a85be7436c",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811723675,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811723504,\"activity\":{\"lastActivityAt\":1793811723504},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811723504,\"activity\":{\"lastActivityAt\":1793811723504},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811723786,
+   "dir": "in",
+   "obj": {
+    "id": "w4-req-4",
+    "type": "prompt",
+    "message": "/subagents-stop"
+   }
+  },
+  {
+   "t": 1793811723792,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "custom",
+     "customType": "subagent-slash-text-result",
+     "content": "Subagent stop targets:\n\n- ce7c704b-de62-4889-b47e-14435829d529 · single · step 1/1\n  running · C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd\n  stop async run: subagent({ action: \"stop\", id: \"ce7c704b-de62-4889-b47e-14435829d529\" })\n  slash: /subagents-stop ce7c704b-de62-4889-b47e-14435829d529",
+     "display": true,
+     "details": {
+      "viewOnly": true
+     },
+     "timestamp": 1793811723792
+    }
+   }
+  },
+  {
+   "t": 1793811723792,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "custom",
+     "customType": "subagent-slash-text-result",
+     "content": "Subagent stop targets:\n\n- ce7c704b-de62-4889-b47e-14435829d529 · single · step 1/1\n  running · C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd\n  stop async run: subagent({ action: \"stop\", id: \"ce7c704b-de62-4889-b47e-14435829d529\" })\n  slash: /subagents-stop ce7c704b-de62-4889-b47e-14435829d529",
+     "display": true,
+     "details": {
+      "viewOnly": true
+     },
+     "timestamp": 1793811723792
+    }
+   }
+  },
+  {
+   "t": 1793811723792,
+   "dir": "out",
+   "obj": {
+    "id": "w4-req-4",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+     "disposition": "handled"
+    }
+   }
+  },
+  {
+   "t": 1793811724676,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "57a72298-e8a0-4120-880d-5c3dd190802b",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811724677,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811723504,\"activity\":{\"lastActivityAt\":1793811723504},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811723504,\"activity\":{\"lastActivityAt\":1793811723504},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811725688,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "08c512c6-50e2-441e-8755-523fa5761124",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811725688,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811723504,\"activity\":{\"lastActivityAt\":1793811723504},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811723504,\"activity\":{\"lastActivityAt\":1793811723504},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811726210,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "fa919aea-b9c1-4d00-947d-047340bb18a5",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811726211,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811726019,\"activity\":{\"lastActivityAt\":1793811726019},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811726019,\"activity\":{\"lastActivityAt\":1793811726019},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811726690,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "e7f7349a-c245-461a-a062-da08f8902386",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811726691,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811726019,\"activity\":{\"lastActivityAt\":1793811726019},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811726019,\"activity\":{\"lastActivityAt\":1793811726019},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811727690,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "6a5fe276-5c9d-4a07-9e12-20f63d039e5e",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811727691,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811727532,\"activity\":{\"lastActivityAt\":1793811727532},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811727532,\"activity\":{\"lastActivityAt\":1793811727532},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811727706,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "b01eead5-5c35-4243-9586-330902caa6e0",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811727706,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811727532,\"activity\":{\"lastActivityAt\":1793811727532},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811727532,\"activity\":{\"lastActivityAt\":1793811727532},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811728692,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "b5070d1f-934e-4a0c-a4bb-232aa190d93e",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811728693,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811727532,\"activity\":{\"lastActivityAt\":1793811727532},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811727532,\"activity\":{\"lastActivityAt\":1793811727532},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811729703,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "45914b20-6999-47fb-a467-85b637e7c7fa",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811729704,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811727532,\"activity\":{\"lastActivityAt\":1793811727532},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811727532,\"activity\":{\"lastActivityAt\":1793811727532},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811730205,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "32fd040a-3f11-44eb-b14d-a3a968989e90",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811730206,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811730033,\"activity\":{\"lastActivityAt\":1793811730033},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811730033,\"activity\":{\"lastActivityAt\":1793811730033},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811730706,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "8ec85511-25c9-4452-a91a-36f9b00186f2",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811730707,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811730033,\"activity\":{\"lastActivityAt\":1793811730033},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811730033,\"activity\":{\"lastActivityAt\":1793811730033},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811731710,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "f78c3dd1-960e-4bc6-ac61-84028db28f07",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811731711,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811731545,\"activity\":{\"lastActivityAt\":1793811731545},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811731545,\"activity\":{\"lastActivityAt\":1793811731545},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811731726,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "7e6d276e-c662-4637-8016-f7d8a6769336",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811731726,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811731545,\"activity\":{\"lastActivityAt\":1793811731545},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811731545,\"activity\":{\"lastActivityAt\":1793811731545},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811732722,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "aa9939c6-c4cc-4602-87ce-b21bfc252b8c",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811732723,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811731545,\"activity\":{\"lastActivityAt\":1793811731545},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811731545,\"activity\":{\"lastActivityAt\":1793811731545},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811733221,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "81401069-1f4d-430c-8b01-1a007e02b2e9",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811733222,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811733049,\"activity\":{\"lastActivityAt\":1793811733049},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811733049,\"activity\":{\"lastActivityAt\":1793811733049},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811733724,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "49e65c21-ab52-405f-958e-34e23035a459",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811733725,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811733049,\"activity\":{\"lastActivityAt\":1793811733049},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811733049,\"activity\":{\"lastActivityAt\":1793811733049},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811734727,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "9fb2ff7c-3216-436a-8fb3-12d43741c69f",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811734727,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811733049,\"activity\":{\"lastActivityAt\":1793811733049},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811733049,\"activity\":{\"lastActivityAt\":1793811733049},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811735728,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "233cdc5b-4508-4600-b7d6-4246486fe773",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811735729,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811735549,\"activity\":{\"lastActivityAt\":1793811735549},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811735549,\"activity\":{\"lastActivityAt\":1793811735549},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811735753,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "f07cc4af-2348-4333-a968-aa4673dba7b0",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811735753,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811735549,\"activity\":{\"lastActivityAt\":1793811735549},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811735549,\"activity\":{\"lastActivityAt\":1793811735549},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811736740,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "5ef86d3a-a5b9-4e54-81a2-5663f640730d",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811736741,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811735549,\"activity\":{\"lastActivityAt\":1793811735549},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811735549,\"activity\":{\"lastActivityAt\":1793811735549},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811737732,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "ef01382b-2aa2-4a7e-b8cc-d6a4e8243213",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811737733,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811737550,\"activity\":{\"lastActivityAt\":1793811737550},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811737550,\"activity\":{\"lastActivityAt\":1793811737550},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811737748,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "a17edcca-17b8-403c-840c-f65770480a6b",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811737749,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811737550,\"activity\":{\"lastActivityAt\":1793811737550},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811737550,\"activity\":{\"lastActivityAt\":1793811737550},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811738758,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "6e869996-9a63-47bf-b701-639702806aaf",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811738758,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811737550,\"activity\":{\"lastActivityAt\":1793811737550},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811737550,\"activity\":{\"lastActivityAt\":1793811737550},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811739757,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "b5f439c6-af56-4ebc-90d5-134db0a41411",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811739757,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811737550,\"activity\":{\"lastActivityAt\":1793811737550},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811737550,\"activity\":{\"lastActivityAt\":1793811737550},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811740239,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "a5e1847e-e2ae-431c-b4fc-35f16f0d1627",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811740240,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811740065,\"activity\":{\"lastActivityAt\":1793811740065},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811740065,\"activity\":{\"lastActivityAt\":1793811740065},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811740770,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "bcd33fea-ba1f-44e4-ac21-f8017df13cf9",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811740770,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811740065,\"activity\":{\"lastActivityAt\":1793811740065},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811740065,\"activity\":{\"lastActivityAt\":1793811740065},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811741770,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "4123906a-85a0-4e0c-9ea5-b8d6041f6509",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811741771,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811740065,\"activity\":{\"lastActivityAt\":1793811740065},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811740065,\"activity\":{\"lastActivityAt\":1793811740065},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811742241,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "5c9d690f-d2c1-45d1-838a-725e97769dcf",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811742241,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811742065,\"activity\":{\"lastActivityAt\":1793811742065},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811742065,\"activity\":{\"lastActivityAt\":1793811742065},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811742771,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "2128ffee-e97d-407c-af4b-527afaac1bec",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811742771,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811742065,\"activity\":{\"lastActivityAt\":1793811742065},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811742065,\"activity\":{\"lastActivityAt\":1793811742065},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811743739,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "4ee5eadf-92d2-4c3a-a729-5f8788d084bc",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811743740,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811743566,\"activity\":{\"lastActivityAt\":1793811743566},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811743566,\"activity\":{\"lastActivityAt\":1793811743566},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811743772,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "5d6735c6-6048-4336-84dc-3255a6bd8a81",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811743773,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811743566,\"activity\":{\"lastActivityAt\":1793811743566},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811743566,\"activity\":{\"lastActivityAt\":1793811743566},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811744782,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "7f053fa7-1bc6-476c-ab03-c6812f76f891",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811744782,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811743566,\"activity\":{\"lastActivityAt\":1793811743566},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811743566,\"activity\":{\"lastActivityAt\":1793811743566},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811745788,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "d3a6fa62-fa50-4099-bcba-449667d4c32b",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811745789,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811743566,\"activity\":{\"lastActivityAt\":1793811743566},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811743566,\"activity\":{\"lastActivityAt\":1793811743566},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811746244,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "e6ce8e27-b1d5-4b16-a080-639560b2d2b5",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811746245,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811746066,\"activity\":{\"lastActivityAt\":1793811746066},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811746066,\"activity\":{\"lastActivityAt\":1793811746066},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811746791,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "fb4db620-fd2b-4824-bbc6-59b3a9f92801",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811746791,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811746066,\"activity\":{\"lastActivityAt\":1793811746066},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811746066,\"activity\":{\"lastActivityAt\":1793811746066},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811747803,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "d86539ce-f14e-403b-adcc-b579553b2294",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811747803,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811746066,\"activity\":{\"lastActivityAt\":1793811746066},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811746066,\"activity\":{\"lastActivityAt\":1793811746066},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811748254,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "92035742-c495-4fd8-b6db-d0a54dc609cf",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811748255,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811748069,\"activity\":{\"lastActivityAt\":1793811748069},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811748069,\"activity\":{\"lastActivityAt\":1793811748069},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811748805,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "9ab99ea6-e063-40d1-a3cd-03f9b351e26e",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811748806,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811748069,\"activity\":{\"lastActivityAt\":1793811748069},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811748069,\"activity\":{\"lastActivityAt\":1793811748069},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811749833,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "dbd8d11f-cafa-437c-a67d-c49f900e4456",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811749834,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811748069,\"activity\":{\"lastActivityAt\":1793811748069},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811748069,\"activity\":{\"lastActivityAt\":1793811748069},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811750744,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "b5e7551b-3948-4972-af8b-e72cba8512f4",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811750745,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811750575,\"activity\":{\"lastActivityAt\":1793811750575},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811750575,\"activity\":{\"lastActivityAt\":1793811750575},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811750840,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "ddcf9953-df1e-4ff9-9f29-8f89a97c7948",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811750841,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811750575,\"activity\":{\"lastActivityAt\":1793811750575},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811750575,\"activity\":{\"lastActivityAt\":1793811750575},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811751849,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "3eceaccb-5158-4ff4-8e34-10c25d5914c6",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811751849,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811750575,\"activity\":{\"lastActivityAt\":1793811750575},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811750575,\"activity\":{\"lastActivityAt\":1793811750575},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811752747,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "411c7744-5bf0-4d46-834b-9441491a190e",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811752748,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811752582,\"activity\":{\"lastActivityAt\":1793811752582},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811752582,\"activity\":{\"lastActivityAt\":1793811752582},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811752864,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "a89a5839-3247-4bb3-9174-6a4218b54a7f",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811752865,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811752582,\"activity\":{\"lastActivityAt\":1793811752582},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811752582,\"activity\":{\"lastActivityAt\":1793811752582},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811753879,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "88e732d6-5387-4259-88b6-f9f5581455ee",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811753880,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811752582,\"activity\":{\"lastActivityAt\":1793811752582},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811752582,\"activity\":{\"lastActivityAt\":1793811752582},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811754760,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "b5625306-e116-4412-83f1-bee4ce23fabc",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811754761,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811754591,\"activity\":{\"lastActivityAt\":1793811754591},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811754591,\"activity\":{\"lastActivityAt\":1793811754591},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811754886,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "2d1a1c76-a17f-44a4-8200-6d88102ad3fb",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811754887,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811754591,\"activity\":{\"lastActivityAt\":1793811754591},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811754591,\"activity\":{\"lastActivityAt\":1793811754591},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811755896,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "958200c0-f0fd-4373-9348-f6ce254e12fa",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811755896,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811754591,\"activity\":{\"lastActivityAt\":1793811754591},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811754591,\"activity\":{\"lastActivityAt\":1793811754591},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811756270,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "f56763ef-e0ca-4b36-9e66-ccc36852019b",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811756270,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811756097,\"activity\":{\"lastActivityAt\":1793811756097},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811756097,\"activity\":{\"lastActivityAt\":1793811756097},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811756895,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "c394f254-49dd-4259-ad1c-fab44c1c2695",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811756896,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811756097,\"activity\":{\"lastActivityAt\":1793811756097},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811756097,\"activity\":{\"lastActivityAt\":1793811756097},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811757802,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "4d564d8b-7a0b-49f1-85bd-ab1b71dc5719",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811757802,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811757612,\"activity\":{\"lastActivityAt\":1793811757612},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811757612,\"activity\":{\"lastActivityAt\":1793811757612},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811757911,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "47acab72-1682-4488-8574-411da1806beb",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811757911,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811757612,\"activity\":{\"lastActivityAt\":1793811757612},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811757612,\"activity\":{\"lastActivityAt\":1793811757612},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811758926,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "ba27aa7a-7425-418f-aaa2-3ab10bd1aa7a",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811758927,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811757612,\"activity\":{\"lastActivityAt\":1793811757612},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811757612,\"activity\":{\"lastActivityAt\":1793811757612},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811759302,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "044955d5-3159-42b9-80c5-59e6232ba50a",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811759303,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811759125,\"activity\":{\"lastActivityAt\":1793811759125},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811759125,\"activity\":{\"lastActivityAt\":1793811759125},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811759927,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "d95dc5e2-83cb-47c1-b2e5-240b732a0a46",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811759928,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811759125,\"activity\":{\"lastActivityAt\":1793811759125},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811759125,\"activity\":{\"lastActivityAt\":1793811759125},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811760928,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "af5f94fb-2285-4afb-83a1-b91cf5d99276",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811760929,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811759125,\"activity\":{\"lastActivityAt\":1793811759125},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811759125,\"activity\":{\"lastActivityAt\":1793811759125},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811761299,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "7a736e2a-7071-456d-a086-d1debfb66d29",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811761300,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811761127,\"activity\":{\"lastActivityAt\":1793811761127},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811761127,\"activity\":{\"lastActivityAt\":1793811761127},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811761943,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "20ad06bb-ead4-4d34-b9be-656f3a481939",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811761943,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811761127,\"activity\":{\"lastActivityAt\":1793811761127},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811761127,\"activity\":{\"lastActivityAt\":1793811761127},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811762949,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "3692a774-a50d-4508-903c-2921b425395a",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811762950,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811761127,\"activity\":{\"lastActivityAt\":1793811761127},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811761127,\"activity\":{\"lastActivityAt\":1793811761127},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811763827,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "7592ffef-85cc-48ca-a360-456ff30a9169",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811763828,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811763642,\"activity\":{\"lastActivityAt\":1793811763642},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811763642,\"activity\":{\"lastActivityAt\":1793811763642},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811763960,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "c5bf36c3-d53a-414e-a1e5-c9d83e9fc367",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811763960,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811763642,\"activity\":{\"lastActivityAt\":1793811763642},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811763642,\"activity\":{\"lastActivityAt\":1793811763642},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811764963,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "68f11417-451f-4bf8-8229-39864c22a78b",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811764964,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811763642,\"activity\":{\"lastActivityAt\":1793811763642},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811763642,\"activity\":{\"lastActivityAt\":1793811763642},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811765833,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "9d8d1f73-fbaa-4116-bd98-f2016a4b372b",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811765834,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811765659,\"activity\":{\"lastActivityAt\":1793811765659},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811765659,\"activity\":{\"lastActivityAt\":1793811765659},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811765971,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "bb1a79c9-360f-45b0-9d42-a34ae2b96520",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811765972,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811765659,\"activity\":{\"lastActivityAt\":1793811765659},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811765659,\"activity\":{\"lastActivityAt\":1793811765659},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811766975,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "71795035-e77e-4fb0-a705-82752089926e",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811766976,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811765659,\"activity\":{\"lastActivityAt\":1793811765659},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811765659,\"activity\":{\"lastActivityAt\":1793811765659},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811767334,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "f0397f9e-404d-48bd-b57c-d61bed1ea2c2",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811767334,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811767160,\"activity\":{\"lastActivityAt\":1793811767160},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811767160,\"activity\":{\"lastActivityAt\":1793811767160},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811767977,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "c001c8c8-ea75-4666-95db-6a593445215c",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811767977,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811767160,\"activity\":{\"lastActivityAt\":1793811767160},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811767160,\"activity\":{\"lastActivityAt\":1793811767160},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811768980,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "e987a12f-81c8-447a-b99c-f9ffae1fd09e",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811768980,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811767160,\"activity\":{\"lastActivityAt\":1793811767160},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811767160,\"activity\":{\"lastActivityAt\":1793811767160},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811769850,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "d95bb67c-a0a2-44da-8a38-017d9565f956",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811769850,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811769667,\"activity\":{\"lastActivityAt\":1793811769667},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811769667,\"activity\":{\"lastActivityAt\":1793811769667},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811769991,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "e35b5fe5-8ae6-492d-b9ba-2d03efa403e1",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811769990,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811769667,\"activity\":{\"lastActivityAt\":1793811769667},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811769667,\"activity\":{\"lastActivityAt\":1793811769667},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811771015,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "3168a74e-5243-4e8f-acd5-52186e5682b5",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811771015,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811769667,\"activity\":{\"lastActivityAt\":1793811769667},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811769667,\"activity\":{\"lastActivityAt\":1793811769667},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811771857,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "1bc609f7-2df7-417c-9fe5-8778826ca245",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811771857,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811771667,\"activity\":{\"lastActivityAt\":1793811771667},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811771667,\"activity\":{\"lastActivityAt\":1793811771667},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811772030,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "031803ff-c142-4f64-bb43-b0c99be1db1c",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811772030,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811771667,\"activity\":{\"lastActivityAt\":1793811771667},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811771667,\"activity\":{\"lastActivityAt\":1793811771667},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811773041,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "9fe54fae-a008-405a-805e-9b8ef22f399a",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811773040,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811771667,\"activity\":{\"lastActivityAt\":1793811771667},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811771667,\"activity\":{\"lastActivityAt\":1793811771667},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811773867,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "ff85bfb2-7284-4d8b-9a9f-7f4d0d14b3c9",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811773867,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811773675,\"activity\":{\"lastActivityAt\":1793811773675},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811773675,\"activity\":{\"lastActivityAt\":1793811773675},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811774053,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "767c82d1-bca1-4a80-be41-4ce1de0e2ac9",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811774053,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811773675,\"activity\":{\"lastActivityAt\":1793811773675},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811773675,\"activity\":{\"lastActivityAt\":1793811773675},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811775053,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "6aa62e4e-c70e-4a9c-94fe-40305b7c658b",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811775053,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811773675,\"activity\":{\"lastActivityAt\":1793811773675},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811773675,\"activity\":{\"lastActivityAt\":1793811773675},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811775866,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "7f792c40-3f6c-4c35-8258-82ee65ce22ae",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811775866,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811775687,\"activity\":{\"lastActivityAt\":1793811775687},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811775687,\"activity\":{\"lastActivityAt\":1793811775687},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811776065,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "c4b573f2-0973-4137-9843-c6b98a24a0cc",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811776065,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811775687,\"activity\":{\"lastActivityAt\":1793811775687},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811775687,\"activity\":{\"lastActivityAt\":1793811775687},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811777065,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "3a85bc34-f045-4bf5-952c-a9776d0a9a52",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811777065,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811775687,\"activity\":{\"lastActivityAt\":1793811775687},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811775687,\"activity\":{\"lastActivityAt\":1793811775687},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811777378,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "64bdea00-1d83-493b-ac07-1aa77e16b48f",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811777378,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811777189,\"activity\":{\"lastActivityAt\":1793811777189},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811777189,\"activity\":{\"lastActivityAt\":1793811777189},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811778084,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "d5f2504c-b4de-426d-a14f-b25939237156",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811778083,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811777189,\"activity\":{\"lastActivityAt\":1793811777189},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811777189,\"activity\":{\"lastActivityAt\":1793811777189},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811779086,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "f09b9c61-71d7-44e6-84d5-f9536d84f7a7",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811779086,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"ce7c704b-de62-4889-b47e-14435829d529\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719814,\"updatedAt\":1793811777189,\"activity\":{\"lastActivityAt\":1793811777189},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811719822,\"updatedAt\":1793811777189,\"activity\":{\"lastActivityAt\":1793811777189},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811779661,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "4e5e4a04-3b91-4a63-a5aa-61a085f2bb2c",
+    "method": "setWidget",
+    "widgetKey": "subagent-fleet-status"
+   }
+  },
+  {
+   "t": 1793811779661,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "8d09d12c-5b7c-4ceb-8bf4-bf7e52986863",
+    "method": "setWidget",
+    "widgetKey": "subagent-async"
+   }
+  }
+ ]
+}

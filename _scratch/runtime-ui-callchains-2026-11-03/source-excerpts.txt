@@ -1,0 +1,1797 @@
+=== app/lib/main.dart:25-45 ===
+25: void main() async {
+26:   WidgetsFlutterBinding.ensureInitialized();
+27:   PiFps.start(); // 实测帧率（遥测条 `xx 帧/秒` / `xx FPS` 用真实值，不用设计稿演示值）
+28:   themeNotifier.value = await ThemeConfig.load();
+29:   try {
+30:     final ws = WorkspaceManager.instance;
+31:     final saved = await ws.currentPath();
+32:     if (saved != null && saved.isNotEmpty) {
+33:       // 上架合规迁移（2026-10-20）：旧版的 /sdcard 工作区在新版权限下可能已不可读。
+34:       // 可用就沿用；不可用则切回 App 专属目录并留痕，由引擎页提示重新导入。
+35:       if (await ws.validate(saved) == null) {
+36:         EngineService.instance.cwdOverride = saved;
+37:       } else {
+38:         final fallback = await ws.defaultPath();
+39:         await ws.setCurrentPath(fallback);
+40:         await ws.markLegacyPath(saved);
+41:         EngineService.instance.cwdOverride = fallback;
+42:       }
+43:     }
+44:   } catch (_) {}
+45:   runApp(const PiPocketApp());
+
+=== app/lib/main.dart:102-120 ===
+102:   @override
+103:   void initState() {
+104:     super.initState();
+105:     WidgetsBinding.instance.addObserver(this);
+106:     EngineService.instance.autoResumeIfNeeded();
+107:     shellRequest.addListener(_onShellRequest);
+108:   }
+109: 
+110:   void _onShellRequest() {
+111:     final r = shellRequest.value;
+112:     if (r == null || !mounted) return;
+113:     _select(r.tab);
+114:     // settingsGroup 由设置页自行消费后清空，这里不重置整个请求。
+115:   }
+116: 
+117:   void _select(int i) {
+118:     activeTab.value = i;
+119:     setState(() => _index = i);
+120:   }
+
+=== app/lib/main.dart:144-202 ===
+144:   @override
+145:   Widget build(BuildContext context) {
+146:     final t = PiTokens.of(context);
+147:     final size = MediaQuery.sizeOf(context);
+148:     final density = resolveDensity(size.width, size.height);
+149: 
+150:     // 页面常驻（IndexedStack）：切 Tab 不重建，聊天流/滚动位置保留。
+151:     final pages = <Widget>[
+152:       const EnginePage(),
+153:       const SessionsPage(),
+154:       density == PiDensity.wide
+155:           ? WideChatRow(chatKey: _chatKey)
+156:           : ChatPage(key: _chatKey),
+157:       const SettingsPage(),
+158:     ];
+159: 
+160:     final Widget body = switch (density) {
+161:       // 键盘弹起时**底部导航不占位**（2026-10-12 用户手机实测报障「打字时输入框离键盘太高」）：
+162:       // 壳层是 Column(Expanded(页面), PiBottomNav)，而聊天页底部又按 `viewInsets.bottom` 把输入区整体上移
+163:       // ⇒ 若导航条仍占 66dp，输入区会在「已缩短的可用高度」里再上移一次，多出一个导航条高度的空隙。
+164:       // 隐藏后输入框直接贴键盘（与 `resizeToAvoidBottomInset: false` 的既有约定一致：IME 只由聊天页消费一次）。
+165:       PiDensity.phone => Column(children: [
+166:           Expanded(child: IndexedStack(index: _index, children: pages)),
+167:           if (MediaQuery.viewInsetsOf(context).bottom == 0)
+168:             PiBottomNav(index: _index, onSelect: _select),
+169:         ]),
+170:       PiDensity.phoneLandscape => Row(children: [
+171:           PiRail(
+172:             index: _index,
+173:             iconOnly: true,
+174:             onSelect: _select,
+175:           ),
+176:           Expanded(child: IndexedStack(index: _index, children: pages)),
+177:         ]),
+178:       PiDensity.tablet => Row(children: [
+179:           PiRail(
+180:             index: _index,
+181:             version: _version,
+182:             onSelect: _select,
+183:           ),
+184:           Expanded(child: IndexedStack(index: _index, children: pages)),
+185:         ]),
+186:       PiDensity.wide => Row(children: [
+187:           PiRail(
+188:             index: _index,
+189:             version: _version,
+190:             onSelect: _select,
+191:           ),
+192:           Expanded(child: IndexedStack(index: _index, children: pages)),
+193:         ]),
+194:     };
+195: 
+196:     return AnnotatedRegion<SystemUiOverlayStyle>(
+197:       value: t.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+198:       child: PopScope(
+199:         canPop: false,
+200:         onPopInvokedWithResult: (didPop, _) {
+201:           if (!didPop) _moveToBack();
+202:         },
+
+=== app/lib/layout_breakpoints.dart:9-20 ===
+9: /// 断点判定：
+10: /// - `phoneLandscape`：宽 701–1100 且高 ≤500（如 792×360）
+11: /// - `phone`：宽 <700
+12: /// - `wide`：宽 ≥1101（如 1280×854 四栏）
+13: /// - 其余为 `tablet`
+14: PiDensity resolveDensity(double width, double height) {
+15:   if (width < 700) return PiDensity.phone;
+16:   if (width <= 1100 && height <= 500) return PiDensity.phoneLandscape;
+17:   if (width >= 1101) return PiDensity.wide;
+18:   return PiDensity.tablet;
+19: }
+
+=== app/lib/shell_state.dart:14-27 ===
+14: final shellRequest = ValueNotifier<ShellRequest?>(null);
+15: 
+16: /// 当前激活 Tab（Shell 切换时更新）。常驻页面（IndexedStack）可监听它，
+17: /// 在被切回时重载跨页共享的偏好（如「流式中发送（记忆）」）。
+18: final activeTab = ValueNotifier<int>(tabChat);
+19: 
+20: void requestTab(int tab, {String? settingsGroup}) {
+21:   shellRequest.value = ShellRequest(tab: tab, settingsGroup: settingsGroup);
+22: }
+23: 
+24: const tabEngine = 0;
+25: const tabSessions = 1;
+26: const tabChat = 2;
+27: const tabSettings = 3;
+
+=== app/lib/ui/panes.dart:12-35 ===
+12: class WideChatRow extends StatelessWidget {
+13:   const WideChatRow({super.key, required this.chatKey});
+14: 
+15:   /// 由 Shell 传入的 ChatPage 全局 key（ISSUE-064）：平板旋转切密度时
+16:   /// 让 ChatPage 的 State 被搬移而不是重建，附件/流式状态不丢。
+17:   final Key chatKey;
+18: 
+19:   @override
+20:   Widget build(BuildContext context) {
+21:     final t = PiTokens.of(context);
+22:     return Row(children: [
+23:       PiPaneSurface(
+24:         color: t.bgSide,
+25:         border: Border(right: BorderSide(color: t.border)),
+26:         child: const SizedBox(width: 272, child: SessionsPane()),
+27:       ),
+28:       Expanded(child: ChatPage(key: chatKey)),
+29:       PiPaneSurface(
+30:         color: t.bgPanel,
+31:         border: Border(left: BorderSide(color: t.border)),
+32:         child: const SizedBox(width: 296, child: EnginePane()),
+33:       ),
+34:     ]);
+35:   }
+
+=== app/lib/ui/nav.dart:134-148 ===
+134:     final band = math.min(math.max(available, 0.0), piNavItems.length * m.itemBlock);
+135:     return Column(children: [
+136:       SizedBox(
+137:         height: band,
+138:         child: Column(children: [
+139:           for (var i = 0; i < piNavItems.length; i++)
+140:             Expanded(
+141:               child: _RailItem(
+142:                 item: piNavItems[i],
+143:                 selected: i == index,
+144:                 iconOnly: iconOnly,
+145:                 compact: true,
+146:                 onTap: () => onSelect(i),
+147:               ),
+148:             ),
+
+=== app/lib/ui/nav.dart:156-168 ===
+156:     return Padding(
+157:       padding: EdgeInsets.fromLTRB(0, m.topPad, 0, m.bottomPad),
+158:       child: Column(children: [
+159:         PiLogo(size: m.logo),
+160:         SizedBox(height: m.logoGap),
+161:         for (var i = 0; i < piNavItems.length; i++)
+162:           _RailItem(
+163:             item: piNavItems[i],
+164:             selected: i == index,
+165:             iconOnly: iconOnly,
+166:             onTap: () => onSelect(i),
+167:           ),
+168:         const Spacer(),
+
+=== app/lib/ui/nav.dart:211-224 ===
+211:       child: Icon(selected ? item.selectedIcon : item.icon,
+212:           size: iconOnly ? 21 : 17, color: fg),
+213:     );
+214:     return Padding(
+215:       padding: EdgeInsets.symmetric(horizontal: iconOnly ? 5.0 : 7.0, vertical: compact ? 1.0 : 3.0),
+216:       child: Tooltip(
+217:         message: iconOnly ? item.label : '',
+218:         child: Material(
+219:           color: Colors.transparent,
+220:           borderRadius: BorderRadius.circular(t.railRadius),
+221:           child: InkWell(
+222:             onTap: onTap,
+223:             borderRadius: BorderRadius.circular(t.railRadius),
+224:             child: SizedBox(
+
+=== app/lib/ui/nav.dart:258-268 ===
+258:       padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 8),
+259:       child: SizedBox(
+260:         height: 58,
+261:         child: Row(
+262:         children: [
+263:           for (var i = 0; i < piNavItems.length; i++)
+264:             Expanded(
+265:               child: InkWell(
+266:                 onTap: () => onSelect(i),
+267:                 child: Column(
+268:                   mainAxisAlignment: MainAxisAlignment.center,
+
+=== app/lib/ui/primitives.dart:361-389 ===
+361: class PiGhostButton extends StatelessWidget {
+362:   const PiGhostButton({
+363:     super.key,
+364:     required this.label,
+365:     this.onTap,
+366:     this.height = 32,
+367:     this.fontSize = 12,
+368:     this.expand = true,
+369:     this.danger = false,
+370:     this.icon,
+371:   });
+372: 
+373:   final String label;
+374:   final VoidCallback? onTap;
+375:   final double height, fontSize;
+376:   final bool expand, danger;
+377:   final IconData? icon;
+378: 
+379:   @override
+380:   Widget build(BuildContext context) {
+381:     final t = PiTokens.of(context);
+382:     final fg = danger ? t.errText : t.text;
+383:     final child = Material(
+384:       color: Colors.transparent,
+385:       borderRadius: BorderRadius.circular(t.btnRadius),
+386:       child: InkWell(
+387:         onTap: onTap,
+388:         borderRadius: BorderRadius.circular(t.btnRadius),
+389:         child: Container(
+
+=== app/lib/ui/engine_page.dart:59-64 ===
+59: /// 引擎页/面板共用的数据模型（避免两处重复接线）。
+60: class EngineViewModel extends ChangeNotifier {
+61:   final _svc = EngineService.instance;
+62:   final _sess = SessionManager.instance;
+63:   final _ws = WorkspaceManager.instance;
+64: 
+
+=== app/lib/ui/engine_page.dart:89-115 ===
+89:   String? selfTestText;
+90:   bool selfTesting = false;
+91:   bool installing = false;
+92:   String installMsg = '';
+93:   bool busy = false;
+94:   List<String> logLines = const [];
+95:   bool logExpanded = false;
+96: 
+97:   bool _attached = false;
+98: 
+99:   void attach() {
+100:     if (_attached) return;
+101:     _attached = true;
+102:     _svc.status.addListener(_notify);
+103:     _svc.assetsReady.addListener(_notify);
+104:     _svc.assetsNeedsUpdate.addListener(_notify);
+105:     _svc.autoRestartCount.addListener(_notify);
+106:     engineSelfTestReceipt.addListener(_onReceipt);
+107:     // ISSUE-092：切会话 / `/cd` / 跨工作区 `/import` 都会 `sessionChanged++`
+108:     // ⇒ 必须重取「工作区」卡（不能只 notifyListeners：卡片读的是 WorkspaceManager 的值，
+109:     // 此前真机实测卡片停在启动时的旧值，页头已变而卡片没变）。
+110:     _sess.sessionChanged.addListener(_onSessionChanged);
+111:     _svc.refreshAssetsReady();
+112:     _loadManifest();
+113:     _loadReceipt();
+114:     refresh();
+115:   }
+
+=== app/lib/ui/engine_page.dart:130-137 ===
+130:   void _onSessionChanged() => unawaited(refreshWorkspace());
+131: 
+132:   void _onReceipt() {
+133:     selfTestText = engineSelfTestReceipt.value;
+134:     notifyListeners();
+135:   }
+136: 
+137:   void _notify() => notifyListeners();
+
+=== app/lib/ui/engine_page.dart:169-190 ===
+169:   /// 只重取「工作区」卡的数据（`_ws.currentPath()` + 该工作区会话数）并刷新 UI。
+170:   /// ISSUE-092：抽出来是为了让会话/工作区变化时能廉价地刷新（不必跑整页 `refresh()`）。
+171:   Future<void> refreshWorkspace() async {
+172:     try {
+173:       workspacePath = await _ws.currentPath() ?? await _ws.defaultPath();
+174:       legacyWorkspace = await _ws.legacyPath();
+175:       final sessions = await _sess.listSessions();
+176:       final cwd = workspacePath;
+177:       sessionCount = sessions.where((s) => s['cwd'] == cwd).length;
+178:       notifyListeners();
+179:     } catch (_) {}
+180:   }
+181: 
+182:   Future<void> refresh() async {
+183:     try {
+184:       batteryIgnoring = await _svc.isIgnoringBatteryOptimizations();
+185:     } catch (_) {}
+186:     await refreshWorkspace();
+187:     // ISSUE-094：本页「导出 HTML」读 `_sess.currentSessionFile`，而冷启动后无人写入它
+188:     // （只有 switch/new/fork 会写）⇒ 用户一进引擎页就点导出会得到 `Bad state: 当前没有会话文件`。
+189:     try {
+190:       await _sess.syncSessionFile();
+
+=== app/lib/ui/engine_page.dart:233-259 ===
+233:   Future<void> toggleEngine() async {
+234:     busy = true;
+235:     notifyListeners();
+236:     try {
+237:       if (_svc.status.value == EngineStatus.running ||
+238:           _svc.status.value == EngineStatus.starting) {
+239:         await _svc.stop();
+240:       } else {
+241:         await _svc.start();
+242:       }
+243:     } catch (_) {}
+244:     busy = false;
+245:     notifyListeners();
+246:     refresh();
+247:   }
+248: 
+249:   Future<void> forceRestart() async {
+250:     busy = true;
+251:     notifyListeners();
+252:     try {
+253:       await _svc.stop();
+254:       await Future<void>.delayed(const Duration(milliseconds: 400));
+255:       await _svc.start();
+256:     } catch (_) {}
+257:     busy = false;
+258:     notifyListeners();
+259:     refresh();
+
+=== app/lib/ui/engine_page.dart:360-366 ===
+360:   Future<WorkspaceEnterResult?> changeWorkspace(BuildContext context) async {
+361:     final picked = await pickDirectory(context, initial: workspacePath);
+362:     if (picked == null) return null;
+363:     final r = await _sess.enterWorkspace(picked);
+364:     await refresh();
+365:     return r;
+366:   }
+
+=== app/lib/ui/engine_page.dart:381-395 ===
+381: class _EnginePageState extends State<EnginePage> {
+382:   final vm = EngineViewModel();
+383:   final probe = EngineProbe();
+384:   bool probeRunning = false;
+385:   bool exporting = false;
+386:   bool _trustChecking = false;
+387: 
+388:   /// ISSUE-065：扩展 setTitle/setStatus/setWidget 到货即刷新扩展卡。
+389:   StreamSubscription<dynamic>? _extSub;
+390: 
+391:   @override
+392:   void initState() {
+393:     super.initState();
+394:     vm.attach();
+395:     vm.addListener(_onVm);
+
+=== app/lib/ui/engine_page.dart:454-466 ===
+454:   void _onVm() {
+455:     if (mounted) setState(() {});
+456:   }
+457: 
+458:   @override
+459:   void dispose() {
+460:     EngineService.instance.commandsVersion.removeListener(_maybeTrustPrompt);
+461:     EngineService.instance.commandsVersion.removeListener(_onVm);
+462:     _extSub?.cancel();
+463:     EngineService.instance.status.removeListener(_onVm);
+464:     vm.removeListener(_onVm);
+465:     vm.detach();
+466:     super.dispose();
+
+=== app/lib/ui/engine_page.dart:566-570 ===
+566:   Widget _hero(PiTokens t, EngineService svc) {
+567:     final status = svc.status.value;
+568:     final running = status == EngineStatus.running;
+569:     final starting = status == EngineStatus.starting;
+570:     final ready = svc.assetsReady.value;
+
+=== app/lib/ui/engine_page.dart:611-643 ===
+611:     List<Widget> actions({required bool narrow}) {
+612:       if (vm.installing) {
+613:         return [PiGhostButton(label: vm.installMsg, expand: narrow, height: 34, onTap: null)];
+614:       }
+615:       if (ready == false) {
+616:         return [
+617:           PiPrimaryButton(
+618:             label: svc.assetsNeedsUpdate.value ? '重装引擎资产' : '安装引擎资产',
+619:             expand: narrow,
+620:             height: 34,
+621:             icon: Icons.download_outlined,
+622:             onTap: vm.installAssets,
+623:           ),
+624:         ];
+625:       }
+626:       final selfTest = PiPrimaryButton(
+627:         label: vm.selfTesting ? '自检中…' : '连通性自检',
+628:         expand: narrow,
+629:         height: 34,
+630:         onTap: vm.selfTesting ? null : () => confirmSelfTest(context, vm),
+631:       );
+632:       final startStop = PiGhostButton(
+633:         label: running || starting ? '停止引擎' : '启动引擎',
+634:         expand: narrow,
+635:         height: 34,
+636:         onTap: vm.busy ? null : vm.toggleEngine,
+637:       );
+638:       final restart = PiGhostButton(
+639:         label: '强制重启',
+640:         expand: narrow,
+641:         height: 34,
+642:         onTap: vm.busy ? null : vm.forceRestart,
+643:       );
+
+=== app/lib/ui/engine_page.dart:977-989 ===
+977:   Widget _workspaceCard(PiTokens t, EngineService svc) {
+978:     final running = svc.status.value == EngineStatus.running;
+979:     Future<void> openPicker() async {
+980:       final messenger = ScaffoldMessenger.of(context);
+981:       final r = await vm.changeWorkspace(context);
+982:       if (r != null && mounted) {
+983:         messenger.showSnackBar(SnackBar(content: Text(r.message)));
+984:       }
+985:     }
+986: 
+987:     return GestureDetector(
+988:       onTap: openPicker,
+989:       child: PiCard(
+
+=== app/lib/ui/engine_page.dart:1010-1042 ===
+1010:           child: Text(vm.workspacePath ?? '加载中…',
+1011:               maxLines: 1,
+1012:               overflow: TextOverflow.ellipsis,
+1013:               style: piText(t, size: 11, mono: true, color: t.text)),
+1014:         ),
+1015:         const SizedBox(height: 6),
+1016:         Text('GUI 与 /cd 共用同一入口；切换不重启引擎（PID 不变、零模型调用）。'
+1017:             '${running ? '' : ' 引擎未运行：下次启动使用该目录。'}',
+1018:             style: piText(t, size: 10.5, height: 1.6, color: t.text3)),
+1019:         if (vm.legacyWorkspace != null) ...[
+1020:           const SizedBox(height: 8),
+1021:           Container(
+1022:             width: double.infinity,
+1023:             padding: const EdgeInsets.all(8),
+1024:             decoration: BoxDecoration(
+1025:               color: t.warn.withValues(alpha: .12),
+1026:               borderRadius: BorderRadius.circular(8),
+1027:             ),
+1028:             child: Text(
+1029:               '旧工作区已不可用：${vm.legacyWorkspace}\n'
+1030:               '已切换到 App 工作区。请用「更换工作区… → 导入系统目录」重新导入原目录（一次性拷贝）。',
+1031:               style: piText(t, size: 10.5, height: 1.55, color: t.text2),
+1032:             ),
+1033:           ),
+1034:         ],
+1035:         const SizedBox(height: 10),
+1036:         Row(children: [
+1037:           PiGhostButton(
+1038:             label: '更换工作区…',
+1039:             expand: false,
+1040:             height: 32,
+1041:             onTap: openPicker,
+1042:           ),
+
+=== app/lib/ui/engine_page.dart:1124-1137 ===
+1124: class _EnginePaneState extends State<EnginePane> {
+1125:   final vm = EngineViewModel();
+1126: 
+1127:   @override
+1128:   void initState() {
+1129:     super.initState();
+1130:     vm.attach();
+1131:     vm.addListener(_onVm);
+1132:     EngineService.instance.commandsVersion.addListener(_onVm);
+1133:   }
+1134: 
+1135:   void _onVm() {
+1136:     if (mounted) setState(() {});
+1137:   }
+
+=== app/lib/ui/engine_page.dart:1264-1280 ===
+1264:         const SizedBox(height: 11),
+1265:         GestureDetector(
+1266:           onTap: () async {
+1267:             final messenger = ScaffoldMessenger.of(context);
+1268:             final r = await vm.changeWorkspace(context);
+1269:             if (r != null && mounted) {
+1270:               messenger.showSnackBar(SnackBar(content: Text(r.message)));
+1271:             }
+1272:           },
+1273:           child: PiCard(
+1274:             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+1275:               const PiSectionLabel('工作区'),
+1276:               const SizedBox(height: 8),
+1277:               Text(vm.workspacePath ?? '加载中…',
+1278:                   maxLines: 2,
+1279:                   overflow: TextOverflow.ellipsis,
+1280:                   style: piText(t, size: 11, mono: true, height: 1.6, color: t.text)),
+
+=== app/lib/ui/engine_page.dart:1332-1338 ===
+1332:         PiGhostButton(
+1333:           label: running ? '停止引擎' : '启动引擎',
+1334:           // 稿（`*_tablet_wide_4pane.png` 右栏按钮栈最后一键）在**停止**态是危险色（红字红边）；
+1335:           // 引擎页运行卡里的三个键（含强制重启）都是中性色 ⇒ 危险色只挂「停止引擎」。
+1336:           danger: running,
+1337:           onTap: vm.busy ? null : vm.toggleEngine,
+1338:         ),
+
+=== app/lib/ui/sessions_page.dart:21-51 ===
+21: /// 整页会话（手机上为 Tab 页；平板竖屏为整页）。
+22: class SessionsPage extends StatelessWidget {
+23:   const SessionsPage({super.key});
+24: 
+25:   @override
+26:   Widget build(BuildContext context) {
+27:     return const SessionBrowser(pane: false);
+28:   }
+29: }
+30: 
+31: /// 四栏模式下的会话列（272dp，由 WideChatRow 提供背景与描边）。
+32: class SessionsPane extends StatelessWidget {
+33:   const SessionsPane({super.key});
+34: 
+35:   @override
+36:   Widget build(BuildContext context) {
+37:     return const SessionBrowser(pane: true);
+38:   }
+39: }
+40: 
+41: class SessionBrowser extends StatefulWidget {
+42:   const SessionBrowser({super.key, required this.pane});
+43:   final bool pane;
+44: 
+45:   @override
+46:   State<SessionBrowser> createState() => _SessionBrowserState();
+47: }
+48: 
+49: class _SessionBrowserState extends State<SessionBrowser> {
+50:   final _sess = SessionManager.instance;
+51:   final _svc = EngineService.instance;
+
+=== app/lib/ui/sessions_page.dart:66-76 ===
+66:   /// v1.4.4：会话批量多选（长按进入，操作条见 [_batchBar]）。
+67:   final _sel = SessionSelection();
+68: 
+69:   /// 批量操作进行中的提示（非空时禁用卡片与操作条）。
+70:   String? _busyLabel;
+71: 
+72:   @override
+73:   void initState() {
+74:     super.initState();
+75:     _sess.sessionChanged.addListener(_reload);
+76:     SharedPreferences.getInstance().then((sp) {
+
+=== app/lib/ui/sessions_page.dart:103-131 ===
+103:   Future<void> _reload() async {
+104:     if (!mounted) return;
+105:     setState(() => _loading = true);
+106:     try {
+107:       final list = _query.isEmpty
+108:           ? await _sess.listSessions()
+109:           : await _sess.searchSessions(_query);
+110:       // A9（2026-10-10）：可选「只看当前工作区」过滤。开关默认关 ⇒ 行为与既有版本一致。
+111:       String? ws;
+112:       if (_onlyCurrentWs) {
+113:         try {
+114:           ws = await WorkspaceManager.instance.currentPath();
+115:         } catch (_) {}
+116:       }
+117:       final shown = orderSessionsByWorkspace(
+118:           filterSessionsByWorkspace(list, ws, _onlyCurrentWs));
+119:       if (_sel.active) {
+120:         _sel.prune(shown.map((s) => s['file'] as String? ?? ''));
+121:       }
+122:       if (!mounted) return;
+123:       setState(() {
+124:         _sessions = shown;
+125:         _totalBeforeFilter = list.length;
+126:         _loading = false;
+127:       });
+128:     } catch (_) {
+129:       if (mounted) setState(() => _loading = false);
+130:     }
+131:   }
+
+=== app/lib/ui/sessions_page.dart:254-261 ===
+254:         ),
+255:         const SizedBox(height: 6),
+256:         Expanded(
+257:           child: _loading
+258:               ? Center(child: SizedBox(
+259:                   width: 20, height: 20,
+260:                   child: CircularProgressIndicator(strokeWidth: 2, color: t.accent)))
+261:               : _sessions.isEmpty
+
+=== app/lib/ui/sessions_page.dart:330-360 ===
+330:       child: pane
+331:           ? Row(children: [
+332:               Text('会话', style: headingStyle),
+333:               const Spacer(),
+334:               // 设计稿（`*_tablet_wide_4pane.png`）：会话栏右上角是「＋ 新建」文字按钮。
+335:               PiPrimaryButton(
+336:                 label: '新建',
+337:                 icon: Icons.add,
+338:                 expand: false,
+339:                 height: 28,
+340:                 onTap: _svc.isRunning ? _newSession : null,
+341:               ),
+342:             ])
+343:           : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+344:               Expanded(
+345:                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+346:                   Text('会话', style: headingStyle),
+347:                   const SizedBox(height: 3),
+348:                   Text('长按会话可多选 · 按工作区（cwd）分组 · 与「在该目录新开 pi」等价 · 列表与聊天页统计同源',
+349:                       style: piText(t, size: 11.5, color: t.text3)),
+350:                 ]),
+351:               ),
+352:               const SizedBox(width: 12),
+353:               PiPrimaryButton(
+354:                 label: '新建会话',
+355:                 icon: Icons.add,
+356:                 expand: false,
+357:                 height: 34,
+358:                 onTap: _svc.isRunning ? _newSession : null,
+359:               ),
+360:             ]),
+
+=== app/lib/ui/sessions_page.dart:365-403 ===
+365:   Widget _batchBar(PiTokens t, double padding) {
+366:     final idle = _busyLabel == null && _sel.count > 0;
+367:     return Container(
+368:       decoration: BoxDecoration(
+369:         color: t.bgRaised,
+370:         border: Border(top: BorderSide(color: t.border, width: t.cardBorderWidth)),
+371:       ),
+372:       padding: EdgeInsets.fromLTRB(widget.pane ? 6 : padding, 6, widget.pane ? 6 : padding, 6),
+373:       child: _busyLabel != null
+374:           ? SizedBox(
+375:               height: 46,
+376:               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+377:                 SizedBox(
+378:                   width: 16,
+379:                   height: 16,
+380:                   child: CircularProgressIndicator(strokeWidth: 2, color: t.accent),
+381:                 ),
+382:                 const SizedBox(width: 10),
+383:                 Flexible(
+384:                   child: Text(_busyLabel!,
+385:                       maxLines: 1,
+386:                       overflow: TextOverflow.ellipsis,
+387:                       style: piText(t, size: 11.5, color: t.text2)),
+388:                 ),
+389:               ]),
+390:             )
+391:           : Row(children: [
+392:               _batchAction(t, Icons.delete_outline, '删除', t.errText,
+393:                   idle ? _batchDelete : null),
+394:               _batchAction(t, Icons.download_outlined, '导出', t.text2,
+395:                   idle && _svc.isRunning ? _batchExport : null),
+396:               _batchAction(t, Icons.copy_all_outlined, '克隆', t.text2,
+397:                   idle && _svc.isRunning ? _batchClone : null),
+398:               _batchAction(t, Icons.edit_outlined, '重命名', t.text2,
+399:                   idle && _svc.isRunning ? _batchRename : null),
+400:               if (_sel.count == 1)
+401:                 _batchAction(t, Icons.more_horiz, '更多', t.text2,
+402:                     _busyLabel == null ? _moreSelected : null),
+403:             ]),
+
+=== app/lib/ui/sessions_page.dart:507-532 ===
+507:   Future<void> _batchExport() async {
+508:     if (!_svc.isRunning) return;
+509:     final targets = _selectedSessions;
+510:     if (targets.isEmpty) return;
+511:     final original = _sess.currentSessionFile;
+512:     final paths = <String>[];
+513:     var failed = 0;
+514:     for (var i = 0; i < targets.length; i++) {
+515:       if (!mounted) return;
+516:       setState(() => _busyLabel = '正在导出 ${i + 1}/${targets.length}…');
+517:       final s = targets[i];
+518:       try {
+519:         final id = (s['id'] as String? ?? '').trim();
+520:         if (id.isEmpty) {
+521:           failed++;
+522:           continue;
+523:         }
+524:         if (s['file'] != _sess.currentSessionFile) {
+525:           await _sess.switchSession(s['file'] as String);
+526:         }
+527:         paths.add(await _sess.exportHtml(id));
+528:       } catch (_) {
+529:         failed++;
+530:       }
+531:     }
+532:     await _restoreCurrent(original);
+
+=== app/lib/ui/sessions_page.dart:568-615 ===
+568:   Future<void> _batchClone() async {
+569:     if (!_svc.isRunning) return;
+570:     final targets = _selectedSessions;
+571:     if (targets.isEmpty) return;
+572:     final original = _sess.currentSessionFile;
+573:     var ok = 0, failed = 0;
+574:     for (var i = 0; i < targets.length; i++) {
+575:       if (!mounted) return;
+576:       setState(() => _busyLabel = '正在克隆 ${i + 1}/${targets.length}…');
+577:       try {
+578:         await _sess.switchSession(targets[i]['file'] as String);
+579:         await _sess.cloneSession();
+580:         ok++;
+581:       } catch (_) {
+582:         failed++;
+583:       }
+584:     }
+585:     await _restoreCurrent(original);
+586:     if (!mounted) return;
+587:     setState(() => _busyLabel = null);
+588:     _toast(failed == 0 ? '已克隆 $ok 个会话' : '已克隆 $ok 个，失败 $failed 个');
+589:     await _reload();
+590:   }
+591: 
+592:   Future<void> _batchRename() async {
+593:     if (!_svc.isRunning) return;
+594:     final targets = _selectedSessions;
+595:     if (targets.isEmpty) return;
+596:     final prefix = await _askPrefix(targets.length);
+597:     if (prefix == null || !mounted) return;
+598:     final original = _sess.currentSessionFile;
+599:     var ok = 0, failed = 0;
+600:     for (var i = 0; i < targets.length; i++) {
+601:       if (!mounted) return;
+602:       setState(() => _busyLabel = '正在重命名 ${i + 1}/${targets.length}…');
+603:       try {
+604:         final title = (targets[i]['title'] as String? ?? '').trim();
+605:         await _sess.renameSession(targets[i]['file'] as String, '$prefix$title',
+606:             backTo: null);
+607:         ok++;
+608:       } catch (_) {
+609:         failed++;
+610:       }
+611:     }
+612:     await _restoreCurrent(original);
+613:     if (!mounted) return;
+614:     setState(() => _busyLabel = null);
+615:     _toast(failed == 0 ? '已重命名 $ok 个会话' : '已重命名 $ok 个，失败 $failed 个');
+
+=== app/lib/ui/sessions_page.dart:662-668 ===
+662:   /// 批量操作后切回原会话（逐个切换的副作用不能留在用户身上）。
+663:   Future<void> _restoreCurrent(String? file) async {
+664:     if (file == null || file.isEmpty || _sess.currentSessionFile == file) return;
+665:     try {
+666:       await _sess.switchSession(file);
+667:     } catch (_) {}
+668:   }
+
+=== app/lib/ui/sessions_page.dart:717-727 ===
+717:         clipBehavior: Clip.antiAlias,
+718:         child: Material(
+719:           color: Colors.transparent,
+720:           child: InkWell(
+721:             onTap: _busyLabel != null
+722:                 ? null
+723:                 : (selecting ? () => _toggleSelect(s) : () => _continue(s)),
+724:             // v1.4.4：长按进入多选并选中该项（原单会话菜单移到操作条的「更多」）。
+725:             onLongPress: _busyLabel != null
+726:                 ? null
+727:                 : (selecting ? () => _toggleSelect(s) : () => _beginSelection(s)),
+
+=== app/lib/ui/sessions_page.dart:838-866 ===
+838:   Future<void> _newSession() async {
+839:     try {
+840:       await _sess.newSession();
+841:       _reload();
+842:     } catch (e) {
+843:       _toast('新建失败：$e');
+844:     }
+845:   }
+846: 
+847:   Future<void> _continue(Map<String, dynamic> s) async {
+848:     final file = s['file'] as String? ?? '';
+849:     // ISSUE-075：同会话点击是合法 no-op，但**不能静默返回**——否则用户无法区分
+850:     // 「点的是当前会话」与「点了别的会话却没反应」（真机复现的体感就是后者）。
+851:     if (file == _sess.currentSessionFile) {
+852:       _toast('已是当前会话');
+853:       return;
+854:     }
+855:     final title = s['title'] as String? ?? '（无标题）';
+856:     try {
+857:       await _sess.switchSession(file);
+858:       _reload();
+859:       // ISSUE-075 真机补充（v1.1.9）：**成功**路径下列表只有「当前行高亮」这一处颜色变化，
+860:       // uiautomator 的 dump 都看不出来 ⇒ 用户体感仍是「点了没反应」。补一条文字反馈；
+861:       // 刻意不跳页，避免改变既有导航语义（是否跳页属产品决策，见 ISSUE-075）。
+862:       if (mounted) _toast('已切换到：$title');
+863:     } catch (e) {
+864:       _toast('切换失败：$e');
+865:     }
+866:   }
+
+=== app/lib/ui/sessions_page.dart:895-908 ===
+895:     if (action == null || !mounted) return false;
+896:     switch (action) {
+897:       case 'continue':
+898:         await _continue(s);
+899:       case 'rename':
+900:         await _rename(s);
+901:       case 'clone':
+902:         await _clone(s);
+903:       case 'fork':
+904:         await _fork(s);
+905:       case 'export':
+906:         await _export(s);
+907:       case 'delete':
+908:         await _delete(s);
+
+=== app/lib/ui/sessions_page.dart:942-967 ===
+942:     if (name == null || name.isEmpty) return;
+943:     try {
+944:       await _sess.renameSession(s['file'] as String, name,
+945:           backTo: _sess.currentSessionFile);
+946:       _reload();
+947:     } catch (e) {
+948:       _toast('重命名失败：$e');
+949:     }
+950:   }
+951: 
+952:   Future<void> _clone(Map<String, dynamic> s) async {
+953:     try {
+954:       final wasCurrent = s['file'] == _sess.currentSessionFile;
+955:       if (!wasCurrent) await _sess.switchSession(s['file'] as String);
+956:       await _sess.cloneSession();
+957:       _reload();
+958:     } catch (e) {
+959:       _toast('克隆失败：$e');
+960:     }
+961:   }
+962: 
+963:   Future<void> _fork(Map<String, dynamic> s) async {
+964:     try {
+965:       final wasCurrent = s['file'] == _sess.currentSessionFile;
+966:       if (!wasCurrent) await _sess.switchSession(s['file'] as String);
+967:       final points = await _sess.forkPoints();
+
+=== app/lib/chat_page.dart:261-274 ===
+261:   void initState() {
+262:     super.initState();
+263:     HardwareKeyboard.instance.addHandler(_onHardwareKey);
+264:     _sub = _svc.events.listen(_onEvent);
+265:     // ISSUE-056：扩展的 set_editor_text 直接落到输入框（其余 fire-and-forget 上引擎页卡）。
+266:     _extSub = _svc.extensionUi.listen((r) {
+267:       if (r is SetEditorTextRequest && mounted) _input.text = r.text;
+268:     });
+269:     _sess.sessionChanged.addListener(_onSessionChanged);
+270:     _svc.status.addListener(_onEngineRunningChanged);
+271:     _input.addListener(_onInputChanged); // ISSUE-029：/ 命令补全提示
+272:     // ISSUE-056（E17）：get_commands 缓存更新时重画补全条。
+273:     _svc.commandsVersion.addListener(_onCommandsChanged);
+274:     if (_svc.isRunning) _refreshState();
+
+=== app/lib/chat_page.dart:287-299 ===
+287:   void _onSessionChanged() {
+288:     if (_svc.isRunning) _refreshState();
+289:     // ISSUE-056（E17）：会话换了，pi 侧命令表可能随项目不同而不同 —— 重拉一次。
+290:     _svc.refreshCommands();
+291:   }
+292: 
+293:   /// ISSUE-024：引擎启停会改变「哪些供应商的模型可用」（凭证在启动时读入），
+294:   /// 所以引擎一变就作废模型列表缓存，避免换完供应商重启后列表还是旧的。
+295:   void _onEngineRunningChanged() {
+296:     if (!mounted) return;
+297:     setState(() => _models = const []);
+298:     if (_svc.isRunning) _refreshState();
+299:   }
+
+=== app/lib/chat_page.dart:426-448 ===
+426:   Future<void> _refreshState() async {
+427:     try {
+428:       final st = await _svc.rpc({'type': 'get_state'}, timeout: const Duration(seconds: 8));
+429:       final data = st['data'] as Map<String, dynamic>? ?? {};
+430:       // ISSUE-094：冷启动后 `currentSessionFile` 无人写入 ⇒ 引擎栏「导出 HTML」报
+431:       // `Bad state: 当前没有会话文件`、会话列表也没有「当前会话」高亮。这里用**已有**回执补齐（零额外 RPC）。
+432:       _sess.applyState(data);
+433:       final rawModel = (data['model']?['id'] ?? '—') as String;
+434:       final isUnknown = rawModel.isEmpty || rawModel == 'unknown' || rawModel == '—';
+435:       setState(() {
+436:         _modelId = rawModel;
+437:         _modelProvider = (data['model']?['provider'] as String?) ?? _modelProvider;
+438:         _modelUnknown = isUnknown;
+439:         _thinking = (data['thinkingLevel'] ?? '—') as String;
+440:         _sessionId = (data['sessionId'] ?? '') as String;
+441:         // ISSUE-095：pi 的 get_state 本来就回 `sessionName`，之前完全没用 ⇒ 重命名无可见效果
+442:         _sessionName = ((data['sessionName'] as String?) ?? '').trim();
+443:         // ISSUE-024：模型列表必须随引擎重启失效。可用模型由「当前已配凭证的
+444:         // 供应商」决定，用户在引擎页新增/更换供应商并重启引擎后，旧缓存会让
+445:         // 新供应商的模型根本不出现在列表里 —— 看起来就像「录了 key 没用」。
+446:         // 这里每次状态刷新都作废缓存，由 _pickModel 按需重取。
+447:         _models = const [];
+448:       });
+
+=== app/lib/chat_page.dart:460-472 ===
+460:       final hist = await _svc.rpc({'type': 'get_entries'}, timeout: const Duration(seconds: 15));
+461:       final entries = (hist['data']?['entries'] as List?) ?? const [];
+462:       _reducer.reset();
+463:       _itemsDirty = true; // ISSUE-038
+464:       for (final e in entries) {
+465:         if (e is Map && e['type'] == 'message') {
+466:           _reducer.absorbMessage((e['message'] as Map?)?.cast<String, dynamic>(),
+467:               notifyFailure: true);
+468:         }
+469:       }
+470:       await _refreshStats();
+471:       if (mounted) setState(() {});
+472:     } catch (_) {}
+
+=== app/lib/chat_page.dart:887-912 ===
+887:   Future<bool> _handleLocalCommand(ParsedCommand cmd) async {
+888:     switch (cmd.name) {
+889:       case 'help':
+890:         _note(helpText());
+891:         return true;
+892: 
+893:       case 'pwd':
+894:         final cur = await WorkspaceManager.instance.currentPath() ??
+895:             await WorkspaceManager.instance.defaultPath();
+896:         _note('当前工作区：$cur\n'
+897:             '（引擎${_svc.isRunning ? '正在运行' : '未运行'}；'
+898:             '会话按目录分组保存，工具的相对路径也以它为准。）');
+899:         return true;
+900: 
+901:       case 'ws':
+902:         final list = await WorkspaceManager.instance.recentPaths();
+903:         if (list.isEmpty) {
+904:           _note('还没有用过其他工作区。用 `/cd <目录>` 或 `/cd` 选一个。');
+905:         } else {
+906:           _note('最近的工作区：\n${list.map((e) => '  • $e').join('\n')}\n\n'
+907:               '用 `/cd <上面的某个目录>` 进去。');
+908:         }
+909:         return true;
+910: 
+911:       case 'cd':
+912:         return _cmdCd(cmd.arg);
+
+=== app/lib/chat_page.dart:958-984 ===
+958:   ///
+959:   /// 与 `/cd` 同口径：流式输出中拒绝（`switch_session` 会把引擎 runtime 整个换掉）。
+960:   Future<bool> _cmdImport(String arg) async {
+961:     if (arg.isEmpty) {
+962:       final cur = await WorkspaceManager.instance.currentPath() ??
+963:           await WorkspaceManager.instance.defaultPath();
+964:       _note('用法：`/import <会话文件.jsonl>`\n'
+965:           '例如：`/import /sdcard/Download/2026-10-09T13-15-29-232143Z_xxx.jsonl`\n'
+966:           '也支持相对路径（相对当前工作区 $cur）。\n'
+967:           '导入会把文件复制到会话目录并按文件里的工作区切过去，过程中不调用模型。');
+968:       return true;
+969:     }
+970:     if (_streaming) {
+971:       _note('引擎正在输出，暂时不能导入会话。\n'
+972:           '先点停止（或等这一轮结束）再 `/import`。');
+973:       return true;
+974:     }
+975:     final cur = await WorkspaceManager.instance.currentPath() ??
+976:         await WorkspaceManager.instance.defaultPath();
+977:     final target = resolveToAbsolute(arg, cur);
+978:     _note('正在导入：$target');
+979:     try {
+980:       final r = await _sess.importSessionFile(target);
+981:       _note(r.ok ? '✔ ${r.message}' : '✘ 导入失败：${r.message}');
+982:     } catch (e) {
+983:       _note('✘ 导入失败：$e');
+984:     }
+
+=== app/lib/chat_page.dart:1002-1033 ===
+1002:   Future<bool> _cmdCd(String arg) async {
+1003:     // 流式输出中不能切：switch_session 会把 engine 的 runtime 整个换掉，
+1004:     // 正在流的那一轮就断了。宁可拒绝并说明，也不要让用户看到半截回答。
+1005:     if (_streaming) {
+1006:       _note('引擎正在输出，暂时不能切换工作区。\n'
+1007:           '先点停止（或等这一轮结束）再 `/cd`。');
+1008:       return true;
+1009:     }
+1010:     final ws = WorkspaceManager.instance;
+1011:     String target;
+1012:     if (arg.isEmpty) {
+1013:       // 无参数 → 打开目录选择器（GUI 与命令共用一个入口）
+1014:       final cur = await ws.currentPath() ?? await ws.defaultPath();
+1015:       if (!mounted) return true;
+1016:       final picked = await pickDirectory(context, initial: cur);
+1017:       if (picked == null) {
+1018:         _note('已取消，工作区未改变。');
+1019:         return true;
+1020:       }
+1021:       target = picked;
+1022:     } else {
+1023:       final cur = await ws.currentPath() ?? await ws.defaultPath();
+1024:       target = resolveToAbsolute(arg, cur);
+1025:     }
+1026: 
+1027:     _note('正在进入工作区：$target');
+1028:     final r = await _sess.enterWorkspace(target);
+1029:     // 成功时 enterWorkspace 会触发 sessionChanged → 本页 _refreshState 重建消息列表
+1030:     _note(r.ok
+1031:         ? '✔ ${r.message}\n当前工作区：$target'
+1032:         : '✘ 没能进入该工作区：${r.message}');
+1033:     return true;
+
+=== app/lib/chat_page.dart:1036-1075 ===
+1036:   /// 输入框内容变化：维护 `/` 命令补全提示与发送键使能，避免每键都重建整页。
+1037:   void _onInputChanged() {
+1038:     final raw = _input.text;
+1039:     final canSend = raw.trim().isNotEmpty;
+1040:     final inCmd = raw.startsWith('/') && !raw.contains(' ');
+1041:     final q = inCmd ? raw.substring(1).toLowerCase() : '';
+1042:     if (inCmd != _cmdMode || q != _cmdQuery || canSend != _canSend) {
+1043:       if (mounted) {
+1044:         setState(() {
+1045:           _cmdMode = inCmd;
+1046:           _cmdQuery = q;
+1047:           _canSend = canSend;
+1048:         });
+1049:       }
+1050:     }
+1051:   }
+1052: 
+1053:   Future<void> _send() async {
+1054:     final rawInput = _input.text;
+1055:     final text = rawInput.trim();
+1056:     final hasFiles = _pending.isNotEmpty;
+1057:     if (text.isEmpty && !hasFiles) return;
+1058: 
+1059:     // ISSUE-029 阶段 2：`/` 开头 = 跟 App 说话，不是跟模型说话 → 本地处理，
+1060:     // **绝不落到下面的 rpc(prompt)**。留一个转义：行首多一个空格则当普通文本发。
+1061:     // 带附件时不拦截（"发这个文件 /etc/hosts 看看"是合法诉求，当普通文本+附件发）。
+1062:     if (text.startsWith('/') && !hasFiles &&
+1063:         !rawInput.startsWith(' ') && !rawInput.startsWith('\t')) {
+1064:       final cmd = parseLocalCommand(text);
+1065:       if (cmd != null) {
+1066:         _input.clear();
+1067:         await _handleLocalCommand(cmd);
+1068:         return; // ← 零 token
+1069:       }
+1070:     }
+1071: 
+1072:     if (!_svc.isRunning) {
+1073:       if (hasFiles) _toast('启动引擎后才能发送附件');
+1074:       return;
+1075:     }
+
+=== app/lib/chat_page.dart:1804-1821 ===
+1804:             PiComposer(
+1805:               controller: _input,
+1806:               focusNode: _inputFocus,
+1807:               onSend: _send,
+1808:               onStop: _stop,
+1809:               // A3：压缩期间也算「运行中」——停止键可见且可取消（abort 会中止压缩）。
+1810:               streaming: _streaming || _compacting,
+1811:               stopSemanticLabel: _compacting ? '停止压缩' : '停止生成',
+1812:               onAttach: _picking ? () {} : _pickAndAttach,
+1813:               dense: metrics.compact,
+1814:               canSend: _canSend,
+1815:               hint: _compacting
+1816:                   ? '压缩中…可点右侧停止取消'
+1817:                   : (_streaming ? '引擎输出中…可直接再发（将询问介入/排队）' : (isPhone ? '输入消息或 / 命令…' : '输入消息，或继续输入命令名…')),
+1818:               // 设计稿手机竖屏（`pipoc_phone_portrait_chat.png`）**保留**提示行；只有横屏 compact 才隐藏。
+1819:               hintLine: metrics.compact
+1820:                   ? null
+1821:                   : 'Enter 发送 · Shift+Enter 换行 · 「/」本地命令零费用，永不发送给模型',
+
+=== app/lib/ui/chat.dart:906-947 ===
+906: class PiComposer extends StatelessWidget {
+907:   const PiComposer({
+908:     super.key,
+909:     required this.controller,
+910:     required this.focusNode,
+911:     required this.onSend,
+912:     required this.onStop,
+913:     required this.streaming,
+914:     required this.onAttach,
+915:     this.stopSemanticLabel = '停止生成',
+916:     this.hint = '输入消息，或继续输入命令名…',
+917:     this.dense = false,
+918:     this.enabled = true,
+919:     this.hintLine,
+920:     this.statsBar,
+921:     this.canSend,
+922:   });
+923: 
+924:   final TextEditingController controller;
+925:   final FocusNode focusNode;
+926:   final VoidCallback onSend;
+927:   final VoidCallback onStop;
+928:   final bool streaming;
+929: 
+930:   /// 停止键的语义标签（A7 无障碍）：压缩中是「停止压缩」，流式生成中是「停止生成」。
+931:   final String stopSemanticLabel;
+932:   final VoidCallback onAttach;
+933:   final String hint;
+934:   final bool dense, enabled;
+935:   final String? hintLine;
+936: 
+937:   /// 底栏状态条（会话统计；ISSUE-090）。与 [hintLine] **同一行**：左＝状态条，右＝提示。
+938:   /// 由页面构建（含点击开统计面板），本组件只负责排版。
+939:   final Widget? statsBar;
+940: 
+941:   /// 外部传入的发送可用态（页面在输入变化时 setState）；缺省按当前文本推断。
+942:   final bool? canSend;
+943: 
+944:   @override
+945:   Widget build(BuildContext context) {
+946:     final t = PiTokens.of(context);
+947:     final sendable = canSend ?? controller.text.trim().isNotEmpty;
+
+=== app/lib/ui/chat.dart:975-985 ===
+975:             child: TextField(
+976:               controller: controller,
+977:               focusNode: focusNode,
+978:               enabled: enabled,
+979:               maxLines: 1,
+980:               // ISSUE-063：流式中发送钮同位替换为「停止」，steer/followUp 的入口
+981:               // 只能用键盘发送键/回车触发（v1 行为，v2 重构时丢过一次）。
+982:               textInputAction: TextInputAction.send,
+983:               onSubmitted: (_) {
+984:                 if (sendable && enabled) onSend();
+985:               },
+
+=== app/lib/ui/chat.dart:1000-1013 ===
+1000:           const SizedBox(width: 6),
+1001:           streaming
+1002:               ? _circleButton(t,
+1003:                   icon: Icons.stop_rounded,
+1004:                   onTap: onStop,
+1005:                   size: dense ? 32 : 36,
+1006:                   danger: true,
+1007:                   semanticLabel: stopSemanticLabel)
+1008:               : _circleButton(
+1009:                   t,
+1010:                   icon: Icons.arrow_upward,
+1011:                   onTap: sendable && enabled ? onSend : null,
+1012:                   size: dense ? 32 : 36,
+1013:                   primary: true,
+
+=== app/lib/dir_picker.dart:23-29 ===
+23: /// 打开工作区目录浏览器（v2：整页形态，设计 D.6）。返回选中路径或 null。
+24: Future<String?> pickDirectory(BuildContext context, {String? initial}) {
+25:   return Navigator.of(context).push<String>(MaterialPageRoute<String>(
+26:     fullscreenDialog: true,
+27:     builder: (_) => _DirPickerPage(initial: initial),
+28:   ));
+29: }
+
+=== app/lib/dir_picker.dart:333-353 ===
+333:       bottomNavigationBar: SafeArea(
+334:         child: Padding(
+335:           padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+336:           child: Row(children: [
+337:             Expanded(
+338:               child: PiGhostButton(
+339:                 label: '取消',
+340:                 height: 40,
+341:                 onTap: () => Navigator.pop(context),
+342:               ),
+343:             ),
+344:             const SizedBox(width: 10),
+345:             Expanded(
+346:               flex: 2,
+347:               child: PiPrimaryButton(
+348:                 label: '在当前目录新开会话',
+349:                 height: 40,
+350:                 onTap: _loading ? null : () => Navigator.pop(context, _path),
+351:               ),
+352:             ),
+353:           ]),
+
+=== app/lib/settings_page.dart:1127-1134 ===
+1127:         _group('MCP 协议生态', [
+1128:           _valueRow('MCP 服务器（pi 内建）', '管理 →',
+1129:               () => Navigator.of(context).push(
+1130:                   MaterialPageRoute<void>(builder: (_) => const McpPage())),
+1131:               sub: '新增/删除 stdio 与 HTTP 服务器、暴露模式（codemode/deferred/direct/hidden）、'
+1132:                   'OAuth 登录（复制授权 URL 兜底）；项目级 .pi/mcp.json 只读展示。'
+1133:                   '变更写入 pihome/mcp.json，**重启引擎生效**。'),
+1134:           _note('MCP 由内嵌 pi 的 `pi mcp` 命令管理（ISSUE-080，解 ISSUE-079 之后开工）；'
+
+=== app/lib/ui/mcp_page.dart:30-44 ===
+30: class _McpPageState extends State<McpPage> {
+31:   bool _busy = false;
+32:   List<McpServer> _servers = const <McpServer>[];
+33:   String _log = '';
+34:   ({String path, String? text})? _project;
+35: 
+36:   /// 全局 `pihome/mcp.json` 的配置视图（exposure/toolExposure 的**权威值**——
+37:   /// `pi mcp list --json` 不回显用户配置的 toolExposure，见 mcp_config.dart 注释）。
+38:   Map<String, McpFileEntry> _global = const <String, McpFileEntry>{};
+39: 
+40:   @override
+41:   void initState() {
+42:     super.initState();
+43:     _reload();
+44:   }
+
+=== app/lib/ui/mcp_page.dart:66-98 ===
+66:   /// 设计稿 drawer：保存后**重启引擎生效**。
+67:   Future<void> _add({required bool http}) async {
+68:     final spec = await showModalBottomSheet<_AddSpec>(
+69:       context: context,
+70:       isScrollControlled: true,
+71:       showDragHandle: true,
+72:       builder: (_) => _AddDrawer(http: http),
+73:     );
+74:     if (spec == null) return;
+75:     setState(() => _busy = true);
+76:     try {
+77:       final r = await McpManager.add(
+78:         name: spec.name,
+79:         url: http ? spec.target : null,
+80:         command: http ? null : spec.target,
+81:         args: http ? const [] : spec.args,
+82:         exposure: spec.exposure,
+83:       );
+84:       if (!mounted) return;
+85:       if (r.code != 0) {
+86:         _snack('保存失败（退出码 ${r.code}）：${r.output.trim().split('\n').last}');
+87:         await _reload();
+88:         return;
+89:       }
+90:       _snack('已保存：${spec.name}，正在重启引擎…');
+91:       await McpManager.restartEngine();
+92:       await _reload();
+93:       if (mounted) _snack('已保存并重启引擎：${spec.name}');
+94:     } catch (e) {
+95:       if (mounted) _snack('保存失败：$e');
+96:     } finally {
+97:       if (mounted) setState(() => _busy = false);
+98:     }
+
+=== app/lib/ui/mcp_page.dart:104-138 ===
+104:   Future<void> _editExposure(McpServer s) async {
+105:     final entry = _global[s.name];
+106:     final writable = s.scope == 'global' && s.overridePath == null && entry != null;
+107:     final changed = await showModalBottomSheet<bool>(
+108:       context: context,
+109:       isScrollControlled: true,
+110:       showDragHandle: true,
+111:       builder: (_) => _ExposureSheet(
+112:         server: s.name,
+113:         entry: entry ??
+114:             const McpFileEntry(
+115:                 exposure: 'codemode', toolExposure: <String, String>{}, isOverride: false),
+116:         writable: writable,
+117:         reason: writable
+118:             ? null
+119:             : (s.overridePath != null
+120:                 ? '该项目级 .pi/mcp.json 覆盖了暴露策略 ⇒ 项目文件只读，这里只展示生效值。'
+121:                 : (s.scope != 'global'
+122:                     ? '项目级服务器（.pi/mcp.json）⇒ 首版项目文件只读。'
+123:                     : '全局 mcp.json 里没有该条目（读取失败或配置在别处）⇒ 只展示，不改写。')),
+124:       ),
+125:     );
+126:     if (changed != true || !mounted) return;
+127:     setState(() => _busy = true);
+128:     try {
+129:       _snack('已保存暴露策略，正在重启引擎…');
+130:       await McpManager.restartEngine();
+131:       await _reload();
+132:       if (mounted) _snack('已保存并重启引擎：${s.name}');
+133:     } catch (e) {
+134:       if (mounted) _snack('保存失败：$e');
+135:     } finally {
+136:       if (mounted) setState(() => _busy = false);
+137:     }
+138:   }
+
+=== app/lib/ui/mcp_page.dart:211-226 ===
+211:     final t = PiTokens.of(context);
+212:     return Scaffold(
+213:       appBar: AppBar(
+214:         title: const Text('MCP 服务器管理'),
+215:         actions: [
+216:           IconButton(
+217:             tooltip: '刷新',
+218:             onPressed: _busy ? null : _reload,
+219:             icon: const Icon(Icons.refresh),
+220:           ),
+221:           PopupMenuButton<bool>(
+222:             tooltip: '添加 Server',
+223:             enabled: !_busy,
+224:             onSelected: (http) => _add(http: http),
+225:             itemBuilder: (_) => const [
+226:               PopupMenuItem(value: false, child: Text('添加 stdio Server')),
+
+=== app/lib/ui/mcp_page.dart:337-344 ===
+337:       if (exposure == 'hidden') '不暴露 = 停用',
+338:       if (overrides > 0) '工具级覆盖 ×$overrides',
+339:       if (s.tools.isNotEmpty) '运行态工具 ×${s.tools.length}',
+340:     ];
+341:     return InkWell(
+342:       onTap: _busy ? null : () => _editExposure(s),
+343:       borderRadius: BorderRadius.circular(6),
+344:       child: Padding(
+
+=== app/lib/mcp_manager.dart:100-108 ===
+100:   /// 设计稿（`mcp_drawer`）：保存后「重启引擎生效」——停一次再启一次。
+101:   /// 失败静默（引擎页有完整的启停与自愈反馈，MCP 页只负责触发）。
+102:   static Future<void> restartEngine() async {
+103:     final svc = EngineService.instance;
+104:     try {
+105:       if (svc.isRunning) await svc.stop();
+106:       await svc.start();
+107:     } catch (_) {}
+108:   }
+
+=== app/lib/extension_ui_host.dart:26-61 ===
+26: class _ExtensionUiHostState extends State<ExtensionUiHost> {
+27:   late final StreamSubscription<ExtUiRequest> _sub;
+28: 
+29:   @override
+30:   void initState() {
+31:     super.initState();
+32:     _sub = EngineService.instance.extensionUi.listen(_onRequest);
+33:   }
+34: 
+35:   @override
+36:   void dispose() {
+37:     _sub.cancel();
+38:     super.dispose();
+39:   }
+40: 
+41:   @override
+42:   Widget build(BuildContext context) => widget.child;
+43: 
+44:   void _onRequest(ExtUiRequest r) {
+45:     if (!mounted) return;
+46:     switch (r) {
+47:       case SelectRequest s:
+48:         _select(s);
+49:       case ConfirmRequest c:
+50:         _confirm(c);
+51:       case InputRequest i:
+52:         _input(i, multiline: false);
+53:       case EditorRequest e:
+54:         _editor(e);
+55:       case NotifyRequest n:
+56:         _notify(n);
+57:       // setStatus/setWidget/setTitle/set_editor_text：状态已落 bridge，
+58:       // 上屏呈现按 issue 分期留待下一轮（引擎页「扩展状态」卡）。
+59:       default:
+60:         break;
+61:     }
+
+=== app/lib/engine_service.dart:27-45 ===
+27: enum EngineStatus { stopped, starting, running, crashed }
+28: 
+29: class RpcException implements Exception {
+30:   const RpcException(this.message);
+31:   final String message;
+32:   @override
+33:   String toString() => message;
+34: }
+35: 
+36: class EngineService {
+37:   EngineService._();
+38:   static final EngineService instance = EngineService._();
+39: 
+40:   Process? _proc;
+41:   String? _nodeBin, _cliPath, _home, _libs, _cwd, _supportPath;
+42:   // ISSUE-031：崩溃自愈状态。
+43:   // _userStopped：用户主动停止 → 退出回调不再自动重启；
+44:   // _restartAttempts：本轮崩溃系列已重启次数（上限 3）。
+45:   // 注意 _restartAttempts 只在用户显式 start()/stop() 时归零——
+
+=== app/lib/engine_service.dart:86-87 ===
+86:   bool get isRunning => status.value == EngineStatus.running;
+87:   Stream<Map<String, dynamic>> get events => _events.stream;
+
+=== app/lib/engine_service.dart:158-171 ===
+158:   /// ISSUE-050：App 启动时调用——上次引擎在运行中被系统杀进程 → 自动恢复。
+159:   /// 返回是否真的发起了恢复；资产未装/无标记/已在运行都返回 false。
+160:   Future<bool> autoResumeIfNeeded() async {
+161:     try {
+162:       final support = await EngineSetup.supportDir();
+163:       final marker = File('${support.path}/$_activeMarker');
+164:       if (!marker.existsSync()) return false;
+165:       if (isRunning || status.value == EngineStatus.starting) return false;
+166:       await start(userInitiated: false);
+167:       return true;
+168:     } catch (_) {
+169:       // 自动恢复失败不弹错：引擎页会显示 lastError，用户可手动启动。
+170:       return false;
+171:     }
+
+=== app/lib/engine_service.dart:269-296 ===
+269:   Future<void> start({bool userInitiated = true}) async {
+270:     if (isRunning || status.value == EngineStatus.starting) return;
+271:     if (userInitiated) {
+272:       _userStopped = false;
+273:       _restartAttempts = 0;
+274:       autoRestartCount.value = 0;
+275:     }
+276:     status.value = EngineStatus.starting;
+277:     lastError.value = null;
+278:     try {
+279:       final support = await EngineSetup.supportDir();
+280:       _home = '${support.path}/pihome';
+281:       _libs = '${support.path}/node_libs';
+282:       // ISSUE-029：工作目录优先用用户选的工作区；没设过就退回私有目录。
+283:       // pi 在哪个目录启动，哪个目录就是「项目」—— 会话按 cwd 分组存储、
+284:       // 工具的相对路径基准也是它。
+285:       _cwd = cwdOverride ?? support.path;
+286:       _supportPath = support.path;
+287:       // ISSUE-034：引擎日志落盘（私有目录 logs/，按天滚动）。
+288:       // 排查"某供应商不能用"不再必须连 adb。
+289:       EngineLog.startSection(support.path, cwd: _cwd);
+290:       // 工作目录必须存在：不存在就直接给可读错误。
+291:       // 不这么做的话 `Process.start(workingDirectory: 不存在)` 抛出来的
+292:       // FileSystemException 文案跟"目录不存在"毫无关系（ISSUE-023 踩过一次）。
+293:       if (!Directory(_cwd!).existsSync()) {
+294:         throw RpcException('工作目录不存在：$_cwd（请到「引擎」页重新选择）');
+295:       }
+296:       final nativeDir = await _nativeLibDir();
+
+=== app/lib/engine_service.dart:344-346 ===
+344:       _proc = await Process.start(
+345:         _nodeBin!,
+346:         [_cliPath!, ...extraArgs, '--mode', 'rpc'],
+
+=== app/lib/engine_service.dart:347-354 ===
+347:         workingDirectory: _cwd,
+348:         environment: {
+349:           ...Platform.environment,
+350:           'LD_LIBRARY_PATH': _libs!,
+351:           'OPENSSL_CONF': '/dev/null',
+352:           'HOME': support.path,
+353:           'PI_CODING_AGENT_DIR': _home!,
+354:           // ISSUE-049 / D5：bash 工具里 `node: command not found` → 依赖 node 的
+
+=== app/lib/engine_service.dart:363-420 ===
+363:       status.value = EngineStatus.running;
+364:       // ISSUE-056（D14）：加载可见性 —— 启动成功即拉一次 pi 命令表，
+365:       // 静默失败不再是黑盒（扩展没加载在引擎页直接可见）。
+366:       unawaited(refreshCommands());
+367:       // ISSUE-050：引擎已真实运行 → 写恢复标记（进程被杀后重开 App 自动恢复）
+368:       await _setActiveMarker(true);
+369: 
+370:       // 拉起前台 Service（HyperOS 保活）
+371:       try {
+372:         await _fgChannel.invokeMethod<bool>('startForeground');
+373:       } catch (e) {
+374:         // 前台 Service 启动失败不阻塞引擎（降级为无保活模式）
+375:         debugPrint('⚠ 前台 Service 启动失败（降级）: $e');
+376:       }
+377:       // Play FGS 合规：Android 13+ 请求通知权限，让常驻通知真实可见。
+378:       unawaited(ensureNotificationPermission());
+379: 
+380:       _proc!.stdout
+381:           .transform(const Utf8Decoder(allowMalformed: true))
+382:           .transform(const LineSplitter())
+383:           .listen(_onLine, onDone: () {}, cancelOnError: false);
+384:       _proc!.stderr
+385:           .transform(const Utf8Decoder(allowMalformed: true))
+386:           .transform(const LineSplitter())
+387:           .listen((l) {
+388:         stdoutBuf.writeln('[stderr] $l');
+389:         final sp = _supportPath;
+390:         if (sp != null) EngineLog.append(sp, '[stderr] $l');
+391:       });
+392:       _proc!.exitCode.then((code) {
+393:         final wasRunning = status.value == EngineStatus.running;
+394:         if (wasRunning) {
+395:           status.value = EngineStatus.crashed;
+396:           lastError.value = 'pi 进程退出（code=$code）';
+397:         }
+398:         final sp = _supportPath;
+399:         if (sp != null) {
+400:           EngineLog.endSection(sp, wasRunning ? '异常退出 code=$code' : '已停止 code=$code');
+401:         }
+402:         for (final c in _pending.values) {
+403:           if (!c.isCompleted) {
+404:             c.completeError(const RpcException('引擎已退出'));
+405:           }
+406:         }
+407:         _pending.clear();
+408:         _diagSentAt.clear();
+409:       _diagSentType.clear();
+410:         // ISSUE-030：引擎已不在，通知必须同步消失——前台 Service 与引擎之间
+411:         // 没有天然耦合（Service 侧从不校验引擎死活），Dart 是唯一知情人。
+412:         // 不做的话就是"引擎死了、通知栏还在说运行中"的幻觉状态（ISSUE-027）。
+413:         _fgChannel.invokeMethod<bool>('stopForeground').catchError((_) => false);
+414:         // ISSUE-031：非用户主动停止 → 指数退避自动重启（1s/2s/4s，上限 3 次）。
+415:         // 流式中崩溃不保护现场（进程已死无从保护），重启后聊天页经既有
+416:         // status 监听自行全量刷新。
+417:         if (wasRunning && !_userStopped) {
+418:           _scheduleAutoRestart();
+419:         }
+420:       });
+
+=== app/lib/engine_service.dart:432-457 ===
+432:   void _scheduleAutoRestart() {
+433:     // ISSUE-056：进程已死，未答请求写不出去了——清表防止宿主给死进程弹对话框。
+434:     extUi.cancelAll();
+435:     _restartAttempts++;
+436:     autoRestartCount.value = _restartAttempts;
+437:     final delay = RestartPolicy.nextRestartDelay(
+438:         wasRunning: true, userStopped: _userStopped, attemptsSoFar: _restartAttempts);
+439:     if (delay == null) {
+440:       lastError.value =
+441:           'pi 连续崩溃，已自动重试 3 次仍未恢复。请到「引擎」页查看错误详情，或手动再启动一次。';
+442:       // ISSUE-050：自愈放弃 → 清恢复标记，避免下次打开 App 又自动拉起一个必崩的引擎。
+443:       _setActiveMarker(false);
+444:       return;
+445:     }
+446:     Future<void>.delayed(delay, () {
+447:       // 等待期间用户可能已手动停止——尊重用户意愿，不再拉起。
+448:       if (_userStopped) return;
+449:       start(userInitiated: false).catchError((Object e) {
+450:         // 重启失败也计入次数，下一轮退避更久；start 内部已置 crashed + lastError。
+451:         final d = RestartPolicy.nextRestartDelay(
+452:             wasRunning: true, userStopped: _userStopped, attemptsSoFar: _restartAttempts);
+453:         if (d != null) {
+454:           _scheduleAutoRestart();
+455:         }
+456:       });
+457:     });
+
+=== app/lib/engine_service.dart:694-716 ===
+694:   Future<Map<String, dynamic>> rpc(Map<String, dynamic> cmd,
+695:       {Duration timeout = const Duration(seconds: 30)}) async {
+696:     if (!isRunning) throw const RpcException('引擎未运行');
+697:     final id = 'r${++_seq}';
+698:     final c = Completer<dynamic>();
+699:     _pending[id] = c;
+700:     final frame = jsonEncode({...cmd, 'id': id});
+701:     // ISSUE-061 Phase-4：诊断开启时落「已发出」这一刻（此后 pi 是否答、答什么，
+702:     // 由 _onLine 的响应帧行给出；两行的 ISO 时间戳之差 = 端到端时间差）。
+703:     if (_diagFrames && _diagFrameTypes.contains('${cmd['type']}')) {
+704:       _diagSentAt[id] = DateTime.now();
+705:       _diagSentType[id] = '${cmd['type']}';
+706:       _diagFrame('→', '${cmd['type']}', frame: frame);
+707:     } else if (_diagFrames && _diagTrackPrompt && cmd['type'] == 'prompt') {
+708:       // B16：只记时刻（不落「→」行）⇒ 失败时能给出 elapsedMs，正常对话不留噪音。
+709:       _diagSentAt[id] = DateTime.now();
+710:       _diagSentType[id] = 'prompt';
+711:     }
+712:     _proc!.stdin.writeln(frame);
+713:     final r = await c.future.timeout(timeout, onTimeout: () {
+714:       _pending.remove(id);
+715:       throw RpcException('命令超时: ${cmd['type']}');
+716:     });
+
+=== app/lib/engine_service.dart:755-783 ===
+755:   Future<void> stop() async {
+756:     _userStopped = true; // ISSUE-031：用户主动停止 → 不触发崩溃自愈
+757:     _restartAttempts = 0;
+758:     autoRestartCount.value = 0;
+759:     // ISSUE-050：用户显式停止 → 清恢复标记。必须在 _proc 判空之前做：
+760:     // 进程被系统杀掉后 _proc 为 null，但用户点「停止」的意愿仍要尊重，
+761:     // 否则下次打开 App 会违背用户意愿自动拉起引擎。
+762:     await _setActiveMarker(false);
+763:     if (_proc == null) return;
+764:     status.value = EngineStatus.stopped; // 先置位，exit 回调不再标记崩溃
+765:     // ISSUE-056：用户停止前把所有未答对话框回 cancelled —— 否则扩展侧 await 永久挂起，
+766:     // 且新会话里同 id 语义已失效。趁 stdin 还活着写出去。
+767:     try {
+768:       for (final f in extUi.cancelAll()) {
+769:         _proc?.stdin.writeln(jsonEncode(f));
+770:       }
+771:     } catch (_) {}
+772:     try {
+773:       _proc!.stdin.writeln(jsonEncode({'type': 'abort'}));
+774:       await Future<void>.delayed(const Duration(milliseconds: 300));
+775:       _proc!.kill();
+776:     } catch (_) {}
+777:     _proc = null;
+778: 
+779:     // 关闭前台 Service（通知消失，恢复正常后台策略）
+780:     try {
+781:       await _fgChannel.invokeMethod<bool>('stopForeground');
+782:     } catch (_) {}
+783:   }
+
+=== app/lib/session_manager.dart:39-49 ===
+39: class SessionManager {
+40:   SessionManager._();
+41:   static final SessionManager instance = SessionManager._();
+42: 
+43:   final _svc = EngineService.instance;
+44: 
+45:   /// 会话切换/新建信号（会话列表 → 聊天页刷新历史）
+46:   final ValueNotifier<int> sessionChanged = ValueNotifier(0);
+47: 
+48:   /// 当前会话文件路径（switch/new/fork 后经 get_state 更新）
+49:   String? currentSessionFile;
+
+=== app/lib/session_manager.dart:175-213 ===
+175:   /// ISSUE-092（2026-10-10 用户拍板「切换会话应同步工作区」）：pi 的 `switch_session`
+176:   /// 采用**目标文件头行的 `cwd`** 重建 runtime ⇒ 切换后**一并同步**工作区链路
+177:   /// （`WorkspaceManager.currentPath()` + `EngineService.cwdOverride` + `_enteredPath`），
+178:   /// 否则页头/引擎栏显示的工作区与引擎实际 cwd 漂移（AGENTS §5.1）。
+179:   /// 会话列表点选、克隆/分叉前的切换、`renameSession` 都走本方法 ⇒ 单点覆盖。
+180:   Future<void> switchSession(String path) async {
+181:     final r = await _svc.rpc({'type': 'switch_session', 'sessionPath': path},
+182:         timeout: const Duration(seconds: 20));
+183:     _ensureRpcOk(r, 'switch_session');
+184:     await _syncSessionFile();
+185:     await _syncWorkspaceForSession(path);
+186:     sessionChanged.value++;
+187:   }
+188: 
+189:   /// 切换会话后按**目标会话头行 cwd** 同步工作区（ISSUE-092）。
+190:   ///
+191:   /// 判据是纯函数 [workspaceToSync]（目标缺失/为空/与当前一致 ⇒ 不动）；
+192:   /// 与 `/import`（`importSessionFile`）、`enterWorkspace` 同一口径：三处都写
+193:   /// `setCurrentPath` + `cwdOverride`，保证「GUI 按钮 / `/cd` / 切会话」共用同一条链路。
+194:   /// 失败不抛（切换本身已成功，工作区同步是尽力而为）。
+195:   Future<bool> _syncWorkspaceForSession(String sessionPath) async {
+196:     try {
+197:       final f = File(sessionPath);
+198:       if (!f.existsSync()) return false;
+199:       final first = await f
+200:           .openRead()
+201:           .transform(const Utf8Decoder(allowMalformed: true))
+202:           .transform(const LineSplitter())
+203:           .first;
+204:       final target =
+205:           workspaceToSync(parseSessionHeader(first)?.cwd, await _ws.currentPath());
+206:       if (target == null) return false;
+207:       await _ws.setCurrentPath(target);
+208:       _svc.cwdOverride = target;
+209:       _enteredPath = target;
+210:       return true;
+211:     } catch (_) {
+212:       return false;
+213:     }
+
+=== app/lib/session_manager.dart:226-231 ===
+226:   Future<void> _syncSessionFile() async {
+227:     try {
+228:       final st = await _svc.rpc({'type': 'get_state'},
+229:           timeout: const Duration(seconds: 8));
+230:       currentSessionFile = st['data']?['sessionFile'] as String?;
+231:     } catch (_) {}
+
+=== app/lib/session_manager.dart:245-261 ===
+245:   void applyState(Map<String, dynamic>? data) {
+246:     final f = data?['sessionFile'] as String?;
+247:     if (f != null && f.isNotEmpty) currentSessionFile = f;
+248:   }
+249: 
+250:   /// 重命名会话：切换过去 + set_session_name，随后切回原会话。
+251:   Future<void> renameSession(String path, String name,
+252:       {String? backTo}) async {
+253:     await switchSession(path);
+254:     final r = await _svc.rpc({'type': 'set_session_name', 'name': name},
+255:         timeout: const Duration(seconds: 10));
+256:     // v1.4.4：批量重命名要按成功/失败计数，不能把引擎拒绝当成改名成功（与 ISSUE-075 同口径）。
+257:     try {
+258:       _ensureRpcOk(r, 'set_session_name');
+259:     } finally {
+260:       if (backTo != null) await switchSession(backTo);
+261:     }
+
+=== app/lib/session_manager.dart:375-399 ===
+375: 
+376:     // 切换前先记下当前工作区：`switchSession` 内部会按目标会话头行 cwd 同步（ISSUE-092），
+377:     // 回执里的「（已同步）」判据必须拿**切换前**的值比，否则永远显示未同步。
+378:     String? curBefore;
+379:     try {
+380:       curBefore = await _ws.currentPath();
+381:     } catch (_) {}
+382:     try {
+383:       await switchSession(target);
+384:     } catch (e) {
+385:       return ImportResult(
+386:           ok: false, message: '已落位但切换失败：$e${copied ? '\n文件：$target' : ''}');
+387:     }
+388:     // 工作区链路同步（§5.1）：已由 `switchSession` 完成（ISSUE-092）；
+389:     // 这里只据此生成回执文案，并做一次幂等兜底（若同步未生效则补写）。
+390:     var wsChanged = header.cwd != (curBefore ?? header.cwd);
+391:     try {
+392:       if (await _ws.currentPath() != header.cwd) {
+393:         await _ws.setCurrentPath(header.cwd);
+394:         _svc.cwdOverride = header.cwd;
+395:         _enteredPath = header.cwd;
+396:         wsChanged = true;
+397:       }
+398:     } catch (_) {}
+399:     return ImportResult(
+
+=== app/lib/session_manager.dart:445-490 ===
+445:   Future<WorkspaceEnterResult> enterWorkspace(String path) async {
+446:     final bad = await _ws.validate(path);
+447:     if (bad != null) return WorkspaceEnterResult(ok: false, message: bad);
+448: 
+449:     await _ws.setCurrentPath(path);
+450:     await _ws.clearLegacyPath();
+451:     _svc.cwdOverride = path;
+452: 
+453:     if (!_svc.isRunning) {
+454:       return const WorkspaceEnterResult(
+455:           ok: true, message: '已设为工作区（引擎下次启动生效）');
+456:     }
+457: 
+458:     try {
+459:       final latest = await _ws.latestSessionFile(path);
+460:       final target = latest ?? await _ws.seedSession(path);
+461:       await switchSession(target); // 内部已同步 sessionFile 并发 sessionChanged
+462:       _enteredPath = path;
+463:       return WorkspaceEnterResult(
+464:         ok: true,
+465:         message: latest == null
+466:             ? '已进入工作区（新会话，未重启引擎）'
+467:             : '已进入工作区，并接回该目录最近的会话（未重启引擎）',
+468:         reusedSession: latest != null,
+469:       );
+470:     } catch (e) {
+471:       // 机制 1 失败：回退重启引擎。仍然零模型调用。
+472:       try {
+473:         await _svc.stop();
+474:         await _svc.start();
+475:         sessionChanged.value++;
+476:         _enteredPath = path;
+477:         return WorkspaceEnterResult(
+478:             ok: true, message: '已进入工作区（重启引擎生效）', restarted: true);
+479:       } catch (e2) {
+480:         return WorkspaceEnterResult(
+481:             ok: false, message: '切换失败：$e\n重启引擎也失败：$e2');
+482:       }
+483:     }
+484:   }
+485: 
+486:   final _ws = WorkspaceManager.instance;
+487: 
+488:   /// 上一次通过 [enterWorkspace] 成功进入的目录（UI 提示用）。
+489:   String? _enteredPath;
+490:   String? get enteredPath => _enteredPath;
+
+=== app/lib/workspace_manager.dart:147-168 ===
+147:   Future<String?> validate(String path) async {
+148:     final p = path.trim();
+149:     if (p.isEmpty) return '路径为空';
+150:     if (!p.startsWith('/')) return '请填写绝对路径（以 / 开头）';
+151:     final d = Directory(p);
+152:     if (!d.existsSync()) return '目录不存在';
+153:     try {
+154:       d.listSync().take(1).toList();
+155:     } on FileSystemException catch (e) {
+156:       return '目录不可读（${e.osError?.message ?? e.message}）'
+157:           '；请用「导入系统目录」把该目录复制进 App 工作区';
+158:     }
+159:     // 试写：agent 要在工作目录里建文件/改文件，只读目录等于不可用
+160:     final probe = File('$p/.pipocket-write-probe');
+161:     try {
+162:       probe.writeAsStringSync('probe', flush: true);
+163:       probe.deleteSync();
+164:     } on FileSystemException catch (e) {
+165:       return '目录不可写（${e.osError?.message ?? e.message}）；'
+166:           '工作区需要可写，请换一个目录';
+167:     }
+168:     return null; // null = 通过
+
+=== app/lib/workspace_manager.dart:200-215 ===
+200:   /// 当前工作区；未设置过则返回 null（调用方自行决定默认值）。
+201:   Future<String?> currentPath() async {
+202:     final sp = await SharedPreferences.getInstance();
+203:     final v = sp.getString(_kCurrent);
+204:     return (v == null || v.isEmpty) ? null : v;
+205:   }
+206: 
+207:   Future<void> setCurrentPath(String path) async {
+208:     final sp = await SharedPreferences.getInstance();
+209:     await sp.setString(_kCurrent, path);
+210:     final list = (sp.getStringList(_kRecent) ?? const <String>[])
+211:         .where((e) => e != path)
+212:         .toList()
+213:       ..insert(0, path);
+214:     await sp.setStringList(_kRecent, list.take(_recentMax).toList());
+215:   }

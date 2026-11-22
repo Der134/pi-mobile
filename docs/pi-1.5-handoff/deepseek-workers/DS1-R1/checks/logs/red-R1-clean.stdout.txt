@@ -1,0 +1,16 @@
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pi15-ds1r1-20261105-192539/candidate/app/test/host/ds1_lead_startup_fallback_test.dart
+00:00 +0: startup must not bare-write when lock helper dependency is unavailable
+DS1-REAL-PI-TIMEOUT-OBSERVATION {"realPiStillHoldsLock":true,"millisecondsSinceRealPiLock":7012,"before":"{\"sentinel\":42}","duringOtherWriterLock":"{\"sentinel\":42,\"shellPath\":\"C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pi15-ds1r1-20261105-192539\\\\cases\\\\red-R1-clean/native/libbash.so\",\"npmCommand\":[\"C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pi15-ds1r1-20261105-192539\\\\cases\\\\red-R1-clean/native/libnode.so\",\"C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pi15-ds1r1-20261105-192539\\\\cases\\\\red-R1-clean/support/npm/bin/npm-cli.js\"]}","unlockedWriteObserved":true,"piExit":0,"piStderr":"","afterBoth":"{\"sentinel\":42,\"realPiWriter\":1}","startError":null,"engineStatus":"running"}
+00:09 +0 -1: startup must not bare-write when lock helper dependency is unavailable [E]
+  Expected: <false>
+    Actual: <true>
+  Another real pi holds settings.lock; startup must never write without that lock.
+  
+  package:matcher                                      expect
+  package:flutter_test/src/widget_tester.dart 473:18   expect
+  test\host\ds1_lead_startup_fallback_test.dart 167:7  main.<fn>
+  
+00:09 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pi15-ds1r1-20261105-192539/candidate/app/test/host/ds1_lead_startup_fallback_test.dart: startup must not bare-write when lock helper dependency is unavailable

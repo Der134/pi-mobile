@@ -1,0 +1,13 @@
+① helper 原文 = ['可用写法：npm:<包名>（走 App 内置 npm，需先安装引擎资产）\n./local/path（相对 cwd 的本地包目录）\ngit:/https:/ssh: 仍不可用（引擎沙盒无 git，见 ISSUE-047）；裸名字会被当成相对路径。']
+① 含 `npm:@foo/bar` = False（预期 False）；nonwhite=0.5436
+② 推送夹具 rc=0 → /sdcard/Download/pipocket-ext/uidemo2.ts
+② 回读 = ['/sdcard/Download/pipocket-ext/uidemo2.ts']
+② 扩展已登记（重启引擎生效）
+② 引擎已重启
+② 输入框回读 = ['/uidemo2']
+② /uidemo2 已发出（扩展命令，零 token）
+② 写入后引擎卡 = ['uidemo2: 这是 warn']
+② confirm 对话框取消按钮 = False
+② 清除后引擎卡 = ['uidemo2: 已请求清除 status/widget，结束']
+③ 停引擎后引擎卡残留 = []
+③ 引擎恢复启动（按钮命中=False）

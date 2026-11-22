@@ -1,0 +1,63 @@
+COMMAND: cmd.exe //d //c "F:\workspace\pi-mobile\docs\pi-1.5-handoff\lead\disk-cleanup-2026-11-06\Use-ProjectTemp.cmd F:\flutter-sdk\bin\flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime/engine_lifecycle_test.dart"
+00:00 +0: loading F:/workspace/pi-mobile/pipocket/app/test/runtime/engine_lifecycle_test.dart
+00:00 +0: stop_cancels_suspended_start
+00:03 +1: late_process_is_reclaimed
+00:03 +2: stop_cleanup_budget_starts_after_lane_queue
+00:06 +2 -1: stop_cleanup_budget_starts_after_lane_queue [E]
+  Expected: null
+    Actual: RpcException:<清理未完成：清理未完成：等待超时>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 297:5       main.<fn>
+  
+00:06 +2 -1: old_generation_cannot_mutate_new
+00:08 +3 -1: restart_during_stop_targets_old_only
+00:09 +4 -1: listener_before_running
+00:09 +5 -1: exit_tail_completes_pending
+00:09 +6 -1: stdout_never_closes_bounded
+00:11 +7 -1: failed_operation_does_not_poison_lane
+00:11 +8 -1: fgs_order_old_stop_cannot_stop_new
+00:12 +9 -1: stopping_blocks_start_until_cleanup
+00:15 +10 -1: force_reset_after_cleanup_timeout
+00:19 +11 -1: launch_spec_is_immutable_and_cwd_is_entry_snapshot
+00:19 +12 -1: never_returning_preparation_does_not_block_stop
+00:23 +13 -1: stop_waits_for_preparation_completing_within_budget
+00:23 +14 -1: rpc_no_wait_gets_exactly_one_terminal_failure
+00:24 +15 -1: stop_escalates_term_to_kill_within_total_budget
+00:27 +16 -1: fgs_stop_has_independent_three_second_budget
+00:28 +16 -2: fgs_stop_has_independent_three_second_budget [E]
+  Expected: null
+    Actual: RpcException:<清理未完成：UNKNOWN：保活停止尚未确认，原 FGS 调用可能仍在执行；请等待后复位或重启 App。清理未完成：等待超时>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 504:5       main.<fn>
+  
+00:28 +16 -2: fgs_timeout_keeps_running_but_blocks_unsafe_replacement
+00:31 +17 -2: marker_failure_does_not_roll_back_running
+00:32 +18 -2: default_fgs_method_channel_reports_rejection_without_crash
+00:32 +19 -2: unknown_stdin_close_error_keeps_stopping
+00:32 +20 -2: real_pipe_tail_stop
+REAL_PIPE reset=false tail=received stopped restart=ok
+00:34 +21 -2: real_pipe_tail_force_reset
+REAL_PIPE reset=true tail=received stopped restart=ok
+00:35 +22 -2: real_fixed_process_eof_tail_and_cleanup
+REAL_FIXED_PROCESS pid=39308 exit=0 tail=received
+00:35 +23 -2: cleanup_timeout_completes_no_wait_failure_and_reset_is_shared
+00:38 +24 -2: two_engine_views_share_stopping_and_start_availability
+00:39 +25 -2: stop_revokes_auto_resume_already_waiting_for_support
+00:39 +26 -2: stop_from_command_cache_listener_cannot_publish_cancelled_generation
+00:39 +27 -2: hardening process_exits_before_current_publish
+00:39 +28 -2: hardening hung_effect_then_force_reset
+00:43 +29 -2: hardening force_reset_does_not_start_second_cleanup
+00:46 +30 -2: hardening hung_preparation_is_visible_and_recoverable
+00:52 +31 -2: hardening failed_resume_support_does_not_wedge_stop
+00:53 +32 -2: hardening auto_restart_keeps_spawn_cwd
+00:55 +33 -2: Some tests failed.
+
+Failing tests:
+  F:/workspace/pi-mobile/pipocket/app/test/runtime/engine_lifecycle_test.dart: fgs_stop_has_independent_three_second_budget
+  F:/workspace/pi-mobile/pipocket/app/test/runtime/engine_lifecycle_test.dart: stop_cleanup_budget_starts_after_lane_queue
+
+EXIT_CODE=1

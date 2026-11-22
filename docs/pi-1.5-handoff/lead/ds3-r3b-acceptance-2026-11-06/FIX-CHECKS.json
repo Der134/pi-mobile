@@ -1,0 +1,162 @@
+{
+  "commands": [
+    {
+      "name": "patch-check",
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds3-r3b-acceptance-2026-11-06\\leader-tests-exception.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "patch-apply",
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds3-r3b-acceptance-2026-11-06\\leader-tests-exception.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "syntax",
+      "argv": [
+        "node",
+        "--check",
+        "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix\\tests\\faux-metadata-check.mjs"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "helper-contract",
+      "argv": [
+        "node",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds3-r3b-acceptance-2026-11-06\\check-negative-helper.cjs",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R3b\\tests\\faux-metadata-check.mjs",
+        "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix\\tests\\faux-metadata-check.mjs"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "unexpected-exception-exit",
+      "argv": [
+        "node",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds3-r3b-acceptance-2026-11-06\\check-negative-helper.cjs",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS3-after-lead16-R3b\\tests\\faux-metadata-check.mjs",
+        "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix\\tests\\faux-metadata-check.mjs",
+        "--throw"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix",
+      "exit": 1,
+      "expected": 1
+    },
+    {
+      "name": "actual-http-metadata",
+      "argv": [
+        "node",
+        "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix\\tests\\faux-metadata-check.mjs",
+        "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix\\evidence"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\fix",
+      "exit": 0,
+      "expected": 0
+    }
+  ],
+  "afterImageMatches": true,
+  "helper": {
+    "rows": [
+      {
+        "mode": "expected-check-failure",
+        "before": {
+          "negatives": [
+            {
+              "name": "controlled",
+              "rejected": true,
+              "failedChecks": [
+                "controlled-target-check"
+              ]
+            }
+          ],
+          "error": null
+        },
+        "after": {
+          "negatives": [
+            {
+              "name": "controlled",
+              "rejected": true,
+              "failedChecks": [
+                "controlled-target-check"
+              ]
+            }
+          ],
+          "error": null
+        }
+      },
+      {
+        "mode": "no-check-failure",
+        "before": {
+          "negatives": [
+            {
+              "name": "controlled",
+              "rejected": false,
+              "failedChecks": []
+            }
+          ],
+          "error": null
+        },
+        "after": {
+          "negatives": [
+            {
+              "name": "controlled",
+              "rejected": false,
+              "failedChecks": []
+            }
+          ],
+          "error": null
+        }
+      },
+      {
+        "mode": "unexpected-exception",
+        "before": {
+          "negatives": [
+            {
+              "name": "controlled",
+              "rejected": true,
+              "failedChecks": [
+                "verifier-exception"
+              ]
+            }
+          ],
+          "error": null
+        },
+        "after": {
+          "negatives": [],
+          "error": "INJECTED_VERIFIER_EXCEPTION"
+        }
+      }
+    ],
+    "scope": "Exact old/new negative helper with explicitly injected verifier outcomes; no HTTP, device or product run"
+  },
+  "uncaughtExceptionActualExit": 1,
+  "uncaughtExceptionExactMarker": "INJECTED_VERIFIER_EXCEPTION",
+  "actualHttpMetadataChecks": {
+    "checks": 46,
+    "passed": 46,
+    "failed": []
+  },
+  "fixtureSha256": "931d38f6a5061f7de0c9ff89050e110fe28265d101fa90e9bfee3e1f9f52652d",
+  "scope": "Only negative helper changed; exact helper controlled faults + actual local HTTP metadata; original full eight-gate run is separate and unchanged"
+}

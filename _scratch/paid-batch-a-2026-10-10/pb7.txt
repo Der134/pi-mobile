@@ -1,0 +1,9 @@
+=== PB7 2026-10-10 14:56:37 ===
+① 基线：npm-cli.js 存在=True；npmCommand=['/data/app/~~nCUpA36HChmZ9yAqV8cYOA==/com.pipocket.pipoc-M_zK1-CHTLOWBsrY8zgliw==/lib/arm64/libnode.so', '/data/user/0/com.pipocket.pipoc/files/npm/bin/npm-cli.js']；settings sha256=049ab90f3b0ab0d6
+② 已删 files/npm；npm-cli.js 存在=False
+   摘键前 npmCommand=['/data/app/~~nCUpA36HChmZ9yAqV8cYOA==/com.pipocket.pipoc-M_zK1-CHTLOWBsrY8zgliw==/lib/arm64/libnode.so', '/data/user/0/com.pipocket.pipoc/files/npm/bin/npm-cli.js']（**陈旧键是否被清理**：见 ③）
+   写回 settings.json：''
+   摘键后 npmCommand=['/data/app/~~nCUpA36HChmZ9yAqV8cYOA==/com.pipocket.pipoc-M_zK1-CHTLOWBsrY8zgliw==/lib/arm64/libnode.so', '/data/user/0/com.pipocket.pipoc/files/npm/bin/npm-cli.js']；sha=049ab90f3b0ab0d6
+③ 重开后（未点启动）：引擎 pid=7806（非空=可启动 ✓）；npmCommand=['/data/app/~~nCUpA36HChmZ9yAqV8cYOA==/com.pipocket.pipoc-M_zK1-CHTLOWBsrY8zgliw==/lib/arm64/libnode.so', '/data/user/0/com.pipocket.pipoc/files/npm/bin/npm-cli.js']（None=未注入 ✓）
+   settings sha=049ab90f3b0ab0d6
+④ +5s 复核：npmCommand=['/data/app/~~nCUpA36HChmZ9yAqV8cYOA==/com.pipocket.pipoc-M_zK1-CHTLOWBsrY8zgliw==/lib/arm64/libnode.so', '/data/user/0/com.pipocket.pipoc/files/npm/bin/npm-cli.js']（应保持 None）；pid=7806

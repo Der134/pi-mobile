@@ -1,0 +1,32 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {beginSession} from './w4-rpc.mjs';
+const root = process.env.W4_ROOT;
+const label = process.argv[2];
+assert(['before','after'].includes(label));
+process.env.PI_CODING_AGENT_DIR = path.join(root,'agent');
+const {createJiti} = createRequire(import.meta.url)(path.join(root,'runtime/npm/pipocket-extensions/node_modules/jiti'));
+const {PowerlineQueueStore} = await createJiti(import.meta.url).import(path.join(root,'runtime/npm/pipocket-extensions/node_modules/pi-powerline-footer/queue/store.ts'));
+const store = new PowerlineQueueStore();
+for (const previous of store.list()) store.clear(previous.id);
+const item = store.add({text:'probe-C4-disabled-queue',intent:'follow-up',target:{kind:'global'},source:{cwd:path.join(root,'cwd')}});
+const session = beginSession();
+let result;
+try {
+  await session.request({type:'get_commands'},60000);
+  assert((await session.request({type:'prompt',message:'/powerline'},10000)).success);
+  const marker = session.transcript.length;
+  const queue = session.request({type:'prompt',message:'/queue'},10000);
+  const select = await session.waitFor(f=>f.method==='select',10000);
+  assert(select);
+  session.respond(select.id,{cancelled:true});
+  assert((await queue).success);
+  const afterDisable = session.transcript.slice(marker).filter(e=>e.dir==='out').map(e=>e.obj);
+  const leaked = afterDisable.filter(f=>f.method==='setWidget' && f.widgetLines);
+  result = {label,item,afterDisable,leaked};
+  fs.writeFileSync(path.join(root,'logs',`disabled-${label}-result.json`),JSON.stringify(result,null,2));
+} finally { await session.finish(path.join(root,'logs',`disabled-${label}-raw.json`),{killAfterMs:2000});store.clear(item.id); }
+console.log(JSON.stringify({label,nonemptyWidgetsAfterDisable:result.leaked.length}));
+assert.equal(result.leaked.length,0,'disabled powerline must not republish a widget when /queue is opened');

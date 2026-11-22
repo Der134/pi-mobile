@@ -1,0 +1,29 @@
+diff --git a/lib/engine_service.dart b/lib/engine_service.dart
+index d11044b..0706af1 100644
+--- a/lib/engine_service.dart
++++ b/lib/engine_service.dart
+@@ -1565,7 +1565,23 @@ fi
+         throw RpcException('UNKNOWN：保活停止尚未确认，原 FGS 调用可能仍在执行；请等待后复位或重启 App。$e');
+       }
+       if (_preparations.isNotEmpty) {
+-        throw const RpcException('准备未完成：底层准备操作仍在执行；可显式复位重查，仍挂起时需重启 App');
++        // A stop that races an in-flight start preparation used to fail at once,
++        // even when the preparation finished milliseconds later; the service then
++        // stayed wedged in 'stopping' until a manual reset. The start attempt was
++        // already cancelled above, so the preparation can no longer spawn a new
++        // engine. Wait for it inside the remaining budget and only a preparation
++        // that outlives the budget is a real stop failure.
++        try {
++          await _bounded(Future.wait(List<Future<void>>.of(_preparations)),
++              _remaining(deadline));
++        } catch (_) {
++          // A timeout or a preparation failure is re-checked below: the start
++          // path already reports preparation failures, and stop must only claim
++          // success once every preparation has actually settled.
++        }
++        if (_preparations.isNotEmpty) {
++          throw const RpcException('准备未完成：底层准备操作仍在执行；可显式复位重查，仍挂起时需重启 App');
++        }
+       }
+       if (intent != _stopIntent) throw const RpcException('停止操作已过期');
+       if (g != null && _owns(g)) {

@@ -1,0 +1,17 @@
+{
+  "entry": "probe.dart",
+  "execution": "dart --packages=.dart_tool/package_config.json probe.dart <isolated-root>",
+  "source": "FINAL16 + DS2 R6 six product patches; EngineAssetTransaction was not changed",
+  "pi_tgz_sha256": "0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505",
+  "npm_tgz_sha256": "cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866",
+  "install_ms": 76586,
+  "before_installed_check": true,
+  "before_npm_version": "11.19.0",
+  "before_npm_exit": 0,
+  "controlled_change": "Truncate isolated npm/lib/cli.js, which is an existing required file but is not one of the two hashed CLIs, from 419 to 0 bytes",
+  "after_installed_check": true,
+  "after_npm_exit": 1,
+  "after_npm_error": "TypeError: require(...) is not a function",
+  "command_exit": 0,
+  "limitation": "Controlled post-install truncation is not an observed power-loss event; it proves the installed check does not detect this corruption."
+}

@@ -1,0 +1,145 @@
+{
+  "source": "docs\\pi-1.5-handoff\\C3-R4\\final-v2\\candidate-source.zip",
+  "sourceSha256": "9cba32139a092ecbfc1b577bafbbe310e8fe20942307ced23444d305d9c5da2c",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C4-R2\\consumer-fix\\provider-form-lifecycle.patch"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C4-lead-review-lz5n4pso\\patch-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C4-R2\\consumer-fix\\provider-form-lifecycle.patch"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C4-lead-review-lz5n4pso\\patch-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C4-R2\\model-fix\\model-picker-lifecycle.patch"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C4-lead-review-lz5n4pso\\patch-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C4-R2\\model-fix\\model-picker-lifecycle.patch"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C4-lead-review-lz5n4pso\\patch-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C4-R2\\hint-fix\\local-command-product.patch"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C4-lead-review-lz5n4pso\\patch-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C4-R2\\hint-fix\\local-command-product.patch"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C4-lead-review-lz5n4pso\\patch-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C4-R2\\hint-fix\\aggregate-tests.patch"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C4-lead-review-lz5n4pso\\patch-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C4-R2\\hint-fix\\aggregate-tests.patch"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C4-lead-review-lz5n4pso\\patch-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+        "run",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C4-lead-review-lz5n4pso\\patch-check\\app\\test\\logic\\local_commands_test.dart"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C4-lead-review-lz5n4pso\\patch-check",
+      "exit": 0,
+      "stdout": "  PASS  真实条目没有顶层 path（防夹具恒真）\r\n  PASS  commandPathOf 读 sourceInfo.path\r\n  PASS  空条目路径为 null\r\n  PASS  顶层 path 兼容兜底\r\n  PASS  真实 /websearch 条目在 Android 触发降级提示\r\n  PASS  提示包含降级原因与替代主功能入口\r\n  PASS  提示说明本地浏览器页面与 App 自动打开入口边界\r\n  PASS  提示明确转发行为与可能触发模型回复\r\n  PASS  /curator 不显示浏览器降级提示（与 web_search curator 视图不是同一路径）\r\n  PASS  /google-account 不在本提示范围（P2 未实现本地拦截，故不提示）\r\n  PASS  非 web-access 包不按命令名误判\r\n  PASS  桌面不显示 Android 降级提示\r\n  PASS  无路径信息时不猜\r\n\r\nlocal_commands_test: 全部通过\r\n",
+      "stderr": ""
+    }
+  ],
+  "finalMatches": [
+    {
+      "path": "app/lib/ui/providers_page.dart",
+      "actualSha256": "76be957033228a6ca417ca85a7671a6f7226a6775848dc4e02cfa99b803f6478",
+      "finalSha256": "76be957033228a6ca417ca85a7671a6f7226a6775848dc4e02cfa99b803f6478",
+      "matches": true
+    },
+    {
+      "path": "app/lib/chat_page.dart",
+      "actualSha256": "21f5729bbc6d929d0a4fb07150bb58ec1f3eb062eaa22c3501ca3f94c70a6b8e",
+      "finalSha256": "21f5729bbc6d929d0a4fb07150bb58ec1f3eb062eaa22c3501ca3f94c70a6b8e",
+      "matches": true
+    },
+    {
+      "path": "app/lib/local_commands.dart",
+      "actualSha256": "b1e39c29c48176870295a80eb21c0305b7714e00291dc556a6c77309276a2294",
+      "finalSha256": "b1e39c29c48176870295a80eb21c0305b7714e00291dc556a6c77309276a2294",
+      "matches": true
+    }
+  ]
+}

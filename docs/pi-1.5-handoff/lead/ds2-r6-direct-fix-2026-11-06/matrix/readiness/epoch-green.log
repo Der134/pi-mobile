@@ -1,0 +1,10 @@
+00:00 +0: loading D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/app/test/runtime/engine_readiness_test.dart
+00:00 +0: real EngineService keeps live process separate from RPC readiness
+00:00 +1: stop during running notification cannot publish checking afterwards
+00:00 +2: stop during EngineRpcReadiness.ready notification creates no old retry
+00:01 +3: stop during EngineRpcReadiness.unresponsive notification creates no old retry
+00:02 +4: old generation get_state reply cannot mark new generation ready
+00:04 +5: successful readiness stays quiet while idle and tracks a later get_state timeout
+00:05 +6: unresponsive background does not run retries and foreground rechecks
+00:06 +7: older timed-out probe cannot override a newer successful request
+00:07 +8: All tests passed!

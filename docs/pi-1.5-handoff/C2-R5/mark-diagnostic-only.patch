@@ -1,0 +1,18 @@
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -72760,6 +72760,7 @@
+       deferredByCwd.set(projectKey, /* @__PURE__ */ new Set([anchor]));
+     widgetDispositionReconciler?.(cwd, target, disposition);
+     emitMarkTelemetry(cwd, target, disposition, anchor, reason, existing, identity);
++    c2Trace("defer-state", {cwd, anchor, present: deferredAnchorsFor(cwd)?.has(anchor) === true});
+     return anchor;
+   }
+   const now = (/* @__PURE__ */ new Date()).toISOString();
+@@ -72774,6 +72775,7 @@
+     lineText
+   };
+   commitDisposition(cwd, anchor, entry);
++  c2Trace("persistent-disposition", {cwd, anchor, disposition: readState(cwd).dispositions?.[anchor]?.disposition});
+   widgetDispositionReconciler?.(cwd, target, disposition);
+   emitMarkTelemetry(cwd, target, disposition, anchor, reason, existing, identity);
+   return anchor;

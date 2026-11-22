@@ -1,0 +1,14 @@
+--- reused/probe_modules.mjs
++++ scripts/probe_modules.mjs
+@@ -1,9 +1,9 @@
+ import fs from "node:fs";
+ import path from "node:path";
+ 
+-const T = "D:/PiAndroidTemp/workspaces/pipocket-ds4-r1-20261106-b6ea8742";
++const T = "D:/PiAndroidTemp/workspaces/DS4-after-lead16-R1-20261106-0510";
+ const APK = path.join(T, "root/runtime/pi-apk");
+-const DELIVERY = "F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS4-after-lead16-R1";
++const DELIVERY = "F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS4-after-lead16-R1/run2-20261106-0525";
+ const mod = (p) => "file:///" + p.replaceAll("\\", "/");
+ const sha = async (p) => (await import("node:crypto")).createHash("sha256").update(fs.readFileSync(p)).digest("hex");
+ 

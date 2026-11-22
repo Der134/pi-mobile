@@ -1,0 +1,16 @@
+--- a/tests/faux-metadata-check.mjs
++++ b/tests/faux-metadata-check.mjs
+@@ -123,12 +123,7 @@
+   const logRows = clone(rows);
+   mutateRequests(clientRequests);
+   mutateRows(logRows);
+-  let failed;
+-  try {
+-    failed = verify(clientRequests, logRows).filter((item) => !item.ok);
+-  } catch (error) {
+-    failed = [{name: 'verifier-exception', ok: false, detail: String(error)}];
+-  }
++  const failed = verify(clientRequests, logRows).filter((item) => !item.ok);
+   negatives.push({name, rejected: failed.length > 0,
+                   failedChecks: failed.slice(0, 4).map((item) => item.name)});
+ }

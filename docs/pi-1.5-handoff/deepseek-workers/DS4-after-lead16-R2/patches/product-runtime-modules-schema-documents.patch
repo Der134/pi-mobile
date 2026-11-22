@@ -1,0 +1,42 @@
+--- a/node_modules/@earendil-works/pi-ai/dist/utils/validation.js
++++ b/node_modules/@earendil-works/pi-ai/dist/utils/validation.js
+@@ -2,7 +2,11 @@
+ import { formats } from "@earendil-works/pi-schema/formats";
+ // One compiled validator per schema object: tool schemas are long-lived, so the WeakMap drops entries with their tools.
+ const validatorCache = new WeakMap();
+-function getValidator(schema) {
++function getValidator(schema, schemaDocuments) {
++    if (schemaDocuments !== undefined) {
++        // An explicit registry can differ between tools that share one schema object, so this path must not cache.
++        return compile(schema, { formats, coerce: true, unresolvedRefs: "reject", schemas: schemaDocuments });
++    }
+     const cached = validatorCache.get(schema);
+     if (cached) {
+         return cached;
+@@ -51,7 +55,7 @@
+         throw new Error(`Invalid arguments for tool "${toolCall.name}": ${toolCall.argumentsError}`);
+     }
+     // A copy, so tools that modify their arguments never modify the tool call in the transcript.
+-    const result = getValidator(tool.parameters).parse(structuredClone(toolCall.arguments));
++    const result = getValidator(tool.parameters, tool.schemaDocuments).parse(structuredClone(toolCall.arguments));
+     if (result.ok) {
+         return result.value;
+     }
+--- a/dist/core/tools/tool-definition-wrapper.js
++++ b/dist/core/tools/tool-definition-wrapper.js
+@@ -5,6 +5,7 @@
+         label: definition.label,
+         description: definition.description,
+         parameters: definition.parameters,
++        schemaDocuments: definition.schemaDocuments,
+         outputSchema: definition.outputSchema,
+         constrainedSampling: definition.constrainedSampling,
+         prepareArguments: definition.prepareArguments,
+@@ -28,6 +29,7 @@
+         label: tool.label,
+         description: tool.description,
+         parameters: tool.parameters,
++        schemaDocuments: tool.schemaDocuments,
+         outputSchema: tool.outputSchema,
+         constrainedSampling: tool.constrainedSampling,
+         prepareArguments: tool.prepareArguments,

@@ -1,0 +1,528 @@
+
+line 35214
+35209:   return (hash >>> 0).toString(16);
+35210: }
+35211: function resetPathWalkMemo() {
+35212:   pathWalkMemo.clear();
+35213: }
+35214: async function isCommandAvailable2(command, _args) {
+35215:   return findCommandOnPath(command, installerPlatform() === "win32") !== null;
+35216: }
+35217: async function isSpawnableCommand(command) {
+35218:   const namesPath = installerPlatform() === "win32" ? /[\\/]/.test(command) : command.includes("/");
+35219:   if (namesPath) {
+35220:     try {
+35221:       const stat6 = statSync26(command);
+35222:       return stat6.isFile() && stat6.size > 0;
+35223:     } catch {
+35224:       return false;
+35225:     }
+35226:   }
+35227:   const memoKey = `${getProjectTrustGeneration()}:${command}:${hashSync(process.env.PATH || "")}`;
+35228:   if (pathWalkMemo.has(memoKey))
+35229:     return pathWalkMemo.get(memoKey) ?? false;
+35230:   const isSpawnable = await isCommandAvailable2(command);
+35231:   pathWalkMemo.set(memoKey, isSpawnable);
+35232:   return isSpawnable;
+35233: }
+35234: function isLspTransportRequiredError(output) {
+35235:   return /Connection (?:input|output) stream is not set|Use arguments of createConnection/i.test(output);
+35236: }
+35237: function parsePinnedVersion(packageName) {
+35238:   const at = packageName.lastIndexOf("@");
+35239:   if (at <= 0)
+35240:     return void 0;
+35241:   return packageName.slice(at + 1) || void 0;
+35242: }
+35243: function extractVersionToken(output) {
+35244:   return output.match(/\d+\.\d+\.\d+(?:[-+][\w.]+)?/)?.[0];
+35245: }
+35246: function packageEntryVerification(tool) {
+35247:   return tool.verification === "package-entry" ? tool.packageName : void 0;
+35248: }
+35249: async function verifyNpmPackageEntry(binPath, packageName) {
+35250:   const nodeModulesDir = path53.dirname(path53.dirname(binPath));
+35251:   const pinned = parsePinnedVersion(packageName);
+35252:   const bareName = pinned ? packageName.slice(0, -(pinned.length + 1)) : packageName;
+35253:   const packageDir = path53.join(nodeModulesDir, ...bareName.split("/"));
+35254:   const shimName = path53.basename(binPath).replace(/\.(cmd|exe|ps1|bat)$/i, "").toLowerCase();
+35255:   const fail = (reason) => {
+35256:     logSessionStart(`auto-install verify: failed for ${binPath} (check=package-entry, kind=${reason})`);
+35257:     return false;
+35258:   };
+35259:   try {
+35260:     const shim = statSync26(binPath);
+35261:     if (!shim.isFile() || shim.size === 0)
+35262:       return fail("shim-not-a-file");
+35263:   } catch {
+35264:     return fail("shim-missing");
+35265:   }
+35266:   let manifest;
+35267:   try {
+35268:     manifest = JSON.parse(await fs46.readFile(path53.join(packageDir, "package.json"), "utf8"));
+35269:   } catch {
+35270:     return fail("package-json-unreadable");
+35271:   }
+35272:   if (typeof manifest.version !== "string" || !manifest.version) {
+35273:     return fail("package-json-no-version");
+35274:   }
+35275:   const bin = manifest.bin;
+35276:   const entry = typeof bin === "string" ? bin : bin && typeof bin === "object" ? Object.entries(bin).find(
+35277:     // Case-folded on purpose: on a case-insensitive filesystem the
+35278:     // shim on disk can differ in case from the manifest key npm
+35279:     // wrote it from, and `path.basename` reads the disk name.
+35280:     ([name2]) => name2.toLowerCase() === shimName
+35281:   )?.[1] : void 0;
+35282:   if (typeof entry !== "string" || !entry) {
+35283:     return fail("package-json-no-entry");
+35284:   }
+35285:   try {
+35286:     const stat6 = statSync26(path53.join(packageDir, entry));
+35287:     if (!stat6.isFile() || stat6.size === 0)
+35288:       return fail("entry-not-a-file");
+35289:   } catch {
+35290:     return fail("entry-missing");
+35291:   }
+35292:   logSessionStart(`auto-install verify: succeeded for ${binPath} (check=package-entry, version=${manifest.version}, entry=${entry})`);
+35293:   return true;
+35294: }
+35295: async function verifyToolBinary(binPath, onVersionOutput, onTransient, timeoutMs = 1e4, verificationArgs = ["--version"], packageEntryOf, onInconclusive) {
+35296:   if (packageEntryOf !== void 0) {
+35297:     return verifyNpmPackageEntry(binPath, packageEntryOf);
+35298:   }
+35299:   const isWindows3 = installerPlatform() === "win32";
+35300:   const hasKnownWindowsExt = /\.(cmd|exe|ps1)$/i.test(binPath);
+35301:   let execPath = isWindows3 && !hasKnownWindowsExt ? `${binPath}.cmd` : binPath;
+35302:   if (isWindows3 && /\.ps1$/i.test(execPath)) {
+35303:     const cmdSibling = `${execPath.slice(0, -4)}.cmd`;
+35304:     if (__require("node:fs").existsSync(cmdSibling)) {
+35305:       execPath = cmdSibling;
+35306:     }
+35307:   }
+35308:   // Android app data JS shims are not directly executable; use embedded Node.
+35309:   if (process.platform === "android" && [
+35310:     path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server"),
+35311:     path53.join(TOOLS_DIR, "node_modules", ".bin", "tsc")
+35312:   ].includes(binPath)) {
+35313:     execPath = process.execPath;
+35314:     verificationArgs = [binPath, ...verificationArgs];
+35315:   }
+35316:   const useShell = isWindows3 && /\.(cmd|bat)$/i.test(execPath);
+35317:   void useShell;
+35318:   try {
+35319:     const result = await safeSpawnAsync(execPath, verificationArgs, {
+35320:       timeout: timeoutMs,
+35321:       input: "",
+35322:       // A broken or version-blind language server can emit a bundled
+35323:       // megabytes-long diagnostic on stderr. Keep verification bounded even
+35324:       // when the child reaches its normal timeout first.
+35325:       maxOutputBytes: 64 * 1024,
+35326:       matchWhileStreaming: lspTransportRequiredMatcher
+35327:     });
+35328:     const output = `${result.stdout}
+35329: ${result.stderr}`;
+35330:     if (result.outputTruncated) {
+35331:       recordDegradationOnce({
+35332:         kind: "installer-verification-output-truncated",
+35333:         subject: binPath,
+35334:         reason: `verification output exceeded 65536 bytes (${verificationArgs.join(" ")})`
+35335:       });
+35336:     }
+35337:     if (result.status === 0 && !result.error) {
+35338:       debugLog(`Verified: ${binPath} (${verificationArgs.join(" ")}: ${result.stdout.trim()})`);
+
+line 35246
+35241:   return packageName.slice(at + 1) || void 0;
+35242: }
+35243: function extractVersionToken(output) {
+35244:   return output.match(/\d+\.\d+\.\d+(?:[-+][\w.]+)?/)?.[0];
+35245: }
+35246: function packageEntryVerification(tool) {
+35247:   return tool.verification === "package-entry" ? tool.packageName : void 0;
+35248: }
+35249: async function verifyNpmPackageEntry(binPath, packageName) {
+35250:   const nodeModulesDir = path53.dirname(path53.dirname(binPath));
+35251:   const pinned = parsePinnedVersion(packageName);
+35252:   const bareName = pinned ? packageName.slice(0, -(pinned.length + 1)) : packageName;
+35253:   const packageDir = path53.join(nodeModulesDir, ...bareName.split("/"));
+35254:   const shimName = path53.basename(binPath).replace(/\.(cmd|exe|ps1|bat)$/i, "").toLowerCase();
+35255:   const fail = (reason) => {
+35256:     logSessionStart(`auto-install verify: failed for ${binPath} (check=package-entry, kind=${reason})`);
+35257:     return false;
+35258:   };
+35259:   try {
+35260:     const shim = statSync26(binPath);
+35261:     if (!shim.isFile() || shim.size === 0)
+35262:       return fail("shim-not-a-file");
+35263:   } catch {
+35264:     return fail("shim-missing");
+35265:   }
+35266:   let manifest;
+35267:   try {
+35268:     manifest = JSON.parse(await fs46.readFile(path53.join(packageDir, "package.json"), "utf8"));
+35269:   } catch {
+35270:     return fail("package-json-unreadable");
+35271:   }
+35272:   if (typeof manifest.version !== "string" || !manifest.version) {
+35273:     return fail("package-json-no-version");
+35274:   }
+35275:   const bin = manifest.bin;
+35276:   const entry = typeof bin === "string" ? bin : bin && typeof bin === "object" ? Object.entries(bin).find(
+35277:     // Case-folded on purpose: on a case-insensitive filesystem the
+35278:     // shim on disk can differ in case from the manifest key npm
+35279:     // wrote it from, and `path.basename` reads the disk name.
+35280:     ([name2]) => name2.toLowerCase() === shimName
+35281:   )?.[1] : void 0;
+35282:   if (typeof entry !== "string" || !entry) {
+35283:     return fail("package-json-no-entry");
+35284:   }
+35285:   try {
+35286:     const stat6 = statSync26(path53.join(packageDir, entry));
+35287:     if (!stat6.isFile() || stat6.size === 0)
+35288:       return fail("entry-not-a-file");
+35289:   } catch {
+35290:     return fail("entry-missing");
+35291:   }
+35292:   logSessionStart(`auto-install verify: succeeded for ${binPath} (check=package-entry, version=${manifest.version}, entry=${entry})`);
+35293:   return true;
+35294: }
+35295: async function verifyToolBinary(binPath, onVersionOutput, onTransient, timeoutMs = 1e4, verificationArgs = ["--version"], packageEntryOf, onInconclusive) {
+35296:   if (packageEntryOf !== void 0) {
+35297:     return verifyNpmPackageEntry(binPath, packageEntryOf);
+35298:   }
+35299:   const isWindows3 = installerPlatform() === "win32";
+35300:   const hasKnownWindowsExt = /\.(cmd|exe|ps1)$/i.test(binPath);
+35301:   let execPath = isWindows3 && !hasKnownWindowsExt ? `${binPath}.cmd` : binPath;
+35302:   if (isWindows3 && /\.ps1$/i.test(execPath)) {
+35303:     const cmdSibling = `${execPath.slice(0, -4)}.cmd`;
+35304:     if (__require("node:fs").existsSync(cmdSibling)) {
+35305:       execPath = cmdSibling;
+35306:     }
+35307:   }
+35308:   // Android app data JS shims are not directly executable; use embedded Node.
+35309:   if (process.platform === "android" && [
+35310:     path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server"),
+35311:     path53.join(TOOLS_DIR, "node_modules", ".bin", "tsc")
+35312:   ].includes(binPath)) {
+35313:     execPath = process.execPath;
+35314:     verificationArgs = [binPath, ...verificationArgs];
+35315:   }
+35316:   const useShell = isWindows3 && /\.(cmd|bat)$/i.test(execPath);
+35317:   void useShell;
+35318:   try {
+35319:     const result = await safeSpawnAsync(execPath, verificationArgs, {
+35320:       timeout: timeoutMs,
+35321:       input: "",
+35322:       // A broken or version-blind language server can emit a bundled
+35323:       // megabytes-long diagnostic on stderr. Keep verification bounded even
+35324:       // when the child reaches its normal timeout first.
+35325:       maxOutputBytes: 64 * 1024,
+35326:       matchWhileStreaming: lspTransportRequiredMatcher
+35327:     });
+35328:     const output = `${result.stdout}
+35329: ${result.stderr}`;
+35330:     if (result.outputTruncated) {
+35331:       recordDegradationOnce({
+35332:         kind: "installer-verification-output-truncated",
+35333:         subject: binPath,
+35334:         reason: `verification output exceeded 65536 bytes (${verificationArgs.join(" ")})`
+35335:       });
+35336:     }
+35337:     if (result.status === 0 && !result.error) {
+35338:       debugLog(`Verified: ${binPath} (${verificationArgs.join(" ")}: ${result.stdout.trim()})`);
+35339:       onVersionOutput?.(result.stdout);
+35340:       return true;
+35341:     }
+35342:     if (result.streamingMatch || isLspTransportRequiredError(output)) {
+35343:       debugLog(`Verified (stdio LSP, transport-required): ${binPath}`);
+35344:       return true;
+35345:     }
+35346:     if (result.signal !== void 0 || result.spawnFailure)
+35347:       onTransient?.();
+35348:     if (result.outputTruncated && result.signal === void 0 && !result.spawnFailure) {
+35349:       onInconclusive?.();
+35350:       recordDegradationOnce({
+35351:         kind: "installer-verification-inconclusive",
+35352:         subject: binPath,
+35353:         reason: `transport-required marker unresolved in truncated output (${verificationArgs.join(" ")})`
+35354:       });
+35355:     }
+35356:     const kind = result.spawnFailure?.kind ?? (result.signal ? `killed-signal=${result.signal}` : result.error ? "spawn-error" : "exit-nonzero");
+35357:     logSessionStart(`auto-install verify: failed for ${binPath} (check=${verificationArgs.join(" ")}, kind=${kind}${result.status !== null ? `, exit=${result.status}` : ""})`);
+35358:     return false;
+35359:   } catch (err) {
+35360:     logSessionStart(`auto-install verify: spawn threw for ${binPath} (${err instanceof Error ? err.message : String(err)})`);
+35361:     onTransient?.();
+35362:     return false;
+35363:   }
+35364: }
+35365: async function getAllToolStatuses(toolIds) {
+35366:   const statuses = [];
+35367:   const only = toolIds ? new Set(toolIds) : void 0;
+35368:   for (const tool of TOOLS) {
+35369:     if (only && !only.has(tool.id))
+35370:       continue;
+
+line 37226
+37221:   } catch (err) {
+37222:     logSessionStart(`auto-install ${tool.id}: exception ${err.message} (${Date.now() - startedAt}ms)`);
+37223:     return false;
+37224:   }
+37225: }
+37226: async function ensureTool(toolId, opts) {
+37227:   if (opts?.allowInstall !== false && !assertInstallAllowed(`managed tool ensure: ${toolId}`)) {
+37228:     logSessionStart(`auto-install ensure ${toolId}: install gated \u2014 ${projectTrustDenialReason()}; discovery only`);
+37229:     const denialReason = projectTrustDenialReason();
+37230:     const discovered = await ensureToolResolved(toolId, {
+37231:       ...opts,
+37232:       allowInstall: false
+37233:     });
+37234:     noteInstallAttempt(toolId, "declined", `project trust: ${denialReason}`);
+37235:     return discovered;
+37236:   }
+37237:   return ensureToolResolved(toolId, opts);
+37238: }
+37239: async function ensureToolResolved(toolId, opts) {
+37240:   installFailureReasons.delete(toolId);
+37241:   installAttempts.delete(toolId);
+37242:   lastEnsureResolutionSource.delete(toolId);
+37243:   const cacheResolvedPath = (result) => {
+37244:     if (result) {
+37245:       resolvedPathCache.set(toolId, result);
+37246:       void updateProbeCache(toolId, result, wasLastResolveTransient(toolId));
+37247:     }
+37248:     return result;
+37249:   };
+37250:   if (opts?.forceReinstall) {
+37251:     const ensureStartMs2 = Date.now();
+37252:     logSessionStart(`auto-install ensure ${toolId}: force reinstall \u2014 clearing caches`);
+37253:     resolvedPathCache.delete(toolId);
+37254:     try {
+37255:       const probeCache = await readProbeCache();
+37256:       delete probeCache[toolId];
+37257:       markProbeCacheChange(toolId, null);
+37258:     } catch {
+37259:     }
+37260:     if (opts.allowInstall === false) {
+37261:       noteInstallAttempt(toolId, "declined", "install disabled by caller");
+37262:       logSessionStart(`auto-install ensure ${toolId}: force reinstall blocked \u2014 install disabled, discovery only (${Date.now() - ensureStartMs2}ms)`);
+37263:       return cacheResolvedPath(await getToolPath(toolId));
+37264:     }
+37265:     if (process.env.PI_LENS_DISABLE_TOOL_INSTALL === "1") {
+37266:       installFailureReasons.set(toolId, "installation disabled by PI_LENS_DISABLE_TOOL_INSTALL=1");
+37267:       noteInstallAttempt(toolId, "declined", "installation disabled by PI_LENS_DISABLE_TOOL_INSTALL=1");
+37268:       logSessionStart(`auto-install ensure ${toolId}: refused \u2014 PI_LENS_DISABLE_TOOL_INSTALL=1`);
+37269:       return void 0;
+37270:     }
+37271:     const lock = await acquireInstallLock();
+37272:     if (!lock.release) {
+37273:       noteInstallAttempt(toolId, "skipped", lock.reason ?? "install lock held");
+37274:       logSessionStart(`auto-install ensure ${toolId}: ${lock.reason}`);
+37275:       return void 0;
+37276:     }
+37277:     let installed;
+37278:     try {
+37279:       installed = await installTool(toolId, lock.ownsLock);
+37280:     } finally {
+37281:       await lock.release();
+37282:     }
+37283:     if (!installed) {
+37284:       noteInstallAttemptIfUnrecorded(toolId, "failed", "install failed");
+37285:       logSessionStart(`auto-install ensure ${toolId}: force reinstall failed (${Date.now() - ensureStartMs2}ms)`);
+37286:       return void 0;
+37287:     }
+37288:     const result = cacheResolvedPath(await getToolPath(toolId));
+37289:     if (result) {
+37290:       logSessionStart(`auto-install ensure ${toolId}: force reinstall success at ${result} (${Date.now() - ensureStartMs2}ms)`);
+37291:     }
+37292:     return result;
+37293:   }
+37294:   const cached = resolvedPathCache.get(toolId);
+37295:   if (cached) {
+37296:     if (!isFullyQualified(cached)) {
+37297:       lastEnsureResolutionSource.set(toolId, "session-cache");
+37298:       return cached;
+37299:     }
+37300:     try {
+37301:       await fs46.access(cached);
+37302:       lastEnsureResolutionSource.set(toolId, "session-cache");
+37303:       return cached;
+37304:     } catch {
+37305:     }
+37306:     resolvedPathCache.delete(toolId);
+37307:     const probeCache = await readProbeCache();
+37308:     delete probeCache[toolId];
+37309:     markProbeCacheChange(toolId, null);
+37310:     logSessionStart(`auto-install ensure ${toolId}: cached path disappeared; re-probing`);
+37311:   }
+37312:   const diskCached = await checkProbeCache(toolId);
+37313:   if (diskCached) {
+37314:     resolvedPathCache.set(toolId, diskCached);
+37315:     lastEnsureResolutionSource.set(toolId, "probe-cache");
+37316:     logSessionStart(`auto-install ensure ${toolId}: probe cache hit \u2192 ${diskCached}`);
+37317:     return diskCached;
+37318:   }
+37319:   const inFlightKey2 = opts?.allowInstall === false ? `${toolId}:discovery-only` : toolId;
+37320:   const inFlight2 = ensureInFlight.get(inFlightKey2);
+37321:   if (inFlight2) {
+37322:     logSessionStart(`auto-install ensure ${toolId}: waiting for in-flight ensure (${inFlightKey2})`);
+37323:     return inFlight2;
+37324:   }
+37325:   const ensureStartMs = Date.now();
+37326:   const ensurePromise = (async () => {
+37327:     logSessionStart(`auto-install ensure ${toolId}: start`);
+37328:     const existingPath = await getToolPath(toolId);
+37329:     if (existingPath) {
+37330:       const tool = TOOLS.find((t2) => t2.id === toolId);
+37331:       const pinnedVersion = tool?.installStrategy === "npm" && tool.packageName ? parsePinnedVersion(tool.packageName) : void 0;
+37332:       if (pinnedVersion) {
+37333:         const seenVersion = lastManagedInstallVersion.get(toolId);
+37334:         if (seenVersion && seenVersion !== pinnedVersion) {
+37335:           lastManagedInstallVersion.delete(toolId);
+37336:           logSessionStart(`auto-install ensure ${toolId}: version drift (installed ${seenVersion} != pinned ${pinnedVersion}) \u2014 forcing reinstall (${Date.now() - ensureStartMs}ms)`);
+37337:           return ensureTool(toolId, {
+37338:             forceReinstall: true,
+37339:             allowInstall: opts?.allowInstall
+37340:           });
+37341:         }
+37342:       }
+37343:       resolvedPathCache.set(toolId, existingPath);
+37344:       void updateProbeCache(toolId, existingPath, wasLastResolveTransient(toolId));
+37345:       lastEnsureResolutionSource.set(toolId, "path");
+37346:       logSessionStart(`auto-install ensure ${toolId}: already available at ${existingPath} (${Date.now() - ensureStartMs}ms)`);
+37347:       return existingPath;
+37348:     }
+37349:     if (opts?.allowInstall === false) {
+37350:       noteInstallAttempt(toolId, "declined", "install disabled by caller");
+
+line 37327
+37322:     logSessionStart(`auto-install ensure ${toolId}: waiting for in-flight ensure (${inFlightKey2})`);
+37323:     return inFlight2;
+37324:   }
+37325:   const ensureStartMs = Date.now();
+37326:   const ensurePromise = (async () => {
+37327:     logSessionStart(`auto-install ensure ${toolId}: start`);
+37328:     const existingPath = await getToolPath(toolId);
+37329:     if (existingPath) {
+37330:       const tool = TOOLS.find((t2) => t2.id === toolId);
+37331:       const pinnedVersion = tool?.installStrategy === "npm" && tool.packageName ? parsePinnedVersion(tool.packageName) : void 0;
+37332:       if (pinnedVersion) {
+37333:         const seenVersion = lastManagedInstallVersion.get(toolId);
+37334:         if (seenVersion && seenVersion !== pinnedVersion) {
+37335:           lastManagedInstallVersion.delete(toolId);
+37336:           logSessionStart(`auto-install ensure ${toolId}: version drift (installed ${seenVersion} != pinned ${pinnedVersion}) \u2014 forcing reinstall (${Date.now() - ensureStartMs}ms)`);
+37337:           return ensureTool(toolId, {
+37338:             forceReinstall: true,
+37339:             allowInstall: opts?.allowInstall
+37340:           });
+37341:         }
+37342:       }
+37343:       resolvedPathCache.set(toolId, existingPath);
+37344:       void updateProbeCache(toolId, existingPath, wasLastResolveTransient(toolId));
+37345:       lastEnsureResolutionSource.set(toolId, "path");
+37346:       logSessionStart(`auto-install ensure ${toolId}: already available at ${existingPath} (${Date.now() - ensureStartMs}ms)`);
+37347:       return existingPath;
+37348:     }
+37349:     if (opts?.allowInstall === false) {
+37350:       noteInstallAttempt(toolId, "declined", "install disabled by caller");
+37351:       logSessionStart(`auto-install ensure ${toolId}: install disabled \u2014 discovery only, not found (${Date.now() - ensureStartMs}ms)`);
+37352:       return void 0;
+37353:     }
+37354:     if (process.env.PI_LENS_DISABLE_TOOL_INSTALL === "1") {
+37355:       installFailureReasons.set(toolId, "installation disabled by PI_LENS_DISABLE_TOOL_INSTALL=1");
+37356:       noteInstallAttempt(toolId, "declined", "installation disabled by PI_LENS_DISABLE_TOOL_INSTALL=1");
+37357:       logSessionStart(`auto-install ensure ${toolId}: refused \u2014 PI_LENS_DISABLE_TOOL_INSTALL=1 (${Date.now() - ensureStartMs}ms)`);
+37358:       return void 0;
+37359:     }
+37360:     const lock = await acquireInstallLock();
+37361:     if (!lock.release) {
+37362:       installFailureReasons.set(toolId, lock.reason ?? "install lock failed");
+37363:       noteInstallAttempt(toolId, "skipped", lock.reason ?? "install lock held");
+37364:       logSessionStart(`auto-install ensure ${toolId}: ${lock.reason}`);
+37365:       return void 0;
+37366:     }
+37367:     let installed;
+37368:     try {
+37369:       const installedByPeer = await getToolPath(toolId);
+37370:       if (installedByPeer) {
+37371:         noteInstallAttempt(toolId, "succeeded", "installed by a concurrent process");
+37372:         resolvedPathCache.set(toolId, installedByPeer);
+37373:         void updateProbeCache(toolId, installedByPeer, wasLastResolveTransient(toolId));
+37374:         return installedByPeer;
+37375:       }
+37376:       installed = await installTool(toolId, lock.ownsLock);
+37377:     } finally {
+37378:       await lock.release();
+37379:     }
+37380:     if (!installed) {
+37381:       noteInstallAttemptIfUnrecorded(toolId, "failed", "install failed");
+37382:       logSessionStart(`auto-install ensure ${toolId}: unavailable (${Date.now() - ensureStartMs}ms)`);
+37383:       return void 0;
+37384:     }
+37385:     const result = await getToolPath(toolId);
+37386:     if (result) {
+37387:       resolvedPathCache.set(toolId, result);
+37388:       void updateProbeCache(toolId, result, wasLastResolveTransient(toolId));
+37389:       logSessionStart(`auto-install ensure ${toolId}: success at ${result} (${Date.now() - ensureStartMs}ms)`);
+37390:     } else {
+37391:       logSessionStart(`auto-install ensure ${toolId}: unavailable (${Date.now() - ensureStartMs}ms)`);
+37392:     }
+37393:     return result;
+37394:   })();
+37395:   ensureInFlight.set(inFlightKey2, ensurePromise);
+37396:   try {
+37397:     return await ensurePromise;
+37398:   } finally {
+37399:     if (ensureInFlight.get(inFlightKey2) === ensurePromise) {
+37400:       ensureInFlight.delete(inFlightKey2);
+37401:     }
+37402:   }
+37403: }
+37404: async function getToolEnvironment() {
+37405:   const localBin = path53.join(TOOLS_DIR, "node_modules", ".bin");
+37406:   const currentPath = process.env.PATH || process.env.Path || process.env.path || "";
+37407:   const separator = process.platform === "win32" ? ";" : ":";
+37408:   const nodeDir = path53.dirname(process.execPath);
+37409:   const withNode = nodeDir ? `${nodeDir}${separator}${currentPath}` : currentPath;
+37410:   const augmentedPath = `${GITHUB_BIN_DIR}${separator}${localBin}${separator}${withNode}`;
+37411:   const env = {
+37412:     ...process.env,
+37413:     PATH: augmentedPath
+37414:   };
+37415:   if (process.platform === "win32") {
+37416:     env.Path = augmentedPath;
+37417:   }
+37418:   return env;
+37419: }
+37420: async function checkAllTools() {
+37421:   const results = [];
+37422:   for (const tool of TOOLS) {
+37423:     const path235 = await getToolPath(tool.id);
+37424:     results.push({
+37425:       id: tool.id,
+37426:       name: tool.name,
+37427:       installed: path235 !== void 0,
+37428:       path: path235
+37429:     });
+37430:   }
+37431:   return results;
+37432: }
+37433: function isKnownToolId(toolId) {
+37434:   return TOOLS.some((tool) => tool.id === toolId);
+37435: }
+37436: function getToolInstallStrategy(toolId) {
+37437:   return TOOLS.find((tool) => tool.id === toolId)?.installStrategy;
+37438: }
+37439: function resolveGitHubAsset(toolId, platform, arch) {
+37440:   const tool = TOOLS.find((t2) => t2.id === toolId);
+37441:   return tool?.github?.assetMatch(platform, arch);
+37442: }
+37443: function resolveGitHubAssetLauncher(toolId, _platform, assetName) {
+37444:   const tool = TOOLS.find((t2) => t2.id === toolId);
+37445:   return tool?.github ? launcherForGitHubAsset(tool.github, assetName) : void 0;
+37446: }
+37447: function resolveGitHubInstalledBinaryName(toolId, platform, assetName) {
+37448:   const tool = TOOLS.find((t2) => t2.id === toolId);
+37449:   if (!tool)
+37450:     return void 0;
+37451:   return getGitHubInstalledBinaryName(tool.binaryName ?? tool.id, platform, assetName);

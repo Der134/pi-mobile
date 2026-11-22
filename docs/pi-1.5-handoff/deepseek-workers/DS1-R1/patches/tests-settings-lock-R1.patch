@@ -1,0 +1,1336 @@
+--- /dev/null
++++ b/app/test/host/settings_lock_host.dart
+@@ -0,0 +1,363 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/config_store.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_setup.dart';
++import 'package:pipocket/settings_file_lock.dart';
++
++Future<void> tick([int ms = 20]) => Future<void>.delayed(Duration(milliseconds: ms));
++
++class InputConsumer implements StreamConsumer<List<int>> {
++  InputConsumer(this.receive);
++  final void Function(List<int>) receive;
++  @override
++  Future<void> addStream(Stream<List<int>> stream) async {
++    await for (final bytes in stream) { receive(bytes); }
++  }
++
++  @override
++  Future<void> close() async {}
++}
++
++class LocalProcess implements Process {
++  LocalProcess(this.pid) {
++    stdin = IOSink(InputConsumer((bytes) {
++      buffer += utf8.decode(bytes);
++      while (buffer.contains('\n')) {
++        final split = buffer.indexOf('\n');
++        final command = jsonDecode(buffer.substring(0, split)) as Map<String, dynamic>;
++        buffer = buffer.substring(split + 1);
++        if (command['id'] == null) continue;
++        emit({'type': 'response', 'id': command['id'], 'success': true,
++          'data': {'commands': <dynamic>[], 'value': 'fixed'}});
++      }
++    }));
++  }
++  String buffer = '';
++  final out = StreamController<List<int>>();
++  final err = StreamController<List<int>>();
++  final exited = Completer<int>();
++  @override final int pid;
++  @override late IOSink stdin;
++  @override Stream<List<int>> get stdout => out.stream;
++  @override Stream<List<int>> get stderr => err.stream;
++  @override Future<int> get exitCode => exited.future;
++  void emit(Map<String, dynamic> frame) {
++    if (!out.isClosed) out.add(utf8.encode('${jsonEncode(frame)}\n'));
++  }
++  void finish() {
++    if (!exited.isCompleted) exited.complete(0);
++    if (!out.isClosed) unawaited(out.close());
++    if (!err.isClosed) unawaited(err.close());
++  }
++  @override bool kill([ProcessSignal signal = ProcessSignal.sigterm]) { finish(); return true; }
++  Future<void> dispose() async { finish(); await stdin.close(); }
++}
++
++class FakeStartup extends EngineStartupIo {
++  FakeStartup(this.support, this.piCliPath, this.npmCliPath);
++  final Directory support;
++  final String piCliPath;
++  final String npmCliPath;
++  @override Future<Directory> supportDir() async => support;
++  @override Future<File> piCli() async => File(piCliPath);
++  @override Future<File> npmCli() async => File(npmCliPath);
++  @override Future<void> ensureLibs() async {}
++  @override Future<void> extractNpm() async {}
++}
++
++/// 模拟“引擎资产尚未安装”：真实 EngineSetup.piCli 在 bundle 未安装时抛的类型化错误。
++class MissingAssetsStartup extends FakeStartup {
++  MissingAssetsStartup(super.support, super.piCliPath, super.npmCliPath);
++  @override
++  Future<File> piCli() async => throw const EngineAssetsNotInstalledException();
++}
++
++class FakeNative extends EnginePlatform {
++  FakeNative(this.nativeDir);
++  final String nativeDir;
++  @override Future<String> nativeLibraryDir() async => nativeDir;
++  @override Future<void> notificationPermission() async {}
++  @override Future<void> startForeground() async {}
++  @override Future<void> stopForeground() async {}
++}
++
++class FakeLauncher extends EngineProcessLauncher {
++  final processes = <LocalProcess>[];
++  @override Future<Process> start(String executable, List<String> arguments,
++      {required String workingDirectory, required Map<String, String> environment}) async {
++    final p = LocalProcess(300 + processes.length);
++    processes.add(p);
++    return p;
++  }
++}
++
++String holderProgram() => r"""
++const fs = require('node:fs');
++const path = require('node:path');
++const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');
++const file = process.argv[2];
++const holdMs = Number(process.argv[3]);
++const flagDir = process.argv[4] || '';
++const tag = process.argv[5] || 'h';
++const release = lockfile.lockSync(file, { realpath: false, stale: 10000 });
++try {
++  const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
++  settings.holderProbe = 1;
++  fs.writeFileSync(file, JSON.stringify(settings, null, 2));
++  if (flagDir) fs.writeFileSync(path.join(flagDir, 'holder-locked-' + tag + '.flag'), new Date().toISOString());
++  const until = Date.now() + holdMs;
++  while (Date.now() < until) {}
++} finally {
++  release();
++  if (flagDir) fs.writeFileSync(path.join(flagDir, 'holder-released-' + tag + '.flag'), new Date().toISOString());
++}
++""";
++
++Future<void> main() async {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  final nodePath = Platform.environment['DS1_NODE'];
++  final piCli = Platform.environment['DS1_PI_CLI'];
++  if (nodePath == null || piCli == null) {
++    test('DS1 host lock cases skipped (DS1_NODE/DS1_PI_CLI unset)', () {}, skip: true);
++    return;
++  }
++  final root = Directory.systemTemp.createTempSync('ds1-settings-lock-');
++
++  ({EngineService service, Directory support, FakeLauncher launcher}) build({
++      String? piCliOverride,
++      String nativeDirOverride = '',
++      bool assetsMissing = false}) {
++    final support = Directory('${root.path}/support')..createSync(recursive: true);
++    final native = Directory('${root.path}/native-${DateTime.now().microsecondsSinceEpoch}')
++      ..createSync(recursive: true);
++    File(nodePath).copySync('${native.path}/libnode.so');
++    final npm = File('${support.path}/npm/bin/npm-cli.js')
++      ..createSync(recursive: true)..writeAsStringSync('// fixed fake npm cli');
++    final launcher = FakeLauncher();
++    final service = EngineService(
++      launcher: launcher,
++      startupIo: assetsMissing
++          ? MissingAssetsStartup(support, piCli, npm.path)
++          : FakeStartup(support, piCliOverride ?? piCli, npm.path),
++      platform: FakeNative(nativeDirOverride.isEmpty ? native.path : nativeDirOverride),
++    );
++    return (service: service, support: support, launcher: launcher);
++  }
++
++  Future<Map<String, dynamic>> readJson(File f) async =>
++      jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
++
++  tearDownAll(() async {
++    if (root.existsSync()) root.deleteSync(recursive: true);
++  });
++
++  test('startup writes use the common lock and preserve unrelated keys', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({
++      'userCustom': {'keep': 'DS1'},
++      'powerline': {'placement': 'below'},
++      'sentinel': 42,
++    }));
++    // 外部持锁 700ms：启动期写入必须等同把进程放进同一互斥域（等待 + 重新读）。
++    final holder = await Process.start(nodePath, ['-e', holderProgram(), piCli, settings.path, '700']);
++    await tick(120);
++    final startedAt = DateTime.now();
++    await built.service.start();
++    final startupMs = DateTime.now().difference(startedAt).inMilliseconds;
++    await holder.exitCode;
++    expect(startupMs, greaterThanOrEqualTo(300));
++    expect(built.service.status.value, EngineStatus.running);
++    final data = await readJson(settings);
++    expect((data['shellPath'] as String).endsWith('libbash.so'), true);
++    expect(data['npmCommand'], isA<List<dynamic>>());
++    expect((data['npmCommand'] as List).last, endsWith('npm-cli.js'));
++    expect(data['userCustom'], {'keep': 'DS1'});
++    expect(data['powerline'], {'placement': 'below'});
++    expect(data['sentinel'], 42);
++    expect(data['holderProbe'], 1);
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++    await built.service.stop();
++  });
++
++  test('custom shell/npm values are preserved byte-for-byte', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    final original = jsonEncode({
++      'shellPath': '/data/custom/zsh',
++      'npmCommand': ['/custom/node', '/custom/npm.js', '--flag'],
++      'sentinel': 7,
++    });
++    settings.writeAsStringSync(original);
++    await built.service.start();
++    expect(settings.readAsStringSync(), original);
++    await built.service.stop();
++  });
++
++  test('bad settings JSON is rejected during startup and bytes kept', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    final malformed = utf8.encode('{ broken DS1 settings');
++    settings.writeAsBytesSync(malformed);
++    Object? error;
++    try { await built.service.start(); } catch (e) { error = e; }
++    expect(error, isNotNull);
++    expect(settings.readAsBytesSync(), malformed);
++    final backups = built.support.listSync(recursive: true)
++        .whereType<File>()
++        .where((f) => f.path.contains('.corrupt-')).length;
++    expect(backups, greaterThanOrEqualTo(1));
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    final retry = build();
++    await retry.service.start();
++    expect(retry.service.status.value, EngineStatus.running);
++    expect((await readJson(File('${retry.support.path}/pihome/settings.json')))['sentinel'], 1);
++    await retry.service.stop();
++  });
++
++  test('pre-install config save works when the installed bundle is absent', () async {
++    // 真实安装前：nativeLibraryDir 的 libnode.so 仍在（APK 下发），但 pi bundle 未安装。
++    // EngineSetup.piCli 抛 EngineAssetsNotInstalledException，是唯一允许进程内写的可证场景。
++    final built = build(assetsMissing: true);
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    await built.service.settingsTransaction(settings, (String? text) {
++      final current = ConfigStore.decode(settings, text);
++      current['preInstallProbe'] = 1;
++      return jsonEncode(current);
++    });
++    final data = await readJson(settings);
++    expect(data['preInstallProbe'], 1);
++    expect(data['sentinel'], 1);
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++  });
++
++  test('idle helper dependency failure must not fall back to bare write', () async {
++    // R1 修正：helper 依赖损坏（CLI 存在但 proper-lockfile 不可解析）时，
++    // 即使本实例空闲也不得进程内写。安装前保存只允许 EngineAssetsNotInstalledException 场景。
++    final invalidCli = File('${root.path}/invalid-cli.js')
++      ..writeAsStringSync('// not loadable for proper-lockfile');
++    final built = build(piCliOverride: invalidCli.path);
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    final before = settings.readAsBytesSync();
++    await expectLater(
++      built.service.settingsTransaction(settings, (String? text) {
++        final current = ConfigStore.decode(settings, text);
++        current['mustNotLand'] = 1;
++        return jsonEncode(current);
++      }),
++      throwsA(isA<SettingsLockException>()),
++    );
++    expect(settings.readAsBytesSync(), before);
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++  });
++
++  test('running engine lock failure keeps bytes and reports before holder release', () async {
++    final built = build();
++    final flags = Directory('${root.path}/flags-run')..createSync(recursive: true);
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    await built.service.start();
++    expect(built.service.status.value, EngineStatus.running);
++    final holder = await Process.start(nodePath,
++        ['-e', holderProgram(), piCli, settings.path, '6000', flags.path, 'run']);
++    final lockedFlag = File('${flags.path}/holder-locked-run.flag');
++    final releasedFlag = File('${flags.path}/holder-released-run.flag');
++    final waitStart = DateTime.now();
++    while (!lockedFlag.existsSync() &&
++        DateTime.now().difference(waitStart) < const Duration(seconds: 10)) { await tick(20); }
++    expect(lockedFlag.existsSync(), true);
++    final duringBytes = settings.readAsBytesSync();
++    final startedAt = DateTime.now();
++    await expectLater(
++      built.service.settingsTransaction(settings, (String? text) {
++        final current = ConfigStore.decode(settings, text);
++        current['mustNotLand'] = 1;
++        return jsonEncode(current);
++      }),
++      throwsA(isA<SettingsLockException>()),
++    );
++    final failMs = DateTime.now().difference(startedAt).inMilliseconds;
++    expect(failMs, lessThan(8000));            // 失败来自 helper 的 5s 锁预算，不是父端 30s 看门狗
++    expect(releasedFlag.existsSync(), false);  // 失败时 holder 仍持锁
++    expect(settings.readAsBytesSync(), duringBytes);
++    await holder.exitCode;
++    expect(releasedFlag.existsSync(), true);
++    await built.service.settingsTransaction(settings, (String? text) {
++      final current = ConfigStore.decode(settings, text);
++      current['afterReleaseProbe'] = 1;
++      return jsonEncode(current);
++    });
++    final data = await readJson(settings);
++    expect(data['holderProbe'], 1);
++    expect(data['afterReleaseProbe'], 1);
++    await built.service.stop();
++  });
++
++  test('running engine write waits for the real cross-process lock', () async {
++    final built = build();
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    await built.service.start();
++    final holder = await Process.start(nodePath, ['-e', holderProgram(), piCli, settings.path, '700']);
++    await tick(120);
++    final started = DateTime.now();
++    await built.service.settingsTransaction(settings, (String? text) {
++      final current = ConfigStore.decode(settings, text);
++      current['runningProbe'] = 1;
++      return jsonEncode(current);
++    });
++    final elapsed = DateTime.now().difference(started).inMilliseconds;
++    await holder.exitCode;
++    final data = await readJson(settings);
++    expect(data['runningProbe'], 1);
++    expect(data['holderProbe'], 1);
++    expect(elapsed, greaterThanOrEqualTo(300));
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++    await built.service.stop();
++  });
++
++  test('helper protocol success/truncation/timeout through runLockedSettingsTransaction', () async {
++    final dir = Directory('${root.path}/protocol')..createSync(recursive: true);
++    final helper = File('${dir.path}/fake_helper.mjs')
++      ..writeAsStringSync(r"""
++import fs from 'node:fs';
++import readline from 'node:readline';
++
++const target = process.argv[2];
++const mode = process.argv[3];
++const input = readline.createInterface({ input: process.stdin });
++const messages = input[Symbol.asyncIterator]();
++process.stdout.write(JSON.stringify({ text: fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null }) + String.fromCharCode(10));
++if (mode === 'truncate') { process.exit(0); }
++if (mode === 'timeout') { setTimeout(() => process.exit(0), 30000); } else {
++  const message = await messages.next();
++  const frame = JSON.parse(message.value);
++  fs.writeFileSync(target, 'frame:' + (frame.next === null ? 'null' : 'next'));
++  process.stdout.write(JSON.stringify({ committed: true }) + String.fromCharCode(10));
++  input.close();
++}
++""");
++    final target = File('${dir.path}/target.json')..writeAsStringSync('{"a":1}');
++    final ok = await Process.start(nodePath, [helper.path, target.path, 'ok']);
++    await runLockedSettingsTransaction(ok, (text) => '{"next":2}');
++    expect(target.readAsStringSync(), 'frame:next');
++
++    final truncated = await Process.start(nodePath, [helper.path, target.path, 'truncate']);
++    await expectLater(runLockedSettingsTransaction(truncated, (text) => '{"x":1}'),
++        throwsA(isA<SettingsLockException>()));
++
++    final hanging = await Process.start(nodePath, [helper.path, target.path, 'timeout']);
++    await expectLater(
++      runLockedSettingsTransaction(hanging, (text) => '{"x":1}',
++          timeout: const Duration(milliseconds: 400)),
++      throwsA(isA<SettingsLockException>()),
++    );
++  });
++}
+--- /dev/null
++++ b/app/test/host/ds1_r1_contract_host.dart
+@@ -0,0 +1,415 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/config_store.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_setup.dart';
++import 'package:pipocket/settings_file_lock.dart';
++
++// DS1-R1 合约回归（真实边界）：
++// - EngineService 真实入口（start / settingsTransaction）；
++// - 真实 pi 1.5.0 FileSettingsStorage 作为外部 holder（写 realPiWriter 后持锁 9s）；
++// - 真实 proper-lockfile 原始 holder（写 holderProbe 后持锁）；
++// - 真实 Node 辅助进程（settingsLockProgram）。
++// 需要 env：DS1_NODE、DS1_PI_CLI（含 proper-lockfile 的 pi 入口）、DS1_PI_SM（settings-manager.js）。
++// leader 的两个反例判据未改动；这里补充“时序 / 锁现场 / 字节 / 恢复”断言。
++
++Future<void> tick([int ms = 20]) => Future<void>.delayed(Duration(milliseconds: ms));
++
++class InputConsumer implements StreamConsumer<List<int>> {
++  InputConsumer(this.receive);
++  final void Function(List<int>) receive;
++  @override
++  Future<void> addStream(Stream<List<int>> stream) async {
++    await for (final bytes in stream) { receive(bytes); }
++  }
++
++  @override
++  Future<void> close() async {}
++}
++
++class LocalProcess implements Process {
++  LocalProcess(this.pid) {
++    stdin = IOSink(InputConsumer((bytes) {
++      buffer += utf8.decode(bytes);
++      while (buffer.contains('\n')) {
++        final split = buffer.indexOf('\n');
++        final command = jsonDecode(buffer.substring(0, split)) as Map<String, dynamic>;
++        buffer = buffer.substring(split + 1);
++        if (command['id'] == null) continue;
++        emit({'type': 'response', 'id': command['id'], 'success': true,
++          'data': {'commands': <dynamic>[], 'value': 'fixed'}});
++      }
++    }));
++  }
++  String buffer = '';
++  final out = StreamController<List<int>>();
++  final err = StreamController<List<int>>();
++  final exited = Completer<int>();
++  @override final int pid;
++  @override late IOSink stdin;
++  @override Stream<List<int>> get stdout => out.stream;
++  @override Stream<List<int>> get stderr => err.stream;
++  @override Future<int> get exitCode => exited.future;
++  void emit(Map<String, dynamic> frame) {
++    if (!out.isClosed) out.add(utf8.encode('${jsonEncode(frame)}\n'));
++  }
++  void finish() {
++    if (!exited.isCompleted) exited.complete(0);
++    if (!out.isClosed) unawaited(out.close());
++    if (!err.isClosed) unawaited(err.close());
++  }
++  @override bool kill([ProcessSignal signal = ProcessSignal.sigterm]) { finish(); return true; }
++  Future<void> dispose() async { finish(); await stdin.close(); }
++}
++
++class FakeStartup extends EngineStartupIo {
++  FakeStartup(this.support, this.piCliPath, this.npmCliPath, {this.assetsMissing = false});
++  final Directory support;
++  final String piCliPath;
++  final String npmCliPath;
++  final bool assetsMissing;
++  @override Future<Directory> supportDir() async => support;
++  @override Future<File> piCli() async {
++    if (assetsMissing) throw const EngineAssetsNotInstalledException();
++    return File(piCliPath);
++  }
++  @override Future<File> npmCli() async => File(npmCliPath);
++  @override Future<void> ensureLibs() async {}
++  @override Future<void> extractNpm() async {}
++}
++
++class FakeNative extends EnginePlatform {
++  FakeNative(this.nativeDir);
++  final String nativeDir;
++  @override Future<String> nativeLibraryDir() async => nativeDir;
++  @override Future<void> notificationPermission() async {}
++  @override Future<void> startForeground() async {}
++  @override Future<void> stopForeground() async {}
++}
++
++class FakeLauncher extends EngineProcessLauncher {
++  final processes = <LocalProcess>[];
++  @override Future<Process> start(String executable, List<String> arguments,
++      {required String workingDirectory, required Map<String, String> environment}) async {
++    final p = LocalProcess(400 + processes.length);
++    processes.add(p);
++    return p;
++  }
++}
++
++String piHolderProgram() => r"""
++import fs from 'node:fs';
++import path from 'node:path';
++import {pathToFileURL} from 'node:url';
++const [sm, target, flag, holdMsArg, field] = process.argv.slice(2);
++const mod = await import(pathToFileURL(sm).href);
++const storage = new mod.FileSettingsStorage(path.dirname(target), path.dirname(target));
++storage.withLock('global', (text) => {
++  const data = JSON.parse(text);
++  data[field] = 1;
++  fs.writeFileSync(flag, String(Date.now()));
++  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(holdMsArg));
++  return JSON.stringify(data);
++});
++""";
++
++String rawHolderProgram() => r"""
++const fs = require('node:fs');
++const path = require('node:path');
++const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');
++const file = process.argv[2];
++const holdMs = Number(process.argv[3]);
++const flagDir = process.argv[4] || '';
++const tag = process.argv[5] || 'raw';
++const release = lockfile.lockSync(file, { realpath: false, stale: 10000 });
++try {
++  const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
++  settings.holderProbe = 1;
++  fs.writeFileSync(file, JSON.stringify(settings, null, 2));
++  if (flagDir) fs.writeFileSync(path.join(flagDir, 'holder-locked-' + tag + '.flag'), String(Date.now()));
++  const until = Date.now() + holdMs;
++  while (Date.now() < until) {}
++} finally {
++  release();
++  if (flagDir) fs.writeFileSync(path.join(flagDir, 'holder-released-' + tag + '.flag'), String(Date.now()));
++}
++""";
++
++Directory sharedNative = Directory('');
++String node = '', piCli = '', piSm = '';
++
++class Harness {
++  Harness(this.name, {this.assetsMissing = false, this.piCliOverride = ''}) {
++    root = Directory('${Directory.systemTemp.path}/ds1r1-$name-${DateTime.now().microsecondsSinceEpoch}')
++      ..createSync(recursive: true);
++    support = Directory('${root.path}/support')..createSync(recursive: true);
++    flags = Directory('${root.path}/flags')..createSync(recursive: true);
++    invalidCli = File('${root.path}/invalid-cli.js')
++      ..writeAsStringSync('// exists, but cannot resolve proper-lockfile');
++    npmCli = File('${support.path}/npm/bin/npm-cli.js')
++      ..createSync(recursive: true)..writeAsStringSync('// own fixture');
++    settings = File('${support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync('{"sentinel":42}');
++  }
++  final String name;
++  final bool assetsMissing;
++  final String piCliOverride;
++  late final Directory root;
++  late final Directory support;
++  late final Directory flags;
++  late final File invalidCli;
++  late final File npmCli;
++  late final File settings;
++
++  EngineService service() => EngineService(
++        launcher: FakeLauncher(),
++        startupIo: FakeStartup(support,
++            piCliOverride.isNotEmpty ? piCliOverride : piCli, npmCli.path,
++            assetsMissing: assetsMissing),
++        platform: FakeNative(sharedNative.path),
++      );
++
++  Future<Process> startPiHolder({int holdMs = 9000}) async {
++    final program = File('${root.path}/pi-holder.mjs')..writeAsStringSync(piHolderProgram());
++    final flag = File('${root.path}/pi-holding.flag');
++    final holder = await Process.start(node,
++        [program.path, piSm, settings.path, flag.path, holdMs.toString(), 'realPiWriter']);
++    final deadline = DateTime.now().add(const Duration(seconds: 10));
++    while (!flag.existsSync() && DateTime.now().isBefore(deadline)) { await tick(20); }
++    if (!flag.existsSync()) { holder.kill(); throw StateError('real pi never locked'); }
++    return holder;
++  }
++
++  Future<Process> startRawHolder({int holdMs = 9000, String tag = 'raw'}) async {
++    final holder = await Process.start(node, [
++      '-e', rawHolderProgram(), piCli, settings.path, holdMs.toString(), flags.path, tag,
++    ]);
++    final flag = File('${flags.path}/holder-locked-$tag.flag');
++    final deadline = DateTime.now().add(const Duration(seconds: 10));
++    while (!flag.existsSync() && DateTime.now().isBefore(deadline)) { await tick(20); }
++    if (!flag.existsSync()) { holder.kill(); throw StateError('raw holder never locked'); }
++    return holder;
++  }
++
++  int lockedAtMs(String tag) =>
++      int.parse(File('${flags.path}/holder-locked-$tag.flag').readAsStringSync().trim());
++
++  Map<String, dynamic> read() =>
++      jsonDecode(settings.readAsStringSync()) as Map<String, dynamic>;
++
++  void dispose() {
++    if (root.existsSync()) root.deleteSync(recursive: true);
++  }
++}
++
++Future<Object?> capture(Future<dynamic> future) async {
++  try {
++    await future;
++    return null;
++  } catch (error) {
++    return error;
++  }
++}
++
++Future<void> main() async {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  node = Platform.environment['DS1_NODE'] ?? '';
++  piCli = Platform.environment['DS1_PI_CLI'] ?? '';
++  piSm = Platform.environment['DS1_PI_SM'] ?? '';
++  if (node.isEmpty || piCli.isEmpty || piSm.isEmpty) {
++    test('DS1-R1 contract cases skipped (DS1_NODE/DS1_PI_CLI/DS1_PI_SM unset)', () {}, skip: true);
++    return;
++  }
++  sharedNative = Directory.systemTemp.createTempSync('ds1r1-native-');
++  File(node).copySync('${sharedNative.path}/libnode.so');
++
++  tearDownAll(() {
++    if (sharedNative.existsSync()) sharedNative.deleteSync(recursive: true);
++  });
++
++  test('R1: startup never bare-writes while a real pi writer holds the lock', () async {
++    final h = Harness('r1');
++    try {
++      final holder = await h.startPiHolder();
++      final lockAtMs = int.parse(File('${h.root.path}/pi-holding.flag').readAsStringSync().trim());
++      final before = h.settings.readAsBytesSync();
++      final service = h.service();
++      final startFailure = await capture(service.start());
++      // 等到真实 pi 持锁第 7 秒（原 leader 反例的检查点）
++      while (DateTime.now().millisecondsSinceEpoch - lockAtMs < 7000) { await tick(20); }
++      final at7 = DateTime.now().millisecondsSinceEpoch - lockAtMs;
++      expect(at7, greaterThanOrEqualTo(7000));
++      expect(Directory('${h.settings.path}.lock').existsSync(), true,
++          reason: 'real pi 在该检查点仍持有 settings.lock');
++      expect(h.settings.readAsBytesSync(), before,
++          reason: '另一个真实写者持锁期间 settings 必须逐字节不变');
++      expect(startFailure, isNotNull, reason: 'helper 依赖故障必须抛出，不得裸写后继续 running');
++      expect(service.status.value, isNot(EngineStatus.running));
++      await holder.exitCode;
++      final afterPi = h.read();
++      expect(afterPi['realPiWriter'], 1);
++      expect(afterPi.containsKey('shellPath'), false);
++      expect(afterPi.containsKey('npmCommand'), false);
++      // 恢复：真实 holder 提交后，有效 helper 的新事务保留两方字段
++      final retry = h.service();
++      await retry.start();
++      await retry.stop();
++      final recovered = h.read();
++      expect(recovered['realPiWriter'], 1);
++      expect(recovered['shellPath'], isNotNull);
++      expect(recovered['npmCommand'], isNotNull);
++    } finally {
++      h.dispose();
++    }
++  });
++
++  test('R2: startup lock wait is bounded and never bare-writes', () async {
++    final h = Harness('r2');
++    try {
++      final holder = await h.startPiHolder();
++      final lockAtMs = int.parse(File('${h.root.path}/pi-holding.flag').readAsStringSync().trim());
++      final before = h.settings.readAsBytesSync();
++      final service = h.service();
++      final startedAt = DateTime.now();
++      final startFailure = await capture(service.start());
++      final failMs = DateTime.now().difference(startedAt).inMilliseconds;
++      final failSinceLock = DateTime.now().millisecondsSinceEpoch - lockAtMs;
++      expect(startFailure, isNotNull);
++      expect(failMs, lessThan(8000),
++          reason: '失败应在 helper 的 5s 锁预算内返回，而不是父端 30s 看门狗');
++      expect(failSinceLock, lessThan(8000), reason: '失败发生在真实 pi 释放锁之前');
++      expect(await isStillRunning(holder), isTrue, reason: '失败时真实 pi 仍持锁');
++      expect(h.settings.readAsBytesSync(), before);
++      expect(service.status.value, isNot(EngineStatus.running));
++      await holder.exitCode;
++      final retry = h.service();
++      await retry.start();
++      await retry.stop();
++      final recovered = h.read();
++      expect(recovered['realPiWriter'], 1);
++      expect(recovered['shellPath'], isNotNull);
++      expect(recovered['npmCommand'], isNotNull);
++    } finally {
++      h.dispose();
++    }
++  });
++
++  test('R2: helper exits within its own lock budget without parent closing stdin', () async {
++    final h = Harness('helper');
++    try {
++      final holder = await h.startRawHolder(holdMs: 9000, tag: 'hb');
++      final snapshot = h.settings.readAsBytesSync();
++      final helper = await Process.start(node, ['-e', settingsLockProgram, piCli, h.settings.path]);
++      final errCollect = helper.stderr.fold<List<int>>(<int>[], (acc, c) => acc..addAll(c));
++      final startedAt = DateTime.now();
++      final code = await helper.exitCode.timeout(const Duration(seconds: 8));
++      final elapsedMs = DateTime.now().difference(startedAt).inMilliseconds;
++      final stderrText = utf8.decode(await errCollect);
++      expect(code, 2, reason: '抢锁失败必须非零退出');
++      expect(elapsedMs, greaterThanOrEqualTo(4000));
++      expect(elapsedMs, lessThan(8000), reason: '5s 锁预算后及时退出，不等父端看门狗');
++      expect(stderrText.contains('already being held') || stderrText.contains('ELOCKED'), true);
++      expect(h.settings.readAsBytesSync(), snapshot);
++      expect(Directory('${h.settings.path}.lock').existsSync(), true);
++      expect(await isStillRunning(holder), isTrue, reason: 'helper 失败时 holder 仍持锁');
++      await holder.exitCode;
++      final service = h.service();
++      await service.settingsTransaction(h.settings, (String? text) {
++        final current = ConfigStore.decode(h.settings, text);
++        current['afterHelperBudget'] = 1;
++        return jsonEncode(current);
++      });
++      final data = h.read();
++      expect(data['holderProbe'], 1);
++      expect(data['afterHelperBudget'], 1);
++    } finally {
++      h.dispose();
++    }
++  });
++
++  test('settings entry: lock budget fails before holder release and recovers', () async {
++    final h = Harness('entry');
++    try {
++      final holder = await h.startRawHolder(holdMs: 9000, tag: 'en');
++      final snapshot = h.settings.readAsBytesSync();
++      final service = h.service();
++      final startedAt = DateTime.now();
++      final failure = await capture(service.settingsTransaction(h.settings, (String? text) {
++        final current = ConfigStore.decode(h.settings, text);
++        current['mustNotLand'] = 1;
++        return jsonEncode(current);
++      }));
++      final failMs = DateTime.now().difference(startedAt).inMilliseconds;
++      expect(failure, isA<SettingsLockException>());
++      expect(failMs, greaterThanOrEqualTo(4000));
++      expect(failMs, lessThan(8000));
++      expect(File('${h.flags.path}/holder-released-en.flag').existsSync(), false,
++          reason: '失败时 holder 尚未释放');
++      expect(h.settings.readAsBytesSync(), snapshot);
++      await holder.exitCode;
++      await service.settingsTransaction(h.settings, (String? text) {
++        final current = ConfigStore.decode(h.settings, text);
++        current['afterReleaseProbe'] = 1;
++        return jsonEncode(current);
++      });
++      final data = h.read();
++      expect(data['holderProbe'], 1);
++      expect(data['afterReleaseProbe'], 1);
++    } finally {
++      h.dispose();
++    }
++  });
++
++  test('pre-install save still works when the installed bundle is absent', () async {
++    final h = Harness('preinstall', assetsMissing: true);
++    try {
++      final service = h.service();
++      await service.settingsTransaction(h.settings, (String? text) {
++        final current = ConfigStore.decode(h.settings, text);
++        current['preInstallProbe'] = 1;
++        return jsonEncode(current);
++      });
++      final data = h.read();
++      expect(data['preInstallProbe'], 1);
++      expect(data['sentinel'], 42);
++      expect(Directory('${h.settings.path}.lock').existsSync(), false);
++    } finally {
++      h.dispose();
++    }
++  });
++
++  test('idle helper dependency failure must not fall back to bare write', () async {
++    final h = Harness('nofallback');
++    try {
++      final invalid = h.invalidCli.path;
++      final service = EngineService(
++        launcher: FakeLauncher(),
++        startupIo: FakeStartup(h.support, invalid, h.npmCli.path),
++        platform: FakeNative(sharedNative.path),
++      );
++      final before = h.settings.readAsBytesSync();
++      final failure = await capture(service.settingsTransaction(h.settings, (String? text) {
++        final current = ConfigStore.decode(h.settings, text);
++        current['mustNotLand'] = 1;
++        return jsonEncode(current);
++      }));
++      expect(failure, isA<SettingsLockException>());
++      expect(h.settings.readAsBytesSync(), before);
++      expect(Directory('${h.settings.path}.lock').existsSync(), false);
++    } finally {
++      h.dispose();
++    }
++  });
++}
++
++Future<bool> isStillRunning(Process p) async {
++  final result = await Future.any<Object>([
++    p.exitCode.then<Object>((code) => true),
++    Future<Object>.delayed(const Duration(milliseconds: 50), () => false),
++  ]);
++  return result == false;
++}
+--- /dev/null
++++ b/app/test/logic/settings_lock_protocol_test.dart
+@@ -0,0 +1,255 @@
++// DS1 纯逻辑测试：共同 settings 锁协作的 Dart 侧协议 + ConfigStore 事务钩子。
++//
++// 覆盖：
++// ① ConfigStore.update(transaction:) 把读-改-写交给注入事务；change 返回 null 表示放弃写入；
++// ② 事务内坏 JSON 仍按 ConfigCorruptException 拒绝且原字节不变（锁事务不绕过解码）；
++// ③ 同一文件的事务仍然串行（进程内队列不被注入破坏）；
++// ④ runLockedSettingsTransaction 的协议成功、截断、畸形帧、超时、change 抛错路径。
++//
++// 运行：dart run app/test/logic/settings_lock_protocol_test.dart（或 tools/run-logic-tests.ps1）
++
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import '../../lib/config_store.dart';
++import '../../lib/settings_file_lock.dart';
++
++int failures = 0;
++void check(bool ok, String label, [String extra = '']) {
++  if (ok) {
++    print('  PASS  $label');
++  } else {
++    failures++;
++    print('  FAIL  $label $extra');
++  }
++}
++
++Future<String> readOrMissing(File f) async =>
++    f.existsSync() ? f.readAsStringSync() : '<missing>';
++
++class LineConsumer implements StreamConsumer<List<int>> {
++  LineConsumer(this.onLine, this.onClose);
++  final void Function(String) onLine;
++  final void Function() onClose;
++  String buffer = '';
++  @override
++  Future<void> addStream(Stream<List<int>> stream) async {
++    await for (final bytes in stream) {
++      buffer += utf8.decode(bytes);
++      while (buffer.contains('\n')) {
++        final split = buffer.indexOf('\n');
++        final line = buffer.substring(0, split);
++        buffer = buffer.substring(split + 1);
++        onLine(line);
++      }
++    }
++  }
++
++  @override
++  Future<void> close() async => onClose();
++}
++
++class FakeHelper implements Process {
++  FakeHelper({this.frame, this.mode = 'ok'});
++  final String? frame;
++  final String mode;
++  final received = <String>[];
++  final out = StreamController<List<int>>();
++  final err = StreamController<List<int>>();
++  final exited = Completer<int>();
++  @override final int pid = 4242;
++  @override
++  late final IOSink stdin = IOSink(LineConsumer((line) {
++    received.add(line);
++    if (mode == 'silent') return;
++    if (mode == 'throw-on-commit') { finish(3); return; }
++    out.add(utf8.encode('${jsonEncode({'committed': true})}\n'));
++    finish(0);
++  }, () {
++    if (!exited.isCompleted) finish(0);
++  }));
++
++  FakeHelper start() {
++    scheduleMicrotask(() {
++      if (mode == 'garbage') {
++        out.add(utf8.encode('not-json\n'));
++        finish(0);
++        return;
++      }
++      out.add(utf8.encode('${jsonEncode({'text': frame})}\n'));
++      if (mode == 'truncated') finish(0);
++    });
++    return this;
++  }
++
++  void finish(int code) {
++    if (!exited.isCompleted) exited.complete(code);
++    if (!out.isClosed) unawaited(out.close());
++    if (!err.isClosed) unawaited(err.close());
++  }
++
++  @override Stream<List<int>> get stdout => out.stream;
++  @override Stream<List<int>> get stderr => err.stream;
++  @override Future<int> get exitCode => exited.future;
++  @override bool kill([ProcessSignal signal = ProcessSignal.sigterm]) {
++    finish(9);
++    return true;
++  }
++}
++
++Future<void> main() async {
++  final root = Directory.systemTemp.createTempSync('ds1-logic-lock-');
++  try {
++    // ① 注入事务：读-改-写在事务内完成，after 为事务写出的结果。
++    final f1 = File('${root.path}/a/settings.json');
++    String? handedText;
++    var calls = 0;
++    await ConfigStore.update(f1, (text) {
++      calls++;
++      handedText = text;
++      final cur = ConfigStore.decode(f1, text);
++      cur['app'] = 1;
++      return jsonEncode(cur);
++    }, transaction: (file, change) async {
++      final text = await ConfigStore.readText(file);
++      final next = change(text);
++      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++    });
++    check(calls == 1, 'transaction change runs exactly once');
++    check(handedText == null, 'missing file is handed to change as null');
++    check(await readOrMissing(f1) == '{"app":1}', 'transaction write landed',
++        await readOrMissing(f1));
++
++    // ② change 返回 null：事务放弃写入，原字节不变。
++    final f2 = File('${root.path}/b/settings.json')..createSync(recursive: true);
++    f2.writeAsStringSync('{"keep":true}');
++    await ConfigStore.update(f2, (text) => null, transaction: (file, change) async {
++      final text = await ConfigStore.readText(file);
++      final next = change(text);
++      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++    });
++    check(await readOrMissing(f2) == '{"keep":true}', 'null change keeps original bytes');
++
++    // ③ 事务内坏 JSON：仍抛 ConfigCorruptException 且原字节保持、有备份。
++    final f3 = File('${root.path}/c/settings.json')..createSync(recursive: true);
++    final malformed = '{ broken ds1';
++    f3.writeAsStringSync(malformed);
++    Object? error;
++    try {
++      await ConfigStore.update(f3, (text) {
++        final cur = ConfigStore.decode(f3, text);
++        cur['x'] = 1;
++        return jsonEncode(cur);
++      }, transaction: (file, change) async {
++        final text = await ConfigStore.readText(file);
++        final next = change(text);
++        if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++      });
++    } catch (e) {
++      error = e;
++    }
++    final backups = Directory('${root.path}/c')
++        .listSync()
++        .where((e) => e.path.contains('.corrupt-'))
++        .length;
++    check(error is ConfigCorruptException, 'corrupt JSON rejected inside transaction',
++        error.toString());
++    check(await readOrMissing(f3) == malformed, 'corrupt bytes preserved');
++    check(backups >= 1, 'corrupt backup created');
++
++    // ④ 进程内队列仍然串行：第二个事务必须等第一个事务完成。
++    final f4 = File('${root.path}/d/settings.json')..createSync(recursive: true);
++    f4.writeAsStringSync('{}');
++    final events = <String>[];
++    Future<void> slowUpdate(String name) => ConfigStore.update(f4, (text) {
++      final cur = ConfigStore.decode(f4, text);
++      cur[name] = true;
++      return jsonEncode(cur);
++    }, transaction: (file, change) async {
++      events.add('start-$name');
++      await Future<void>.delayed(const Duration(milliseconds: 30));
++      final text = await ConfigStore.readText(file);
++      final next = change(text);
++      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++      events.add('end-$name');
++    });
++    await Future.wait([slowUpdate('one'), slowUpdate('two')]);
++    check(events.join(',') == 'start-one,end-one,start-two,end-two',
++        'in-process queue serializes transactions', events.join(','));
++    final data4 = jsonDecode(f4.readAsStringSync()) as Map<String, dynamic>;
++    check(data4['one'] == true && data4['two'] == true,
++        'both serialized transactions landed');
++
++    // ⑤ 协议成功路径。
++    final ok = FakeHelper(frame: '{"a":1}').start();
++    await runLockedSettingsTransaction(ok, (text) => '{"a":2}');
++    check(ok.received.length == 1 &&
++            (jsonDecode(ok.received.single) as Map<String, dynamic>)['next'] == '{"a":2}',
++        'success: next frame delivered to helper');
++
++    // ⑥ next=null 表示放弃写入，仍按协议传递。
++    final skip = FakeHelper(frame: null).start();
++    await runLockedSettingsTransaction(skip, (text) => null);
++    check((jsonDecode(skip.received.single) as Map<String, dynamic>)['next'] == null,
++        'null next is transmitted as abandon');
++
++    // ⑦ 截断：辅助进程只发 text 帧就退出 ⇒ SettingsLockException。
++    final truncated = FakeHelper(frame: '{"a":1}', mode: 'truncated').start();
++    Object? truncatedError;
++    try {
++      await runLockedSettingsTransaction(truncated, (text) => '{"a":2}');
++    } catch (e) {
++      truncatedError = e;
++    }
++    check(truncatedError is SettingsLockException, 'truncated protocol rejected',
++        truncatedError.toString());
++
++    // ⑧ 畸形帧：非 JSON 行 ⇒ SettingsLockException。
++    final garbage = FakeHelper(frame: null, mode: 'garbage').start();
++    Object? garbageError;
++    try {
++      await runLockedSettingsTransaction(garbage, (text) => '{"a":2}');
++    } catch (e) {
++      garbageError = e;
++    }
++    check(garbageError is SettingsLockException, 'malformed frame rejected',
++        garbageError.toString());
++
++    // ⑨ 超时：辅助进程不提交 ⇒ SettingsLockException 且进程被终止。
++    final silent = FakeHelper(frame: '{"a":1}', mode: 'silent').start();
++    Object? timeoutError;
++    try {
++      await runLockedSettingsTransaction(silent, (text) => '{"a":2}',
++          timeout: const Duration(milliseconds: 300));
++    } catch (e) {
++      timeoutError = e;
++    }
++    check(timeoutError is SettingsLockException, 'timeout rejected with lock exception',
++        timeoutError.toString());
++    check(await silent.exitCode.timeout(const Duration(seconds: 2),
++            onTimeout: () => -1) == 9,
++        'timeout kills the helper process');
++
++    // ⑩ change 抛错：原异常透出（不被吞），辅助进程收到 EOF 后退出。
++    final throwing = FakeHelper(frame: '{"a":1}').start();
++    Object? changeError;
++    try {
++      await runLockedSettingsTransaction(throwing, (text) => throw StateError('change-failed'));
++    } catch (e) {
++      changeError = e;
++    }
++    check(changeError is StateError && changeError.toString().contains('change-failed'),
++        'change error propagates unchanged', changeError.toString());
++    check(await throwing.exitCode.timeout(const Duration(seconds: 2),
++            onTimeout: () => -1) == 0,
++        'helper exits after stdin EOF on change error');
++  } finally {
++    if (root.existsSync()) root.deleteSync(recursive: true);
++  }
++  if (failures > 0) {
++    print('DS1 锁协议逻辑测试：$failures 项失败');
++    exit(1);
++  }
++  print('DS1 锁协议逻辑测试：全部通过');
++}
+--- a/app/test/logic/npm_degrade_test.dart
++++ b/app/test/logic/npm_degrade_test.dart
+@@ -74,14 +74,26 @@
+   final tail = iMissing < 0 ? '' : fn.substring(iMissing);
+   check(tail.contains("conf.remove('npmCommand')"), '入口缺失时**移除** npmCommand（不是留着）');
+   check(tail.contains("endsWith('npm-cli.js')"), '只清自己写过的那条（用户自定义命令不动）');
+-  check(tail.contains('writeAsString'), '清理要落盘');
+-  check(tail.indexOf('return;') > tail.indexOf('conf.remove'), '清完才 return');
++  // DS1-R1：清理与注入改为 ConfigStore.update(…, transaction: settingsTransaction) 的锁内
++  // 读-改-写，落盘由 return jsonEncode(conf) 交给严格共同锁事务（不再是裸 writeAsString，
++  // 也没有 allowIdleFallback 的启动期退路）。
++  check(tail.contains('return jsonEncode(conf)'), '清理交给锁内读-改-写落盘');
++  check(tail.indexOf('return jsonEncode(conf)') > tail.indexOf('conf.remove'), '清完才 return');
+ 
+   print('== 入口存在的分支：口径不回归 ==');
+-  final iExists = fn.indexOf("final cur = conf['npmCommand'];");
+-  check(iExists > iMissing, '入口存在时才会走到注入逻辑');
++  final iInject = fn.indexOf("conf['npmCommand'] = ['\$nativeDir/libnode.so', cli];");
++  check(iInject > iMissing, '入口存在时才会走到注入逻辑');
+   check(fn.contains("conf['npmCommand'] = ['\$nativeDir/libnode.so', cli];"), '注入形态不变');
+-  check(fn.contains("endsWith('npm-cli.js')"), '用户自定义 npmCommand 仍被尊重（判据存在）');
++  check(fn.contains("if (cur is List && cur.isNotEmpty && !'"),
++      '用户自定义 npmCommand 仍被尊重（原字节不改写）');
++
++  print('== DS1：共同锁接线不回归 ==');
++  check(fn.contains('ConfigStore.decode(f, text)'), '写入仍以严格解码开始（坏 JSON 拒绝）');
++  check(fn.contains('transaction: settingsTransaction'), '启动期写入接入严格共同锁事务');
++  check(!svc.contains('_startupSettingsTransaction') &&
++      !svc.contains('_settingsIdleNoWriter') &&
++      !svc.contains('allowIdleFallback'),
++      '已删除旧启动裸写退路（allowIdleFallback/_settingsIdleNoWriter/_startupSettingsTransaction）');
+ 
+   print('== 3B.3：npm 缺失时拒绝混合资产，提示整组重装 ==');
+   final iStart = svc.indexOf("await _prepare(attempt, startupIo.extractNpm());");
+--- /dev/null
++++ b/app/test/runtime/settings_override.dart
+@@ -0,0 +1,24 @@
++// DS1-R1 测试边界：runtime/lifecycle 用例使用受控替身（文本 cli.js / libnode.so 假资产），
++// 没有真实 pi 资产里的 proper-lockfile，共同锁事务在里面无法创建。
++// 这些用例不验证配置锁合同（由 test/host/settings_lock_host.dart 与
++// test/host/ds1_r1_contract_host.dart 用真实 helper 覆盖），因此只跳过启动期配置写入。
++import 'dart:io';
++
++import 'package:pipocket/config_store.dart';
++
++Future<void> skipSettingsTransaction(
++    File file, String? Function(String? text) change) async {}
++
++/// 单例入口（SettingsManager.instance）在假资产/无 Flutter 平台通道的用例里使用的进程内替身：
++/// 只跑 ConfigStore 的进程内队列 + 原子写，覆盖这些用例原本要验证的“配置写入安全”语义；
++/// 跨进程共同锁合同由 host/contract 用例用真实 helper 覆盖。
++Future<void> passthroughSettingsTransaction(
++    File file, String? Function(String? text) change) async {
++  // 这里已经在 ConfigStore.update 的进程内队列内被调用（SettingsManager 把它当作 transaction 传入），
++  // 因此直接读改写即可；再调 ConfigStore.update 会重入同一文件队列而死锁。
++  final text = await ConfigStore.readText(file);
++  final next = change(text);
++  if (next != null && next != text) {
++    await ConfigStore.atomicWrite(file, next);
++  }
++}
+--- a/app/test/runtime/engine_lifecycle_test.dart
++++ b/app/test/runtime/engine_lifecycle_test.dart
+@@ -7,6 +7,7 @@
+ import 'package:pipocket/engine_service.dart';
+ import 'package:pipocket/engine_runtime_deps.dart';
+ import 'package:pipocket/ui/engine_page.dart';
++import 'settings_override.dart';
+ 
+ Future<void> tick([int ms = 20]) => Future<void>.delayed(Duration(milliseconds: ms));
+ Future<Object?> outcome(Future<dynamic> future) async {
+@@ -225,7 +226,7 @@
+     File('${root.path}/libnode.so').writeAsStringSync('fake process boundary');
+     startup = Startup(root);
+     native = Native(root);
+-    service = EngineService(launcher: launcher, startupIo: startup, platform: native);
++    service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: launcher, startupIo: startup, platform: native);
+   }
+   final root = Directory.systemTemp.createTempSync('pipocket-lifecycle-case-');
+   final launcher = Launcher();
+@@ -471,7 +472,7 @@
+   });
+ 
+   test('marker_failure_does_not_roll_back_running', () async {
+-    final service = EngineService(launcher: f.launcher, startupIo: f.startup,
++    final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, marker: FailingMarker());
+     try {
+       await service.start();
+@@ -487,7 +488,7 @@
+         (_) async => f.root.path);
+     messenger.setMockMethodCallHandler(const MethodChannel('pipocket/engine_fg'),
+         (call) async => call.method != 'startForeground');
+-    final service = EngineService(launcher: f.launcher, startupIo: f.startup);
++    final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup);
+     try {
+       await service.start();
+       expect(service.isRunning, isTrue);
+@@ -516,7 +517,7 @@
+     test('real_pipe_tail_${reset ? 'force_reset' : 'stop'}', () async {
+       final launcher = PipeLauncher();
+       final marker = RetryMarker();
+-      final service = EngineService(launcher: launcher, startupIo: f.startup,
++      final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: launcher, startupIo: f.startup,
+           platform: f.native, marker: marker);
+       try {
+         await service.start();
+@@ -550,7 +551,7 @@
+ 
+   test('real_fixed_process_eof_tail_and_cleanup', () async {
+     final launcher = RealLauncher();
+-    final service = EngineService(launcher: launcher, startupIo: f.startup, platform: f.native);
++    final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: launcher, startupIo: f.startup, platform: f.native);
+     try {
+       await service.start();
+       final state = await service.rpc({'type': 'get_state'});
+--- a/app/test/runtime/engine_temp_test.dart
++++ b/app/test/runtime/engine_temp_test.dart
+@@ -3,6 +3,7 @@
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:pipocket/engine_service.dart';
+ import 'engine_lifecycle_test.dart' as helpers;
++import 'settings_override.dart';
+ 
+ class TempProbeLauncher extends helpers.Launcher {
+   Map<String, dynamic>? observed;
+@@ -26,7 +27,7 @@
+     File('${support.path}/cli.js').writeAsStringSync('// test process boundary');
+     File('${support.path}/libnode.so').writeAsStringSync('test process boundary');
+     final launcher = TempProbeLauncher();
+-    final service = EngineService(launcher: launcher, startupIo: helpers.Startup(support), platform: helpers.Native(support));
++    final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: launcher, startupIo: helpers.Startup(support), platform: helpers.Native(support));
+     try {
+       await service.start();
+       expect(Directory(launcher.observed!['root'] as String).resolveSymbolicLinksSync(),
+--- a/app/test/runtime/c3_abort_wiring_test.dart
++++ b/app/test/runtime/c3_abort_wiring_test.dart
+@@ -9,6 +9,7 @@
+ import 'package:pipocket/engine_runtime_deps.dart';
+ import 'engine_lifecycle_test.dart' show Fixture, LocalProcess, tick;
+ import 'session_runtime_test.dart' show Workspaces, reply;
++import 'settings_override.dart';
+ 
+ class AbortTimeout extends EngineScheduler {
+   @override Timer timer(Duration delay, void Function() action) =>
+@@ -26,7 +27,7 @@
+   late StreamSubscription<Map<String, dynamic>> events;
+   setUp(() async {
+     fixture = Fixture();
+-    engine = EngineService(launcher: fixture.launcher, startupIo: fixture.startup, platform: fixture.native, scheduler: AbortTimeout());
++    engine = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: fixture.launcher, startupIo: fixture.startup, platform: fixture.native, scheduler: AbortTimeout());
+     sessions = SessionManager(service: engine, workspace: Workspaces(fixture.root));
+     reducer = ChatReducer();
+     consumer = sessions.attachConsumer();
+--- a/app/test/runtime/foreground_resume_test.dart
++++ b/app/test/runtime/foreground_resume_test.dart
+@@ -3,6 +3,7 @@
+ import 'package:pipocket/engine_service.dart';
+ import 'package:pipocket/engine_runtime_deps.dart';
+ import 'engine_lifecycle_test.dart' show Fixture, tick, outcome;
++import 'settings_override.dart';
+ 
+ class DeniedPlatform extends EnginePlatform {
+   DeniedPlatform(this.path);
+@@ -54,7 +55,7 @@
+   });
+   for (final name in ['auto_resume_fgs_denied_stops_and_cleans_up', 'no_orphan_process_after_denied_fgs']) {
+     test(name, () async {
+-      final svc = EngineService(launcher: f.launcher, startupIo: f.startup,
++      final svc = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+           platform: DeniedPlatform(f.root.path));
+       await outcome(svc.start(userInitiated: false));
+       expect(svc.isRunning, false);
+--- a/app/test/runtime/run_recovery_test.dart
++++ b/app/test/runtime/run_recovery_test.dart
+@@ -9,6 +9,7 @@
+ import 'engine_lifecycle_test.dart' show Fixture, LocalProcess, tick, outcome, RetryMarker;
+ import 'session_runtime_test.dart' show Workspaces, reply;
+ import 'settled_barrier_test.dart' show WatchClock, WatchTimer;
++import 'settings_override.dart';
+ 
+ class RecoveryClock extends WatchClock {
+   @override Timer timer(Duration delay, void Function() action) {
+@@ -41,7 +42,7 @@
+   final events = <Map<String, dynamic>>[];
+   setUp(() async {
+     f = Fixture(); clock = RecoveryClock();
+-    engine = EngineService(launcher: f.launcher, startupIo: f.startup,
++    engine = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, scheduler: clock);
+     final ws = Workspaces(f.root);
+     target = await ws.seedSession(f.root.path);
+@@ -166,7 +167,7 @@
+   test('stop_and_switch_stop_failure_does_not_spawn', () async {
+     await sub.cancel(); await engine.stop();
+     final marker = RetryMarker();
+-    engine = EngineService(launcher: f.launcher, startupIo: f.startup,
++    engine = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, scheduler: clock, marker: marker);
+     sessions = SessionManager(service: engine, workspace: Workspaces(f.root));
+     sub = engine.events.listen(events.add);
+--- a/app/test/runtime/session_guard_hardening_test.dart
++++ b/app/test/runtime/session_guard_hardening_test.dart
+@@ -6,6 +6,7 @@
+ import 'package:pipocket/session_manager.dart';
+ import 'engine_lifecycle_test.dart' show Fixture, LocalProcess, tick, outcome;
+ import 'session_runtime_test.dart' show Workspaces, reply;
++import 'settings_override.dart';
+ 
+ class CompactDeadline extends EngineScheduler {
+   bool expireCompact = false;
+@@ -25,7 +26,7 @@
+   setUp(() async {
+     f = Fixture();
+     deadlines = CompactDeadline();
+-    engine = EngineService(launcher: f.launcher, startupIo: f.startup,
++    engine = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, scheduler: deadlines);
+     sessions = SessionManager(service: engine, workspace: Workspaces(f.root));
+     sessions.detachConsumer(sessions.attachConsumer());
+--- a/app/test/runtime/settled_barrier_test.dart
++++ b/app/test/runtime/settled_barrier_test.dart
+@@ -5,6 +5,7 @@
+ import 'package:pipocket/session_manager.dart';
+ import 'engine_lifecycle_test.dart' show Fixture, LocalProcess, tick;
+ import 'session_runtime_test.dart' show Workspaces, reply;
++import 'settings_override.dart';
+ 
+ class WatchTimer implements Timer {
+   WatchTimer(this.delay, this.action);
+@@ -42,7 +43,7 @@
+   final events = <Map<String, dynamic>>[];
+   setUp(() async {
+     f = Fixture(); clock = WatchClock();
+-    engine = EngineService(launcher: f.launcher, startupIo: f.startup,
++    engine = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, scheduler: clock);
+     sessions = SessionManager(service: engine, workspace: Workspaces(f.root));
+     consumer = sessions.attachConsumer();
+--- a/app/test/runtime/data_safety_test.dart
++++ b/app/test/runtime/data_safety_test.dart
+@@ -5,6 +5,7 @@
+ import 'package:flutter_test/flutter_test.dart';
+ // ignore: depend_on_referenced_packages
+ import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import 'package:pipocket/engine_service.dart';
+ import 'package:pipocket/settings_manager.dart';
+ import 'package:pipocket/session_manager.dart';
+ import 'package:pipocket/session_files.dart';
+@@ -13,6 +14,7 @@
+ import 'package:pipocket/config_store.dart';
+ import 'package:pipocket/safe_paths.dart';
+ import 'engine_lifecycle_test.dart' show Fixture, outcome;
++import 'settings_override.dart';
+ 
+ class Paths extends PathProviderPlatform {
+   Paths(this.path);
+@@ -63,8 +65,13 @@
+     f = Fixture(); original = PathProviderPlatform.instance;
+     PathProviderPlatform.instance = Paths(f.root.path);
+     home = Directory('${f.root.path}/pihome')..createSync();
+-  });
+-  tearDown(() async { await f.dispose(); PathProviderPlatform.instance = original; });
++    EngineService.debugSettingsTransactionOverride = passthroughSettingsTransaction;
++  });
++  tearDown(() async {
++    EngineService.debugSettingsTransactionOverride = null;
++    await f.dispose();
++    PathProviderPlatform.instance = original;
++  });
+   final settings = SettingsManager.instance;
+   test('backup_failure_still_reports_corrupt_and_preserves_original', () async {
+     final file = File('${home.path}/settings.json')..writeAsStringSync('{broken');
+--- a/app/test/host/settings_manager_host.dart
++++ b/app/test/host/settings_manager_host.dart
+@@ -4,7 +4,9 @@
+ // Uses the already pinned transitive platform interface only to isolate the support directory.
+ // ignore: depend_on_referenced_packages
+ import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
++import '../../lib/engine_service.dart';
+ import '../../lib/settings_manager.dart';
++import '../runtime/settings_override.dart';
+ 
+ class ProbePaths extends PathProviderPlatform {
+   String path = '';
+@@ -16,6 +18,8 @@
+   final root=Platform.environment['C1_R2_SUPPORT']!;
+   final evidence=Directory(Platform.environment['C1_R2_EVIDENCE']!)..createSync(recursive:true);
+   PathProviderPlatform.instance=paths;
++  EngineService.debugSettingsTransactionOverride = passthroughSettingsTransaction;
++  tearDownAll(() => EngineService.debugSettingsTransactionOverride = null);
+   for (final bom in [false,true]) {
+     test('actual SettingsManager ${bom ? "BOM" : "plain"} write and refusal paths', () async {
+       paths.path='$root/${bom ? "bom" : "plain"}';

@@ -1,0 +1,155 @@
+{
+  "observedAtUnix": 1793975169.7463334,
+  "rows": [
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cat",
+        "files/logs/engine-2026-11-06.log"
+      ],
+      "exit": 0,
+      "stdout": "14:22:37 \u2550\u2550\u2550\u2550 \u5f15\u64ce\u542f\u52a8\uff08cwd=/data/user/0/com.pipocket.pipoc.codexlensv6.debug/files\uff09\u2550\u2550\u2550\u2550\r\n14:24:11 [ext-ui setStatus] {\"type\":\"extension_ui_request\",\"id\":\"a05d2577-5483-4a6e-91fa-b9c88916c882\",\"method\":\"setStatus\",\"statusKey\":\"pi-lens-lsp\",\"statusText\":\"\\u001b[39m\\u001b[2mLSP Inactive\\u001b[22;39m\"}\r\n14:25:21 [ext-ui setStatus] {\"type\":\"extension_ui_request\",\"id\":\"cd37bd7c-67c5-4b51-8a01-8a847aa8a21b\",\"method\":\"setStatus\",\"statusKey\":\"pi-lens-lsp\",\"statusText\":\"\\u001b[39m\\u001b[2mLSP Inactive\\u001b[22;39m\"}\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cat",
+        "files/.pi-lens/sessionstart.log"
+      ],
+      "exit": 0,
+      "stdout": "[2026-11-06T14:24:09.030Z] pi-lens loaded: 91126ms after process start (from dist)\r\n[2026-11-06T14:24:10.308Z] session_start fired\r\n[2026-11-06T14:24:10.328Z] session_start: build identity \u2014 commit=unknown entryMtime=2026-11-06T14:22:16.772Z version=4.4.8\r\n[2026-11-06T14:24:10.340Z] session_start: project trust = trusted\r\n[2026-11-06T14:24:10.395Z] session_start config_resolution_pending session=7dd-mw52fbzm-2 root=/data/data/com.pipocket.pipoc.codexlensv6.debug/files\r\n[2026-11-06T14:24:10.434Z] config resolved documents=0 legacy=0 records=0 deniedServers=0 resolveMs=15 session=7dd-mw52fbzm-2 root=/data/data/com.pipocket.pipoc.codexlensv6.debug/files\r\n[2026-11-06T14:24:10.704Z] session_start startup mode: quick\r\n[2026-11-06T14:24:10.709Z] session_start: LSP service reset\r\n[2026-11-06T14:24:10.710Z] session_start: phase0 workspace diagnostics observation enabled (capability probe only)\r\n[2026-11-06T14:24:10.952Z] session_start sequence: projectSeq=0 fileSeqEntries=0\r\n[2026-11-06T14:24:10.965Z] project_snapshot: probe root=/data/data/com.pipocket.pipoc.codexlensv6.debug/files path=/data/data/com.pipocket.pipoc.codexlensv6.debug/files/.pi-lens/cache/project-snapshot.json.gz currentSeq=0\r\n[2026-11-06T14:24:10.965Z] project_snapshot: miss reason=missing\r\n[2026-11-06T14:24:10.966Z] session_start tools: LSP Service\r\n[2026-11-06T14:24:10.966Z] session_start: quick mode active - skipping slow tool probes, language profiling, preinstall, scans, and error debt baseline\r\n[2026-11-06T14:24:10.970Z] session_start total: 661ms (interactive path)\r\n[2026-11-06T14:24:11.164Z] session_start: stores from none \u2014 widget adopt 0/0, read-guard adopt 0/0, read-guard-authorship adopt 0/0, agent-advisories skip, lazy-tool-memory adopt 0/0\r\n[2026-11-06T14:24:11.166Z] session_start: startup \u2014 session stores from none\r\n[2026-11-06T14:24:11.169Z] widget mount suppressed in \"rpc\" mode (no interactive TUI)\r\n[2026-11-06T14:24:12.666Z] warmup: starting background warmup\r\n[2026-11-06T14:24:12.694Z] warmup: scan-context done in 28ms (canWarm=false)\r\n[2026-11-06T14:24:12.812Z] project_snapshot: saved seq=0 exports=0\r\n[2026-11-06T14:24:12.815Z] warmup: skipping language-profile (canWarm=false, reason=home-dir)\r\n[2026-11-06T14:25:18.731Z] pi-lens loaded: 160830ms after process start (from dist)\r\n[2026-11-06T14:25:19.399Z] session_start fired\r\n[2026-11-06T14:25:19.412Z] session_start: build identity \u2014 commit=unknown entryMtime=2026-11-06T14:22:16.772Z version=4.4.8\r\n[2026-11-06T14:25:19.426Z] session_start: project trust = trusted\r\n[2026-11-06T14:25:19.516Z] session_start config_resolution_pending session=7dd-mw52gtar-2 root=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83\r\n[2026-11-06T14:25:19.682Z] config resolved documents=0 legacy=0 records=0 deniedServers=0 resolveMs=138 session=7dd-mw52gtar-2 root=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83\r\n[2026-11-06T14:25:19.843Z] session_start startup mode: full\r\n[2026-11-06T14:25:19.848Z] session_start: LSP service reset\r\n[2026-11-06T14:25:19.848Z] session_start: phase0 workspace diagnostics observation enabled (capability probe only)\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cat",
+        "/proc/9553/stat"
+      ],
+      "exit": 0,
+      "stdout": "9553 (pi) S 8914 495 0 0 -1 4194304 635711 173055 22 21 12651 2087 1069 535 10 -10 13 0 408219 32086827008 165294 18446744073709551615 110227729383424 110227729416896 140728498835504 0 0 0 0 4096 1132588799 0 0 0 17 3 0 0 0 0 0 110227729448960 110227729448988 110228030390272 140728498836813 140728498837217 140728498837217 140728498843520 0\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cat",
+        "/proc/9553/status"
+      ],
+      "exit": 0,
+      "stdout": "Name:\tpi\r\nUmask:\t0077\r\nState:\tS (sleeping)\r\nTgid:\t9553\r\nNgid:\t0\r\nPid:\t9553\r\nPPid:\t8914\r\nTracerPid:\t0\r\nUid:\t10219\t10219\t10219\t10219\r\nGid:\t10219\t10219\t10219\t10219\r\nFDSize:\t512\r\nGroups:\t3003 9997 20219 50219 \r\nKthread:\t0\r\nVmPeak:\t62040956 kB\r\nVmSize:\t31334792 kB\r\nVmLck:\t       0 kB\r\nVmPin:\t       0 kB\r\nVmHWM:\t 1482720 kB\r\nVmRSS:\t  661176 kB\r\nRssAnon:\t  364476 kB\r\nRssFile:\t   77180 kB\r\nRssShmem:\t  219520 kB\r\nVmData:\t18031352 kB\r\nVmStk:\t     136 kB\r\nVmExe:\t      36 kB\r\nVmLib:\t  242116 kB\r\nVmPTE:\t    3812 kB\r\nVmSwap:\t       0 kB\r\nCoreDumping:\t0\r\nTHP_enabled:\t1\r\nuntag_mask:\t0xffffffffffffffff\r\nThreads:\t13\r\nSigQ:\t0/15657\r\nSigPnd:\t0000000000000000\r\nShdPnd:\t0000000000000000\r\nSigBlk:\t0000000080000000\r\nSigIgn:\t0000002000001000\r\nSigCgt:\t0000004c4381eeff\r\nCapInh:\t0000000000000000\r\nCapPrm:\t0000000000000000\r\nCapEff:\t0000000000000000\r\nCapBnd:\t0000000000000000\r\nCapAmb:\t0000000000000000\r\nNoNewPrivs:\t0\r\nSeccomp:\t2\r\nSeccomp_filters:\t1\r\nSpeculation_Store_Bypass:\tvulnerable\r\nSpeculationIndirectBranch:\talways enabled\r\nCpus_allowed:\tf\r\nCpus_allowed_list:\t0-3\r\nMems_allowed:\t1\r\nMems_allowed_list:\t0\r\nvoluntary_ctxt_switches:\t9952\r\nnonvoluntary_ctxt_switches:\t20097\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cat",
+        "/proc/9553/wchan"
+      ],
+      "exit": 0,
+      "stdout": "pipe_read",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cat",
+        "/proc/9553/cmdline"
+      ],
+      "exit": 0,
+      "stdout": "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64 /data/app/~~gWE5bFNIuWPtDqjXpqpExw==/com.pipocket.pipoc.codexlensv6.debug-jCraeDQjd2tY_LCMv_Vrag==/lib/arm64/libnode.so pi                                                                                                                                                                                                                             ",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cat",
+        "/proc/9806/stat"
+      ],
+      "exit": 0,
+      "stdout": "9806 (pi) S 9553 495 0 0 -1 4194368 148 0 0 0 0 0 0 0 10 -10 1 0 424643 32089612288 100516 18446744073709551615 110227729383424 110227729416896 140728498835504 0 0 0 1073478279 4096 1132588799 1 0 0 17 0 0 0 0 0 0 110227729448960 110227729448988 110228030390272 140728498836813 140728498837217 140728498837217 140728498843520 0\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cat",
+        "/proc/9806/status"
+      ],
+      "exit": 0,
+      "stdout": "Name:\tpi\r\nUmask:\t0077\r\nState:\tS (sleeping)\r\nTgid:\t9806\r\nNgid:\t0\r\nPid:\t9806\r\nPPid:\t9553\r\nTracerPid:\t0\r\nUid:\t10219\t10219\t10219\t10219\r\nGid:\t10219\t10219\t10219\t10219\r\nFDSize:\t256\r\nGroups:\t3003 9997 20219 50219 \r\nKthread:\t0\r\nVmPeak:\t31337512 kB\r\nVmSize:\t31337512 kB\r\nVmLck:\t       0 kB\r\nVmPin:\t       0 kB\r\nVmHWM:\t  402064 kB\r\nVmRSS:\t  402064 kB\r\nRssAnon:\t  362128 kB\r\nRssFile:\t    2816 kB\r\nRssShmem:\t   37120 kB\r\nVmData:\t18029416 kB\r\nVmStk:\t     136 kB\r\nVmExe:\t      36 kB\r\nVmLib:\t  246756 kB\r\nVmPTE:\t    3256 kB\r\nVmSwap:\t       0 kB\r\nCoreDumping:\t0\r\nTHP_enabled:\t1\r\nuntag_mask:\t0xffffffffffffffff\r\nThreads:\t1\r\nSigQ:\t0/15657\r\nSigPnd:\t0000000000000000\r\nShdPnd:\t0000000000000000\r\nSigBlk:\tfffffe00bffbfa87\r\nSigIgn:\t0000002000001000\r\nSigCgt:\t0000004c4381eeff\r\nCapInh:\t0000000000000000\r\nCapPrm:\t0000000000000000\r\nCapEff:\t0000000000000000\r\nCapBnd:\t0000000000000000\r\nCapAmb:\t0000000000000000\r\nNoNewPrivs:\t0\r\nSeccomp:\t2\r\nSeccomp_filters:\t1\r\nSpeculation_Store_Bypass:\tvulnerable\r\nSpeculationIndirectBranch:\talways enabled\r\nCpus_allowed:\tf\r\nCpus_allowed_list:\t0-3\r\nMems_allowed:\t1\r\nMems_allowed_list:\t0\r\nvoluntary_ctxt_switches:\t1\r\nnonvoluntary_ctxt_switches:\t0\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cat",
+        "/proc/9806/wchan"
+      ],
+      "exit": 0,
+      "stdout": "futex_wait_queue",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cat",
+        "/proc/9806/cmdline"
+      ],
+      "exit": 0,
+      "stdout": "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64 /data/app/~~gWE5bFNIuWPtDqjXpqpExw==/com.pipocket.pipoc.codexlensv6.debug-jCraeDQjd2tY_LCMv_Vrag==/lib/arm64/libnode.so pi                                                                                                                                                                                                                             ",
+      "stderr": ""
+    }
+  ]
+}

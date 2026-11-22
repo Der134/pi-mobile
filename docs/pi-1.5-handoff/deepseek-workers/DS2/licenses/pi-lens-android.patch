@@ -1,0 +1,78 @@
+diff --git a/a/dist/index.js b/b/dist/index.js
+index cca1bc1..8f7aae5 100644
+--- a/a/dist/index.js
++++ b/b/dist/index.js
+@@ -35301,6 +35301,14 @@ async function verifyToolBinary(binPath, onVersionOutput, onTransient, timeoutMs
+       execPath = cmdSibling;
+     }
+   }
++  // Android app data JS shims are not directly executable; use embedded Node.
++  if (process.platform === "android" && [
++    path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server"),
++    path53.join(TOOLS_DIR, "node_modules", ".bin", "tsc")
++  ].includes(binPath)) {
++    execPath = process.execPath;
++    verificationArgs = [binPath, ...verificationArgs];
++  }
+   const useShell = isWindows3 && /\.(cmd|bat)$/i.test(execPath);
+   void useShell;
+   try {
+@@ -37500,7 +37508,7 @@ var init_installer = __esm({
+     init_sessionstart_logger();
+     init_zizmor_config();
+     _installerRequire = createRequire(import.meta.url);
+-    TOOLS_DIR = path53.join(getGlobalPiLensDir(), "tools");
++    TOOLS_DIR = process.platform === "android" && process.env.PIPOCKET_LENS_TOOLS_DIR ? process.env.PIPOCKET_LENS_TOOLS_DIR : path53.join(getGlobalPiLensDir(), "tools");
+     USER_BASE_PROBE_TIMEOUT_MS = 5e3;
+     ARCHIVE_COMMAND_TIMEOUT_MS = 12e4;
+     INSTALL_LOCK_PATH = path53.join(TOOLS_DIR, ".install.lock");
+@@ -43653,7 +43661,8 @@ var init_server = __esm({
+         if (tsserverPath)
+           source = "managed";
+         const env = await getToolEnvironment();
+-        const proc = await launchLSP(lspPath, ["--stdio"], {
++        const androidManagedLsp = process.platform === "android" && lspPath === path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server");
++        const proc = await launchLSP(androidManagedLsp ? process.execPath : lspPath, androidManagedLsp ? [lspPath, "--stdio"] : ["--stdio"], {
+           cwd: root,
+           env: {
+             ...env,
+@@ -59058,7 +59067,7 @@ var _require2;
+ var init_web_tree_sitter = __esm({
+   "dist/clients/deps/web-tree-sitter.js"() {
+     "use strict";
+-    _require2 = createRequire4(import.meta.url);
++    _require2 = createRequire4(process.platform === "android" ? fs4.realpathSync(new URL(import.meta.url)) : import.meta.url);
+   }
+ });
+ 
+@@ -61091,7 +61100,7 @@ var init_tree_sitter_client = __esm({
+     init_tree_sitter_navigator();
+     init_python_provenance();
+     init_tree_sitter_query_loader();
+-    _require3 = createRequire5(import.meta.url);
++    _require3 = createRequire5(process.platform === "android" ? fs4.realpathSync(new URL(import.meta.url)) : import.meta.url);
+     TREE_SITTER_MAX_SCAN_FILES = 2e4;
+     QUERY_BATCH_MAX_LOAD_FAILURES = 3;
+     NO_NESTED_ANCHOR_VISIT_CAP = 1e4;
+@@ -86007,7 +86016,7 @@ var init_client_registry = __esm({
+             // #5131 round 2: the config-declared flag gates the echo hold.
+             custom: server.custom,
+             onDiagnosticsPublished: (serverId) => {
+-              this.hooks.noteDiagnosticsPublished(serverId);
++              this.hooks.noteDiagnosticsPublished(serverId, key4);
+             }
+           });
+           if (this.isDestroyed) {
+@@ -87722,9 +87731,10 @@ var init_lsp = __esm({
+             this.state.diagnosticsUnsupported.delete(serverId);
+             this.firstContactWaits.delete(serverId);
+           },
+-          noteDiagnosticsPublished: (serverId) => {
++          noteDiagnosticsPublished: (serverId, key4) => {
+             this.state.diagnosticsPublished.add(serverId);
+             this.state.diagnosticsUnsupported.delete(serverId);
++            if (process.platform === "android") this.state.demonstratedCold.delete(key4);
+           }
+         }, generationHandoff, sessionCwd);
+         this.state = {
+

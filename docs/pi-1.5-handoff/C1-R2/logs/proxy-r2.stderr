@@ -1,0 +1,25 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'arguments',
+    'id',
+    'name',
++   'namespace',
+    'type'
+  ]
+
+    at file:///C:/Users/12648/AppData/Local/Temp/pipocket-C1-R2-4a249bca66324348b2401c7337643747/proxy-r2.mjs:17:129 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [ 'arguments', 'id', 'name', 'namespace', 'type' ],
+  expected: [ 'arguments', 'id', 'name', 'type' ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

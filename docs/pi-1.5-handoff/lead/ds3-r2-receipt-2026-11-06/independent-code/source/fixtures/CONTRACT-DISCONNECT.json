@@ -1,0 +1,91 @@
+{
+ "schema": "ds3r1-disconnect-contract/2",
+ "scope": "server-side deliberate SSE truncation at TWO distinct stages. A result at one stage may never stand in for the other; the early stage cannot pass.",
+ "stages": {
+  "early_truncation": {
+   "meaning": "the first model response is cut before the tool calls complete; the archived real session shows empty arguments, no toolResult and no assistant final",
+   "verdict": "OPEN_EARLY_TRUNCATION",
+   "mayPass": false,
+   "hard": [
+    "no stop button",
+    "stable consecutive dumps",
+    "no FINAL on any card / no assistant final",
+    "three unique tool ids bound to this round",
+    "deliberateDisconnect=true and responseEndsDone=false on the bound row",
+    "wrong non-empty arguments are rejected"
+   ],
+   "recorded_not_required": [
+    "card label/mode text",
+    "image presence"
+   ],
+   "open_items": [
+    "tool_started",
+    "image_kept",
+    "cancel_recovery"
+   ]
+  },
+  "tool_started_truncation": {
+   "meaning": "the tool request completes and executes (toolResults with images), and only the follow-up answer is cut before the assistant final",
+   "mayPass": true,
+   "hard": [
+    "no stop button",
+    "stable consecutive dumps",
+    "three cards labelled A/B/C with mode interrupt-tools",
+    "every card has an authoritative success terminal and its own FINAL",
+    "every card has an image",
+    "no assistant final",
+    "toolCall arguments label/mode exact, three unique ids",
+    "three toolResults with exact text and image presence per toolCallId",
+    "follow-up metadata deliberateDisconnect=true, responseEndsDone=false, tool request row responseEndsDone=true, rows bound in order",
+    "one card per toolCallId; old cards preserved; duplicates rejected"
+   ],
+   "forbidden": [
+    "missing labels",
+    "missing images",
+    "missing arguments",
+    "missing toolResults",
+    "any silent UNKNOWN pass"
+   ]
+  }
+ },
+ "requiredFixtureFields": [
+  "deliberateDisconnect",
+  "responseEndsDone",
+  "responseBytes",
+  "responseSha256"
+ ],
+ "forbiddenFixtureFields": [
+  "body",
+  "request",
+  "response",
+  "messages",
+  "content",
+  "authorization",
+  "apiKey"
+ ],
+ "protocolFacts": [
+  {
+   "claim": "archived real interrupt session: three toolCalls with arguments {}, no toolResult, no assistant final",
+   "source": "DS3/candidate/fixtures/archived-session-interrupt.jsonl",
+   "sha256": "2034de776191206946f9730aee5d3506472d328fd106a1a922a7fe0ec6456958",
+   "type": "FACT"
+  },
+  {
+   "claim": "completed rounds store one toolResult per toolCallId with FINAL text and an image part; card text equals the toolResult text before image markers",
+   "source": "C3-R3/phone-c1-trace-success/session-0.jsonl",
+   "sha256": "7ade3899c3e322a5838c5b504a299d7f9c1d33951e2629fb4ce8f9fee386f06f",
+   "type": "FACT"
+  }
+ ],
+ "unknowns": [
+  "whether an early-truncated tool execution renders a label/image on a real device",
+  "whether the device produces the tool-started truncation stage with the same card order/terminal state as the controlled fixture",
+  "old-generation late frames after a completed-round restart remain UNKNOWN (case-e cannot close that item)"
+ ],
+ "verdictRules": [
+  "the early stage always exits non-pass (OPEN_EARLY_TRUNCATION) and lists the OPEN items",
+  "the tool-started stage fails on any missing label/image/argument/toolResult or on wrong non-empty arguments; it may PASS only with the complete original evidence",
+  "a contract conflict stays OPEN for the leader instead of being relaxed"
+ ],
+ "generatedBy": "DS3-after-lead16-R2"
+}

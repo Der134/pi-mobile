@@ -1,0 +1,11 @@
+r3-real-victim             exit=0    expected=0    match=True   exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone
+r3-root-exit-99            exit=6    expected=6    match=True   the root process exit was missing or nonzero despite successful machine events
+r3-root-exit-0             exit=0    expected=0    match=True   exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone
+r3-cleanup-fault           exit=7    expected=7    match=True   owned processes still alive or not observable after cleanup; unproven=0
+r3-process-query-fault     exit=8    expected=8    match=True   process observation failed immediately after launch: injected process-query failure (DS1_R2_FAULT=process_query)
+r3-leftover-leak           exit=0    expected=0    match=True   exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone
+r3-shortparent-job         exit=124  expected=124  match=True   hard timeout after 4 s; job terminated and verified empty; controlScope=job-object
+   leaf pid=32256 aliveAfter=False noWritesAfter=True
+r3-shortparent-treeonly    exit=9    expected=9    match=True   hard timeout under tree-only scope: reparented or short-lived-parent descendants cannot be enumerated, so the timeout is NOT claimed as handled (unproven=0)
+   tree-only leaf pid=32952 aliveAfter=False (refusal expected while it survives)
+WROTE checks/GATE-MATRIX-R3.json

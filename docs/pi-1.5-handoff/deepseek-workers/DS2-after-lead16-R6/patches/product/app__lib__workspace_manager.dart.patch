@@ -1,0 +1,21 @@
+--- a/app/lib/workspace_manager.dart
++++ b/app/lib/workspace_manager.dart
+@@ -148,8 +148,16 @@
+   static String sessionSlug(String cwd) => wp.sessionSlug(cwd);
+ 
+   /// 某个 cwd 对应的 sessions 子目录（绝对路径）。
+-  Future<Directory> sessionsRoot() async =>
+-      Directory('${(await EngineSetup.piHome()).path}/sessions');
++  ///
++  /// App 自有目录先解析系统别名链接（Android 的 /data/user/0 等），否则
++  /// canonicalNoLinks 会把它当成用户可控符号链接而拒绝 /cd（DS2-R4 实测）。
++  Future<Directory> sessionsRoot() async {
++    final home = await EngineSetup.piHome();
++    return Directory(wp.canonicalizeOwnedPath('${home.path}/sessions'));
++  }
++
++  /// App 自有路径的系统别名解析（供 session_manager 的同口径路径使用）。
++  static String canonicalOwned(String path) => wp.canonicalizeOwnedPath(path);
+ 
+   Future<Directory> sessionDirFor(String cwd) async {
+     final root = await sessionsRoot();

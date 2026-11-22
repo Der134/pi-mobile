@@ -1,0 +1,52 @@
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+root = Path(r"D:\PiAndroidTemp\workspaces\lead-r8-verify-20261107-7f3a9b\patched-4g")
+summary = json.loads((root / "EMULATOR-PATCHED-MATRIX.json").read_text(encoding="utf-8"))
+attempt = summary["attempts"][0]
+source = root / "emulator-events-try2-r1.jsonl"
+data = source.read_bytes()
+events = [json.loads(line) for line in data.decode("utf-8").splitlines() if line.strip()]
+tools = [e["data"] for e in events if e.get("type") == "tool_result"]
+phases = [e["data"].get("phase") for e in events if e.get("type") == "phase_end"]
+dispositions = [e["data"] for e in events if e.get("type") == "disposition"]
+finals = [e["data"] for e in events if e.get("type") == "fixture_final"]
+restored = [e["data"] for e in events if e.get("type") == "restored"]
+expected_tools = {"pi_lens_activate_tools", "read_symbol", "read_enclosing", "module_report",
+                  "lsp_navigation", "lens_diagnostics", "effective_config", "ast_grep_search",
+                  "ast_grep_replace", "ast_grep_outline", "symbol_search", "project_report",
+                  "lens_diagnostic_mark"}
+initial = "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+identity = attempt["identity"]
+replace = [x for x in tools if x.get("toolName") == "ast_grep_replace"]
+navigation = [x for x in tools if x.get("toolName") == "lsp_navigation"]
+checks = {
+    "apk": summary.get("apk", {}).get("sha256") == "d9c529d1f8b6f5abc2b5e0e1b45cae78a293e779d8ab55c4003997a2832dc866",
+    "eventHash": hashlib.sha256(data).hexdigest() == attempt["events"]["sha256"],
+    "identity": all(e.get("run_id") == identity["runId"] and e.get("nonce") == identity["nonce"]
+                    and e.get("series_id") == identity["seriesId"] for e in events),
+    "sequence": [e.get("seq") for e in events] == list(range(1, len(events) + 1)),
+    "tools": len(tools) == 21 and {t.get("toolName") for t in tools} == expected_tools,
+    "noToolErrors": all(t.get("isError") is False for t in tools),
+    "eachToolHasSuccess": {t.get("toolName") for t in tools if t.get("isError") is False} == expected_tools,
+    "projectReportRetry": any(t.get("toolName") == "project_report" and t.get("isError") is True
+                              and "build was kicked off" in (t.get("contentText") or "") for t in tools)
+                          and any(t.get("toolName") == "project_report" and t.get("isError") is False for t in tools),
+    "phases": phases == list(range(7)),
+    "diagnosticConfirmed": any(t.get("toolName") == "lens_diagnostics" and t.get("confirmed", 0) > 0 for t in tools),
+    "dryRunUnchanged": len(replace) == 2 and replace[0].get("apply") is False and replace[0].get("shaBefore") == replace[0].get("shaAfter"),
+    "applyChanged": len(replace) == 2 and replace[1].get("apply") is True and replace[1].get("shaBefore") != replace[1].get("shaAfter"),
+    "defer": any(x.get("kind") == "defer" and x.get("isError") is False and x.get("shaBefore") == x.get("shaAfter") for x in dispositions),
+    "suppress": any(x.get("kind") == "suppress" and x.get("isError") is False and x.get("commentInserted") is True for x in dispositions),
+    "restored": bool(restored) and restored[-1].get("sha256") == initial,
+    "final": len(finals) == 1 and finals[0].get("sampleSha256") == initial and attempt.get("sampleFinalSha") == initial,
+    "screenshot": (root / "emulator-try2-r1-final.png").is_file(),
+}
+report = {"checks": checks, "allOk": all(checks.values()), "eventSha256": hashlib.sha256(data).hexdigest(),
+          "navigationFailureKinds": [(x.get("details") or {}).get("failureKind") for x in navigation],
+          "identity": identity, "toolCount": len(tools), "phaseCount": len(phases)}
+(root / "VERIFIED.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print(json.dumps(report, ensure_ascii=False, indent=2))
+sys.exit(0 if report["allOk"] else 1)

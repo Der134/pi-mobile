@@ -1,0 +1,192 @@
+{
+  "classification": "FACT",
+  "engine": {
+    "cli": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\runtime\\pi-apk\\dist\\bundle\\cli.js",
+    "cliSha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+    "mcpConfigJs": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\runtime\\pi-apk\\dist\\extensions\\mcp\\config.js",
+    "mcpConfigSha256": "bf6ad2622adb451c1abbe3fd678adce676eb52859654c302251154fafc531f98",
+    "helper": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\tools\\app-settings-lock-helper.cjs",
+    "helperProgramSha256": "e2c866c53e7011386200aae1a26bf8c86ab332364d1d9fcde67245dfd98a582d"
+  },
+  "rows": [
+    {
+      "file": "settings.json",
+      "crossProcessWriters": true,
+      "writers": [
+        {
+          "impl": "App SettingsManager._updateSettings -> ConfigStore.update(transaction: EngineService.settingsTransaction)",
+          "source": "app/lib/settings_manager.dart (settings section); app/lib/engine_service.dart:1578-1610; app/lib/settings_file_lock.dart:39+",
+          "lock": "proper-lockfile helper child: <file>.lock, realpath:false, stale=10000ms, retries:0 + 20ms loop (5s budget)"
+        },
+        {
+          "impl": "pi 1.5.0 FileSettingsStorage.withLock",
+          "source": "runtime/pi/pi-apk/dist/core/settings-manager.js:126-160",
+          "lock": "lockfile.lockSync(path,{realpath:false}); default stale"
+        },
+        {
+          "impl": "pi-powerline-footer writePowerlineSetting",
+          "source": "npm/pipocket-extensions/node_modules/pi-powerline-footer/index.ts:619-702 (sha ffb03250)",
+          "lock": "proper-lockfile lockSync(<file>, realpath:false, stale=10000); refuses unlocked write when PIPOCKET_NODE_BIN is set"
+        }
+      ],
+      "decision": "INHERIT DS1 common lock; no new writer"
+    },
+    {
+      "file": "auth.json",
+      "crossProcessWriters": true,
+      "writers": [
+        {
+          "impl": "App SettingsManager.saveProviderCredential / deleteProviderCredential",
+          "source": "app/lib/settings_manager.dart (auth section)",
+          "lock": "same helper child; stale=30000ms for auth.json (settings_file_lock.dart LOCK_STALE_MS branch)"
+        },
+        {
+          "impl": "pi 1.5.0 FileAuthStorageBackend.withLock/withLockAsync",
+          "source": "runtime/pi/pi-apk/dist/core/auth-storage.js:45-147",
+          "lock": "lockSync(realpath:false) / async stale=30000ms"
+        }
+      ],
+      "decision": "INHERIT DS1 common lock; no new writer"
+    },
+    {
+      "file": "models.json",
+      "crossProcessWriters": false,
+      "writers": [
+        {
+          "impl": "App SettingsManager._updateModels (from _setProviderBaseUrl only)",
+          "source": "app/lib/settings_manager.dart (_updateModels / _setProviderBaseUrl)",
+          "lock": "NONE: ConfigStore.update in-process queue + atomic write (no transaction parameter)"
+        }
+      ],
+      "readers": [
+        {
+          "impl": "pi ModelConfig.load (immutable snapshot, credential-blind)",
+          "source": "runtime/pi/pi-apk/dist/core/model-config.js:116-149 (no writeFileSync)"
+        },
+        {
+          "impl": "App configuredProviders / provider pages",
+          "source": "app/lib/settings_manager.dart _readModelsJson"
+        }
+      ],
+      "decision": "NO lock added: engine is read-only, App is the only writer; no cross-process write contract exists"
+    },
+    {
+      "file": "engine_args.json",
+      "crossProcessWriters": false,
+      "writers": [
+        {
+          "impl": "App SettingsManager._updateEngineArgs",
+          "source": "app/lib/settings_manager.dart (engine args section)",
+          "lock": "NONE: App-private file"
+        }
+      ],
+      "readers": [
+        {
+          "impl": "App EngineService.start (args/env injection)",
+          "source": "app/lib/engine_service.dart"
+        }
+      ],
+      "engineReferences": 0,
+      "decision": "NO lock added: engine tree has zero references to engine_args.json; single-process writer"
+    },
+    {
+      "file": "mcp.json",
+      "crossProcessWriters": true,
+      "writers": [
+        {
+          "impl": "App SettingsManager._updateMcpText (setMcpExposure/setMcpToolExposure)",
+          "source": "app/lib/settings_manager.dart (MCP section)",
+          "lock": "ConfigStore.update(transaction: settingsTransaction) -> helper child, <file>.lock stale=10000ms"
+        },
+        {
+          "impl": "pi 1.5.0 editMcpServers (update/add/removeMcpServerConfig)",
+          "source": "runtime/pi/pi-apk/dist/extensions/mcp/config.js:183-199",
+          "lock": "lockfile.lockSync(path,{realpath:false,stale:10000})"
+        }
+      ],
+      "readers": [
+        {
+          "impl": "pi loadMcpConfig (global + project read-only)",
+          "source": "runtime/pi/pi-apk/dist/extensions/mcp/config.js:107-123"
+        },
+        {
+          "impl": "App readMcpText / mcpEntries",
+          "source": "app/lib/settings_manager.dart"
+        }
+      ],
+      "decision": "INHERIT DS1 common lock; real interleave test below"
+    }
+  ],
+  "realInterleave": {
+    "target": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\configcase\\mcp\\mcp.json",
+    "rounds": [
+      {
+        "round": 0,
+        "hasApp": true,
+        "hasEngine": true,
+        "keys": 3
+      },
+      {
+        "round": 1,
+        "hasApp": true,
+        "hasEngine": true,
+        "keys": 5
+      },
+      {
+        "round": 2,
+        "hasApp": true,
+        "hasEngine": true,
+        "keys": 7
+      },
+      {
+        "round": 3,
+        "hasApp": true,
+        "hasEngine": true,
+        "keys": 9
+      },
+      {
+        "round": 4,
+        "hasApp": true,
+        "hasEngine": true,
+        "keys": 11
+      }
+    ],
+    "finalKeys": [
+      "base",
+      "probeApp-0",
+      "probeEngine-0",
+      "probeApp-1",
+      "probeEngine-1",
+      "probeApp-2",
+      "probeEngine-2",
+      "probeApp-3",
+      "probeEngine-3",
+      "probeApp-4",
+      "probeEngine-4"
+    ],
+    "bothSurvivedEveryRound": true,
+    "lockResidueAfter": false,
+    "negativeControl": {
+      "target": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\configcase\\mcp\\mcp-unlocked.json",
+      "finalKeys": [
+        "base",
+        "plainA"
+      ],
+      "lostUpdate": true
+    }
+  },
+  "decisions": {
+    "productChangeNeeded": false,
+    "ds1InterfaceRequest": null,
+    "basis": "settings/auth/mcp already share the DS1 common lock (inherited); models.json and engine_args.json have no cross-process writer, so adding a lock would be speculative and is explicitly not done."
+  },
+  "checks": {
+    "mcpLockedAllRoundsBothSurvive": true,
+    "mcpLockedFinalHasAllProbes": true,
+    "mcpNoLockResidue": true,
+    "unlockControlLostUpdate": true,
+    "appHelperExtractedFromSource": true,
+    "engineWriterUsesRealModule": true
+  },
+  "pass": true
+}

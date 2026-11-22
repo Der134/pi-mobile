@@ -1,0 +1,661 @@
+--- a/app/lib/extension_ui_host.dart
++++ b/app/lib/extension_ui_host.dart
+@@ -271,7 +271,9 @@
+     _sub = widget.stream.listen((_) {
+       if (!mounted) return;
+       final route = ModalRoute.of(context);
+-      if (route != null && route.isCurrent) Navigator.of(context).pop();
++      if (route != null && route.isActive) {
++        route.navigator?.removeRoute(route);
++      }
+     });
+   }
+ 
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -405,7 +405,7 @@
+     final g = _current;
+     if (g == null || !_publishes(g) || !g.acceptingRpc) return;
+     try {
+-      final r = await _rpc(g, {'type': 'get_commands'}, const Duration(seconds: 10));
++      final r = await _rpc(g, {'type': 'get_commands'}, const Duration(seconds: 60));
+       if (!_publishes(g) || !g.acceptingRpc) return;
+       piCommands = ((r['data'] as Map?)?['commands'] as List?)
+           ?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ?? const [];
+@@ -657,6 +657,8 @@
+       await _prepare(attempt, startupIo.ensureLibs());
+       await _prepare(attempt, _ensureShellPath(nativeDir, home));
+       final nodeShimDir = _ensureNodeShim(support.path, nativeDir);
++      final tempDir = Directory('${support.path}/../cache');
++      tempDir.createSync(recursive: true);
+       try { await _prepare(attempt, startupIo.extractNpm()); }
+       catch (_) { attempt.check(_stopIntent); }
+       await _prepare(attempt, _injectNpmCommand(nativeDir, home));
+@@ -679,6 +681,7 @@
+         generationId: ++_generationSequence, env: {
+           ...Platform.environment, 'LD_LIBRARY_PATH': libs, 'OPENSSL_CONF': '/dev/null',
+           'HOME': support.path, 'PI_CODING_AGENT_DIR': home, 'BASH_ENV': bashEnv,
++          'TMPDIR': tempDir.path,
+           'PIPOCKET_NODE_BIN': nodeBin.path,
+           'PATH': '$nodeShimDir:${Platform.environment['PATH'] ?? ''}',
+           for (final e in ((extra['env'] as Map?) ?? const {}).entries)
+@@ -1527,6 +1530,8 @@
+       // 一次性 CLI 通道也带上同一个 node 垫片（pi install 等可能 spawn node）。
+       final shimDir = _ensureNodeShim(supportPath, nativeDir);
+       trace.add('nodeShim="$shimDir"');
++      final tempDir = Directory('$supportPath/../cache');
++      tempDir.createSync(recursive: true);
+ 
+       return (
+         node: nodeBin.path,
+@@ -1536,6 +1541,7 @@
+           'LD_LIBRARY_PATH': _supportPath == supportPath ? (_libs ?? '$supportPath/node_libs') : '$supportPath/node_libs',
+           'OPENSSL_CONF': '/dev/null',
+           'HOME': supportPath,
++          'TMPDIR': tempDir.path,
+           'PI_CODING_AGENT_DIR': home,
+           'PATH': '$shimDir:${Platform.environment['PATH'] ?? ''}',
+         },
+--- a/app/lib/chat_page.dart
++++ b/app/lib/chat_page.dart
+@@ -297,6 +297,7 @@
+ 
+   void _onCommandsChanged() {
+     if (mounted) setState(() {});
++    if (mounted && _svc.isRunning && _modelId == '…') _refreshState();
+   }
+ 
+   void _onRunBarrierChanged() {
+--- a/app/lib/async_runs.dart
++++ b/app/lib/async_runs.dart
+@@ -286,7 +286,7 @@
+ /// 0. `status.json`（pi-subagents 0.84）的 `state` 是**扩展自己写的权威状态**：
+ ///    `failed` ⇒ **异常**（0.84 的 process-terminal.json 失败 run 仍写 exitCode=0，
+ ///    W4-PACKAGES §D 真实样本）；`queued` ⇒ **启动中**；`running` ⇒ **运行中**；
+-///    completed 等继续走下面日志判据（兼容没有该文件/半写入的旧 run）。
++///    complete/completed ⇒ 已完成；stopped/cancelled ⇒ 已停止；paused ⇒ 已暂停。
+ /// 1. `subagent-log-<id>.md` 有 `Ended:`/`Duration:` ⇒ **已完成**（扩展收尾才写这份摘要）；
+ /// 2. 没有 terminal 文件 ⇒ **运行中**（运行器还没写终结标记）；
+ /// 3. `observed` ⇒ `exitCode != 0` 记 **异常**，否则 **已完成**；
+@@ -315,7 +315,12 @@
+       return '启动中';
+     }
+     if (s == 'running') return '运行中';
+-    // completed/success/cancelled 等继续走日志/terminal 判据（不猜扩展新增状态）。
++    if (s == 'complete' || s == 'completed') return '已完成';
++    if (s == 'stopped' || s == 'cancelled') return '已停止';
++    if (s == 'paused') return '已暂停';
++    if (s == 'partial') return '部分完成';
++    if (s == 'rejected') return '已拒绝';
++    return '状态未知';
+   } else if ((statusText ?? '').trim().isNotEmpty &&
+       (logText ?? '').isEmpty &&
+       (terminalText ?? '').isEmpty) {
+--- /dev/null
++++ b/app/test/runtime/engine_temp_test.dart
+@@ -0,0 +1,41 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/engine_service.dart';
++import 'engine_lifecycle_test.dart' as helpers;
++
++class TempProbeLauncher extends helpers.Launcher {
++  Map<String, dynamic>? observed;
++  @override
++  Future<Process> start(String executable, List<String> arguments,
++      {required String workingDirectory, required Map<String, String> environment}) async {
++    final result = await Process.run('D:/Programs/nodejs/node.exe', ['-e',
++      "const fs=require('fs'),os=require('os'),path=require('path');const root=os.tmpdir();const p=fs.mkdtempSync(path.join(root,'probe-'));fs.writeFileSync(path.join(p,'ok'),'ok');console.log(JSON.stringify({root,content:fs.readFileSync(path.join(p,'ok'),'utf8')}));fs.rmSync(p,{recursive:true});"],
++      environment: {...environment, 'TEMP': environment['TMPDIR']!, 'TMP': environment['TMPDIR']!});
++    expect(result.exitCode, 0, reason: result.stderr.toString());
++    observed = jsonDecode(result.stdout as String) as Map<String, dynamic>;
++    return super.start(executable, arguments, workingDirectory: workingDirectory, environment: environment);
++  }
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  test('engine supplies writable private temporary directory to child process', () async {
++    final base = Directory.systemTemp.createTempSync('pi-temp-env-');
++    final support = Directory('${base.path}/files')..createSync();
++    File('${support.path}/cli.js').writeAsStringSync('// test process boundary');
++    File('${support.path}/libnode.so').writeAsStringSync('test process boundary');
++    final launcher = TempProbeLauncher();
++    final service = EngineService(launcher: launcher, startupIo: helpers.Startup(support), platform: helpers.Native(support));
++    try {
++      await service.start();
++      expect(Directory(launcher.observed!['root'] as String).resolveSymbolicLinksSync(),
++          Directory('${base.path}/cache').resolveSymbolicLinksSync());
++      expect(launcher.observed!['content'], 'ok');
++    } finally {
++      await service.stop();
++      for (final process in launcher.processes) { await process.dispose(); }
++      base.deleteSync(recursive: true);
++    }
++  });
++}
+--- /dev/null
++++ b/app/test/runtime/extension_ui_host_test.dart
+@@ -0,0 +1,56 @@
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/extension_ui_host.dart';
++
++void main() {
++  testWidgets('lower timeout preserves upper dialog', (tester) async {
++    final bridge = EngineService.instance.extUi;
++    bridge.cancelAll();
++    await tester.pumpWidget(MaterialApp(
++      navigatorKey: rootNavigatorKey,
++      builder: (context, child) => ExtensionUiHost(child: child!),
++      home: const SizedBox(),
++    ));
++    bridge.handle({'type': 'extension_ui_request', 'id': 'lower',
++      'method': 'confirm', 'title': 'lower', 'timeout': 100});
++    await tester.pump();
++    bridge.handle({'type': 'extension_ui_request', 'id': 'upper',
++      'method': 'confirm', 'title': 'upper'});
++    await tester.pump();
++    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 130)));
++    await tester.pump(const Duration(milliseconds: 130));
++    await tester.pumpAndSettle();
++    expect(find.text('lower', skipOffstage: false), findsNothing);
++    expect(find.text('upper'), findsOneWidget);
++    expect(bridge.pending.keys, ['upper']);
++    bridge.cancelAll();
++    await tester.pumpAndSettle();
++    expect(find.text('upper', skipOffstage: false), findsNothing);
++    expect(tester.takeException(), isNull);
++    await tester.pumpWidget(const SizedBox());
++  }, timeout: const Timeout(Duration(seconds: 25)));
++
++  testWidgets('engine cancellation closes both stacked dialogs', (tester) async {
++    final bridge = EngineService.instance.extUi;
++    bridge.cancelAll();
++    await tester.pumpWidget(MaterialApp(
++      navigatorKey: rootNavigatorKey,
++      builder: (context, child) => ExtensionUiHost(child: child!),
++      home: const SizedBox(),
++    ));
++    for (final id in ['lower', 'upper']) {
++      bridge.handle({'type': 'extension_ui_request', 'id': id,
++        'method': 'confirm', 'title': id, 'message': id});
++      await tester.pumpAndSettle();
++    }
++    expect(find.text('upper'), findsNWidgets(2));
++    bridge.cancelAll();
++    await tester.pumpAndSettle();
++    expect(find.text('lower', skipOffstage: false), findsNothing);
++    expect(find.text('upper', skipOffstage: false), findsNothing);
++    expect(bridge.pending, isEmpty);
++    expect(tester.takeException(), isNull);
++    await tester.pumpWidget(const SizedBox());
++  }, timeout: const Timeout(Duration(seconds: 25)));
++}
+--- a/app/test/logic/async_runs_084_test.dart
++++ b/app/test/logic/async_runs_084_test.dart
+@@ -56,6 +56,21 @@
+   check(fixed?.state == '异常', 'status.json=failed ⇒ 异常（不再显示已完成）');
+   check(fixed?.running == false && fixed?.live == false, '失败 run 不显示为运行中');
+ 
++  final completeStatus = read('complete-status.json');
++  check(completeStatus != null, '真实后台完成样本存在');
++  final terminalOnly = parseAsyncRun(runId: 'cdd1dbbe-226d-42d5-bcf9-92eb57797176', statusText: completeStatus);
++  check(terminalOnly?.state == '已完成' && terminalOnly?.live == false,
++      '真实 complete 状态不依赖摘要或进程日志');
++
++  final stoppedStatus = read('stopped-status.json');
++  check(stoppedStatus != null, '真实后台停止样本存在');
++  final stoppedOnly = parseAsyncRun(runId: '97bb16fd-0abd-4d9b-88bc-5819f4923bdb', statusText: stoppedStatus);
++  check(stoppedOnly?.state == '已停止' && stoppedOnly?.live == false,
++      '真实 stopped 状态不误判运行中');
++  check(parseAsyncRun(runId: '97bb16fd-0abd-4d9b-88bc-5819f4923bdb',
++      statusText: stoppedStatus, logText: logText)?.state == '已停止',
++      '停止状态优先于含 Ended 的日志');
++
+   // ③ 其他权威状态（内联最小 JSON，不依赖外部夹具）。
+   String st(String s) => '{"lifecycleArtifactVersion":3,"state":"$s"}';
+   AsyncRun? p(String? status) => parseAsyncRun(runId: 'x', statusText: status, ageSeconds: 5);
+--- /dev/null
++++ b/app/test/logic/fixtures/subagents084/complete-status.json
+@@ -0,0 +1,207 @@
++{
++  "lifecycleArtifactVersion": 3,
++  "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
++  "toolCallId": "tool:1793811675366:oblwgzoy9s",
++  "sessionId": "01a1a781-f810-758c-b42e-1b21e0e37afb",
++  "completionOwnerId": "a3a1f2ba-1710-4694-80d2-8fa454387502",
++  "completionOwnerProcess": {
++    "pid": 36112
++  },
++  "mode": "single",
++  "state": "complete",
++  "steering": {
++    "requested": 0,
++    "scheduled": 0,
++    "pending": 0,
++    "delivered": 0,
++    "failed": 0,
++    "recovered": 0,
++    "recent": []
++  },
++  "lastActivityAt": 1793811686834,
++  "startedAt": 1793811686641,
++  "lastUpdate": 1793811686847,
++  "timeoutMs": 1800000,
++  "deadlineAt": 1793813480593,
++  "pid": 4976,
++  "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
++  "currentStep": 0,
++  "chainStepCount": 1,
++  "parallelGroups": [],
++  "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
++  "launchResolvedExtensions": {
++    "version": 1,
++    "source": "launch-resolved",
++    "disableAmbientExtensions": false,
++    "runtime": [
++      "sha256:5fad189e9ebb03c5"
++    ],
++    "configured": [],
++    "required": [],
++    "effective": [
++      "sha256:5fad189e9ebb03c5"
++    ],
++    "omitted": {
++      "runtime": 0,
++      "configured": 0,
++      "required": 0,
++      "effective": 0
++    }
++  },
++  "runFanoutBudget": {
++    "used": 1,
++    "limit": 64,
++    "remaining": 63
++  },
++  "processTerminal": {
++    "version": 1,
++    "state": "observed",
++    "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
++    "runnerProcessInstanceId": "c59d4245-b9ed-4eb8-a732-fc5560ae1a01",
++    "observedAt": 1793811686936,
++    "instances": [
++      {
++        "kind": "runner",
++        "processInstanceId": "c59d4245-b9ed-4eb8-a732-fc5560ae1a01",
++        "closeObservedAt": 1793811686936,
++        "exitCode": 0,
++        "signal": null
++      }
++    ],
++    "resumeDisposition": "unavailable"
++  },
++  "steps": [
++    {
++      "agent": "probe",
++      "sessionName": "probe: Reply W4-CHILD-OK.",
++      "description": "[prompt redacted]",
++      "context": "fresh",
++      "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
++      "launchResolvedExtensions": {
++        "version": 1,
++        "source": "launch-resolved",
++        "disableAmbientExtensions": false,
++        "runtime": [
++          "sha256:5fad189e9ebb03c5"
++        ],
++        "configured": [],
++        "required": [],
++        "effective": [
++          "sha256:5fad189e9ebb03c5"
++        ],
++        "omitted": {
++          "runtime": 0,
++          "configured": 0,
++          "required": 0,
++          "effective": 0
++        }
++      },
++      "status": "complete",
++      "sessionFile": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-s1bYZ7\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\run-0\\session.jsonl",
++      "transcriptPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\artifacts\\cdd1dbbe-226d-42d5-bcf9-92eb57797176_probe_transcript.jsonl",
++      "skills": [],
++      "model": "w1faux/w1-model",
++      "contextLimit": 128000,
++      "requestedModel": "w1faux/w1-model",
++      "recentTools": [],
++      "recentOutput": [
++        "W4-CHILD-OK"
++      ],
++      "processTerminal": {
++        "version": 1,
++        "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
++        "childIndex": 0,
++        "runnerProcessInstanceId": "c59d4245-b9ed-4eb8-a732-fc5560ae1a01",
++        "resumeDisposition": "resumable",
++        "state": "not-started"
++      },
++      "startedAt": 1793811686649,
++      "lastActivityAt": 1793811686834,
++      "turnCount": 1,
++      "resolvedModel": {
++        "provider": "w1faux",
++        "model": "w1-model"
++      },
++      "tokens": {
++        "input": 0,
++        "output": 3,
++        "total": 3,
++        "window": 0,
++        "windowPeak": 0
++      },
++      "endedAt": 1793811686837,
++      "durationMs": 188,
++      "exitCode": 0,
++      "totalCost": {
++        "inputTokens": 0,
++        "outputTokens": 3,
++        "costUsd": 0
++      },
++      "acceptance": {
++        "status": "rejected",
++        "evidenceStatus": "rejected",
++        "explicit": false,
++        "effectiveAcceptance": {
++          "level": "attested",
++          "explicit": false,
++          "inferredReason": [
++            "default lightweight attestation"
++          ],
++          "criteria": [
++            {
++              "id": "criterion-1",
++              "must": "Return a concise result and residual risks when applicable",
++              "evidence": [
++                "manual-notes",
++                "residual-risks"
++              ],
++              "severity": "required"
++            }
++          ],
++          "evidence": [
++            "manual-notes",
++            "residual-risks"
++          ],
++          "verify": [],
++          "stopRules": []
++        },
++        "inferredReason": [
++          "default lightweight attestation"
++        ],
++        "criteria": [
++          {
++            "id": "criterion-1",
++            "must": "Return a concise result and residual risks when applicable",
++            "evidence": [
++              "manual-notes",
++              "residual-risks"
++            ],
++            "severity": "required"
++          }
++        ],
++        "runtimeChecks": [
++          {
++            "id": "attestation",
++            "status": "failed",
++            "message": "Structured acceptance report not found."
++          }
++        ],
++        "verifyRuns": [],
++        "childReportParseError": "Structured acceptance report not found."
++      }
++    }
++  ],
++  "artifactsDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\artifacts",
++  "sessionDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-s1bYZ7\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\async-cdd1dbbe-226d-42d5-bcf9-92eb57797176",
++  "outputFile": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\output-0.log",
++  "totalTokens": {
++    "input": 0,
++    "output": 3,
++    "total": 3,
++    "window": 0,
++    "windowPeak": 0
++  },
++  "turnCount": 1,
++  "outputs": {},
++  "endedAt": 1793811686847
++}
+\ No newline at end of file
+--- /dev/null
++++ b/app/test/logic/fixtures/subagents084/stopped-status.json
+@@ -0,0 +1,226 @@
++{
++  "lifecycleArtifactVersion": 3,
++  "runId": "97bb16fd-0abd-4d9b-88bc-5819f4923bdb",
++  "toolCallId": "tool:1793811830281:f2657ci0lg5",
++  "sessionId": "01a1a784-55c3-767d-8e0b-ecbd0d18180b",
++  "completionOwnerId": "2b70a3c2-a693-42db-8b80-30ecdf386045",
++  "completionOwnerProcess": {
++    "pid": 41976
++  },
++  "mode": "single",
++  "state": "stopped",
++  "steering": {
++    "requested": 0,
++    "scheduled": 0,
++    "pending": 0,
++    "delivered": 0,
++    "failed": 0,
++    "recovered": 0,
++    "recent": []
++  },
++  "lastActivityAt": 1793811845075,
++  "startedAt": 1793811840811,
++  "lastUpdate": 1793811845085,
++  "timeoutMs": 1800000,
++  "deadlineAt": 1793813638354,
++  "pid": 31756,
++  "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
++  "currentStep": 0,
++  "chainStepCount": 1,
++  "parallelGroups": [],
++  "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
++  "launchResolvedExtensions": {
++    "version": 1,
++    "source": "launch-resolved",
++    "disableAmbientExtensions": false,
++    "runtime": [
++      "sha256:5fad189e9ebb03c5"
++    ],
++    "configured": [],
++    "required": [],
++    "effective": [
++      "sha256:5fad189e9ebb03c5"
++    ],
++    "omitted": {
++      "runtime": 0,
++      "configured": 0,
++      "required": 0,
++      "effective": 0
++    }
++  },
++  "runFanoutBudget": {
++    "used": 1,
++    "limit": 64,
++    "remaining": 63
++  },
++  "processTerminal": {
++    "version": 1,
++    "state": "observed",
++    "runId": "97bb16fd-0abd-4d9b-88bc-5819f4923bdb",
++    "runnerProcessInstanceId": "fb4db441-99ef-4176-b2fd-52cc44abc7ea",
++    "observedAt": 1793811845245,
++    "instances": [
++      {
++        "kind": "runner",
++        "processInstanceId": "fb4db441-99ef-4176-b2fd-52cc44abc7ea",
++        "closeObservedAt": 1793811845245,
++        "exitCode": 0,
++        "signal": null
++      }
++    ],
++    "resumeDisposition": "non-resumable"
++  },
++  "steps": [
++    {
++      "agent": "probe",
++      "sessionName": "probe: Reply W4-CHILD-OK.",
++      "description": "[prompt redacted]",
++      "context": "fresh",
++      "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
++      "launchResolvedExtensions": {
++        "version": 1,
++        "source": "launch-resolved",
++        "disableAmbientExtensions": false,
++        "runtime": [
++          "sha256:5fad189e9ebb03c5"
++        ],
++        "configured": [],
++        "required": [],
++        "effective": [
++          "sha256:5fad189e9ebb03c5"
++        ],
++        "omitted": {
++          "runtime": 0,
++          "configured": 0,
++          "required": 0,
++          "effective": 0
++        }
++      },
++      "status": "stopped",
++      "sessionFile": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-wXNE8T\\97bb16fd-0abd-4d9b-88bc-5819f4923bdb\\run-0\\session.jsonl",
++      "transcriptPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\artifacts\\97bb16fd-0abd-4d9b-88bc-5819f4923bdb_probe_transcript.jsonl",
++      "skills": [],
++      "model": "w1faux/w1-model",
++      "contextLimit": 128000,
++      "requestedModel": "w1faux/w1-model",
++      "recentTools": [],
++      "recentOutput": [
++        "waiting waiting"
++      ],
++      "processTerminal": {
++        "version": 1,
++        "runId": "97bb16fd-0abd-4d9b-88bc-5819f4923bdb",
++        "childIndex": 0,
++        "runnerProcessInstanceId": "fb4db441-99ef-4176-b2fd-52cc44abc7ea",
++        "resumeDisposition": "non-resumable",
++        "state": "not-started"
++      },
++      "startedAt": 1793811840826,
++      "lastActivityAt": 1793811845075,
++      "error": "Subagent stopped.",
++      "exitCode": 1,
++      "stopped": true,
++      "endedAt": 1793811845079,
++      "durationMs": 4253,
++      "turnCount": 1,
++      "resolvedModel": {
++        "provider": "w1faux",
++        "model": "w1-model"
++      },
++      "tokens": {
++        "input": 0,
++        "output": 300,
++        "total": 300,
++        "window": 0,
++        "windowPeak": 0
++      },
++      "totalCost": {
++        "inputTokens": 0,
++        "outputTokens": 300,
++        "costUsd": 0
++      },
++      "effects": {
++        "settlementDiagnostic": {
++          "finalTextPresent": true,
++          "mutation": {
++            "attempted": false,
++            "observed": false
++          },
++          "afterCompactionSettlement": false
++        }
++      },
++      "acceptance": {
++        "status": "rejected",
++        "evidenceStatus": "rejected",
++        "explicit": false,
++        "effectiveAcceptance": {
++          "level": "attested",
++          "explicit": false,
++          "inferredReason": [
++            "default lightweight attestation"
++          ],
++          "criteria": [
++            {
++              "id": "criterion-1",
++              "must": "Return a concise result and residual risks when applicable",
++              "evidence": [
++                "manual-notes",
++                "residual-risks"
++              ],
++              "severity": "required"
++            }
++          ],
++          "evidence": [
++            "manual-notes",
++            "residual-risks"
++          ],
++          "verify": [],
++          "stopRules": []
++        },
++        "inferredReason": [
++          "default lightweight attestation"
++        ],
++        "criteria": [
++          {
++            "id": "criterion-1",
++            "must": "Return a concise result and residual risks when applicable",
++            "evidence": [
++              "manual-notes",
++              "residual-risks"
++            ],
++            "severity": "required"
++          }
++        ],
++        "runtimeChecks": [
++          {
++            "id": "stopped",
++            "status": "failed",
++            "message": "Acceptance was not evaluated because the subagent was stopped."
++          }
++        ],
++        "verifyRuns": []
++      }
++    }
++  ],
++  "artifactsDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\artifacts",
++  "sessionDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-wXNE8T\\97bb16fd-0abd-4d9b-88bc-5819f4923bdb\\async-97bb16fd-0abd-4d9b-88bc-5819f4923bdb",
++  "outputFile": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\97bb16fd-0abd-4d9b-88bc-5819f4923bdb\\output-0.log",
++  "stopped": true,
++  "error": "Subagent stopped.",
++  "totalTokens": {
++    "input": 0,
++    "output": 300,
++    "total": 300,
++    "window": 0,
++    "windowPeak": 0
++  },
++  "turnCount": 1,
++  "outputs": {},
++  "endedAt": 1793811845085,
++  "sessionFile": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-wXNE8T\\97bb16fd-0abd-4d9b-88bc-5819f4923bdb\\run-0\\session.jsonl",
++  "totalCost": {
++    "inputTokens": 0,
++    "outputTokens": 300,
++    "costUsd": 0
++  }
++}
+\ No newline at end of file

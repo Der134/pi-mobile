@@ -1,0 +1,17 @@
+COMMAND: F:/flutter-sdk/bin/flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime --plain-name backup_failure
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-7xm6tpby/test/runtime/data_safety_test.dart
+00:00 +0: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-7xm6tpby/test/runtime/data_safety_test.dart: backup_failure_still_reports_corrupt_and_preserves_original
+00:00 +0 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-7xm6tpby/test/runtime/data_safety_test.dart: backup_failure_still_reports_corrupt_and_preserves_original [E]
+  Expected: <Instance of 'ConfigCorruptException'>
+    Actual: FileSystemException:<FileSystemException: injected backup failure, path = ''>
+     Which: is not an instance of 'ConfigCorruptException'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\data_safety_test.dart 72:5             main.<fn>
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-7xm6tpby/test/runtime/data_safety_test.dart: backup_failure_still_reports_corrupt_and_preserves_original
+TEMP_CLEANED

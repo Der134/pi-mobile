@@ -1,0 +1,21 @@
+diff --git "a/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\repo\\app\\lib\\engine_runtime_deps.dart" "b/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\v2\\app\\lib\\engine_runtime_deps.dart"
+index da43b09..fa75365 100644
+--- "a/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\repo\\app\\lib\\engine_runtime_deps.dart"
++++ "b/C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-lens-20261105-150834\\v2\\app\\lib\\engine_runtime_deps.dart"
+@@ -4,6 +4,7 @@ import 'dart:io';
+ import 'package:flutter/services.dart';
+ 
+ import 'engine_setup.dart';
++import 'lens_assets.dart';
+ import 'notification_permission.dart';
+ 
+ class LaunchSpec {
+@@ -63,6 +64,8 @@ class EngineStartupIo {
+   Future<File> piCli() => EngineSetup.piCli();
+   Future<File> npmCli() => EngineSetup.npmCli();
+   Future<void> ensureLibs() => EngineSetup.ensureLibs();
++  Future<LensRuntime?> ensureLens(String nativeDir) async =>
++      Platform.isAndroid ? await EngineSetup.ensureLens(nativeDir) : null;
+   Future<void> extractNpm() => EngineSetup.extractNpm();
+ }
+ 

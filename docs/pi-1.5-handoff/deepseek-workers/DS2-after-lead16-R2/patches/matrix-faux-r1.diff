@@ -1,0 +1,26 @@
+--- matrix-faux.ts (original 3b8f43f2)
++++ matrix-faux.ts (R1 adapted 8ea6f4c5)
+@@ -193,12 +193,23 @@
+     setTimeout(async () => {
+       try {
+         const model = ctx.modelRegistry.find('ds6faux', 'ds6-model');
+         if (!model) { log('blocked', { reason: 'faux model unavailable' }); return; }
+         const ok = await pi.setModel(model);
+         log('model_selected', { ok });
++        try {
++          const situational = ['ast_grep_search', 'ast_grep_replace', 'ast_grep_outline', 'lsp_navigation', 'lens_diagnostic_mark'];
++          const beforeActive = typeof pi.getActiveTools === 'function' ? pi.getActiveTools() : null;
++          if (typeof pi.setActiveTools === 'function') {
++            pi.setActiveTools([...new Set([...(beforeActive || []), ...situational])]);
++          }
++          const afterActive = typeof pi.getActiveTools === 'function' ? pi.getActiveTools() : null;
++          log('pre_activation', { attempted: true, before: beforeActive, after: afterActive, situational });
++        } catch (error) {
++          log('pre_activation_error', { message: error?.stack ?? String(error) });
++        }
+         if (ok === true) pi.sendUserMessage('Run DS6 fixed-candidate lens matrix.');
+       } catch (error) {
+         log('error', { message: error?.stack ?? String(error) });
+       }
+     }, 6000);
+   });

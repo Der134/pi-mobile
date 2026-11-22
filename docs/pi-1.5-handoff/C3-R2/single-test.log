@@ -1,0 +1,28 @@
+== PiSwitch：可选语义标签 ==
+  PASS  PiSwitch 新增 semanticLabel 参数
+  PASS  标签接进 Semantics
+  PASS  保留 toggled 状态（不回归）
+== 设置页：两处调用点传入标签 ==
+  PASS  _switch(title,...) 传设置名
+  PASS  工具开关传工具名
+== 会话过滤开关 ==
+  PASS  开关带语义标签
+  PASS  未留下半成品 MergeSemantics 包裹
+== 聊天圆钮（全 App 唯一完全无标签的可点控件）==
+  PASS  「＋」附件键有标签
+  PASS  发送键有标签
+  PASS  停止键有标签（A3：随压缩/生成切换，默认「停止生成」）
+  PASS  圆钮用 button 角色 + 标签
+  PASS  未传标签时行为不变（不额外包一层）
+== 工具卡进入语义树（A26）==
+  PASS  工具卡生成语义标签
+  PASS  标签含工具名与状态
+  PASS  状态覆盖已中止/运行中/执行失败
+  PASS  工具卡包进 Semantics
+== 口径：带 hint 的输入框不重复加标签 ==
+  PASS  composer 靠 hint 朗读，未重复加 label
+  PASS  搜索框靠 hint 朗读，未重复加 label
+
+a11y_semantics_test: 全部通过
+Running build hooks...Running build hooks...
+exit=0

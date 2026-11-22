@@ -1,0 +1,12 @@
+{
+  "result": "D:\\PiAndroidTemp\\workspaces\\DS2-20261106-1247k3m9\\checks\\P10-js-verify-timeout.json",
+  "beforeSha256": "8aadb707c25b8e1e8a2fd8548a67bb807443d31978787dd43726126d98068d9a",
+  "afterSha256": "686c2aa950fabde708be278b8f05a7f66230b12430cc571f6b5a579f804558c9",
+  "appliedNow": true,
+  "nodeSyntaxCheck": {
+    "ran": true,
+    "exit": 0,
+    "stderr": ""
+  },
+  "diff": "--- a/dist/index.js\n+++ b/dist/index.js\n@@ -34930,7 +34930,11 @@\n   };\n }\n function getToolVerificationTimeout(tool) {\n-  return tool.verificationTimeoutMs ?? 1e4;\n+  const base = tool.verificationTimeoutMs ?? 1e4;\n+  // PiPocket Android: ndk_translation turns a cold `tsc --version` into >10 s,\n+  // so the default verify budget false-negatives the bundled typescript and triggers\n+  // a reinstall that never finishes (LSP stays Inactive). Floor Android verify only.\n+  return process.platform === \"android\" ? Math.max(base, 12e4) : base;\n }\n function getInstallFailureReason(toolId) {\n   return installFailureReasons.get(toolId);\n"
+}

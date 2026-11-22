@@ -1,0 +1,20 @@
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -59067,7 +59067,7 @@
+ var init_web_tree_sitter = __esm({
+   "dist/clients/deps/web-tree-sitter.js"() {
+     "use strict";
+-    _require2 = createRequire4(import.meta.url);
++    _require2 = createRequire4(process.platform === "android" ? fs4.realpathSync(new URL(import.meta.url)) : import.meta.url);
+   }
+ });
+ 
+@@ -61100,7 +61100,7 @@
+     init_tree_sitter_navigator();
+     init_python_provenance();
+     init_tree_sitter_query_loader();
+-    _require3 = createRequire5(import.meta.url);
++    _require3 = createRequire5(process.platform === "android" ? fs4.realpathSync(new URL(import.meta.url)) : import.meta.url);
+     TREE_SITTER_MAX_SCAN_FILES = 2e4;
+     QUERY_BATCH_MAX_LOAD_FAILURES = 3;
+     NO_NESTED_ANCHOR_VISIT_CAP = 1e4;

@@ -1,0 +1,83 @@
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -398,19 +398,42 @@
+   /// commandsVersion 在每次刷新后 +1，供 UI（引擎页可见性卡 / `/` 补全）监听。
+   List<Map<String, dynamic>> piCommands = const [];
+   final ValueNotifier<int> commandsVersion = ValueNotifier(0);
+-
+-  /// 拉取并缓存 pi 侧命令表（extension/prompt/skill 三类来源）。失败静默：
+-  /// 引擎未跑/超时不该把 UI 打挂，保持旧缓存即可。
++  bool commandsLoadError = false;
++  int _commandsRefreshSerial = 0;
++  Timer? _commandsRetry;
++
++  void _cancelCommandsRetry() {
++    _commandsRefreshSerial++;
++    _commandsRetry?.cancel();
++    _commandsRetry = null;
++  }
++
++  /// 命令表可能在扩展冷加载后才可用；单次超时后按代际重试。
+   Future<void> refreshCommands() async {
+     final g = _current;
+     if (g == null || !_publishes(g) || !g.acceptingRpc) return;
++    final serial = ++_commandsRefreshSerial;
++    _commandsRetry?.cancel();
++    _commandsRetry = null;
++    bool current() => serial == _commandsRefreshSerial &&
++        _publishes(g) && g.acceptingRpc && !g.exitSeen;
+     try {
+       final r = await _rpc(g, {'type': 'get_commands'}, const Duration(seconds: 60));
+-      if (!_publishes(g) || !g.acceptingRpc) return;
++      if (!current()) return;
++      if (r['success'] != true) throw const RpcException('命令表读取失败');
+       piCommands = ((r['data'] as Map?)?['commands'] as List?)
+           ?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ?? const [];
++      commandsLoadError = false;
+       commandsVersion.value++;
+-    } catch (_) {}
++    } catch (_) {
++      if (!current()) return;
++      commandsLoadError = true;
++      commandsVersion.value++;
++      if (!current()) return;
++      _commandsRetry = scheduler.timer(const Duration(seconds: 2), () {
++        if (current()) unawaited(refreshCommands());
++      });
++    }
+   }
+ 
+   bool get isRunning => status.value == EngineStatus.running && (_current?.acceptingRpc ?? false);
+@@ -733,6 +756,8 @@
+       _supportPath = spec.supportPath; _nodeBin = spec.nodeBin; _cliPath = spec.cliPath;
+       EngineLog.startSection(_supportPath!, cwd: _cwd);
+       stdoutBuf.writeln('[generation ${g.generationId}]');
++      _cancelCommandsRetry();
++      commandsLoadError = false;
+       piCommands = const []; commandsVersion.value++;
+       foregroundError.value = null; markerError.value = null;
+       attempt.check(_stopIntent);
+@@ -829,6 +854,7 @@
+ 
+   Future<void> _finishExit(EngineGeneration g) async {
+     if (!_publishes(g)) return;
++    _cancelCommandsRetry();
+     try {
+       await _cleanup(g, scheduler.now().add(const Duration(seconds: 3)));
+       await _bounded(_effect(() => platform.stopForeground()), const Duration(seconds: 1));
+@@ -1255,6 +1281,7 @@
+   }
+ 
+   Future<void> stop() {
++    _cancelCommandsRetry();
+     pendingForegroundResume = false;
+     _foregroundResumeCwd = null;
+     _sessionCancellationEpoch++;
+@@ -1287,6 +1314,7 @@
+     if (status.value == EngineStatus.stopping) {
+       throw const RpcException('清理未完成，请等待或显式强制复位');
+     }
++    _cancelCommandsRetry();
+     final deadline = scheduler.now().add(const Duration(seconds: 3));
+     final support = _attempt?.supportPath ?? _current?.spec.supportPath ?? _supportPath;
+     final supportLookup = _resumeSupport;

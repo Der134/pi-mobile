@@ -1,0 +1,57 @@
+{
+  "red": {
+    "args": [
+      "F:/flutter-sdk/bin/flutter.bat",
+      "test",
+      "--no-pub",
+      "test/runtime/owned_sessions_security_test.dart",
+      "--reporter",
+      "expanded"
+    ],
+    "exit": 1,
+    "stdout": "00:00 +0: loading D:/PiAndroidTemp/workspaces/codex-integration-58e79cf5bd8447fa/red-source-e87b5d1d/app/test/runtime/owned_sessions_security_test.dart\n00:00 +0: session import refuses redirected sessions root before copying\n00:00 +0 -1: session import refuses redirected sessions root before copying [E]\n  Expected: throws <Instance of 'ArgumentError'>\n    Actual: <Instance of 'Future<ImportResult>'>\n     Which: emitted <Instance of 'ImportResult'>\n  \n  package:matcher                                       expectLater\n  package:flutter_test/src/widget_tester.dart 507:8     expectLater\n  test\\runtime\\owned_sessions_security_test.dart 54:13  main.<fn>\n  ===== asynchronous gap ===========================\n  dart:async                                            _CustomZone.registerUnaryCallback\n  test\\runtime\\owned_sessions_security_test.dart 51:7   main.<fn>\n  \n00:00 +0 -1: sessions junction refused independently\n00:00 +0 -2: sessions junction refused independently [E]\n  Expected: throws <Instance of 'ArgumentError'>\n    Actual: <Instance of 'Future<Directory>'>\n     Which: emitted _Directory:<Directory: 'D:\\PiAndroidTemp\\temp\\owned-sessions-only-f3e12fa0\\outside'>\n  \n  package:matcher                                       expectLater\n  package:flutter_test/src/widget_tester.dart 507:8     expectLater\n  test\\runtime\\owned_sessions_security_test.dart 75:13  main.<fn>\n  \n00:00 +0 -2: support alias accepted, pihome and sessions links refused\n00:00 +0 -3: support alias accepted, pihome and sessions links refused [E]\n  Expected: throws <Instance of 'ArgumentError'>\n    Actual: <Instance of 'Future<Directory>'>\n     Which: emitted _Directory:<Directory: 'D:\\PiAndroidTemp\\temp\\owned-sessions-43bd8d27\\outside\\sessions'>\n  \n  package:matcher                                       expectLater\n  package:flutter_test/src/widget_tester.dart 507:8     expectLater\n  test\\runtime\\owned_sessions_security_test.dart 99:13  main.<fn>\n  ===== asynchronous gap ===========================\n  dart:async                                            _CustomZone.registerUnaryCallback\n  test\\runtime\\owned_sessions_security_test.dart 95:23  main.<fn>\n  \n00:01 +0 -3: Some tests failed.\n\nFailing tests:\n  D:/PiAndroidTemp/workspaces/codex-integration-58e79cf5bd8447fa/red-source-e87b5d1d/app/test/runtime/owned_sessions_security_test.dart: session import refuses redirected sessions root before copying\n  D:/PiAndroidTemp/workspaces/codex-integration-58e79cf5bd8447fa/red-source-e87b5d1d/app/test/runtime/owned_sessions_security_test.dart: sessions junction refused independently\n  D:/PiAndroidTemp/workspaces/codex-integration-58e79cf5bd8447fa/red-source-e87b5d1d/app/test/runtime/owned_sessions_security_test.dart: support alias accepted, pihome and sessions links refused\n"
+  },
+  "green": {
+    "args": [
+      "F:/flutter-sdk/bin/flutter.bat",
+      "test",
+      "--no-pub",
+      "test/runtime/owned_sessions_security_test.dart",
+      "--reporter",
+      "expanded"
+    ],
+    "exit": 0,
+    "stdout": "00:00 +0: loading D:/PiAndroidTemp/workspaces/codex-integration-58e79cf5bd8447fa/red-source-e87b5d1d/app/test/runtime/owned_sessions_security_test.dart\n00:00 +0: session import refuses redirected sessions root before copying\n00:00 +1: sessions junction refused independently\n00:00 +2: support alias accepted, pihome and sessions links refused\n00:00 +3: All tests passed!\n"
+  },
+  "applyCheck": {
+    "args": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "--check",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\integration\\owned-sessions-fix.patch"
+    ],
+    "exit": 0,
+    "stdout": ""
+  },
+  "apply": {
+    "args": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\integration\\owned-sessions-fix.patch"
+    ],
+    "exit": 0,
+    "stdout": ""
+  },
+  "productPatchSha256": "e728f1b241d01de3d7c445461cb07a17d64a573a31c556d0fe5c66aadde7f393",
+  "testPatchSha256": "48df51c51945a01baa6c06b5c84c010c527d8e1937e375a17d9b2f8061bca676",
+  "testSha256": "6e0e2d8ceca097b0e8d2272f951b343c31db5ea2a5b266b909464c316cf937cb",
+  "postImages": {
+    "workspace_manager.dart": "d6922543a5d4dcc915516136b606fefb1ce25a855179b326f75de9d520686a23",
+    "session_manager.dart": "9b7883be2e697fe431fcc37cbd0c89c7c4b94536ed84d0be1d615f70d8eae97f"
+  },
+  "dependencyConfig": "copied from a leader build with matching pubspec.lock and pubspec.yaml; see ANALYZE.json"
+}

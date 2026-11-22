@@ -1,0 +1,1047 @@
+{
+  "classification": "Leader correction of derived severity fields only; original raw results unchanged. Invocation does not mean success.",
+  "source": "device-events-run7.jsonl (34 events), pi session session-run7-0.jsonl (69,344 B), device screenshots m7-shot-*.png",
+  "run": {
+    "nonce_sha256_recorded_in_setup": true,
+    "pid": 6023,
+    "ppid": 5888,
+    "cmdline": "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64 /data/app/~~AMiAWnrmyQaxkW-rEDlRsQ==/com.pipocket.pipoc.lead.debug-ECqZCIASqUk-Xla4NZN3cg==/lib/arm64/libnode.so pi",
+    "node": "v26.4.0",
+    "uid": "10216"
+  },
+  "tools": {
+    "expectedCount": 13,
+    "invokedCount": 13,
+    "allExpectedInvoked": true,
+    "missing": [],
+    "perTool": {
+      "pi_lens_activate_tools": {
+        "calls": 1,
+        "okCount": 1,
+        "errorCount": 0,
+        "rows": [
+          {
+            "tool": "pi_lens_activate_tools",
+            "callId": 1,
+            "isError": false,
+            "input": {
+              "tools": [
+                "ast_grep_search",
+                "ast_grep_replace",
+                "ast_grep_outline",
+                "lsp_navigation",
+                "lens_diagnostic_mark"
+              ]
+            },
+            "contentText": "Activated: ast_grep_search, ast_grep_replace, ast_grep_outline, lsp_navigation, lens_diagnostic_mark. Available starting next turn.\n\nresult ok\nusage tokens=33 elapsed-ms=0 bytes=131 truncated=false",
+            "details": {
+              "matches": [
+                "ast_grep_search",
+                "ast_grep_replace",
+                "ast_grep_outline",
+                "lsp_navigation",
+                "lens_diagnostic_mark"
+              ],
+              "added": []
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      },
+      "ast_grep_search": {
+        "calls": 1,
+        "okCount": 0,
+        "errorCount": 1,
+        "rows": [
+          {
+            "tool": "ast_grep_search",
+            "callId": 8,
+            "isError": true,
+            "input": {
+              "lang": "typescript",
+              "paths": [
+                "sample.ts"
+              ],
+              "pattern": "alpha($$$ARGS)"
+            },
+            "contentText": "ast-grep CLI not found. Install: npm i -D @ast-grep/cli\n\nresult error\nusage tokens=14 elapsed-ms=0 bytes=55 truncated=false",
+            "details": {},
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      },
+      "ast_grep_replace": {
+        "calls": 2,
+        "okCount": 0,
+        "errorCount": 2,
+        "rows": [
+          {
+            "tool": "ast_grep_replace",
+            "callId": 9,
+            "isError": true,
+            "input": {
+              "lang": "typescript",
+              "paths": [
+                "sample.ts"
+              ],
+              "pattern": "alpha($$$ARGS)",
+              "rewrite": "alphaRenamed($$$ARGS)",
+              "apply": false
+            },
+            "contentText": "ast-grep CLI not found. Install: npm i -D @ast-grep/cli\n\nresult error\nusage tokens=14 elapsed-ms=0 bytes=55 truncated=false",
+            "details": {},
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": false,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          },
+          {
+            "tool": "ast_grep_replace",
+            "callId": 10,
+            "isError": true,
+            "input": {
+              "lang": "typescript",
+              "paths": [
+                "sample.ts"
+              ],
+              "pattern": "alpha($$$ARGS)",
+              "rewrite": "alphaRenamed($$$ARGS)",
+              "apply": true
+            },
+            "contentText": "ast-grep CLI not found. Install: npm i -D @ast-grep/cli\n\nresult error\nusage tokens=14 elapsed-ms=0 bytes=55 truncated=false",
+            "details": {},
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": true,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      },
+      "ast_grep_outline": {
+        "calls": 1,
+        "okCount": 0,
+        "errorCount": 1,
+        "rows": [
+          {
+            "tool": "ast_grep_outline",
+            "callId": 11,
+            "isError": true,
+            "input": {
+              "paths": [
+                "sample.ts"
+              ],
+              "items": "structure",
+              "view": "signatures"
+            },
+            "contentText": "ast-grep CLI not found. Install: npm i -D @ast-grep/cli\n\nresult error\nusage tokens=14 elapsed-ms=0 bytes=55 truncated=false",
+            "details": {},
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      },
+      "lsp_navigation": {
+        "calls": 1,
+        "okCount": 1,
+        "errorCount": 0,
+        "rows": [
+          {
+            "tool": "lsp_navigation",
+            "callId": 5,
+            "isError": false,
+            "input": {
+              "operation": "definition",
+              "path": "sample.ts",
+              "line": 6,
+              "character": 13
+            },
+            "contentText": "{\"tool\":\"lsp_navigation\",\"operation\":\"definition\",\"ok\":true,\"status\":\"success\",\"filePath\":\"/data/data/com.pipocket.pipoc.lead.debug/files/sample.ts\",\"resultCount\":1,\"result\":[{\"uri\":\"file:///data/data/com.pipocket.pipoc.lead.debug/files/sample.ts\",\"range\":{\"start\":{\"line\":1,\"character\":0},\"end\":{\"line\":4,\"character\":1}}}],\"locations\":[{\"uri\":\"file:///data/data/com.pipocket.pipoc.lead.debug/files/sample.ts\",\"filePath\":\"/data/data/com.pipocket.pipoc.lead.debug/files/sample.ts\",\"range\":{\"start\":{\"line\":2,\"character\":1},\"end\":{\"line\":5,\"character\":2}}}],\"notes\":[\"served from documentSymbol fallback due to empty primary result.\"],\"metadata\":{\"operation\":\"definition\",\"supported\":true,\"searchReads\":[{\"file\":\"/data/data/com.pipocket.pipoc.lead.debug/files/sample.ts\",\"startLine\":2,\"endLine\":5}],\"resultCount\":1}}\n\nresult ok\nusage tokens=204 elapsed-ms=0 bytes=814 truncated=false",
+            "details": {
+              "operation": "definition",
+              "supported": true,
+              "searchReads": [
+                {
+                  "file": "/data/data/com.pipocket.pipoc.lead.debug/files/sample.ts",
+                  "startLine": 2,
+                  "endLine": 5
+                }
+              ],
+              "resultCount": 1,
+              "failureKind": "fallback_success"
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      },
+      "lens_diagnostics": {
+        "calls": 4,
+        "okCount": 4,
+        "errorCount": 0,
+        "rows": [
+          {
+            "tool": "lens_diagnostics",
+            "callId": 6,
+            "isError": false,
+            "input": {
+              "paths": [
+                "sample.ts"
+              ],
+              "mode": "full"
+            },
+            "contentText": "sample.ts  🔴 2 blocking  cwd=/data/data/com.pipocket.pipoc.lead.debug/files\n  🔴 L3: 'unused' is declared but its value is never read. [typescript:6133]\n  🔴 L7: Type 'string' is not assignable to type 'number'. [typescript:2322]\nSummary (1 files diagnosed this session):\n  🔴 2 blocking errors\n\n⚠ Auxiliary coverage incomplete: ast-grep, typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lane(s).\n\nLSP sweep findings: 2 primary (language server), 0 auxiliary (ast-grep/opengrep/zizmor/typos/marksman/...).\n\nnot run this call (quick mode): knip, jscpd, madge, gitleaks, govulncheck, opengrep, trivy, dead-code, test-runner. refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it. Absence of their findings is NOT a clean verdict.\n\ncheap project scan (tree-sitter/fact-rules/ast-grep): not run this call (refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it).\n\nresult ok\nusage tokens=278 elapsed-ms=0 bytes=1109 truncated=false",
+            "details": {
+              "mode": "full",
+              "lspFilesChecked": 1,
+              "partial": false,
+              "filesWithIssues": 1,
+              "totalBlocking": 2,
+              "totalErrors": 2,
+              "totalWarnings": 0,
+              "totalAdvisories": 0,
+              "staleDropped": 0,
+              "coldRunners": [
+                "knip",
+                "jscpd",
+                "madge",
+                "gitleaks",
+                "govulncheck",
+                "opengrep",
+                "trivy",
+                "dead-code",
+                "test-runner"
+              ],
+              "partialRunners": [],
+              "coldReasons": {
+                "knip": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "jscpd": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "madge": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "gitleaks": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "govulncheck": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "opengrep": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "trivy": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "dead-code": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "test-runner": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it"
+              },
+              "failedAnalyzers": [],
+              "analyzerTimingsMs": {},
+              "dispositionSuppressed": 0,
+              "dispositionSuppressedByLane": {},
+              "analyzersCachedAgeMs": {},
+              "analyzersAborted": false,
+              "analyzersAbortedIds": [],
+              "analyzersUnsafeRoot": false,
+              "projectWalkUnsafeRoot": false,
+              "lspFilesConfirmed": 1,
+              "lspFilesUnconfirmed": 0,
+              "lspFilesPartiallyCovered": 1,
+              "unconfirmedLspServerIds": [
+                "ast-grep",
+                "typos"
+              ],
+              "unconfirmedLspFiles": [],
+              "lspServerBreakdown": {
+                "typescript": {
+                  "confirmed": 1,
+                  "total": 1
+                }
+              },
+              "lspPrimaryDiagnosticsCount": 2,
+              "lspAuxiliaryDiagnosticsCount": 0,
+              "projectScanTruncated": false
+            },
+            "confirmed": 1,
+            "blockingCount": 2,
+            "advisoryCount": 0,
+            "blockingRules": [
+              "typescript:2322",
+              "typescript:6133"
+            ],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          },
+          {
+            "tool": "lens_diagnostics",
+            "callId": 16,
+            "isError": false,
+            "input": {
+              "paths": [
+                "sample.ts"
+              ],
+              "mode": "full"
+            },
+            "contentText": "sample.ts  🔴 2 blocking  cwd=/data/data/com.pipocket.pipoc.lead.debug/files\n  🔴 L3: 'unused' is declared but its value is never read. [typescript:6133]\n  🔴 L7: Type 'string' is not assignable to type 'number'. [typescript:2322]\nSummary (1 files diagnosed this session):\n  🔴 2 blocking errors\n\n⚠ Auxiliary coverage incomplete: ast-grep, typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lane(s).\n\nLSP sweep findings: 2 primary (language server), 0 auxiliary (ast-grep/opengrep/zizmor/typos/marksman/...).\n\nnot run this call (quick mode): knip, jscpd, madge, gitleaks, govulncheck, opengrep, trivy, dead-code, test-runner. refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it. Absence of their findings is NOT a clean verdict.\n\ncheap project scan (tree-sitter/fact-rules/ast-grep): not run this call (refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it).\n\nresult ok\nusage tokens=278 elapsed-ms=0 bytes=1109 truncated=false",
+            "details": {
+              "mode": "full",
+              "lspFilesChecked": 1,
+              "partial": false,
+              "filesWithIssues": 1,
+              "totalBlocking": 2,
+              "totalErrors": 2,
+              "totalWarnings": 0,
+              "totalAdvisories": 0,
+              "staleDropped": 0,
+              "coldRunners": [
+                "knip",
+                "jscpd",
+                "madge",
+                "gitleaks",
+                "govulncheck",
+                "opengrep",
+                "trivy",
+                "dead-code",
+                "test-runner"
+              ],
+              "partialRunners": [],
+              "coldReasons": {
+                "knip": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "jscpd": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "madge": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "gitleaks": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "govulncheck": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "opengrep": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "trivy": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "dead-code": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "test-runner": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it"
+              },
+              "failedAnalyzers": [],
+              "analyzerTimingsMs": {},
+              "dispositionSuppressed": 0,
+              "dispositionSuppressedByLane": {},
+              "analyzersCachedAgeMs": {},
+              "analyzersAborted": false,
+              "analyzersAbortedIds": [],
+              "analyzersUnsafeRoot": false,
+              "projectWalkUnsafeRoot": false,
+              "lspFilesConfirmed": 1,
+              "lspFilesUnconfirmed": 0,
+              "lspFilesPartiallyCovered": 1,
+              "unconfirmedLspServerIds": [
+                "ast-grep",
+                "typos"
+              ],
+              "unconfirmedLspFiles": [],
+              "lspServerBreakdown": {
+                "typescript": {
+                  "confirmed": 1,
+                  "total": 1
+                }
+              },
+              "lspPrimaryDiagnosticsCount": 2,
+              "lspAuxiliaryDiagnosticsCount": 0,
+              "projectScanTruncated": false
+            },
+            "confirmed": 1,
+            "blockingCount": 2,
+            "advisoryCount": 0,
+            "blockingRules": [
+              "typescript:2322",
+              "typescript:6133"
+            ],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          },
+          {
+            "tool": "lens_diagnostics",
+            "callId": 18,
+            "isError": false,
+            "input": {
+              "paths": [
+                "sample.ts"
+              ],
+              "mode": "full"
+            },
+            "contentText": "sample.ts  🔴 2 blocking  cwd=/data/data/com.pipocket.pipoc.lead.debug/files\n  🔴 L3: 'unused' is declared but its value is never read. [typescript:6133]\n  🔴 L7: Type 'string' is not assignable to type 'number'. [typescript:2322]\nSummary (1 files diagnosed this session):\n  🔴 2 blocking errors\n\n⚠ Auxiliary coverage incomplete: ast-grep, typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lane(s).\n\nLSP sweep findings: 2 primary (language server), 0 auxiliary (ast-grep/opengrep/zizmor/typos/marksman/...).\n\nnot run this call (quick mode): knip, jscpd, madge, gitleaks, govulncheck, opengrep, trivy, dead-code, test-runner. refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it. Absence of their findings is NOT a clean verdict.\n\ncheap project scan (tree-sitter/fact-rules/ast-grep): not run this call (refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it).\n\nresult ok\nusage tokens=278 elapsed-ms=0 bytes=1109 truncated=false",
+            "details": {
+              "mode": "full",
+              "lspFilesChecked": 1,
+              "partial": false,
+              "filesWithIssues": 1,
+              "totalBlocking": 2,
+              "totalErrors": 2,
+              "totalWarnings": 0,
+              "totalAdvisories": 0,
+              "staleDropped": 0,
+              "coldRunners": [
+                "knip",
+                "jscpd",
+                "madge",
+                "gitleaks",
+                "govulncheck",
+                "opengrep",
+                "trivy",
+                "dead-code",
+                "test-runner"
+              ],
+              "partialRunners": [],
+              "coldReasons": {
+                "knip": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "jscpd": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "madge": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "gitleaks": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "govulncheck": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "opengrep": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "trivy": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "dead-code": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "test-runner": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it"
+              },
+              "failedAnalyzers": [],
+              "analyzerTimingsMs": {},
+              "dispositionSuppressed": 0,
+              "dispositionSuppressedByLane": {},
+              "analyzersCachedAgeMs": {},
+              "analyzersAborted": false,
+              "analyzersAbortedIds": [],
+              "analyzersUnsafeRoot": false,
+              "projectWalkUnsafeRoot": false,
+              "lspFilesConfirmed": 1,
+              "lspFilesUnconfirmed": 0,
+              "lspFilesPartiallyCovered": 1,
+              "unconfirmedLspServerIds": [
+                "ast-grep",
+                "typos"
+              ],
+              "unconfirmedLspFiles": [],
+              "lspServerBreakdown": {
+                "typescript": {
+                  "confirmed": 1,
+                  "total": 1
+                }
+              },
+              "lspPrimaryDiagnosticsCount": 2,
+              "lspAuxiliaryDiagnosticsCount": 0,
+              "projectScanTruncated": false
+            },
+            "confirmed": 1,
+            "blockingCount": 2,
+            "advisoryCount": 0,
+            "blockingRules": [
+              "typescript:2322",
+              "typescript:6133"
+            ],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          },
+          {
+            "tool": "lens_diagnostics",
+            "callId": 20,
+            "isError": false,
+            "input": {
+              "paths": [
+                "sample.ts"
+              ],
+              "mode": "full"
+            },
+            "contentText": "sample.ts  🔴 1 blocking  (pending)  cwd=/data/data/com.pipocket.pipoc.lead.debug/files\n  🔴 L8: Type 'string' is not assignable to type 'number'. [typescript:2322]\nSummary (1 files diagnosed this session):\n  🔴 1 blocking error\n\n⚠ Auxiliary coverage incomplete: ast-grep, typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lane(s).\n\nLSP sweep findings: 2 primary (language server), 0 auxiliary (ast-grep/opengrep/zizmor/typos/marksman/...).\n\nnot run this call (quick mode): knip, jscpd, madge, gitleaks, govulncheck, opengrep, trivy, dead-code, test-runner. refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it. Absence of their findings is NOT a clean verdict.\n\ncheap project scan (tree-sitter/fact-rules/ast-grep): not run this call (refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it).\n\nresult ok\nusage tokens=260 elapsed-ms=0 bytes=1040 truncated=false",
+            "details": {
+              "mode": "full",
+              "lspFilesChecked": 1,
+              "partial": false,
+              "filesWithIssues": 1,
+              "totalBlocking": 1,
+              "totalErrors": 1,
+              "totalWarnings": 0,
+              "totalAdvisories": 0,
+              "staleDropped": 0,
+              "coldRunners": [
+                "knip",
+                "jscpd",
+                "madge",
+                "gitleaks",
+                "govulncheck",
+                "opengrep",
+                "trivy",
+                "dead-code",
+                "test-runner"
+              ],
+              "partialRunners": [],
+              "coldReasons": {
+                "knip": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "jscpd": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "madge": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "gitleaks": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "govulncheck": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "opengrep": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "trivy": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "dead-code": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+                "test-runner": "refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it"
+              },
+              "failedAnalyzers": [],
+              "analyzerTimingsMs": {},
+              "dispositionSuppressed": 0,
+              "dispositionSuppressedByLane": {},
+              "analyzersCachedAgeMs": {},
+              "analyzersAborted": false,
+              "analyzersAbortedIds": [],
+              "analyzersUnsafeRoot": false,
+              "projectWalkUnsafeRoot": false,
+              "lspFilesConfirmed": 1,
+              "lspFilesUnconfirmed": 0,
+              "lspFilesPartiallyCovered": 1,
+              "unconfirmedLspServerIds": [
+                "ast-grep",
+                "typos"
+              ],
+              "unconfirmedLspFiles": [],
+              "lspServerBreakdown": {
+                "typescript": {
+                  "confirmed": 1,
+                  "total": 1
+                }
+              },
+              "lspPrimaryDiagnosticsCount": 2,
+              "lspAuxiliaryDiagnosticsCount": 0,
+              "projectScanTruncated": false
+            },
+            "confirmed": 1,
+            "blockingCount": 1,
+            "advisoryCount": 0,
+            "blockingRules": [
+              "typescript:2322"
+            ],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "50c170974e5849a0f08d1ea88313c17c6fe84f88b2e3ea42e905676911ca667f",
+            "shaAfter": "50c170974e5849a0f08d1ea88313c17c6fe84f88b2e3ea42e905676911ca667f",
+            "sampleSha256": "50c170974e5849a0f08d1ea88313c17c6fe84f88b2e3ea42e905676911ca667f"
+          }
+        ]
+      },
+      "lens_diagnostic_mark": {
+        "calls": 2,
+        "okCount": 2,
+        "errorCount": 0,
+        "rows": [
+          {
+            "tool": "lens_diagnostic_mark",
+            "callId": 17,
+            "isError": false,
+            "input": {
+              "path": "sample.ts",
+              "line": 3,
+              "message": "'unused' is declared but its value is never read.",
+              "rule": "typescript:6133",
+              "tool": "lsp",
+              "disposition": "defer"
+            },
+            "contentText": "sample.ts:3 deferred for this session.\n\nresult ok\nusage tokens=10 elapsed-ms=0 bytes=38 truncated=false",
+            "details": {
+              "anchor": "ddw:25bea067f744",
+              "disposition": "defer",
+              "line": 3
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          },
+          {
+            "tool": "lens_diagnostic_mark",
+            "callId": 19,
+            "isError": false,
+            "input": {
+              "path": "sample.ts",
+              "line": 3,
+              "message": "'unused' is declared but its value is never read.",
+              "rule": "typescript:6133",
+              "tool": "lsp",
+              "disposition": "suppress"
+            },
+            "contentText": "sample.ts:3 suppressed (inline pi-lens-ignore comment written above line 3).\n\nresult ok\nusage tokens=19 elapsed-ms=0 bytes=76 truncated=false",
+            "details": {
+              "anchor": "ddw:25bea067f744",
+              "disposition": "suppress",
+              "line": 3
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "50c170974e5849a0f08d1ea88313c17c6fe84f88b2e3ea42e905676911ca667f",
+            "sampleSha256": "50c170974e5849a0f08d1ea88313c17c6fe84f88b2e3ea42e905676911ca667f"
+          }
+        ]
+      },
+      "symbol_search": {
+        "calls": 2,
+        "okCount": 0,
+        "errorCount": 2,
+        "rows": [
+          {
+            "tool": "symbol_search",
+            "callId": 12,
+            "isError": true,
+            "input": {
+              "query": "alpha",
+              "lang": "typescript"
+            },
+            "contentText": "Word index build was refused for safety: root at/above home directory (/data/data/com.pipocket.pipoc.lead.debug/files). Run symbol_search from inside a project directory.\n\nresult error\nusage tokens=43 elapsed-ms=0 bytes=170 truncated=false",
+            "details": {
+              "available": false,
+              "query": "alpha",
+              "hint": "Word index build was refused for safety: root at/above home directory (/data/data/com.pipocket.pipoc.lead.debug/files). Run symbol_search from inside a project directory.",
+              "unavailableReason": "refused"
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          },
+          {
+            "tool": "symbol_search",
+            "callId": 14,
+            "isError": true,
+            "input": {
+              "query": "alpha",
+              "lang": "typescript"
+            },
+            "contentText": "Word index build was refused for safety: root at/above home directory (/data/data/com.pipocket.pipoc.lead.debug/files). Run symbol_search from inside a project directory.\n\nresult error\nusage tokens=43 elapsed-ms=0 bytes=170 truncated=false",
+            "details": {
+              "available": false,
+              "query": "alpha",
+              "hint": "Word index build was refused for safety: root at/above home directory (/data/data/com.pipocket.pipoc.lead.debug/files). Run symbol_search from inside a project directory.",
+              "unavailableReason": "refused"
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      },
+      "module_report": {
+        "calls": 1,
+        "okCount": 1,
+        "errorCount": 0,
+        "rows": [
+          {
+            "tool": "module_report",
+            "callId": 4,
+            "isError": false,
+            "input": {
+              "path": "sample.ts"
+            },
+            "contentText": "{\"available\":true,\"staleness\":\"fresh\",\"path\":\"sample.ts\",\"language\":\"jsts\",\"lineCount\":9,\"summary\":{\"imports\":0,\"exports\":0,\"symbols\":1},\"imports\":{\"external\":[],\"internal\":[]},\"api\":[],\"internal\":[{\"name\":\"alpha\",\"kind\":\"function\",\"startLine\":2,\"endLine\":5,\"exported\":false,\"signature\":\"(a: number)\",\"doc\":\"DS6-R2 lens matrix fixture (synthetic; no user data)\"}],\"callbacks\":[],\"callbackSupport\":\"tuned\",\"recommendedReads\":[],\"provenance\":{\"symbols\":\"syntax\",\"imports\":\"syntax\",\"usedBy\":\"none\",\"callbacks\":\"heuristic-tree-sitter\"},\"semantic\":{\"source\":\"none\",\"references\":false,\"implementations\":false}}\n\nresult ok\nusage tokens=151 elapsed-ms=0 bytes=604 truncated=false",
+            "details": {
+              "available": true,
+              "staleness": "fresh",
+              "symbols": 1,
+              "exports": 0,
+              "callbacks": 0,
+              "callbackSupport": "tuned",
+              "view": "default"
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      },
+      "project_report": {
+        "calls": 2,
+        "okCount": 0,
+        "errorCount": 2,
+        "rows": [
+          {
+            "tool": "project_report",
+            "callId": 13,
+            "isError": true,
+            "input": {
+              "view": "compact"
+            },
+            "contentText": "No review graph cached for this workspace yet — a build was kicked off in the background; retry this call shortly.\n\n```json\n{\n  \"available\": false,\n  \"hint\": \"No review graph cached for this workspace yet — a build was kicked off in the background; retry this call shortly.\",\n  \"lastBuildAttempt\": {\n    \"when\": \"2026-11-05T23:27:39.534Z\",\n    \"outcome\": \"running\",\n    \"buildId\": 1\n  },\n  \"view\": \"compact\"\n}\n```\n\nresult error\nusage tokens=105 elapsed-ms=0 bytes=417 truncated=false",
+            "details": {
+              "available": false,
+              "hint": "No review graph cached for this workspace yet — a build was kicked off in the background; retry this call shortly."
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          },
+          {
+            "tool": "project_report",
+            "callId": 15,
+            "isError": true,
+            "input": {
+              "view": "compact"
+            },
+            "contentText": "Review graph unavailable: unsafe_root. A retry was started.\n\n```json\n{\n  \"available\": false,\n  \"hint\": \"Review graph unavailable: unsafe_root. A retry was started.\",\n  \"lastBuildAttempt\": {\n    \"when\": \"2026-11-05T23:28:00.221Z\",\n    \"outcome\": \"running\",\n    \"buildId\": 2\n  },\n  \"view\": \"compact\"\n}\n```\n\nresult error\nusage tokens=76 elapsed-ms=0 bytes=303 truncated=false",
+            "details": {
+              "available": false,
+              "hint": "Review graph unavailable: unsafe_root. A retry was started."
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      },
+      "read_symbol": {
+        "calls": 1,
+        "okCount": 1,
+        "errorCount": 0,
+        "rows": [
+          {
+            "tool": "read_symbol",
+            "callId": 2,
+            "isError": false,
+            "input": {
+              "symbol": "alpha",
+              "path": "sample.ts"
+            },
+            "contentText": "function alpha  sample.ts:1-5\n\n// DS6-R2 lens matrix fixture (synthetic; no user data)\nfunction alpha(a: number): number {\n  const unused = a * 2;\n  return a + 1;\n}\n\nresult ok\nusage tokens=41 elapsed-ms=0 bytes=164 truncated=false",
+            "details": {
+              "found": true,
+              "name": "alpha",
+              "kind": "function",
+              "startLine": 1,
+              "endLine": 5,
+              "readRecorded": true
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      },
+      "read_enclosing": {
+        "calls": 1,
+        "okCount": 1,
+        "errorCount": 0,
+        "rows": [
+          {
+            "tool": "read_enclosing",
+            "callId": 3,
+            "isError": false,
+            "input": {
+              "path": "sample.ts",
+              "line": 2
+            },
+            "contentText": "function alpha  sample.ts:2-5\n\nfunction alpha(a: number): number {\n  const unused = a * 2;\n  return a + 1;\n}\n\nresult ok\nusage tokens=27 elapsed-ms=0 bytes=108 truncated=false",
+            "details": {
+              "found": true,
+              "name": "alpha",
+              "kind": "function",
+              "line": 2,
+              "startLine": 2,
+              "endLine": 5,
+              "enclosingStartLine": 2,
+              "enclosingEndLine": 5,
+              "selection": {
+                "strategy": "range-containment",
+                "source": "tree-sitter",
+                "confidence": "high"
+              },
+              "readRecorded": true
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      },
+      "effective_config": {
+        "calls": 1,
+        "okCount": 1,
+        "errorCount": 0,
+        "rows": [
+          {
+            "tool": "effective_config",
+            "callId": 7,
+            "isError": false,
+            "input": {},
+            "contentText": "effective_config — 0 config file(s)\n\n{\"cwd\":\"/data/data/com.pipocket.pipoc.lead.debug/files\",\"documents\":[],\"provenance\":[],\"provenanceCounts\":{\"builtin\":0,\"global\":0,\"project\":0,\"nested-project\":0,\"env\":0,\"cli\":0,\"host\":0},\"recordCounts\":{},\"tools\":[{\"name\":\"ast_grep_search\",\"enabled\":true},{\"name\":\"ast_grep_replace\",\"enabled\":true},{\"name\":\"ast_grep_outline\",\"enabled\":true},{\"name\":\"lsp_navigation\",\"enabled\":true},{\"name\":\"lens_diagnostics\",\"enabled\":true},{\"name\":\"lens_diagnostic_mark\",\"enabled\":true},{\"name\":\"symbol_search\",\"enabled\":true},{\"name\":\"module_report\",\"enabled\":true},{\"name\":\"project_report\",\"enabled\":true},{\"name\":\"read_symbol\",\"enabled\":true},{\"name\":\"read_enclosing\",\"enabled\":true},{\"name\":\"effective_config\",\"enabled\":true},{\"name\":\"pi_lens_activate_tools\",\"enabled\":true},{\"name\":\"analyze\",\"enabled\":true},{\"name\":\"health\",\"enabled\":true},{\"name\":\"latency\",\"enabled\":true},{\"name\":\"project_scan\",\"enabled\":true},{\"name\":\"rebuild\",\"enabled\":true},{\"name\":\"session_start\",\"enabled\":true},{\"name\":\"turn_end\",\"enabled\":true},{\"name\":\"session_end\",\"enabled\":true}]}\n\nresult ok\nusage tokens=273 elapsed-ms=0 bytes=1092 truncated=false",
+            "details": {
+              "summary": "effective_config — 0 config file(s)",
+              "documents": 0,
+              "provenance": 0
+            },
+            "confirmed": 0,
+            "blockingCount": 0,
+            "advisoryCount": 0,
+            "blockingRules": [],
+            "advisoryRules": [],
+            "apply": null,
+            "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+            "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+          }
+        ]
+      }
+    }
+  },
+  "phasesReached": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "phases": [
+    {
+      "phase": 0,
+      "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+    },
+    {
+      "phase": 1,
+      "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+    },
+    {
+      "phase": 2,
+      "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+    },
+    {
+      "phase": 3,
+      "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+    },
+    {
+      "phase": 4,
+      "sampleSha256": "50c170974e5849a0f08d1ea88313c17c6fe84f88b2e3ea42e905676911ca667f"
+    }
+  ],
+  "dispositionEvents": [
+    {
+      "callId": 17,
+      "kind": "defer",
+      "isError": false,
+      "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "commentInserted": false
+    },
+    {
+      "callId": 19,
+      "kind": "suppress",
+      "isError": false,
+      "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "shaAfter": "50c170974e5849a0f08d1ea88313c17c6fe84f88b2e3ea42e905676911ca667f",
+      "commentInserted": true
+    }
+  ],
+  "lspIdentities": [
+    {
+      "callId": 6,
+      "confirmed": 1,
+      "identity": {
+        "path": "sample.ts",
+        "line": 3,
+        "message": "'unused' is declared but its value is never read.",
+        "rule": "typescript:6133",
+        "tool": "lsp"
+      },
+      "text": "  🔴 L3: 'unused' is declared but its value is never read. [typescript:6133]"
+    },
+    {
+      "callId": 16,
+      "confirmed": 1,
+      "identity": {
+        "path": "sample.ts",
+        "line": 3,
+        "message": "'unused' is declared but its value is never read.",
+        "rule": "typescript:6133",
+        "tool": "lsp"
+      },
+      "text": "  🔴 L3: 'unused' is declared but its value is never read. [typescript:6133]"
+    },
+    {
+      "callId": 18,
+      "confirmed": 1,
+      "identity": {
+        "path": "sample.ts",
+        "line": 3,
+        "message": "'unused' is declared but its value is never read.",
+        "rule": "typescript:6133",
+        "tool": "lsp"
+      },
+      "text": "  🔴 L3: 'unused' is declared but its value is never read. [typescript:6133]"
+    }
+  ],
+  "lspEvidence": [
+    {
+      "callId": 6,
+      "lspFilesConfirmed": 1,
+      "lspFilesPartiallyCovered": 1,
+      "blockingRules": [
+        "typescript:2322",
+        "typescript:6133"
+      ],
+      "advisoryRules": [],
+      "totalBlocking": 2,
+      "filesWithIssues": 1,
+      "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+    },
+    {
+      "callId": 16,
+      "lspFilesConfirmed": 1,
+      "lspFilesPartiallyCovered": 1,
+      "blockingRules": [
+        "typescript:2322",
+        "typescript:6133"
+      ],
+      "advisoryRules": [],
+      "totalBlocking": 2,
+      "filesWithIssues": 1,
+      "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+    },
+    {
+      "callId": 18,
+      "lspFilesConfirmed": 1,
+      "lspFilesPartiallyCovered": 1,
+      "blockingRules": [
+        "typescript:2322",
+        "typescript:6133"
+      ],
+      "advisoryRules": [],
+      "totalBlocking": 2,
+      "filesWithIssues": 1,
+      "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+    },
+    {
+      "callId": 20,
+      "lspFilesConfirmed": 1,
+      "lspFilesPartiallyCovered": 1,
+      "blockingRules": [
+        "typescript:2322"
+      ],
+      "advisoryRules": [],
+      "totalBlocking": 1,
+      "filesWithIssues": 1,
+      "shaBefore": "50c170974e5849a0f08d1ea88313c17c6fe84f88b2e3ea42e905676911ca667f",
+      "shaAfter": "50c170974e5849a0f08d1ea88313c17c6fe84f88b2e3ea42e905676911ca667f"
+    }
+  ],
+  "deferSuppress": {
+    "defer": {
+      "callId": 17,
+      "kind": "defer",
+      "isError": false,
+      "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "shaAfter": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "commentInserted": false
+    },
+    "suppress": {
+      "callId": 19,
+      "kind": "suppress",
+      "isError": false,
+      "shaBefore": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "shaAfter": "50c170974e5849a0f08d1ea88313c17c6fe84f88b2e3ea42e905676911ca667f",
+      "commentInserted": true
+    }
+  },
+  "finalState": {
+    "fixture_final": false,
+    "restoredEvent": false,
+    "phase5RunEnded": false,
+    "note": "fixture_final/restored were not emitted before the poll window ended; the phase-5 lens_diagnostics ran and reported suppressed 6133 and remaining 2322; the harness agent run did not emit the next agent_end within the observation window (open item)."
+  },
+  "observedFailures": {
+    "ast_grep_search": "isError true: \"ast-grep CLI not found. Install: npm i -D @ast-grep/cli\" although files/pipocket-lens-bin/ast-grep is an executable symlink printing ast-grep 0.51.0 (raw check) - pi-lens CLI discovery limitation in this packaging/run",
+    "ast_grep_replace": "same CLI not found (both apply=false and apply=true calls)",
+    "ast_grep_outline": "same CLI not found",
+    "symbol_search": "isError true: word-index build refused because engine cwd (/data/data/<pkg>/files) equals home; requires a project workspace (DS6 must select workspace subdir)",
+    "project_report": "isError true: \"No review graph cached for this workspace yet - a build was kicked off in the background; retry this call shortly\" (twice)"
+  },
+  "notes": [
+    "mid-run pi_lens_activate_tools fired a deferred tool-set mutation; on this device the agent loop did not resume after the tool result (run5) so the harness pre-activated the situational tools at session_start through pi.setActiveTools (documented fixture adaptation) for run7.",
+    "run7 reached phase 5; TS6133 (blocking in this recorded lens response) was suppressed by inline comment insertion (sha d68fa688->50c1709) and the refresh reported only TS2322 remaining."
+  ]
+}

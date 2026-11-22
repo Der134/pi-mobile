@@ -1,0 +1,71 @@
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pi15-ds1r2-20261105-230106/repo/app/test/host/ds1_r2_exception_host.dart
+00:00 +0: held case version-mismatch keeps the common settings lock contract
+00:06 +0 -1: held case version-mismatch keeps the common settings lock contract [E]
+  Expected: 'EngineAssetsUnusableException'
+    Actual: 'EngineAssetsNotInstalledException'
+     Which: is different.
+            Expected: ... gineAssetsUnusableEx ...
+              Actual: ... gineAssetsNotInstall ...
+                                    ^
+             Differ at offset 12
+  existing-but-unusable assets must not be classified as never-installed
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\host\ds1_r2_exception_host.dart 303:9          main.<fn>
+  
+00:06 +0 -1: held case bad-manifest keeps the common settings lock contract
+00:11 +0 -2: held case bad-manifest keeps the common settings lock contract [E]
+  Expected: 'EngineAssetsUnusableException'
+    Actual: 'EngineAssetsNotInstalledException'
+     Which: is different.
+            Expected: ... gineAssetsUnusableEx ...
+              Actual: ... gineAssetsNotInstall ...
+                                    ^
+             Differ at offset 12
+  existing-but-unusable assets must not be classified as never-installed
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\host\ds1_r2_exception_host.dart 303:9          main.<fn>
+  
+00:11 +0 -2: held case missing-marker keeps the common settings lock contract
+00:15 +0 -3: held case missing-marker keeps the common settings lock contract [E]
+  Expected: 'EngineAssetsUnusableException'
+    Actual: 'EngineAssetsNotInstalledException'
+     Which: is different.
+            Expected: ... gineAssetsUnusableEx ...
+              Actual: ... gineAssetsNotInstall ...
+                                    ^
+             Differ at offset 12
+  existing-but-unusable assets must not be classified as never-installed
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\host\ds1_r2_exception_host.dart 303:9          main.<fn>
+  
+00:15 +0 -3: held case incomplete-bundle keeps the common settings lock contract
+00:20 +0 -4: held case incomplete-bundle keeps the common settings lock contract [E]
+  Expected: 'EngineAssetsUnusableException'
+    Actual: 'EngineAssetsNotInstalledException'
+     Which: is different.
+            Expected: ... gineAssetsUnusableEx ...
+              Actual: ... gineAssetsNotInstall ...
+                                    ^
+             Differ at offset 12
+  existing-but-unusable assets must not be classified as never-installed
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\host\ds1_r2_exception_host.dart 303:9          main.<fn>
+  
+00:20 +0 -4: fresh case fresh keeps the common settings lock contract
+00:20 +1 -4: fresh case fresh-bad-manifest keeps the common settings lock contract
+00:20 +2 -4: (tearDownAll)
+00:20 +2 -4: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pi15-ds1r2-20261105-230106/repo/app/test/host/ds1_r2_exception_host.dart: held case bad-manifest keeps the common settings lock contract
+  C:/Users/12648/AppData/Local/Temp/pi15-ds1r2-20261105-230106/repo/app/test/host/ds1_r2_exception_host.dart: held case incomplete-bundle keeps the common settings lock contract
+  C:/Users/12648/AppData/Local/Temp/pi15-ds1r2-20261105-230106/repo/app/test/host/ds1_r2_exception_host.dart: held case missing-marker keeps the common settings lock contract
+  C:/Users/12648/AppData/Local/Temp/pi15-ds1r2-20261105-230106/repo/app/test/host/ds1_r2_exception_host.dart: held case version-mismatch keeps the common settings lock contract

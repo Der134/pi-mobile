@@ -1,0 +1,12 @@
+gate-empty-name        exit=2    expected=2    match=True  reason=refused before launch: an exact nonempty case name is required (whole-file execution is refused)
+gate-wrong-name        exit=3    expected=3    match=True  reason=no test matched the exact name; nothing was verified
+gate-duplicate         exit=4    expected=4    match=True  reason=the exact name matched 2 tests; refusing an ambiguous run
+gate-failure           exit=1    expected=1    match=True  reason=the case did not pass: failure
+gate-exit-inside-test  exit=1    expected=1    match=True  reason=the case did not pass: error
+gate-success-victim    exit=0    expected=0    match=True  reason=exactly one requested case ran in its own process, passed, and the owned tree was verified gone
+external-kill: rootPid=43944 children=1 names=dart.exe
+gate-external-kill     exit=6    expected=6    match=True  reason=the case started but produced no testDone event (missing terminal state)
+sentinel pid=35960 start=2026-11-06T11:05:09.2582114+08:00
+gate-hard-timeout       exit=124 expected=124 match=True sentinelAlive=True sentinelSameStart=True
+progress after kill: 56CD3310C984237DC4262B9F1C7333603D60BF7DB1CA1FF0DDB137AC2B090376|4014 ; +8s: 56CD3310C984237DC4262B9F1C7333603D60BF7DB1CA1FF0DDB137AC2B090376|4014 ; noWrites=True
+WROTE checks/ENTRY-GATE-MATRIX.json

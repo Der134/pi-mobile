@@ -1,0 +1,193 @@
+{
+ "scope": "Cross-process public CLI entry checks with file-backed scripted transport; zero device/model/paid calls; fake runs are marked SIMULATED",
+ "sealedDelivery": true,
+ "workRoot": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\tests-temp\\ds3r2-cli-ygt7a55d",
+ "python": "F:\\Program Files\\Python314\\python.exe",
+ "deliveryRoot": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery",
+ "results": {
+  "paused": {
+   "name": "case-a-first-process",
+   "exit": 3,
+   "status": "PAUSED_FOR_VISUAL_REVIEW",
+   "exitCode": 3,
+   "pendingSha": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2",
+   "cwd": "work-root",
+   "expected": {
+    "exit": 3,
+    "status": "PAUSED_FOR_VISUAL_REVIEW"
+   },
+   "pass": true
+  },
+  "pass": {
+   "name": "case-a-resume-process",
+   "exit": 0,
+   "status": "PASS",
+   "exitCode": 0,
+   "evidenceClass": "SIMULATED",
+   "worldSends": 1,
+   "totalSendTaps": 3,
+   "localProbeSends": 2,
+   "resultEvidenceClass": "SIMULATED",
+   "cwd": "delivery-root",
+   "expected": {
+    "exit": 0,
+    "status": "PASS",
+    "modelSends": 1,
+    "totalTapsEqualModelPlusLocalProbe": true
+   },
+   "pass": true
+  },
+  "relativeConfigParity": {
+   "pass": true,
+   "mode": "sealed: missing-relative-config resolution proof (no delivery writes)",
+   "detail": {
+    "case": "missing-relative-config-resolution",
+    "cwdWorkExit": 2,
+    "cwdDeliveryExit": 2,
+    "workError": "config file not found: C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery\\_r2_missing_relative_config.json (resolved from '_r2_missing_relative_config.json')",
+    "deliveryError": "config file not found: C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery\\_r2_missing_relative_config.json (resolved from '_r2_missing_relative_config.json')",
+    "resolvedToDeliveryRoot": true,
+    "pass": true,
+    "expectedPrefix": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery\\_r2_missing_relative_config.json"
+   }
+  },
+  "failed": {
+   "name": "case-a-failed",
+   "exit": 1,
+   "status": "FAILED",
+   "expected": {
+    "exit": 1,
+    "status": "FAILED"
+   },
+   "pass": true
+  },
+  "blocked": {
+   "name": "case-a-cross-identity",
+   "exit": 4,
+   "status": "BLOCKED",
+   "tapsBefore": 9,
+   "tapsAfter": 9,
+   "reasons": [
+    "existing run state at 'C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-ds3-closeout-ycspod_a\\\\tests-temp\\\\ds3r2-cli-ygt7a55d\\\\run-fail\\\\gate' belongs to a different identity: tag: saved='CLI-FAIL' current='CLI-NEW-TAG'"
+   ],
+   "expected": {
+    "exit": 4,
+    "status": "BLOCKED",
+    "noNewTaps": true
+   },
+   "pass": true
+  },
+  "resumeNoState": {
+   "name": "resume-empty-state",
+   "exit": 4,
+   "status": "BLOCKED",
+   "expected": {
+    "exit": 4,
+    "status": "BLOCKED"
+   },
+   "pass": true
+  },
+  "usage": {
+   "actual": {
+    "approveWithoutResume": 2,
+    "caseAVariant": 2,
+    "caseBFreshNoVariant": 2,
+    "negativesNoOut": 2,
+    "unknownCommand": 2,
+    "noArgs": 2
+   },
+   "expected": 2,
+   "pass": true
+  },
+  "outGuards": {
+   "actual": {
+    "existingPath": 2,
+    "insideDelivery": 2,
+    "validNew": 0,
+    "validNewCreated": true,
+    "archivedValid": 0,
+    "archivedCreated": true
+   },
+   "expected": {
+    "existingPath": 2,
+    "insideDelivery": 2,
+    "validNew": 0,
+    "archivedValid": 0
+   },
+   "pass": true
+  },
+  "negativesRerun": {
+   "pass": true,
+   "summary": {
+    "tests": 37,
+    "passed": 37,
+    "realSubprocessCalls": 0,
+    "failed": []
+   }
+  },
+  "archivedRerun": {
+   "pass": true,
+   "summary": {
+    "allAssertionsPass": true,
+    "failed": []
+   }
+  },
+  "wrapper": {
+   "ast": {
+    "available": true,
+    "powershell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE",
+    "exit": 0,
+    "stderr": "",
+    "ast": {
+     "errors": [],
+     "errorCount": 0
+    }
+   },
+   "contract": {
+    "exists": true,
+    "outPath": true,
+    "resume": true,
+    "approveVisual": true,
+    "moduleSearchPath": true,
+    "cwdRestored": true,
+    "configAbsolute": true
+   },
+   "moduleParity": {
+    "exit": 0,
+    "sameAction": "python -B -m ds3r1.cli negatives"
+   },
+   "wrapperRun": {
+    "status": "NOT_EXECUTED",
+    "scope": "AST and equivalent Python module action only",
+    "reason": "A prior signature-policy rejection is recorded; do not retry through another shell."
+   },
+   "pass": true
+  },
+  "exitCodeMatrix": {
+   "matrix": {
+    "PASS": {
+     "expected": 0,
+     "observed": 0
+    },
+    "FAILED": {
+     "expected": 1,
+     "observed": 1
+    },
+    "PAUSED_FOR_VISUAL_REVIEW": {
+     "expected": 3,
+     "observed": 3
+    },
+    "BLOCKED": {
+     "expected": 4,
+     "observed": 4
+    },
+    "USAGE": {
+     "expected": 2,
+     "observed": 2
+    }
+   },
+   "pass": true
+  }
+ },
+ "pass": true
+}

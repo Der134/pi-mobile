@@ -1,0 +1,23 @@
+=== PM7 2026-10-10 13:40:07 ===
+pm7_01_filled                          size=(3200, 2136) nonwhite=0.8073 OK
+???????: ['Dismiss', '?? MCP ????HTTP?', '??????', 'probe-httpbhttp://127.0.0.1:8899/mcp', 'URL?Streamable HTTP??', '???????']
+???? = None
+pm7_02_after_submit                    size=(3200, 2136) nonwhite=0.8073 OK
+????????? 10?:
+    Dismiss
+    ���� MCP ��������HTTP��
+    ��������ʶ��
+    probe-httpbhttp://127.0.0.1:8899/mcp
+    URL��Streamable HTTP����
+    ���߱�¶�ȼ���
+    direct��ֱ����Ϊģ�͹��߿��ã�
+    ���沢����������Ч
+    Scrim
+??????? 6 ??:
+    POST /mcp << {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabiliti
+    127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+    POST /mcp << {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
+    127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+    POST /mcp << {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "echo_probe", "arguments": {"text": 
+    127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+done

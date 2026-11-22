@@ -1,0 +1,130 @@
+diff --git a/app/lib/chat_reducer.dart b/app/lib/chat_reducer.dart
+--- a/app/lib/chat_reducer.dart
++++ b/app/lib/chat_reducer.dart
+@@ -90,6 +90,7 @@
+   String id = '';
+   String? seconds;
+   bool runningTool = false;
++  bool partialToolResult = false;
+   bool isError = false;
+ 
+   /// 用户停止（abort）导致的中止态：工具卡显示灰「已中止」（设计 §3.6.3）。
+@@ -406,7 +407,7 @@
+     ChatBlock? anyEmpty;
+     for (final msg in msgs.reversed) {
+       for (final b in msg.blocks.reversed) {
+-        if (b.kind != 'tool' || b.output.isNotEmpty || b.images.isNotEmpty) continue;
++        if (b.kind != 'tool' || (!b.partialToolResult && (b.output.isNotEmpty || b.images.isNotEmpty))) continue;
+         if (id.isNotEmpty && b.id == id) {
+           _applyToolResult(b, output, isError, images, durationMs);
+           return true;
+@@ -423,8 +424,19 @@
+ 
+   void _applyToolResult(ChatBlock b, String output, bool isError,
+       [List<PiImagePart> images = const <PiImagePart>[], double? durationMs]) {
+-    b.output = output;
+-    b.images.addAll(images);
++    if (b.partialToolResult && isError) {
++      if (output.isNotEmpty && output != b.output) {
++        b.output = b.output.isEmpty ? output : '${b.output}\n$output';
++      }
++      b.images.addAll(images.where((image) =>
++          !b.images.any((old) => old.data == image.data && old.mime == image.mime)));
++    } else {
++      b.output = output;
++      b.images
++        ..clear()
++        ..addAll(images);
++    }
++    b.partialToolResult = false;
+     // pi 1.1.0 的 `tool_execution_end.durationMs`：工具卡徽标显示引擎实测耗时
+     // （此前 `.seconds` 从不赋值 ⇒ 终态只能显示 App 实时计时器的值）。
+     if (durationMs != null && durationMs >= 0) b.seconds = fmtToolMs(durationMs);
+@@ -675,6 +687,23 @@
+       }
+       return o;
+     }
++    if (type == 'tool_execution_update') {
++      final id = (e['toolCallId'] as String?) ?? '';
++      final result = (e['partialResult'] as Map?)?.cast<String, dynamic>();
++      for (final msg in msgs.reversed) {
++        for (final b in msg.blocks.reversed) {
++          if (b.kind != 'tool' || b.id != id || id.isEmpty || !_toolStartedAt.containsKey(id)) continue;
++          b.output = contentText(result?['content']);
++          b.images
++            ..clear()
++            ..addAll(imageParts(result?['content']));
++          b.partialToolResult = true;
++          o.structural = true;
++          return o;
++        }
++      }
++      return o;
++    }
+     if (type == 'tool_execution_end') {
+       // 工具用时：pi 1.1.0 起 `tool_execution_end` 带 `durationMs`（单调钟实测，
+       // `pi-agent-core/dist/types.d.ts:485-491`）⇒ 优先用引擎值；
+diff --git a/app/test/logic/c1_stream_replay.dart b/app/test/logic/c1_stream_replay.dart
+--- /dev/null
++++ b/app/test/logic/c1_stream_replay.dart
+@@ -0,0 +1,60 @@
++import 'dart:convert';
++import 'dart:io';
++import '../../lib/chat_reducer.dart';
++
++void require(bool value, String message) {
++  if (!value) throw StateError(message);
++}
++
++void main(List<String> args) {
++  final folder = Directory(args.single);
++  var runs = 0;
++  for (final file in folder.listSync().whereType<File>().where((f) => f.path.endsWith('.rpc.jsonl.gz'))) {
++    final events = const LineSplitter().convert(utf8.decode(gzip.decode(file.readAsBytesSync())))
++        .where((line) => line.isNotEmpty)
++        .map((line) => jsonDecode(line) as Map<String, dynamic>).toList();
++    for (final reversed in [false, true]) {
++      final input = List<Map<String, dynamic>>.of(events);
++      if (reversed) {
++        final end = input.indexWhere((e) => e['type'] == 'tool_execution_end');
++        final message = input.indexWhere((e) => e['type'] == 'message_end' && e['message']?['role'] == 'toolResult');
++        if (end < 0 || message < 0) continue;
++        final item = input[end]; input[end] = input[message]; input[message] = item;
++      }
++      final reducer = ChatReducer();
++      for (final event in input) {
++        if (event['type'] == 'tool_execution_update' && file.path.contains('abort-tool')) {
++          reducer.markRunningToolsAborted();
++        }
++        reducer.handleEvent(event);
++        if (event['type'] == 'tool_execution_update') {
++          final tool = reducer.msgs.expand((m) => m.blocks).singleWhere((b) => b.id == event['toolCallId']);
++          require(tool.output == reducer.contentText(event['partialResult']['content']), '${file.path}: partial update missing');
++          require(tool.images.length == reducer.imageParts(event['partialResult']['content']).length, '${file.path}: partial image missing before end');
++        }
++      }
++      final blocks = reducer.msgs.expand((m) => m.blocks).toList();
++      final tools = blocks.where((b) => b.kind == 'tool').toList();
++      if (!file.path.contains('interrupt') && !file.path.contains('abort-stream')) {
++        require(tools.length == 1, '${file.path}: duplicate or missing tool ${tools.length}');
++        require(!tools.single.partialToolResult, '${file.path}: partial state remains after end');
++        require(!tools.single.runningTool, '${file.path}: running after settled');
++        require(tools.single.seconds != null && tools.single.seconds!.isNotEmpty, '${file.path}: missing elapsed');
++        if (file.path.contains('abort-tool')) {
++          require(tools.single.aborted, '${file.path}: abort state lost');
++          require(tools.single.output.contains('C1-PARTIAL 中文'), '${file.path}: partial tool text lost');
++          final partial = input.where((e) => e['type'] == 'tool_execution_update')
++              .expand((e) => (e['partialResult']['content'] as List)).where((c) => c['type'] == 'image').toList();
++          if (partial.isNotEmpty) {
++            require(tools.single.images.length == partial.length, '${file.path}: partial tool image lost or duplicated');
++            require(tools.single.images.single.data == partial.single['data'], '${file.path}: partial image bytes changed');
++          }
++        }
++      }
++      require(blocks.any((b) => b.text.contains('C1 prefix')), '${file.path}: partial text lost');
++      runs++;
++      print('PASS ${file.uri.pathSegments.last} ${reversed ? "captured-terminal-pair-reversed" : "actual-order"}');
++    }
++  }
++  print('replay cases=$runs');
++}

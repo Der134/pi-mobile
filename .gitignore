@@ -1,0 +1,115 @@
+# 根仓库 .gitignore —— 只纳入「工作区根十文档体系 + 归档 + 审计链」，排除独立仓库 / 大体积归档 / 工具目录
+# 建立：2026-10-06（用户拍板 D5=B）
+
+# ---- 独立仓库：pipocket/ 有自己的 .git，绝不纳入根仓库（用户拍板「pipocket 零改动」）----
+pipocket/
+
+# ---- 大体积证据归档（1.28 GiB 二进制）；索引 FILELIST.tsv 仍纳入版本控制 ----
+_scratch/archives/*.zip
+
+# ---- 第三方工具目录（非项目资产）----
+.tools/
+.workbuddy/
+.pi/
+
+# ---- 依赖 / 缓存 / 构建产物 ----
+node_modules/
+__pycache__/
+*.pyc
+*.dill
+
+# ---- 编辑器 / 系统 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- UI-Design-Gemini（2026-10-08 用户拍板 D18 关联）：纳入规格文档/画廊源码；排除渲染大图 ----
+UI-Design-Gemini/renders/
+UI-Design-Gemini/*.jpg
+
+# ---- _scratch 证据区：只跟踪小文本；截图/图像/字体二进制不入库 ----
+_scratch/**/*.png
+_scratch/**/*.webp
+_scratch/**/*.jpg
+_scratch/**/*.jpeg
+_scratch/**/*.ttf
+_scratch/**/*.otf
+# 二进制中间产物（如 feature-book 封印校验体）
+_scratch/**/*.bin
+# 交付物副本/拉回的 APK（72 MB 级；本轮 F4 收尾复核时从设备拉回 base.apk 对照哈希）
+_scratch/**/*.apk
+# 解包的 pi 上游 bundle（2026-10-09 ISSUE-082 回源：43.1 MB / 5,780 文件；可由 pi.tgz 重建）
+# 该目录的 README.md 仍入库（记录依据文件与复现命令）
+_scratch/pi-dist-inspect-2026-10-09/pi-apk/
+# 字体源归档目录：只跟踪 README（原始字体/许可已在 pipocket/app/assets/fonts 入库）
+_scratch/fonts-2026-10-08/*
+!_scratch/fonts-2026-10-08/README.md
+_scratch/**/*.tgz
+
+# pi 资产解包（可复现：tar -xzf pipocket/app/assets/engine/pi.tgz；不入库）
+_scratch/**/pi104/
+_scratch/**/jiti_nm/
+
+# ---- 2026-11-22 GitHub 上传整理：docs/ 二进制证据改走 Releases 归档，不入 git ----
+docs/**/*.zip
+docs/**/*.apk
+docs/**/*.aab
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.webp
+docs/**/*.ttf
+docs/**/*.otf
+docs/**/*.so
+docs/**/*.bin
+docs/**/*.tgz
+
+# ---- 敏感凭证文件永不入库（夹具亦排除；2026-11-22）----
+**/auth.json
+**/key.properties
+**/*.keystore
+**/*.jks
+**/*.pem
+**/.env
+
+# ---- 工具状态目录（非项目资产；2026-11-22）----
+.mimosa/
+.scratch/
+.qoder-credits/
+.thinkrail/
+.ruff_cache/
+.ds6-acl-20261106/
+
+# ---- 2026-11-22 GitHub 上传整理：机器生成的证据 dump 与二进制走 Releases 归档，不入 git ----
+# git 快照只保留文档文本（md/txt/tsv/patch/脚本等）；被排除文件由归档清单覆盖，不丢失
+docs/**/*.jsonl
+docs/**/*.json
+!docs/pi-1.5-handoff/lead/**/*.json
+docs/**/*.xml
+docs/**/*.stdout
+docs/**/*.sse
+docs/**/*.js
+docs/**/*.raw
+docs/**/*.tar
+docs/**/*.gz
+docs/**/*.xz
+docs/**/*.deb
+docs/**/*.so
+docs/**/*.so.*
+docs/**/ast-grep-build-*
+_scratch/**/*.jsonl
+_scratch/**/*.json
+_scratch/**/*.xml
+_scratch/**/*.stdout
+_scratch/**/*.sse
+_scratch/**/*.js
+_scratch/**/*.raw
+_scratch/**/*.tar
+_scratch/**/*.gz
+_scratch/**/*.xz
+_scratch/**/*.deb
+_scratch/**/*.so
+_scratch/**/*.so.*
+_scratch/emu-2026-10-20/extracted/
+_scratch/emu-2026-10-20/engine-x64/
+_scratch/emu-2026-10-20/debs/

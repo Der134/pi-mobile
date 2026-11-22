@@ -1,0 +1,72 @@
+{
+  "parserErrors": 0,
+  "scope": "Exact original/candidate exit blocks with controlled job state. No Job API, CIM, child process or kill executed.",
+  "cases": [
+    {
+      "original": {
+        "reason": "hard timeout after 3 s; job terminated and verified empty; controlScope=job-object",
+        "code": 124
+      },
+      "corrected": {
+        "reason": "hard timeout after 3 s; job terminated and verified empty; controlScope=job-object",
+        "code": 124
+      },
+      "case": "timeout-clean"
+    },
+    {
+      "original": {
+        "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+        "code": 0
+      },
+      "corrected": {
+        "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+        "code": 0
+      },
+      "case": "normal-clean"
+    },
+    {
+      "original": {
+        "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+        "code": 0
+      },
+      "corrected": {
+        "reason": "job kill-on-close was not confirmed; process control is not accepted",
+        "code": 9
+      },
+      "case": "kill-on-close-false"
+    },
+    {
+      "original": {
+        "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+        "code": 0
+      },
+      "corrected": {
+        "reason": "final job active-process query was unavailable",
+        "code": 8
+      },
+      "case": "query-null"
+    },
+    {
+      "original": {
+        "reason": "hard timeout after 3 s; job terminated and verified empty; controlScope=job-object",
+        "code": 124
+      },
+      "corrected": {
+        "reason": "hard-timeout cleanup was not confirmed by successful job termination, zero active processes and owned-process verification",
+        "code": 7
+      },
+      "case": "timeout-failed"
+    },
+    {
+      "original": {
+        "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+        "code": 0
+      },
+      "corrected": {
+        "reason": "leftover job processes were not confirmed terminated and absent",
+        "code": 7
+      },
+      "case": "leftover-failed"
+    }
+  ]
+}

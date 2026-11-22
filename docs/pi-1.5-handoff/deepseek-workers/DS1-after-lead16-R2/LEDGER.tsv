@@ -1,0 +1,14 @@
+ts	phase	decision	why	evidence	result
+2026-11-06T10:47:00+08:00	goal	R2：把隔离入口做成真实出口门并用真进程证明；重封绑定最终清单	R1审核：入口无失败退出、允许空/多用例、未证硬超时与自身后代收尾	lead/ds-r1-receipt-2026-11-06/REVIEW.md	open
+2026-11-06T10:47:54+08:00	env	新入口核验 PASS，任务根 DS1-after-lead16-R2-20261106-104754	AGENTS 5.8	checks/ENV-VERIFY.json	PASS
+2026-11-06T10:48:00+08:00	scope	不派 worker、不自批；R1 交付只读	派发文件明禁	DS1.md §共用规范 1	done
+2026-11-06T10:50:00+08:00	entry	发现 R1 入口用全局 dart 差集判归属、taskkill 结果不检、无失败退出	R1 未接收的实际缺陷	lead REVIEW.md	overridden
+2026-11-06T10:52:00+08:00	entry	改为 launcher cmd + 根 pid/创建时间 + 后代轮询 + 自身保护 + 收尾宽限	Start-Process 直起 .bat 返回的 pid 不可作根身份	checks/PROCESS-EVIDENCE.json	done
+2026-11-06T10:54:00+08:00	entry	修复空 kill 输出 .Trim() 崩溃、缺 DS1_CLOSEOUT_PHASE、无宽限误判	真实失败而非猜测	checks/ops/gate-matrix.stdout.txt	done
+2026-11-06T11:05:00+08:00	gate	8/8 出口实测全中：0/1/2/3/4/6/124（含用例内自杀=1）	真实进程出口	checks/ENTRY-GATE-MATRIX.json	done
+2026-11-06T11:05:30+08:00	gate	缺终态用「外部杀 runner」真实取得=6	Flutter 自身会合成 error 终态	checks/entry-runs/gate-external-kill.*	done
+2026-11-06T11:06:00+08:00	gate	硬超时 124：taskkill 逐条记录、+8s 零写入、哨兵同启动时间存活	只动自有树	checks/ENTRY-GATE-MATRIX.json	done
+2026-11-06T11:07:00+08:00	real	真资产：安装用例 81,573 ms success；受害者新进程 173 ms success	原 120 s 门不动	checks/REAL-CASE-RUNS.json	done
+2026-11-06T11:09:00+08:00	seal	R1 SEAL-FINAL 记录 422,606 B/faa51a23 而实际 423,679/545c2ee8 → 不能作凭证	leader 指正 + 复算	checks/R1-SEAL-ISSUE.json	done
+2026-11-06T11:11:00+08:00	cleanup	首次失败抓到 PSInvalidOperationException 原始堆栈；第二次从根外删除成功	不推断、不重试旧做法	checks/cleanup-attempt1.stderr.txt	done
+2026-11-06T11:12:00+08:00	summary	未改产品/共享/设备；未跑整套；未自批	派发边界	REPORT.md	closed

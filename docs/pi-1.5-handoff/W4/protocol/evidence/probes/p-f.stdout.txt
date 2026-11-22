@@ -1,0 +1,45 @@
+{
+ "probe": "P-F",
+ "cases": [
+  {
+   "case": "global-settings-bom-unknown-fields",
+   "startSuccess": true,
+   "setThinkingLevel": {
+    "success": true,
+    "level": "off"
+   },
+   "bomPreserved": true,
+   "bytesBefore": 190,
+   "bytesAfter": 190,
+   "unknownKeyRetained": true,
+   "defaultProviderRetained": "w4-nonexistent-provider",
+   "defaultModelRetained": "w4-nonexistent-model"
+  },
+  {
+   "case": "untrusted-project-settings",
+   "startSuccess": true,
+   "thinkingLevel": "off",
+   "model": "unknown",
+   "note": "无 trust.json；项目 settings 不应生效（实际值见左）"
+  },
+  {
+   "case": "missing-package-startup-offline",
+   "startSuccess": true,
+   "getCommandsSuccess": true,
+   "commandCount": 2,
+   "stderr": 0,
+   "note": "启动未因缺包崩溃；警告文本见 case3.json stderr（未联网、未自动安装）"
+  },
+  {
+   "case": "explicit-install-missing-pkg-offline",
+   "exit": 1,
+   "signal": null,
+   "stdoutTail": [],
+   "stderrTail": [
+    "Unknown option --offline for \"install\".",
+    "Use \"pi --help\" or \"pi install <source> [-l] [--approve|--no-approve]\"."
+   ]
+  }
+ ],
+ "errors": []
+}

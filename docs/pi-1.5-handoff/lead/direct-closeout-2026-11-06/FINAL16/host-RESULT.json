@@ -1,0 +1,475 @@
+{
+  "mode": "host",
+  "argv": [
+    "F:/flutter-sdk/bin/flutter.bat",
+    "test",
+    "--no-pub",
+    "--machine",
+    "--concurrency=1",
+    "test/host/ds1_r1_contract_host.dart",
+    "test/host/ds1_r2_exception_host.dart",
+    "test/host/leader_auth_first_create_test.dart",
+    "test/host/leader_auth_lock_test.dart",
+    "test/host/leader_engine_first_create_test.dart",
+    "test/host/leader_exception_classification_test.dart",
+    "test/host/leader_settings_closeout_test.dart",
+    "test/host/settings_lock_host.dart",
+    "test/host/settings_manager_host.dart"
+  ],
+  "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final16-runtime-20261106-s7oxxhnw\\repo\\app",
+  "startedAt": "2026-11-06T01:35:53.756503+08:00",
+  "seconds": 467.54478630000085,
+  "exit": 1,
+  "fileCount": 9,
+  "counts": {
+    "success": 30,
+    "failure": 2,
+    "error": 2,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final16-runtime-20261106-s7oxxhnw/repo/app/test/host/ds1_r1_contract_host.dart",
+      "suiteID": 0,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "R1: startup never bare-writes while a real pi writer holds the lock",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "R2: startup lock wait is bounded and never bare-writes",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "R2: helper exits within its own lock budget without parent closing stdin",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "settings entry: lock budget fails before holder release and recovers",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "pre-install save prepares runtime boundary then uses the actual helper",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "idle helper dependency failure must not fall back to bare write",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "(tearDownAll)",
+      "suiteID": 0,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final16-runtime-20261106-s7oxxhnw/repo/app/test/host/ds1_r2_exception_host.dart",
+      "suiteID": 10,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "held case version-mismatch keeps the common settings lock contract",
+      "suiteID": 10,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "held case bad-manifest keeps the common settings lock contract",
+      "suiteID": 10,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "held case missing-marker keeps the common settings lock contract",
+      "suiteID": 10,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "held case incomplete-bundle keeps the common settings lock contract",
+      "suiteID": 10,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "fresh case fresh keeps the common settings lock contract",
+      "suiteID": 10,
+      "hidden": false,
+      "result": "error",
+      "skipped": false
+    },
+    {
+      "name": "fresh case fresh-bad-manifest keeps the common settings lock contract",
+      "suiteID": 10,
+      "hidden": false,
+      "result": "failure",
+      "skipped": false
+    },
+    {
+      "name": "(tearDownAll)",
+      "suiteID": 10,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final16-runtime-20261106-s7oxxhnw/repo/app/test/host/leader_auth_first_create_test.dart",
+      "suiteID": 20,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "auth sync creates missing file only after acquiring its own lock",
+      "suiteID": 20,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "auth async creates missing file only after acquiring its own lock",
+      "suiteID": 20,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final16-runtime-20261106-s7oxxhnw/repo/app/test/host/leader_auth_lock_test.dart",
+      "suiteID": 25,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "auth save shares the actual FileAuthStorageBackend lock",
+      "suiteID": 25,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "auth delete shares the actual FileAuthStorageBackend lock",
+      "suiteID": 25,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "auth async-stale shares the actual FileAuthStorageBackend lock",
+      "suiteID": 25,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "(tearDownAll)",
+      "suiteID": 25,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final16-runtime-20261106-s7oxxhnw/repo/app/test/host/leader_engine_first_create_test.dart",
+      "suiteID": 32,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "actual pi first creation locks before reading and applying change",
+      "suiteID": 32,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final16-runtime-20261106-s7oxxhnw/repo/app/test/host/leader_exception_classification_test.dart",
+      "suiteID": 36,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "version-mismatched existing bundle cannot justify unlocked settings write",
+      "suiteID": 36,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final16-runtime-20261106-s7oxxhnw/repo/app/test/host/leader_settings_closeout_test.dart",
+      "suiteID": 40,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "reset quarantine is existing runtime, never first installation",
+      "suiteID": 40,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "legacy factory migration joins the actual pi settings lock",
+      "suiteID": 40,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "initial settings and preservation use the same actual helper",
+      "suiteID": 40,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "first save prepares bundled runtime then takes the common lock",
+      "suiteID": 40,
+      "hidden": false,
+      "result": "error",
+      "skipped": false
+    },
+    {
+      "name": "first save fails closed if bundled runtime cannot be prepared",
+      "suiteID": 40,
+      "hidden": false,
+      "result": "failure",
+      "skipped": false
+    },
+    {
+      "name": "(tearDownAll)",
+      "suiteID": 40,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final16-runtime-20261106-s7oxxhnw/repo/app/test/host/settings_lock_host.dart",
+      "suiteID": 49,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "startup writes use the common lock and preserve unrelated keys",
+      "suiteID": 49,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "custom shell/npm values are preserved byte-for-byte",
+      "suiteID": 49,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "bad settings JSON is rejected during startup and bytes kept",
+      "suiteID": 49,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "pre-install config save works when the installed bundle is absent",
+      "suiteID": 49,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "idle helper dependency failure must not fall back to bare write",
+      "suiteID": 49,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "running engine lock failure keeps bytes and reports before holder release",
+      "suiteID": 49,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "running engine write waits for the real cross-process lock",
+      "suiteID": 49,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "helper protocol success/truncation/timeout through runLockedSettingsTransaction",
+      "suiteID": 49,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "(tearDownAll)",
+      "suiteID": 49,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final16-runtime-20261106-s7oxxhnw/repo/app/test/host/settings_manager_host.dart",
+      "suiteID": 61,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "actual SettingsManager plain write and refusal paths",
+      "suiteID": 61,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "actual SettingsManager BOM write and refusal paths",
+      "suiteID": 61,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "(tearDownAll)",
+      "suiteID": 61,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    }
+  ],
+  "errors": [
+    {
+      "testID": 17,
+      "error": "TimeoutException after 0:02:00.000000: Test timed out after 2 minutes.",
+      "stackTrace": "dart:isolate  _RawReceivePort._handleMessage\n",
+      "isFailure": false,
+      "type": "error",
+      "time": 186284
+    },
+    {
+      "testID": 18,
+      "error": "Expected: 'EngineAssetsNotInstalledException'\n  Actual: 'StateError'\n   Which: is different.\n          Expected: EngineAsse ...\n            Actual: StateError ...\n                    ^\n           Differ at offset 0\nfresh support with no runtime assets is genuinely pre-install\n",
+      "stackTrace": "package:matcher                                     expect\npackage:flutter_test/src/widget_tester.dart 473:18  expect\ntest\\host\\ds1_r2_exception_host.dart 341:9          main.<fn>\n",
+      "isFailure": true,
+      "type": "error",
+      "time": 186557
+    },
+    {
+      "testID": 46,
+      "error": "TimeoutException after 0:02:00.000000: Test timed out after 2 minutes.",
+      "stackTrace": "dart:isolate  _RawReceivePort._handleMessage\n",
+      "isFailure": false,
+      "type": "error",
+      "time": 444523
+    },
+    {
+      "testID": 47,
+      "error": "Expected: throws <Instance of 'StateError'>\n  Actual: <Instance of 'Future<void>'>\n   Which: threw RpcException:<[cliContext] support=\"C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final16-runtime-20261106-s7oxxhnw/final-first-save-bad/support\" · cacheDir=\"\" · channel1=\"C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final16-runtime-20261106-s7oxxhnw/fixtures/native\" → Bad state: 引擎资产安装正在进行>\n          stack package:pipocket/engine_service.dart 1574:7          EngineService._cliContext\n                ===== asynchronous gap ===========================\n                package:matcher                                      expectLater\n                package:flutter_test/src/widget_tester.dart 507:8    expectLater\n                test\\host\\leader_settings_closeout_test.dart 232:13  main.<fn>\n                \n          which is not an instance of 'StateError'\n",
+      "stackTrace": "package:matcher                                      expectLater\npackage:flutter_test/src/widget_tester.dart 507:8    expectLater\ntest\\host\\leader_settings_closeout_test.dart 232:13  main.<fn>\n",
+      "isFailure": true,
+      "type": "error",
+      "time": 444813
+    }
+  ],
+  "prints": [
+    {
+      "testID": 23,
+      "messageType": "print",
+      "message": "OBSERVATION {\"mode\":\"sync\",\"entryReturnedWhileAppHeldLock\":true,\"fileRemainedMissingBeforeOwnerCommit\":true,\"actorExit\":0,\"actorStderr\":\"\",\"actorCallbackCalled\":false,\"actorErrorCode\":\"ELOCKED\",\"appEntryKept\":true,\"piEntryPresent\":false,\"scope\":\"Actual FileAuthStorageBackend sync/async entry while actual App helper owns missing target lock; self-created fake auth document outside user data, no credential content logged\"}",
+      "type": "print",
+      "time": 199852
+    },
+    {
+      "testID": 24,
+      "messageType": "print",
+      "message": "OBSERVATION {\"mode\":\"async\",\"entryReturnedWhileAppHeldLock\":true,\"fileRemainedMissingBeforeOwnerCommit\":true,\"actorExit\":0,\"actorStderr\":\"\",\"actorCallbackCalled\":true,\"actorErrorCode\":null,\"appEntryKept\":true,\"piEntryPresent\":true,\"scope\":\"Actual FileAuthStorageBackend sync/async entry while actual App helper owns missing target lock; self-created fake auth document outside user data, no credential content logged\"}",
+      "type": "print",
+      "time": 209802
+    },
+    {
+      "testID": 28,
+      "messageType": "print",
+      "message": "OBSERVATION {\"action\":\"save\",\"holderStillAliveDuringObservation\":true,\"lockStillExistsDuringObservation\":true,\"bytesUnchangedDuringLock\":true,\"completedDuringLock\":false,\"operationFailed\":false,\"errorType\":null,\"holderExit\":0,\"holderStderr\":\"\",\"preservedRealPiEntry\":true,\"preservedOriginalEntry\":true,\"savedAppEntry\":true,\"scope\":\"Actual FileAuthStorageBackend sync/async holder + actual SettingsManager/EngineService, self-created fake credentials; no credential content logged, no device/model/network\"}",
+      "type": "print",
+      "time": 224671
+    },
+    {
+      "testID": 29,
+      "messageType": "print",
+      "message": "OBSERVATION {\"action\":\"delete\",\"holderStillAliveDuringObservation\":true,\"lockStillExistsDuringObservation\":true,\"bytesUnchangedDuringLock\":true,\"completedDuringLock\":false,\"operationFailed\":false,\"errorType\":null,\"holderExit\":0,\"holderStderr\":\"\",\"preservedRealPiEntry\":true,\"preservedOriginalEntry\":false,\"savedAppEntry\":false,\"scope\":\"Actual FileAuthStorageBackend sync/async holder + actual SettingsManager/EngineService, self-created fake credentials; no credential content logged, no device/model/network\"}",
+      "type": "print",
+      "time": 238388
+    },
+    {
+      "testID": 30,
+      "messageType": "print",
+      "message": "OBSERVATION {\"action\":\"async-stale\",\"holderStillAliveDuringObservation\":true,\"lockStillExistsDuringObservation\":true,\"bytesUnchangedDuringLock\":true,\"completedDuringLock\":false,\"operationFailed\":false,\"errorType\":null,\"holderExit\":0,\"holderStderr\":\"\",\"preservedRealPiEntry\":true,\"preservedOriginalEntry\":true,\"savedAppEntry\":true,\"scope\":\"Actual FileAuthStorageBackend sync/async holder + actual SettingsManager/EngineService, self-created fake credentials; no credential content logged, no device/model/network\"}",
+      "type": "print",
+      "time": 260947
+    },
+    {
+      "testID": 35,
+      "messageType": "print",
+      "message": "OBSERVATION {\"fileInitiallyMissing\":true,\"lockBeforeApp\":true,\"holderAliveDuringObservation\":true,\"bytesUnchangedDuringCallback\":true,\"appCompletedDuringCallback\":false,\"holderExit\":0,\"holderStderr\":\"\",\"appErrorType\":null,\"hasPiField\":true,\"hasAppField\":true,\"scope\":\"Actual FileSettingsStorage module first-create path plus actual EngineService/proper-lockfile helper; fake path/native boundary, no device/model/user configuration\"}",
+      "type": "print",
+      "time": 276372
+    },
+    {
+      "testID": 39,
+      "messageType": "print",
+      "message": "OBSERVATION {\"validOldBundleBefore\":true,\"oldVersion\":13,\"apkWantsVersion\":14,\"actualPiCliException\":\"引擎资产不可用（资产版本不匹配或文件不完整），请重新安装引擎资产\",\"saveError\":\"引擎资产不可用（资产版本不匹配或文件不完整），请重新安装引擎资产\",\"lockStillExists\":true,\"before\":\"{\\\"sentinel\\\":42}\",\"duringLock\":\"{\\\"sentinel\\\":42}\",\"afterPiCommit\":\"{\\\"sentinel\\\":42,\\\"realPiWriter\\\":1}\",\"oldPiExit\":0,\"oldPiStderr\":\"\",\"unlockedWriteObserved\":false,\"appFieldLost\":true,\"scope\":\"Actual archived EngineSetup.piCli + actual EngineService.settingsTransaction; fake path/native/asset-manifest boundary, real old pi FileSettingsStorage actor; no device/user data\"}",
+      "type": "print",
+      "time": 281869
+    },
+    {
+      "testID": 43,
+      "messageType": "print",
+      "message": "OBSERVATION {\"quarantineExists\":true,\"runtimeDetected\":true,\"saveError\":\"引擎资产不可用（资产版本不匹配或文件不完整），请重新安装引擎资产\",\"holderStillAlive\":true,\"lockStillExists\":true,\"bytesUnchangedDuringLock\":true,\"during\":\"{\\\"sentinel\\\":42}\",\"holderExit\":0,\"holderStderr\":\"\",\"after\":\"{\\\"sentinel\\\":42,\\\"realPiWriter\\\":1}\",\"scope\":\"Actual archived pi holder, actual public EngineSetup/EngineService APIs; fake path/native/APK manifest host boundary; no device or user files\"}",
+      "type": "print",
+      "time": 297927
+    },
+    {
+      "testID": 44,
+      "messageType": "print",
+      "message": "OBSERVATION {\"holderStillAlive\":true,\"lockStillExists\":true,\"bytesUnchangedDuringLock\":true,\"migrationCompletedDuringLock\":false,\"during\":\"{\\\"sentinel\\\":42,\\\"defaultProvider\\\":\\\"deepseek\\\",\\\"defaultModel\\\":\\\"deepseek-v4-flash\\\"}\",\"migrationError\":null,\"holderExit\":0,\"holderStderr\":\"\",\"after\":\"{\\\"sentinel\\\":42,\\\"realPiWriter\\\":1}\",\"scope\":\"Actual archived pi holder, actual public EngineSetup/EngineService APIs; fake path/native/APK manifest host boundary; no device or user files\"}",
+      "type": "print",
+      "time": 313400
+    }
+  ],
+  "scope": "actual frozen Flutter runtime/host application entries; declared fake platform/process/controlled fixture boundaries; no device/native Android execution, paid provider, OAuth, or user configuration"
+}

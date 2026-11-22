@@ -1,0 +1,23 @@
+=== 回归脚本自测（不接设备） ===
+脚本：rh.py / run.py；SPECS=22 套
+[spec] 01 id=bento nameZh=便当盒网格 canvas=(250, 248, 245) accent=(30, 86, 208)
+[spec] 02 id=swiss nameZh=瑞士极简 canvas=(255, 255, 255) accent=(230, 0, 0)
+[spec] 03 id=glass nameZh=毛玻璃拟态 canvas=(220, 227, 250) accent=(37, 99, 235)
+[spec] 21 id=pipoc nameZh=PiPoC 暖白典雅 canvas=(250, 249, 245) accent=(217, 119, 87)
+[spec] 22 id=pipog nameZh=PiPoG 深灰极简 canvas=(33, 33, 33) accent=(47, 182, 132)
+[rail] 命中 4 项: [['引擎', (58, 255, 133, 390), 95, 322], ['会话', (58, 405, 133, 540), 95, 472], ['聊天', (58, 555, 133, 690), 95, 622], ['设置', (58, 705, 133, 840), 95, 772]]
+[rail] 判据「底栏 4 项且都在左侧栏」= PASS
+[composer] EditText 命中=1 [((378, 2955, 1949, 3060), '输入消息，或继续输入命令名…')]
+[composer] 判据「class=EditText 可定位」= PASS
+[picker] Scrim=[((0, 0, 2136, 1400), 1068, 700)]
+[picker] 模型行解析=11 例=['deepseek/deepseek-flash&#10;DeepSeek V4.1 Flash', 'deepseek/deepseek-v4-pro&#10;DeepSeek V4 Pro', 'moonshotai-cn/kimi-k2.6&#10;Kimi K2.6']
+[picker] 含 claude-haiku-5-5 = True
+[picker] find(Scrim) 不筛 clickable 时命中=1
+[theme-row] App 主题行 = (900, 1334, 3145, 1674) 当前='有机亲自然'（期望语义：外观组「App 主题（当前：<名>）」）
+[theme-row] 「选择主题」可点按钮命中=1 [(2829, 1374, 3105, 1494)]
+[theme-cards] 旧 dump 解析到 14 张卡: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+[theme-cards] desc 样例: '01&#10;便当盒网格&#10;LIGHT&#10;Bento Box Grid'
+[sample] 旧选择器截图 size=(3200, 2136)
+[sample] med(200,300) = (112, 113, 111)
+[sample] nonwhite = 0.7843
+[guard] PASS：前台非 com.pipocket.pipoc ⇒ GATE-FAIL[selftest] 前台不是 com.pipocket.pipoc（设备被占用）⇒ 零输入退出

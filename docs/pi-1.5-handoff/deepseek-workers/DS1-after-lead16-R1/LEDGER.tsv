@@ -1,0 +1,14 @@
+ts	phase	decision	why	evidence	result
+2026-11-06T04:52:24+08:00	goal	在 DS1-after-lead16-R1 交付证据更正 + 超时隔离实验；完成条件 = 10 步全部有可观察检查且不自批	用户派发 DS1 任务	D:/PiAndroidDispatch/pi-1.5-final-20261106/DS1.md	open
+2026-11-06T04:53:00+08:00	plan	按 ds-plan-loop 落 PLAN.md 与台账，10 步每步带检查	多阶段长任务需可恢复	DS1-after-lead16-R1/PLAN.md	open
+2026-11-06T04:55:37+08:00	env	建任务根 D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537 并经 Run-DS1.cmd 核验环境	AGENTS 5.8 要求每进程入口生效	checks/ENV-VERIFY.json status=PASS	PASS
+2026-11-06T04:56:00+08:00	scope	不派 subagent（派发文件明禁「不得另派 worker」）	合规优先于并行	DS1.md 共用规范 §1	done
+2026-11-06T05:00:00+08:00	evidence	重算 17/18 与 46/47：数字对但时间基混用；467.545 应为 467.535	回源 leader machine 事件	checks/RECOMPUTE-1718-4647.json	done
+2026-11-06T05:02:00+08:00	evidence	533/90087 = 0.5917%，且两者来自两次不同探针运行；缓存状态从未采集	纠正「<0.5%」与冷热归因	checks/RATIO-CACHE.json	done
+2026-11-06T05:04:00+08:00	evidence	EXTERNAL-DELETION 只证 03:29 无缺件；删除与重建均 UNKNOWN，外部归因无证据	不得靠文件名断言	checks/DELETION-ATTRIBUTION.json	done
+2026-11-06T05:07:00+08:00	experiment	同进程超时后 1 ms 下一项读到同一守卫；对照(预算>工作)未出现污染	证明污染由超时引起	checks/TIMEOUT-ISOLATION.json	done
+2026-11-06T05:09:00+08:00	experiment	真实入口 2 s 预算复现 leader 47 的原文错误(engine_service.dart:1574)	真实产品路径而非替身	checks/ops/real-pair-2s.stdout.txt	done
+2026-11-06T05:11:00+08:00	experiment	真实受害者单例 161/146 ms success；入口泄漏进程 0	推翻「独立锁缺陷」	checks/ops/real-victim-alone-entry.json	done
+2026-11-06T05:20:00+08:00	cleanup	先被「正在使用」拒绝一次(shell cwd 在根内)，改从 D:\PiAndroidTemp 删除成功	不绕过、不改名、不重试壳	checks/CLEANUP.json	done
+2026-11-06T05:22:00+08:00	seal	123 文件 + SHA256.json(不含自身)，两次读一致，aggregate 9cffe6ea…	交付需可复核	checks/SEAL-FINAL.json	done
+2026-11-06T05:23:00+08:00	summary	本轮只做证据更正与隔离实验；未改产品/共享/设备，未自批交付	派发文件边界	REPORT.md	closed

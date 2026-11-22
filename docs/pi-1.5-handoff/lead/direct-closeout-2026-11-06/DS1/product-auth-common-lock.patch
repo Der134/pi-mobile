@@ -1,0 +1,40 @@
+--- a/app/lib/settings_manager.dart
++++ b/app/lib/settings_manager.dart
+@@ -348,7 +348,7 @@
+       final env = Map<String, String>.from(extraEnv)..removeWhere((k, v) => v.trim().isEmpty);
+       existing[provider] = {'type': 'api_key', 'key': key, if (env.isNotEmpty) 'env': env};
+       return jsonEncode(existing);
+-    });
++    }, transaction: _svc.settingsTransaction);
+     try { await _setProviderBaseUrl(provider, baseUrl); }
+     catch (e) { throw CredentialPartialFailure(e); }
+   }
+@@ -385,7 +385,7 @@
+     await ConfigStore.update(f, (text) {
+       final existing = ConfigStore.decode(f, text)..remove(provider);
+       return jsonEncode(existing);
+-    });
++    }, transaction: _svc.settingsTransaction);
+     try { await _setProviderBaseUrl(provider, null); }
+     catch (e) { throw CredentialPartialFailure(e); }
+   }
+--- a/app/lib/settings_file_lock.dart
++++ b/app/lib/settings_file_lock.dart
+@@ -43,6 +43,8 @@
+ const file = process.argv[2];
+ // 与 proper-lockfile 的 250 × 20ms 重试预算一致；失败必须在该预算后及时退出，不靠父端看门狗。
+ const LOCK_BUDGET_MS = 5000;
++// pi FileAuthStorageBackend 的异步锁 stale=30s（默认心跳间隔15s）；不能用 settings 的10s误回收。
++const LOCK_STALE_MS = path.basename(file) === 'auth.json' ? 30000 : 10000;
+ // 关流、清 temp、释放自己锁的收尾预算；与锁预算分开记录。
+ const CLEANUP_BUDGET_MS = 1000;
+ const send = (value) => { try { process.stdout.write(JSON.stringify(value) + '\n'); } catch (_) {} };
+@@ -72,7 +74,7 @@
+   const deadline = Date.now() + budgetMs;
+   for (;;) {
+     try {
+-      return await lockfile.lock(target, { realpath: false, stale: 10000, retries: 0 });
++      return await lockfile.lock(target, { realpath: false, stale: LOCK_STALE_MS, retries: 0 });
+     } catch (error) {
+       const code = error && error.code;
+       if (code !== 'ELOCKED' || Date.now() >= deadline) throw error;

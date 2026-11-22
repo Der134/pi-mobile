@@ -1,0 +1,36 @@
+--- a/entry/Run-IsolatedHostCase.ps1
++++ b/entry/Run-IsolatedHostCase.ps1
+@@ -24,7 +24,7 @@
+       ActiveProcesses queries, a generation-checked fallback only for PIDs this entry started,
+       then CloseHandle of the job handle it opened and of each process handle it opened. No
+       system-wide dart diff, no kill of anything it did not start.
+-    * success 0 and handled-timeout 124 require TerminateJobObject to have returned true and the
++    * success 0 and handled-timeout 124 require any necessary termination to succeed and the
+       final QueryInformationJobObject ActiveProcesses count to be 0. A null/failed query is not
+       zero (8); a failed terminate or failed leftover cleanup is a refusal (7). CleanupGraceSec
+       bounds the repeated queries instead of one fixed 500 ms sleep.
+@@ -499,9 +499,24 @@
+ $summary.rootProcess = [ordered]@{ pid = $rootPid; creation = ('' + $rootCreation) }
+ $owned[$rootPid] = [ordered]@{ pid = $rootPid; parent = 0; name = 'root'; creation = $rootCreation; commandLine = '' }
+ $runInfoPath = Join-Path $runDir ($Phase + '-' + $runTag + '.run-info.json')
++try {
+ [ordered]@{ rootPid = $rootPid; rootCreation = ('' + $rootCreation); startedAt = $summary.startedAt; machineLog = $outLog; launcher = $launcher; phase = $Phase; runNonce = $nonce } |
+   ConvertTo-Json -Compress | Set-Content -LiteralPath $runInfoPath -Encoding utf8
+ $summary.runInfo = $runInfoPath
++} catch {
++  $writeError = $_.Exception.Message
++  try {
++    if (-not $proc.HasExited) {
++      $proc.Kill()
++      if (-not $proc.WaitForExit($CleanupGraceSec * 1000)) { throw 'unassigned root did not exit within cleanup grace' }
++    }
++    Invoke-BoundedOwnedCleanup 'run-info-write-failed'
++  } catch {
++    $summary.cleanupVerified = $false
++    $summary.unexpectedError = $_.Exception.Message
++  }
++  Emit-And-Exit 8 ('run-info could not be written before assignment; business was not started: ' + $writeError)
++}
+ # AssignProcessToJobObject: hard gate before the launcher is allowed to spawn the runner.
+ $assignOk = $false
+ $assignWin32 = $null

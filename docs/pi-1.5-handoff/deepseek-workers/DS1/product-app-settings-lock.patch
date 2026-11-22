@@ -1,0 +1,415 @@
+--- a/app/lib/config_store.dart
++++ b/app/lib/config_store.dart
+@@ -31,6 +31,9 @@
+     throw ConfigCorruptException(file.path, backup);
+   }
+ 
++  /// 锁事务在原文不是合法 UTF-8 时复用同一拒绝/备份语义（DS1）。
++  static Never rejectCorrupt(File file) => _corrupt(file);
++
+   static Future<String?> readText(File file) async {
+     if (!file.existsSync()) return null;
+     final bytes = await file.readAsBytes();
+@@ -41,12 +44,24 @@
+   static Future<Map<String, dynamic>> read(File file) async =>
+       decode(file, await readText(file));
+ 
+-  static Future<void> update(File file, String Function(String? text) change) {
++  /// [transaction] 非空时把读-改-写交给跨进程共同锁事务（DS1）：由注入方保证
++  /// 与 pi 1.5.0 / powerline 使用同一 proper-lockfile 锁路径（`<file>.lock`、realpath=false）；
++  /// change 在锁内、对锁内读到的原文执行；返回 null 表示放弃写入。
++  static Future<void> update(File file, String? Function(String? text) change,
++      {Future<void> Function(File, String? Function(String?))? transaction}) {
+     final key = file.absolute.uri.normalizePath().toFilePath();
+     final result = (_queues[key] ?? Future<void>.value()).then((_) async {
++      if (transaction != null) {
++        await transaction(file, (String? text) {
++          decode(file, text);
++          return change(text);
++        });
++        return;
++      }
+       final text = await readText(file);
+       decode(file, text);
+       final next = change(text);
++      if (next == null || next == text) return;
+       await atomicWrite(file, next);
+     });
+     final tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+--- a/app/lib/settings_manager.dart
++++ b/app/lib/settings_manager.dart
+@@ -37,7 +37,7 @@
+       final cur = ConfigStore.decode(f, text);
+       change(cur);
+       return jsonEncode(cur);
+-    });
++    }, transaction: _svc.settingsTransaction);
+   }
+ 
+   /// 合并写回 settings.json（浅层合并顶层键；嵌套对象整体替换）。
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -16,12 +16,14 @@
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/services.dart';
+ 
++import 'config_store.dart';
+ import 'context_stats.dart';
+ import 'engine_log.dart';
+ import 'engine_setup.dart';
+ import 'extension_ui.dart';
+ import 'engine_runtime_deps.dart';
+ import 'restart_policy.dart';
++import 'settings_file_lock.dart';
+ import 'workspace_manager.dart';
+ 
+ enum EngineStatus { stopped, starting, running, stopping, crashed }
+@@ -973,17 +975,15 @@
+   /// 若用户显式配置了非 libbash 的自定义 shell 则尊重之。
+   Future<void> _ensureShellPath(String nativeDir, String home) async {
+     final f = File('$home/settings.json');
+-    Map<String, dynamic> conf = {};
+-    if (f.existsSync()) {
+-      try {
+-        conf =
+-            jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+-      } catch (_) {}
+-    }
+-    final cur = conf['shellPath'] as String?;
+-    if (cur != null && cur.isNotEmpty && !cur.endsWith('libbash.so')) return;
+-    conf['shellPath'] = '$nativeDir/libbash.so';
+-    await f.writeAsString(jsonEncode(conf), flush: true);
++    await ConfigStore.update(f, (text) {
++      final conf = ConfigStore.decode(f, text);
++      final cur = conf['shellPath'] as String?;
++      if (cur != null && cur.isNotEmpty && !cur.endsWith('libbash.so')) {
++        return text; // 用户自定义 shell：原字节不改写。
++      }
++      conf['shellPath'] = '$nativeDir/libbash.so';
++      return jsonEncode(conf);
++    }, transaction: _startupSettingsTransaction);
+   }
+ 
+   /// O8（ISSUE-064 C1 的出路）：把内置 npm 写进 settings.json 的 `npmCommand`。
+@@ -999,31 +999,23 @@
+   Future<void> _injectNpmCommand(String nativeDir, String home) async {
+     final cli = (await startupIo.npmCli()).path;
+     final f = File('$home/settings.json');
+-    Map<String, dynamic> conf = {};
+-    if (f.existsSync()) {
+-      try {
+-        conf = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+-      } catch (_) {}
+-    }
+-    // ISSUE-096（2026-10-10 B14 真机取证发现）：npm 入口不在（漏打 npm.tgz / npm 目录被清）时，
+-    // 原实现**直接 return**，于是 `settings.json` 里会留下一条指向**不存在文件**的陈旧 `npmCommand`
+-    // ⇒ pi 的 `npm:` 会 spawn 一个不存在的路径，而不是文档承诺的 `spawn npm ENOENT`（B14 §降级不变量）。
+-    // 修法：只清「**本 App 自己写过的**那一项」（末项以 npm-cli.js 结尾），用户自定义的命令不动。
+-    if (!File(cli).existsSync()) {
+-      final cur0 = conf['npmCommand'];
+-      final ours0 = cur0 is List && cur0.isNotEmpty && '${cur0.last}'.endsWith('npm-cli.js');
+-      if (ours0) {
+-        conf.remove('npmCommand');
+-        await f.writeAsString(jsonEncode(conf), flush: true);
+-      }
+-      return;
+-    }
+-    final cur = conf['npmCommand'];
+-    if (cur is List && cur.isNotEmpty && !'${cur.last}'.endsWith('npm-cli.js')) {
+-      return;
+-    }
+-    conf['npmCommand'] = ['$nativeDir/libnode.so', cli];
+-    await f.writeAsString(jsonEncode(conf), flush: true);
++    await ConfigStore.update(f, (text) {
++      final conf = ConfigStore.decode(f, text);
++      final cur = conf['npmCommand'];
++      // ISSUE-096：npm 入口不在时只清本 App 自己写过的项，用户自定义命令不动。
++      if (!File(cli).existsSync()) {
++        final ours = cur is List && cur.isNotEmpty && '${cur.last}'.endsWith('npm-cli.js');
++        if (!ours) return text;
++        conf.remove('npmCommand');
++        return jsonEncode(conf);
++      }
++      // 用户显式配置了别的 npmCommand：尊重之，原字节不改写。
++      if (cur is List && cur.isNotEmpty && !'${cur.last}'.endsWith('npm-cli.js')) {
++        return text;
++      }
++      conf['npmCommand'] = ['$nativeDir/libnode.so', cli];
++      return jsonEncode(conf);
++    }, transaction: _startupSettingsTransaction);
+   }
+ 
+   /// 严格按 \n 切帧、剥行尾 \r（rpc.md framing 要求）
+@@ -1490,7 +1482,7 @@
+       _cliContext() async {
+     final trace = <String>[];
+     try {
+-      final support = await EngineSetup.supportDir();
++      final support = await startupIo.supportDir();
+       final supportPath = support.path;
+       trace.add('support="$supportPath"');
+       if (supportPath.isEmpty) {
+@@ -1518,7 +1510,7 @@
+       if (!nodeBin.existsSync()) {
+         throw RpcException('找不到 node 二进制：$nativeDir/libnode.so');
+       }
+-      final cli = _supportPath == supportPath && _cliPath != null ? File(_cliPath!) : await EngineSetup.piCli();
++      final cli = _supportPath == supportPath && _cliPath != null ? File(_cliPath!) : await startupIo.piCli();
+       trace.add('cli="$cli"');
+       if (!cli.existsSync()) {
+         throw const RpcException('引擎资产尚未安装：请先到「引擎」页安装引擎资产');
+@@ -1555,6 +1547,60 @@
+       throw RpcException('[cliContext] ${trace.join(' · ')} → $e');
+     }
+   }
++
++  /// DS1：settings.json 的跨进程共同锁事务（App / pi 1.5.0 / powerline 同一 .lock）。
++  /// Node 辅助进程由这里启动（EngineService 是唯一受控辅助进程入口）；proper-lockfile
++  /// 来自已安装的 pi 资产自带依赖，不新增第三方库。
++  Future<void> settingsTransaction(
++          File file, String? Function(String? text) change) =>
++      _settingsTransaction(file, change, allowIdleFallback: false);
++
++  /// 启动期两处写入（_ensureShellPath / _injectNpmCommand）专用：start() 已保证旧引擎代清理
++  /// 完成、新代尚未 spawn ⇒ 辅助进程不可用时退化为进程内写不引入第二个写者。
++  Future<void> _startupSettingsTransaction(
++          File file, String? Function(String? text) change) =>
++      _settingsTransaction(file, change, allowIdleFallback: true);
++
++  Future<void> _settingsTransaction(File file, String? Function(String? text) change,
++      {required bool allowIdleFallback}) async {
++    try {
++      final ctx = await _cliContext();
++      final helper = await Process.start(
++        ctx.node,
++        ['-e', settingsLockProgram, ctx.cli, file.absolute.path],
++        workingDirectory: ctx.cwd,
++        environment: ctx.env,
++      );
++      await runLockedSettingsTransaction(helper, change);
++    } on SettingsFileInvalidUtf8Exception {
++      ConfigStore.rejectCorrupt(file);
++    } on ConfigCorruptException {
++      rethrow;
++    } catch (error) {
++      // 只有此刻不可能存在第二个写者时才允许退化为进程内写（安装前保存 / 启动期注入）；
++      // 引擎存活或正在停止时绝不落回裸写（共同锁失败必须对用户可见）。
++      if (!_settingsIdleNoWriter) rethrow;
++      if (error is SettingsLockException && !allowIdleFallback) rethrow;
++      if (error is! RpcException &&
++          error is! ProcessException &&
++          error is! FileSystemException &&
++          error is! SettingsLockException) {
++        rethrow;
++      }
++      final text = await ConfigStore.readText(file);
++      final next = change(text);
++      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++    }
++  }
++
++  /// 除本方法自身外，没有任何引擎代/一次性 CLI 可能写 settings（start() 已串行化旧代清理）。
++  bool get _settingsIdleNoWriter =>
++      _current == null &&
++      _stopping == null &&
++      _orphans.isEmpty &&
++      _spawns.isEmpty &&
++      !(_restartTimer?.isActive ?? false) &&
++      !cliRunning.value;
+ 
+   /// 沙盒内一次性执行 pi CLI，输出逐行流入 [cliLog]。
+   ///
+--- /dev/null
++++ b/app/lib/settings_file_lock.dart
+@@ -0,0 +1,191 @@
++/// 共同 settings 文件的跨进程锁协作（DS1，2026-11-05）。
++///
++/// 背景（FACT）：settings.json 至少有三个写者 —— App（SettingsManager 与启动期注入）、
++/// pi 1.5.0 自身（FileSettingsStorage，pi-apk/dist/core/settings-manager.js:117-179）
++/// 与固定 pi-powerline-footer（index.ts 的 writePowerlineSetting）。
++/// pi 的写者用 proper-lockfile 的 mkdir 锁（锁路径 = `<file>.lock`、realpath:false、
++/// stale=10s、重试 10×20ms）。App 侧只做进程内队列/原子 rename 仍会丢另一进程写入的字段。
++///
++/// 为什么用 Node 辅助进程而不是纯 Dart 实现同协议（实测，2026-11-05）：
++/// ① Dart 的 Directory.create() 对已存在目录静默成功（不抛 EEXIST），拿不到 mkdir 的原子性；
++/// ② Dart 的 Directory 没有 setLastModified，无法像 proper-lockfile 那样刷新锁目录 mtime；
++/// ⇒ 纯 Dart 既无法安全抢锁也无法正确判陈旧，只能复用 pi 资产自带的 proper-lockfile。
++///
++/// 进程边界（架构约束）：辅助进程一律由 EngineService.settingsTransaction 启动（唯一受控
++/// 辅助进程入口）；本库只实现协议，不 import Flutter、不自己 Process.start。
++library;
++
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++/// 辅助进程内运行的锁事务程序（CommonJS，argv = node -e `<program>` `<piCliPath>` `<settingsPath>`）。
++///
++/// stdout 协议（逐行 JSON）：
++/// 1. 持锁后输出 {"text": 原文 | null}；
++/// 2. 原文不是合法 UTF-8 时输出 {"invalidUtf8": true} 并退出 3（App 侧按坏文件拒绝并备份）；
++/// 3. 读入 {"next": 新全文 | null}：null = 放弃写入；字符串 = 校验为 JSON 对象后 temp+rename
++///    原子落盘；与原文逐字相同时跳过落盘；
++/// 4. 成功后输出 {"committed": true} 并退出 0。
++/// 退出码：0 = 已提交/放弃；2 = 锁、读、写或校验失败；3 = 协议被截断/畸形、坏 UTF-8。
++/// 锁释放：任何路径都在 finally 释放；stdin 提前关闭（App 进程退出）时同样释放后退出。
++const String settingsLockProgram = r"""
++const fs = require('node:fs');
++const path = require('node:path');
++const readline = require('node:readline');
++const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');
++const file = process.argv[2];
++const send = (value) => process.stdout.write(JSON.stringify(value) + '\n');
++(async () => {
++  const input = readline.createInterface({ input: process.stdin });
++  const messages = input[Symbol.asyncIterator]();
++  fs.mkdirSync(path.dirname(file), { recursive: true });
++  const release = await lockfile.lock(file, {
++    realpath: false,
++    stale: 10000,
++    retries: { retries: 250, minTimeout: 20, maxTimeout: 20, randomize: false },
++  });
++  let temp = null;
++  try {
++    const originalBytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
++    let text = null;
++    if (originalBytes !== null) {
++      try { text = new TextDecoder('utf-8', { fatal: true }).decode(originalBytes); }
++      catch (_) { send({ invalidUtf8: true }); process.exitCode = 3; return; }
++    }
++    send({ text: text });
++    const message = await messages.next();
++    if (message.done) { process.exitCode = 3; return; }
++    let payload;
++    try { payload = JSON.parse(message.value); }
++    catch (_) { process.exitCode = 3; return; }
++    if (!payload || !Object.prototype.hasOwnProperty.call(payload, 'next')) {
++      process.exitCode = 3;
++      return;
++    }
++    const next = payload.next;
++    if (next === null) { send({ committed: true, skipped: true }); return; }
++    if (typeof next !== 'string') { process.exitCode = 3; return; }
++    const decoded = JSON.parse(next);
++    if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
++      process.exitCode = 2;
++      return;
++    }
++    if (next === text) { send({ committed: true, skipped: true }); return; }
++    fs.mkdirSync(path.dirname(file), { recursive: true });
++    temp = file + '.tmp-' + process.pid + '-' + Date.now();
++    const mode = fs.existsSync(file) ? fs.statSync(file).mode : 0o600;
++    fs.writeFileSync(temp, next, { flag: 'wx', mode: mode });
++    fs.renameSync(temp, file);
++    temp = null;
++    send({ committed: true });
++  } finally {
++    if (temp !== null && fs.existsSync(temp)) { try { fs.unlinkSync(temp); } catch (_) {} }
++    try { await release(); } catch (_) {}
++    input.close();
++  }
++})().catch((error) => {
++  try { process.stderr.write((error && error.stack ? error.stack : String(error)) + '\n'); } catch (_) {}
++  process.exitCode = 2;
++});
++""";
++
++/// 原文不是合法 UTF-8（与 ConfigStore.readText 同类损坏）。
++class SettingsFileInvalidUtf8Exception implements Exception {
++  const SettingsFileInvalidUtf8Exception();
++  @override
++  String toString() => 'settings 文件不是合法 UTF-8';
++}
++
++/// 锁事务失败（锁忙/超时、辅助进程退出、协议截断或写入错误）。
++class SettingsLockException implements Exception {
++  SettingsLockException(this.message);
++  final String message;
++  @override
++  String toString() => message;
++}
++
++/// 把已由 EngineService 启动的辅助进程当作一次「持锁读改写」事务执行。
++/// [change] 返回 null 表示放弃写入；返回与原文相同也跳过落盘。
++Future<void> runLockedSettingsTransaction(
++  Process process,
++  String? Function(String? text) change, {
++  Duration timeout = const Duration(seconds: 30),
++}) async {
++  final errors = StringBuffer();
++  final stderrDone = process.stderr.transform(utf8.decoder).listen((chunk) {
++    if (errors.length < 8192) errors.write(chunk);
++  }).asFuture<void>();
++  final lines = StreamIterator(
++      process.stdout.transform(utf8.decoder).transform(const LineSplitter()));
++  var timedOut = false;
++  final watchdog = Timer(timeout, () {
++    timedOut = true;
++    process.kill();
++  });
++  Object? failure;
++  StackTrace? failureTrace;
++  try {
++    if (!await lines.moveNext()) {
++      throw SettingsLockException(
++          'settings 锁辅助进程在读事务前退出：${errors.toString().trim()}');
++    }
++    final frame = _frame(lines.current);
++    if (frame['invalidUtf8'] == true) {
++      throw const SettingsFileInvalidUtf8Exception();
++    }
++    if (!frame.containsKey('text')) {
++      throw SettingsLockException('settings 锁辅助进程协议缺 text 字段');
++    }
++    final next = change(frame['text'] as String?);
++    process.stdin.writeln(jsonEncode({'next': next}));
++    var committed = false;
++    if (await lines.moveNext()) {
++      committed = _frame(lines.current)['committed'] == true;
++    }
++    if (!committed) {
++      throw SettingsLockException(
++          'settings 锁辅助进程未确认提交：${errors.toString().trim()}');
++    }
++  } catch (error, trace) {
++    failure = error;
++    failureTrace = trace;
++  } finally {
++    watchdog.cancel();
++    try { await process.stdin.close(); } catch (_) {}
++    try { await lines.cancel(); } catch (_) {}
++    var exit = -1;
++    try {
++      exit = await process.exitCode.timeout(const Duration(seconds: 5));
++    } on TimeoutException {
++      process.kill(ProcessSignal.sigkill);
++      try {
++        exit = await process.exitCode.timeout(const Duration(seconds: 3));
++      } catch (_) {}
++    }
++    await stderrDone.timeout(const Duration(seconds: 1), onTimeout: () {});
++    if (failure == null) {
++      if (timedOut) {
++        failure = SettingsLockException('settings 锁事务超时（${timeout.inSeconds}s）');
++        failureTrace = StackTrace.current;
++      } else if (exit != 0) {
++        failure = SettingsLockException(
++            'settings 锁辅助进程失败（exit $exit）：${errors.toString().trim()}');
++        failureTrace = StackTrace.current;
++      }
++    }
++  }
++  if (failure != null) {
++    Error.throwWithStackTrace(failure, failureTrace ?? StackTrace.current);
++  }
++}
++
++Map<String, dynamic> _frame(String line) {
++  try {
++    final decoded = jsonDecode(line);
++    if (decoded is Map<String, dynamic>) return decoded;
++  } on FormatException {
++    // 落到统一协议错误。
++  }
++  throw SettingsLockException('settings 锁辅助进程协议畸形：$line');
++}

@@ -1,0 +1,125 @@
+{
+ "classification": "FACT",
+ "scope": "no-device negative/positive harness (fake transport only)",
+ "results": [
+  {
+   "case": "expect rejects empty/null/placeholder digests",
+   "ok": true,
+   "detail": "5 invalid digest variants rejected"
+  },
+  {
+   "case": "expect rejects debug/formal package mixing",
+   "ok": true,
+   "detail": "debug/formal mixing rejected"
+  },
+  {
+   "case": "expect rejects external fixtureWorkspace and wrong local APK",
+   "ok": true,
+   "detail": "unsafe workspace + wrong APK rejected"
+  },
+  {
+   "case": "preflight passes for the declared installed APK",
+   "ok": true,
+   "detail": "run-as cat base.apk"
+  },
+  {
+   "case": "preflight blocks an unrelated installed APK (leader counterexample)",
+   "ok": true,
+   "detail": "unrelated installed APK blocked"
+  },
+  {
+   "case": "preflight blocks wrong foreground and wrong screenshot size",
+   "ok": true,
+   "detail": "foreground/display gates enforced"
+  },
+  {
+   "case": "workspace rejects every dangerous path with zero destructive commands",
+   "ok": true,
+   "detail": "9 dangerous workspace variants rejected with zero rm/kill"
+  },
+  {
+   "case": "workspace create/cleanup uses the validated app-owned path",
+   "ok": true,
+   "detail": "create + validated cleanup"
+  },
+  {
+   "case": "stale PPID/starttime identity is never killed",
+   "ok": true,
+   "detail": "pid identity mismatch (starttime); reporting only, not killing"
+  },
+  {
+   "case": "owned identity is killed and confirmed; kill-but-alive is FAILED",
+   "ok": true,
+   "detail": "verified kill + alive-after-kill detected"
+  },
+  {
+   "case": "events from another run / before boundary are rejected",
+   "ok": true,
+   "detail": "stale/foreign logs rejected"
+  },
+  {
+   "case": "events lacking new session/fixture_start are rejected",
+   "ok": true,
+   "detail": "old fixture_final cannot start a run"
+  },
+  {
+   "case": "matrix semantic verification passes a real-shaped matrix",
+   "ok": true,
+   "detail": {
+    "pi_lens_activate_tools": 1,
+    "read_symbol": 1,
+    "read_enclosing": 1,
+    "module_report": 1,
+    "lsp_navigation": 1,
+    "lens_diagnostics": 4,
+    "effective_config": 1,
+    "ast_grep_search": 1,
+    "ast_grep_replace": 2,
+    "ast_grep_outline": 1,
+    "symbol_search": 2,
+    "project_report": 2,
+    "lens_diagnostic_mark": 2
+   }
+  },
+  {
+   "case": "matrix FAILS when every tool result is an error (leader counterexample)",
+   "ok": true,
+   "detail": false
+  },
+  {
+   "case": "matrix FAILS on missing tool, duplicate callId, missing restore, fixture_final-only",
+   "ok": true,
+   "detail": "missing tool / duplicate id / no restore / final-only / no phase-ends rejected"
+  },
+  {
+   "case": "matrix FAILS when replace not applied / defer changed bytes / identity missing",
+   "ok": true,
+   "detail": "replace/defer/diagnostics semantics enforced"
+  },
+  {
+   "case": "fresh verification passes A->B->C and rejects same-pid / same-run / no-new-session",
+   "ok": true,
+   "detail": "fresh A/B/C semantics enforced"
+  },
+  {
+   "case": "fresh verification rejects deleted state and missing restore",
+   "ok": true,
+   "detail": "state deletion / missing restore rejected"
+  },
+  {
+   "case": "asset inspect excludes .installed marker (leader false-negative fix)",
+   "ok": true,
+   "detail": "1679 raw files -> 1678 managed"
+  },
+  {
+   "case": "asset inspect FAILS on mismatched native or dangling link",
+   "ok": true,
+   "detail": "native/link/residual failures detected"
+  },
+  {
+   "case": "no device call happens before input validation",
+   "ok": true,
+   "detail": "validation precedes device access"
+  }
+ ]
+}

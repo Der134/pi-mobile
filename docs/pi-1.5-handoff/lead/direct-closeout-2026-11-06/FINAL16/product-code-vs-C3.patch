@@ -1,0 +1,1339 @@
+--- a/app/lib/chat_page.dart
++++ b/app/lib/chat_page.dart
+@@ -684,11 +684,14 @@
+     // pi 1.3.0 / OpenRouter 按 key 列表：同一分组内加搜索，避免上百条模型翻找。
+     final t = PiTokens.of(context);
+     final searchCtrl = TextEditingController();
++    ModalRoute<void>? sheetRoute;
+     try {
+       await showModalBottomSheet<void>(
+         context: context,
+         isScrollControlled: true,
+-        builder: (ctx) => StatefulBuilder(
++        builder: (ctx) {
++          sheetRoute = ModalRoute.of<void>(ctx);
++          return StatefulBuilder(
+           builder: (ctx, setSheetState) {
+             final groups = groupModels(filterModels(models, searchCtrl.text));
+             return SafeArea(
+@@ -830,8 +833,10 @@
+               ),
+             );
+           },
+-        ),
++          );
++        },
+       );
++      await sheetRoute?.completed;
+     } finally {
+       searchCtrl.dispose();
+     }
+@@ -963,6 +968,20 @@
+   /// 处理本地命令。返回 true 表示已接管（调用方**必须直接 return**，不要走 RPC）。
+   Future<bool> _handleLocalCommand(ParsedCommand cmd) async {
+     switch (cmd.name) {
++      case 'probe-state':
++        _input.clear();
++        if (!kDebugMode) {
++          _note('此命令仅供调试包使用。');
++          return true;
++        }
++        try {
++          await _sess.writeDebugStateSnapshot(cmd.arg);
++          _note('本地状态查询完成。');
++        } catch (e) {
++          _note('本地状态查询失败：${redactForUi(e)}');
++        }
++        return true;
++
+       case 'help':
+         _note(helpText());
+         return true;
+--- a/app/lib/config_store.dart
++++ b/app/lib/config_store.dart
+@@ -31,6 +31,9 @@
+     throw ConfigCorruptException(file.path, backup);
+   }
+ 
++  /// 锁事务在原文不是合法 UTF-8 时复用同一拒绝/备份语义（DS1）。
++  static Never rejectCorrupt(File file) => _corrupt(file);
++
+   static Future<String?> readText(File file) async {
+     if (!file.existsSync()) return null;
+     final bytes = await file.readAsBytes();
+@@ -41,12 +44,24 @@
+   static Future<Map<String, dynamic>> read(File file) async =>
+       decode(file, await readText(file));
+ 
+-  static Future<void> update(File file, String Function(String? text) change) {
++  /// [transaction] 非空时把读-改-写交给跨进程共同锁事务（DS1）：由注入方保证
++  /// 与 pi 1.5.0 / powerline 使用同一 proper-lockfile 锁路径（`<file>.lock`、realpath=false）；
++  /// change 在锁内、对锁内读到的原文执行；返回 null 表示放弃写入。
++  static Future<void> update(File file, String? Function(String? text) change,
++      {Future<void> Function(File, String? Function(String?))? transaction}) {
+     final key = file.absolute.uri.normalizePath().toFilePath();
+     final result = (_queues[key] ?? Future<void>.value()).then((_) async {
++      if (transaction != null) {
++        await transaction(file, (String? text) {
++          decode(file, text);
++          return change(text);
++        });
++        return;
++      }
+       final text = await readText(file);
+       decode(file, text);
+       final next = change(text);
++      if (next == null || next == text) return;
+       await atomicWrite(file, next);
+     });
+     final tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+--- a/app/lib/engine_asset_transaction.dart
++++ b/app/lib/engine_asset_transaction.dart
+@@ -133,6 +133,7 @@
+     void Function(int)? onProgress,
+     void Function()? beforeMarker,
+     void Function()? beforeCommit,
++    void Function(Directory)? validateStage,
+   }) async {
+     if (version <= 0) throw StateError('引擎资产清单版本无效');
+     final dest = Directory('${support.path}/$name');
+@@ -173,6 +174,7 @@
+         onProgress: onProgress,
+       );
+       beforeMarker?.call();
++      validateStage?.call(stage);
+       if (dest.existsSync()) {
+         await dest.rename(backup.path);
+         oldMoved = true;
+@@ -323,20 +325,28 @@
+     await _recoverBundle(support);
+   }
+ 
+-  Future<Directory> forceResetBundle(Directory support) async {
++  Future<Directory> forceResetBundle(Directory support) => forceResetEntries(
++        support,
++        names: const ['pi-apk', 'npm', _active, _journal],
++        prefixes: const ['.engine-assets-', '.pi-apk-', '.npm-'],
++      );
++
++  /// 公开恢复入口（P1）：把指定资产名及其崩溃残留（`.name-old-*` / `.name-staging-*`）
++  /// 整体移入隔离目录；遇到类型不明或移动失败时**回滚并不删现场**。
++  /// 只接收明确的条目名，调用方给什么就只动什么 —— 不得把父目录/用户目录传进来。
++  Future<Directory> forceResetEntries(
++    Directory support, {
++    List<String> names = const [],
++    List<String> prefixes = const [],
++  }) async {
+     if (_installing) throw StateError('引擎资产安装正在进行');
+     final quarantine = Directory(
+       '${support.path}/asset-quarantine-${DateTime.now().microsecondsSinceEpoch}-$pid',
+     );
+     final entries = support.listSync(followLinks: false).where((entry) {
+       final name = entry.path.split(Platform.pathSeparator).last;
+-      return name == 'pi-apk' ||
+-          name == 'npm' ||
+-          name == _active ||
+-          name == _journal ||
+-          name.startsWith('.engine-assets-') ||
+-          name.startsWith('.pi-apk-') ||
+-          name.startsWith('.npm-');
++      return names.contains(name) ||
++          prefixes.any((prefix) => name.startsWith(prefix));
+     }).toList();
+     await quarantine.create();
+     final moved = <String>[];
+--- a/app/lib/engine_runtime_deps.dart
++++ b/app/lib/engine_runtime_deps.dart
+@@ -4,6 +4,7 @@
+ import 'package:flutter/services.dart';
+ 
+ import 'engine_setup.dart';
++import 'lens_assets.dart';
+ import 'notification_permission.dart';
+ 
+ class LaunchSpec {
+@@ -61,8 +62,11 @@
+   const EngineStartupIo();
+   Future<Directory> supportDir() => EngineSetup.supportDir();
+   Future<File> piCli() => EngineSetup.piCli();
++  Future<void> prepareSettingsRuntime() => EngineSetup.prepareSettingsRuntime();
+   Future<File> npmCli() => EngineSetup.npmCli();
+   Future<void> ensureLibs() => EngineSetup.ensureLibs();
++  Future<LensRuntime?> ensureLens(String nativeDir) async =>
++      Platform.isAndroid ? await EngineSetup.ensureLens(nativeDir) : null;
+   Future<void> extractNpm() => EngineSetup.extractNpm();
+ }
+ 
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -16,12 +16,14 @@
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/services.dart';
+ 
++import 'config_store.dart';
+ import 'context_stats.dart';
+ import 'engine_log.dart';
+ import 'engine_setup.dart';
+ import 'extension_ui.dart';
+ import 'engine_runtime_deps.dart';
+ import 'restart_policy.dart';
++import 'settings_file_lock.dart';
+ import 'workspace_manager.dart';
+ 
+ enum EngineStatus { stopped, starting, running, stopping, crashed }
+@@ -77,13 +79,25 @@
+ class EngineService {
+   EngineService({this.launcher = const EngineProcessLauncher(),
+     this.startupIo = const EngineStartupIo(), this.platform = const EnginePlatform(),
+-    this.marker = const EngineActiveMarker(), this.scheduler = const EngineScheduler()});
++    this.marker = const EngineActiveMarker(), this.scheduler = const EngineScheduler(),
++    this.settingsTransactionOverride});
+   static final EngineService instance = EngineService();
+   final EngineProcessLauncher launcher;
+   final EngineStartupIo startupIo;
+   final EnginePlatform platform;
+   final EngineActiveMarker marker;
+   final EngineScheduler scheduler;
++
++  /// 测试专用：受控替身（假资产/假进程边界）无法提供真实 proper-lockfile 时由 Fixture 注入；
++  /// 生产路径永远为 null。见 runtime 测试里的 skipSettingsTransaction 注释。
++  final Future<void> Function(File file, String? Function(String? text) change)?
++      settingsTransactionOverride;
++
++  /// 测试专用：既有单例（SettingsManager.instance 持 EngineService.instance）无法注入构造参数时
++  /// 使用的全局替身。生产路径永远为 null；使用方必须在 tearDown 复位（见
++  /// test/runtime/settings_override.dart 与 test/host/settings_manager_host.dart）。
++  static Future<void> Function(File file, String? Function(String? text) change)?
++      debugSettingsTransactionOverride;
+ 
+   EngineGeneration? _current;
+   Process? get _proc => _current?.process;
+@@ -414,6 +428,7 @@
+   }
+ 
+   bool get isRunning => status.value == EngineStatus.running && (_current?.acceptingRpc ?? false);
++  int? get currentProcessId => isRunning ? _current?.process.pid : null;
+   Stream<Map<String, dynamic>> get events => _events.stream;
+ 
+   /// ISSUE-022：资产是否已安装（引擎页据此决定「启动引擎」是否可点）。
+@@ -655,6 +670,7 @@
+       }
+       Directory(home).createSync(recursive: true);
+       await _prepare(attempt, startupIo.ensureLibs());
++      final lens = await _prepare(attempt, startupIo.ensureLens(nativeDir));
+       await _prepare(attempt, _ensureShellPath(nativeDir, home));
+       final nodeShimDir = _ensureNodeShim(support.path, nativeDir);
+       final tempDir = Directory('${support.path}/../cache');
+@@ -683,9 +699,14 @@
+           'HOME': support.path, 'PI_CODING_AGENT_DIR': home, 'BASH_ENV': bashEnv,
+           'TMPDIR': tempDir.path,
+           'PIPOCKET_NODE_BIN': nodeBin.path,
++          'PIPOCKET_BUNDLED_PACKAGES_ROOT': '${support.path}/npm/pipocket-extensions/node_modules',
+           'PATH': '$nodeShimDir:${Platform.environment['PATH'] ?? ''}',
+           for (final e in ((extra['env'] as Map?) ?? const {}).entries)
+             e.key.toString(): e.value.toString(),
++          if (lens != null) ...{
++            ...lens.environment,
++            'PATH': '${lens.bin}:$nodeShimDir:${((extra['env'] as Map?) ?? const {})['PATH'] ?? Platform.environment['PATH'] ?? ''}',
++          },
+         });
+       attempt.check(_stopIntent);
+       if (!userInitiated && !appForeground) {
+@@ -973,17 +994,15 @@
+   /// 若用户显式配置了非 libbash 的自定义 shell 则尊重之。
+   Future<void> _ensureShellPath(String nativeDir, String home) async {
+     final f = File('$home/settings.json');
+-    Map<String, dynamic> conf = {};
+-    if (f.existsSync()) {
+-      try {
+-        conf =
+-            jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+-      } catch (_) {}
+-    }
+-    final cur = conf['shellPath'] as String?;
+-    if (cur != null && cur.isNotEmpty && !cur.endsWith('libbash.so')) return;
+-    conf['shellPath'] = '$nativeDir/libbash.so';
+-    await f.writeAsString(jsonEncode(conf), flush: true);
++    await ConfigStore.update(f, (text) {
++      final conf = ConfigStore.decode(f, text);
++      final cur = conf['shellPath'] as String?;
++      if (cur != null && cur.isNotEmpty && !cur.endsWith('libbash.so')) {
++        return text; // 用户自定义 shell：原字节不改写。
++      }
++      conf['shellPath'] = '$nativeDir/libbash.so';
++      return jsonEncode(conf);
++    }, transaction: settingsTransaction);
+   }
+ 
+   /// O8（ISSUE-064 C1 的出路）：把内置 npm 写进 settings.json 的 `npmCommand`。
+@@ -999,31 +1018,23 @@
+   Future<void> _injectNpmCommand(String nativeDir, String home) async {
+     final cli = (await startupIo.npmCli()).path;
+     final f = File('$home/settings.json');
+-    Map<String, dynamic> conf = {};
+-    if (f.existsSync()) {
+-      try {
+-        conf = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+-      } catch (_) {}
+-    }
+-    // ISSUE-096（2026-10-10 B14 真机取证发现）：npm 入口不在（漏打 npm.tgz / npm 目录被清）时，
+-    // 原实现**直接 return**，于是 `settings.json` 里会留下一条指向**不存在文件**的陈旧 `npmCommand`
+-    // ⇒ pi 的 `npm:` 会 spawn 一个不存在的路径，而不是文档承诺的 `spawn npm ENOENT`（B14 §降级不变量）。
+-    // 修法：只清「**本 App 自己写过的**那一项」（末项以 npm-cli.js 结尾），用户自定义的命令不动。
+-    if (!File(cli).existsSync()) {
+-      final cur0 = conf['npmCommand'];
+-      final ours0 = cur0 is List && cur0.isNotEmpty && '${cur0.last}'.endsWith('npm-cli.js');
+-      if (ours0) {
++    await ConfigStore.update(f, (text) {
++      final conf = ConfigStore.decode(f, text);
++      final cur = conf['npmCommand'];
++      // ISSUE-096：npm 入口不在时只清本 App 自己写过的项，用户自定义命令不动。
++      if (!File(cli).existsSync()) {
++        final ours = cur is List && cur.isNotEmpty && '${cur.last}'.endsWith('npm-cli.js');
++        if (!ours) return text;
+         conf.remove('npmCommand');
+-        await f.writeAsString(jsonEncode(conf), flush: true);
+-      }
+-      return;
+-    }
+-    final cur = conf['npmCommand'];
+-    if (cur is List && cur.isNotEmpty && !'${cur.last}'.endsWith('npm-cli.js')) {
+-      return;
+-    }
+-    conf['npmCommand'] = ['$nativeDir/libnode.so', cli];
+-    await f.writeAsString(jsonEncode(conf), flush: true);
++        return jsonEncode(conf);
++      }
++      // 用户显式配置了别的 npmCommand：尊重之，原字节不改写。
++      if (cur is List && cur.isNotEmpty && !'${cur.last}'.endsWith('npm-cli.js')) {
++        return text;
++      }
++      conf['npmCommand'] = ['$nativeDir/libnode.so', cli];
++      return jsonEncode(conf);
++    }, transaction: settingsTransaction);
+   }
+ 
+   /// 严格按 \n 切帧、剥行尾 \r（rpc.md framing 要求）
+@@ -1487,10 +1498,10 @@
+   /// 跟真实病因毫无关系 —— 空串拼成 `/xxx`，Dart 去碰只读根目录。
+   /// 所以这里全程记 trace，**任何异常都把现场路径一起抛出来**，一次定位。
+   Future<({String node, String cli, Map<String, String> env, String cwd})>
+-      _cliContext() async {
++      _cliContext({bool includeLens = true}) async {
+     final trace = <String>[];
+     try {
+-      final support = await EngineSetup.supportDir();
++      final support = await startupIo.supportDir();
+       final supportPath = support.path;
+       trace.add('support="$supportPath"');
+       if (supportPath.isEmpty) {
+@@ -1518,7 +1529,7 @@
+       if (!nodeBin.existsSync()) {
+         throw RpcException('找不到 node 二进制：$nativeDir/libnode.so');
+       }
+-      final cli = _supportPath == supportPath && _cliPath != null ? File(_cliPath!) : await EngineSetup.piCli();
++      final cli = _supportPath == supportPath && _cliPath != null ? File(_cliPath!) : await startupIo.piCli();
+       trace.add('cli="$cli"');
+       if (!cli.existsSync()) {
+         throw const RpcException('引擎资产尚未安装：请先到「引擎」页安装引擎资产');
+@@ -1530,6 +1541,7 @@
+       // 一次性 CLI 通道也带上同一个 node 垫片（pi install 等可能 spawn node）。
+       final shimDir = _ensureNodeShim(supportPath, nativeDir);
+       trace.add('nodeShim="$shimDir"');
++      final lens = includeLens ? await startupIo.ensureLens(nativeDir) : null;
+       final tempDir = Directory('$supportPath/../cache');
+       tempDir.createSync(recursive: true);
+ 
+@@ -1543,17 +1555,57 @@
+           'HOME': supportPath,
+           'TMPDIR': tempDir.path,
+           'PI_CODING_AGENT_DIR': home,
+-          'PATH': '$shimDir:${Platform.environment['PATH'] ?? ''}',
++          'PIPOCKET_BUNDLED_PACKAGES_ROOT': '$supportPath/npm/pipocket-extensions/node_modules',
++          'PATH': '${lens == null ? '' : '${lens.bin}:'}$shimDir:${Platform.environment['PATH'] ?? ''}',
++          ...?lens?.environment,
+         },
+         // ISSUE-029：CLI 通道也用用户的工作区，否则 `pi install ./x` 之类
+         // 会在私有目录里找相对路径，跟引擎看到的目录不是一回事。
+         cwd: cwdOverride ?? supportPath,
+       );
++    } on EngineAssetsNotInstalledException {
++      // 未安装时由 settingsTransaction 准备锁依赖；不可用时保留分类并拒绝写入。
++      rethrow;
++    } on EngineAssetsUnusableException {
++      rethrow;
+     } catch (e) {
+       // 把 trace 一起抛出去：这是排查这类"路径拼接"问题的唯一有效线索。
+       // 原始信息放在末尾，不吞掉。
+       throw RpcException('[cliContext] ${trace.join(' · ')} → $e');
+     }
++  }
++
++  /// settings.json 的读改写一律与 pi/powerline 使用同一 proper-lockfile。
++  /// 首装前先准备 APK 内运行资产以提供锁依赖，不启动常驻引擎；准备或锁失败均不写入。
++  Future<void> settingsTransaction(
++      File file, String? Function(String? text) change) async {
++    final override = settingsTransactionOverride ?? debugSettingsTransactionOverride;
++    if (override != null) return override(file, change);
++    try {
++      try {
++        await _lockedSettingsWrite(file, change);
++      } on EngineAssetsNotInstalledException {
++        await startupIo.prepareSettingsRuntime();
++        await _lockedSettingsWrite(file, change);
++      }
++    } on SettingsFileInvalidUtf8Exception {
++      ConfigStore.rejectCorrupt(file);
++    } on EngineAssetsUnusableException catch (e) {
++      throw RpcException(e.toString());
++    }
++  }
++
++  Future<void> _lockedSettingsWrite(
++      File file, String? Function(String? text) change) async {
++    await startupIo.ensureLibs();
++    final ctx = await _cliContext(includeLens: false);
++    final helper = await Process.start(
++      ctx.node,
++      ['-e', settingsLockProgram, ctx.cli, file.absolute.path],
++      workingDirectory: ctx.cwd,
++      environment: ctx.env,
++    );
++    await runLockedSettingsTransaction(helper, change);
+   }
+ 
+   /// 沙盒内一次性执行 pi CLI，输出逐行流入 [cliLog]。
+--- a/app/lib/engine_setup.dart
++++ b/app/lib/engine_setup.dart
+@@ -9,9 +9,10 @@
+ import 'package:flutter/services.dart' show rootBundle;
+ import 'package:path_provider/path_provider.dart';
+ 
+-import 'settings_merge.dart';
++import 'settings_manager.dart';
+ import 'engine_asset_transaction.dart';
+ import 'asset_quarantine.dart';
++import 'lens_assets.dart';
+ 
+ /// ISSUE-022：引擎资产安装状态（引擎页首启引导用）。
+ class EngineAssetsStatus {
+@@ -43,8 +44,50 @@
+   bool get partial => markerExists && !cliExists;
+ }
+ 
++/// 引擎资产**从未安装**（DS1-R2 分类）。
++///
++/// support 未检出当前或隔离运行资产时抛出；设置首存仍须先准备依赖并取得共同锁。
++/// 已有的资产即使版本不匹配/不完整/清单不可读，一律抛
++/// [EngineAssetsUnusableException]，不得归入本类型。
++class EngineAssetsNotInstalledException implements Exception {
++  const EngineAssetsNotInstalledException();
++  @override
++  String toString() => '引擎资产尚未安装，请先在「引擎」页安装引擎资产';
++}
++
++/// 已有引擎资产但不可用（版本不匹配 / 文件不完整 / marker 或清单不可读）。
++///
++/// **不构成“无第二写者”的证明**：该 support 目录下仍可能有可运行的旧 pi / powerline
++/// （它们自带 proper-lockfile，会写同一 settings.json）。因此设置写入必须参加共同锁，
++/// 或在无锁时明确失败并保持原字节——绝不退回进程内裸写。
++class EngineAssetsUnusableException implements Exception {
++  const EngineAssetsUnusableException(this.reason);
++  final String reason;
++  @override
++  String toString() => '引擎资产不可用（$reason），请重新安装引擎资产';
++}
++
+ class EngineSetup {
+   static final _installer = EngineAssetTransaction();
++  static Future<LensRuntime>? _lensEnsure;
++
++  static Future<LensRuntime> ensureLens(String nativeDir) =>
++      _lensEnsure ??= _prepareLens(nativeDir).whenComplete(() => _lensEnsure = null);
++
++  static Future<LensRuntime> _prepareLens(String nativeDir) async {
++    try {
++      final support = await supportDir();
++      final data = await rootBundle.load('assets/engine/lens-assets.tgz');
++      final manifest = await rootBundle.loadString('assets/engine/lens-assets-manifest.json');
++      return await LensAssets(_installer)
++          .ensure(support, data.buffer.asUint8List(), manifest, nativeDir);
++    } catch (e, stack) {
++      // 资产损坏/崩溃残留时唯一可行的恢复路径是重置重装；错误文案必须指向它，
++      // 否则用户只会看到一条无法自助解决的启动失败。
++      Error.throwWithStackTrace(
++          StateError('lens 资产准备失败（$e）；可在引擎页点「重置引擎资产」重新安装'), stack);
++    }
++  }
+   static const _piRequired = [
+     'dist/bundle/cli.js', 'dist/core/agent-session.js',
+     'dist/modes/rpc/rpc-mode.js', 'package.json',
+@@ -82,16 +125,56 @@
+   static Future<Directory> supportDir() => getApplicationSupportDirectory();
+   static Future<Directory> piHome() async =>
+       Directory('${(await supportDir()).path}/pihome');
++  /// 引擎入口。失败分类决定设置写入能否在无锁条件下进行（DS1-R2）：
++  /// - 资产可用 → 返回 cli；
++  /// - 已有任何运行资产但不可用 → [EngineAssetsUnusableException]（不得无锁写）；
++  /// - 未检出运行资产 → [EngineAssetsNotInstalledException]（保存前须准备共同锁依赖）。
+   static Future<File> piCli() async {
+     final support = await supportDir();
+     await _installer.recoverBundle(support);
+     final want = await manifestAssetVersion();
+     final piVersion = await manifestPiVersion();
+-    if (want == null || piVersion == null ||
+-        !_installer.isBundleInstalled(support, want, piVersion, _piRequired, _npmRequired)) {
+-      throw StateError('引擎资产版本不匹配或不完整，请重新安装引擎资产');
+-    }
+-    return File('${support.path}/pi-apk/dist/bundle/cli.js');
++    if (want != null && piVersion != null &&
++        _installer.isBundleInstalled(support, want, piVersion, _piRequired, _npmRequired)) {
++      return File('${support.path}/pi-apk/dist/bundle/cli.js');
++    }
++    if (!hasRuntimeAssets(support)) {
++      throw const EngineAssetsNotInstalledException();
++    }
++    throw EngineAssetsUnusableException(
++        want == null || piVersion == null ? '引擎资产清单不可读' : '资产版本不匹配或文件不完整');
++  }
++
++  /// 该 support 是否仍含运行资产、隔离/安装残留或设置共同锁。
++  ///
++  /// 判据取“存在性”而不是“可用性”：版本不匹配、缺 marker、缺 required 文件时仍为 true。
++  /// 它只用于否决“从未安装”分类，本身不是任何写权限证明。
++  static bool hasRuntimeAssets(Directory support) {
++    if (!support.existsSync()) return false;
++    bool exists(String name) =>
++        FileSystemEntity.typeSync('${support.path}/$name', followLinks: false) !=
++        FileSystemEntityType.notFound;
++    if (exists('.engine-assets-active.json') ||
++        exists('.engine-assets-journal.json') ||
++        exists('pi-apk') ||
++        exists('npm') ||
++        exists('pihome/settings.json.lock')) {
++      return true;
++    }
++    try {
++      for (final entry in support.listSync(followLinks: false)) {
++        final name = entry.path.split(Platform.pathSeparator).last;
++        if (name.startsWith('asset-quarantine-') ||
++            name.startsWith('.engine-assets-') ||
++            name.startsWith('.pi-apk-') ||
++            name.startsWith('.npm-')) {
++          return true;
++        }
++      }
++    } on FileSystemException {
++      return true; // 无法确认目录内容 => 保守视为已有资产，不允许无锁写。
++    }
++    return false;
+   }
+ 
+   /// O8：内置 npm 的入口（`_injectNpmCommand` 与安装流程共用同一路径口径）。
+@@ -184,17 +267,23 @@
+   /// 解压 pi.tgz → staging，校验完成后替换 pi-apk/；失败保留旧目录。
+   /// onProgress(已解压文件数)，-1 表示已安装跳过。
+   static Future<void> extractPi({void Function(int)? onProgress, bool force = false}) async {
++    await _extractRuntimeAssets(onProgress: onProgress, force: force);
++    await _ensurePiHome();
++  }
++
++  /// 设置首存只准备共同锁依赖，不初始化配置，也不启动常驻引擎。
++  static Future<void> prepareSettingsRuntime() => _extractRuntimeAssets();
++
++  static Future<void> _extractRuntimeAssets({void Function(int)? onProgress, bool force = false}) async {
+     final support = await supportDir();
+     await _installer.recoverBundle(support);
+     final want = await manifestAssetVersion();
+     final piVersion = await manifestPiVersion();
+     if (want == null || piVersion == null) throw StateError('引擎资产清单损坏，未替换旧资产');
+     if (!force && _installer.isBundleInstalled(support, want, piVersion, _piRequired, _npmRequired)) {
+-      await _ensurePiHome();
+       onProgress?.call(-1); // -1 = 已安装
+       return;
+     }
+-    await _ensurePiHome();
+     final pi = await rootBundle.load(_tgzAsset);
+     final npm = await rootBundle.load(_npmTgzAsset);
+     await _installer.installBundle(support,
+@@ -205,9 +294,14 @@
+   }
+ 
+   static Future<int> resetEngineAssets({void Function(int)? onProgress}) async {
+-    await _installer.forceResetBundle(await supportDir());
++    final support = await supportDir();
++    await _installer.forceResetBundle(support);
++    // P1 修复：lens 资产在每次启动前被强制校验，却没有独立恢复入口；两份 .pipocket-lens-assets-old-*
++    // 备份 + dest 缺失时 lens 永远装不回去。重置引擎资产时一并隔离 lens 托管树与工具目录，
++    // 不触碰 pihome / 会话 / settings / 用户 lens 状态。下一次启动会从内置归档重装。
++    await LensAssets(_installer).reset(support);
+     await extractPi(force: true, onProgress: onProgress);
+-    return retainLatestAssetQuarantine(await supportDir());
++    return retainLatestAssetQuarantine(support);
+   }
+ 
+   /// 启动前复核 pi/npm 组合标记；混合状态必须回引擎页整组重装。
+@@ -236,23 +330,8 @@
+       final seed = await rootBundle.load('assets/engine/models-store.json');
+       await models.writeAsBytes(seed.buffer.asUint8List(), flush: true);
+     }
+-    final settings = File('${home.path}/settings.json');
+-    if (!settings.existsSync()) {
+-      final s = await rootBundle.loadString('assets/engine/settings.json');
+-      await settings.writeAsString(s, flush: true);
+-      return;
+-    }
+-    // ISSUE-074/A2 一次性迁移：老设备里的旧出厂对（deepseek/deepseek-v4-flash）
+-    // 逐字清除，使「不设默认模型」对新老装机一致；用户改过的值一律不动。
+-    // 解析失败（手改坏 JSON）则跳过，不碰文件。
+-    try {
+-      final cur = jsonDecode(await settings.readAsString());
+-      if (cur is Map<String, dynamic> && isLegacyFactoryDefault(cur)) {
+-        cur.remove('defaultProvider');
+-        cur.remove('defaultModel');
+-        await settings.writeAsString(jsonEncode(cur), flush: true);
+-      }
+-    } catch (_) {}
++    final seed = await rootBundle.loadString('assets/engine/settings.json');
++    await SettingsManager.instance.ensureInitialSettings(seed);
+   }
+ 
+   /// 沙盒内运行 `pi --version`（node 于 nativeLibraryDir，LD_LIBRARY_PATH 指向私有 node_libs）。
+--- /dev/null
++++ b/app/lib/lens_assets.dart
+@@ -0,0 +1,152 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++import 'engine_asset_transaction.dart';
++
++class LensRuntime {
++  const LensRuntime(this.root, this.bin);
++  final String root, bin;
++  Map<String, String> get environment => {
++    'PIPOCKET_LENS_PACKAGE_ROOT': '$root/npm/node_modules/pi-lens',
++    'PIPOCKET_LENS_TOOLS_DIR': '$root/tools',
++    'PI_LENS_DISABLE_TOOL_INSTALL': '1',
++    'TSSERVER_PATH': '$root/tools/node_modules/typescript/lib/tsserver.js',
++  };
++}
++
++class LensAssets {
++  LensAssets(this._installer);
++  final EngineAssetTransaction _installer;
++  static const name = 'pipocket-lens-assets';
++  static const binName = 'pipocket-lens-bin';
++
++  /// 同一 support 根上的 lens 资产操作（安装/校验/重置）串行执行：
++  /// 重置不得与正在进行的安装交错，[_removeStale] 也不得回收仍在使用的 stage。
++  static final Map<String, Future<void>> _gates = {};
++
++  static Future<T> _serialized<T>(
++      String supportPath, Future<T> Function() action) {
++    final previous = _gates[supportPath];
++    final result = previous == null
++        ? Future<T>.sync(action)
++        : previous.then<T>((_) => action());
++    final tail = result.then<void>((_) {}, onError: (Object error, StackTrace stack) {});
++    _gates[supportPath] = tail;
++    tail.whenComplete(() {
++      if (identical(_gates[supportPath], tail)) _gates.remove(supportPath);
++    });
++    return result;
++  }
++
++  Future<LensRuntime> ensure(Directory support, List<int> archive,
++          String manifestText, String nativeDir) =>
++      _serialized(support.path,
++          () => _ensureOnce(support, archive, manifestText, nativeDir));
++
++  /// 公开恢复路线（P1）：把 lens 托管树/工具目录及崩溃残留移入隔离目录。
++  /// 不触碰 pihome、会话、settings 或用户 lens 状态；下一次 [ensure] 会从内置归档重装。
++  Future<Directory> reset(Directory support) =>
++      _serialized(support.path, () => _installer.forceResetEntries(support,
++          names: const [name, binName],
++          prefixes: ['.$name-old-', '.$name-staging-']));
++
++  Future<LensRuntime> _ensureOnce(Directory support, List<int> archive,
++      String manifestText, String nativeDir) async {
++    final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
++    final version = manifest['version'] as int;
++    if (version <= 0 || manifest['piLensVersion'] != '4.4.8' ||
++        sha256.convert(archive).toString() != manifest['archiveSha256']) {
++      throw const FormatException('lens 资产清单或归档校验失败');
++    }
++    final native = File('$nativeDir/libast_grep.so');
++    final header = native.openSync();
++    final bytes = header.readSync(20);
++    header.closeSync();
++    if (bytes.length != 20 || bytes[0] != 0x7f || bytes[1] != 0x45 ||
++        bytes[2] != 0x4c || bytes[3] != 0x46 || bytes[4] != 2 ||
++        bytes[5] != 1 || bytes[18] != 183 || bytes[19] != 0 ||
++        (await sha256.bind(native.openRead()).first).toString() != manifest['nativeSha256']) {
++      throw const FormatException('lens 原生工具 ABI 或内容校验失败');
++    }
++    final files = (manifest['files'] as Map<String, dynamic>).cast<String, String>();
++    final dest = Directory('${support.path}/$name');
++    if (FileSystemEntity.typeSync(dest.path, followLinks: false) == FileSystemEntityType.link) {
++      throw const FileSystemException('lens 资产目录是符号链接');
++    }
++    if (!_installer.isInstalled(support, name, version, const []) || !_matches(dest, files)) {
++      await _installer.install(support, name, archive, version, files.keys.toList(),
++        validateStage: (stage) {
++          if (!_matches(stage, files)) throw const FormatException('lens 暂存资产校验失败');
++        });
++    }
++    if (!_matches(dest, files)) throw const FormatException('lens 安装资产校验失败');
++    await _removeStale(support);
++    final bin = Directory('${support.path}/$binName');
++    if (FileSystemEntity.typeSync(bin.path, followLinks: false) == FileSystemEntityType.link) {
++      throw const FileSystemException('lens 工具目录是符号链接');
++    }
++    bin.createSync(recursive: true);
++    for (final command in const ['ast-grep', 'sg']) {
++      final path = '${bin.path}/$command';
++      final type = FileSystemEntity.typeSync(path, followLinks: false);
++      if (type == FileSystemEntityType.link) {
++        final link = Link(path);
++        if (link.targetSync() == native.path) continue;
++        link.deleteSync();
++      } else if (type != FileSystemEntityType.notFound) {
++        throw FileSystemException('lens 工具入口已被普通文件占用', path);
++      }
++      Link(path).createSync(native.path);
++    }
++    return LensRuntime(dest.path, bin.path);
++  }
++
++  bool _matches(Directory root, Map<String, String> files) {
++    if (FileSystemEntity.typeSync(root.path, followLinks: false) != FileSystemEntityType.directory) return false;
++    for (final entry in files.entries) {
++      final parts = entry.key.split('/');
++      if (parts.any((part) => part.isEmpty || part == '.' || part == '..' || part.contains('\\'))) {
++        throw const FormatException('lens 资产清单路径无效');
++      }
++      var path = root.path;
++      for (var i = 0; i < parts.length; i++) {
++        path = '$path/${parts[i]}';
++        final expected = i == parts.length - 1 ? FileSystemEntityType.file : FileSystemEntityType.directory;
++        if (FileSystemEntity.typeSync(path, followLinks: false) != expected) return false;
++      }
++      if (sha256.convert(File(path).readAsBytesSync()).toString() != entry.value) return false;
++    }
++    for (final entry in root.listSync(recursive: true, followLinks: false)) {
++      if (entry is Link) return false;
++      if (entry is File) {
++        final relative = entry.path.substring(root.path.length + 1).replaceAll('\\', '/');
++        if (relative != '.installed' && !files.containsKey(relative)) return false;
++      }
++    }
++    return true;
++  }
++
++  /// 安装/启动被中断后可能留下本名下的旧目录（已提交的备份或半截暂存）。
++  /// 只有托管树整体校验通过后才回收：此时不存在进行中的安装事务，残留只可能
++  /// 来自上次被中断的安装；校验失败时保留现场交给恢复/重置流程，不猜测删除。
++  Future<void> _removeStale(Directory support) async {
++    for (final entry in support.listSync(followLinks: false)) {
++      final base = entry.path.split(Platform.pathSeparator).last;
++      if (!base.startsWith('.$name-old-') &&
++          !base.startsWith('.$name-staging-')) {
++        continue;
++      }
++      if (FileSystemEntity.typeSync(entry.path, followLinks: false) !=
++          FileSystemEntityType.directory) {
++        continue;
++      }
++      try {
++        await Directory(entry.path).delete(recursive: true);
++      } catch (_) {
++        // 回收失败不阻断本次启动；下次校验通过时再试。
++      }
++    }
++  }
++}
+--- a/app/lib/local_commands.dart
++++ b/app/lib/local_commands.dart
+@@ -122,9 +122,8 @@
+ 
+ /// W4：pi-web-access 0.46.0 的 Android 降级判定（纯函数，可离线断言）。
+ ///
+-/// 依据（固定包/版本源码 + W4-PACKAGES §3.1/§5）：只对 **/websearch** 提示——它打开
+-/// 终端 curator 搜索界面（RPC 下 custom() 返回 undefined ⇒ App 不可用），且非 win32/
+-/// darwin 分支会 spawn xdg-open（Android 无此通道）。
++/// 依据（固定包/版本源码 + C4-R2 实测）：/websearch 启动本地 curator 浏览器页面，
++/// Android 的 xdg-open 启动失败；命令仍转发，可能触发模型回复。
+ /// 注意：/curator 是 workflow 配置读写（pi-web-access index.ts:2573-2613：saveConfig +
+ /// sendMessage），无浏览器/TUI 依赖 ⇒ 不降级；它与 web_search 的 curator 浏览器视图
+ /// 不是同一路径（W1:108 的过度外推已由 W4-PACKAGES 纠正）。
+@@ -138,8 +137,7 @@
+   final path = commandPath ?? '';
+   if (!path.contains('pi-web-access')) return null;
+   if (commandName != 'websearch') return null;
+-  return 'Android 降级提示：本机没有系统浏览器/终端交互通道（pi-web-access 0.46.0 的 '
+-      '/websearch 打开终端 curator 搜索界面，非桌面分支用 xdg-open/open/cmd），'
+-      '/websearch 的终端界面在 App 内不可用；联网检索请让模型直接调用 web_search / '
+-      'fetch_content 工具。命令仍会转发给引擎。';
++  return 'Android 提示：pi-web-access 0.46.0 的 /websearch 会启动本地 curator 浏览器页面，'
++      'App 尚未提供自动打开入口；命令仍会转发给引擎，可能触发模型回复。'
++      '直接检索可让模型调用 web_search / fetch_content。';
+ }
+--- a/app/lib/session_manager.dart
++++ b/app/lib/session_manager.dart
+@@ -15,6 +15,7 @@
+ 
+ import 'engine_service.dart';
+ import 'engine_setup.dart';
++import 'config_store.dart';
+ import 'session_files.dart';
+ import 'safe_paths.dart';
+ import 'workspace_manager.dart';
+@@ -499,6 +500,66 @@
+     _checkOperation();
+   }
+ 
++  /// Debug-only, nonce-bound identity query. Never writes messages or credentials.
++  Future<void> writeDebugStateSnapshot(String nonce) async {
++    if (!kDebugMode) throw UnsupportedError('仅调试包提供状态查询');
++    if (nonce.length < 16 || nonce.length > 96 ||
++        RegExp(r'[^A-Za-z0-9_-]').hasMatch(nonce)) {
++      throw ArgumentError('无效的状态查询标识');
++    }
++    final support = _svc.currentLaunchSpec?.supportPath ??
++        (await EngineSetup.supportDir()).path;
++    final target = File('$support/ds6-current-state.json');
++    final result = <String, dynamic>{
++      'schemaVersion': 1, 'requestNonce': nonce, 'ok': false,
++    };
++    try {
++      final ticket = captureRead();
++      final pid = _svc.currentProcessId;
++      if (ticket == null || pid == null) throw const SessionOperationCancelled();
++      Map<String, dynamic> identity(Map<String, dynamic> response) {
++        _ensureRpcOk(response, 'get_state');
++        final data = response['data'];
++        final model = data is Map ? data['model'] : null;
++        if (data is! Map || model is! Map ||
++            data['sessionFile'] is! String || (data['sessionFile'] as String).isEmpty ||
++            data['sessionId'] is! String || (data['sessionId'] as String).isEmpty ||
++            model['provider'] is! String || (model['provider'] as String).isEmpty ||
++            model['id'] is! String || (model['id'] as String).isEmpty ||
++            data['isStreaming'] is! bool || data['isCompacting'] is! bool) {
++          throw const RpcException('引擎未提供完整的当前会话状态');
++        }
++        return {'sessionFile': data['sessionFile'], 'sessionId': data['sessionId'],
++          'model': {'provider': model['provider'], 'id': model['id']},
++          'isStreaming': data['isStreaming'], 'isCompacting': data['isCompacting']};
++      }
++      Future<Map<String, dynamic>> query(String type) =>
++          readRpc(ticket, {'type': type}, timeout: const Duration(seconds: 8));
++      final first = identity(await query('get_state'));
++      final tree = await query('get_tree');
++      _ensureRpcOk(tree, 'get_tree');
++      final second = identity(await query('get_state'));
++      final treeAgain = await query('get_tree');
++      _ensureRpcOk(treeAgain, 'get_tree');
++      final data = tree['data'];
++      final again = treeAgain['data'];
++      if (!accepts(ticket) || _svc.currentProcessId != pid ||
++          jsonEncode(first) != jsonEncode(second) || data is! Map || again is! Map ||
++          !data.containsKey('leafId') || !again.containsKey('leafId') ||
++          (data['leafId'] != null &&
++              (data['leafId'] is! String || (data['leafId'] as String).isEmpty)) ||
++          data['leafId'] != again['leafId']) {
++        throw const SessionOperationCancelled();
++      }
++      result.addAll({...second, 'leafId': data['leafId'], 'enginePid': pid,
++        'generationId': ticket.engine.generationId, 'stopIntent': ticket.engine.stopIntent,
++        'ok': true});
++    } finally {
++      result['completedAtMs'] = DateTime.now().millisecondsSinceEpoch;
++      await ConfigStore.atomicWrite(target, jsonEncode(result));
++    }
++  }
++
+   /// 从 get_state 同步当前会话文件路径（内部方法）
+   Future<void> _syncSessionFile() async {
+     final st = await _operationRpc({'type': 'get_state'},
+--- /dev/null
++++ b/app/lib/settings_file_lock.dart
+@@ -0,0 +1,265 @@
++/// 共同 settings 文件的跨进程锁协作（DS1-R1，2026-11-05）。
++///
++/// 背景（FACT）：settings.json 至少有三个写者 —— App（SettingsManager 与启动期注入）、
++/// pi 1.5.0 自身（FileSettingsStorage，pi-apk/dist/core/settings-manager.js:117-179）
++/// 与固定 pi-powerline-footer（index.ts 的 writePowerlineSetting）。
++/// pi 的写者用 proper-lockfile 的 mkdir 锁（锁路径 = `<file>.lock`、realpath:false、
++/// stale=10s、重试 10×20ms）。App 侧只做进程内队列/原子 rename 仍会丢另一进程写入的字段。
++///
++/// 为什么用 Node 辅助进程而不是纯 Dart 实现同协议（实测，2026-11-05）：
++/// ① Dart 的 Directory.create() 对已存在目录静默成功（不抛 EEXIST），拿不到 mkdir 的原子性；
++/// ② Dart 的 Directory 没有 setLastModified，无法刷新/伪造锁目录 mtime；
++/// ⇒ 纯 Dart 既无法安全抢锁也无法正确判陈旧，只能复用 pi 资产自带的 proper-lockfile。
++///
++/// 进程边界（架构约束）：辅助进程一律由 EngineService.settingsTransaction 启动（唯一受控
++/// 辅助进程入口）；本库只实现协议，不 import Flutter、不自己 Process.start。
++///
++/// DS1-R1 生命周期修正（对应 leader 复审 R2）：辅助进程的 readline/stdin、锁、temp 全部
++/// 收进同一 try/finally；**抢锁失败不再因为 stdin 未关而悬挂**：
++///   - 锁预算 LOCK_BUDGET_MS = 5000ms（与 proper-lockfile 的 250×20ms 重试一致）；
++///   - 收尾预算 CLEANUP_BUDGET_MS = 1000ms（关流/释放自己的锁/删除 temp）；
++///   - 任何路径（require/锁/读/协议/写失败、stdin 提前 EOF、父进程退出）都在预算内自然退出，
++///     不依赖父端 30s 看门狗；只释放**自己拿到**的锁，绝不关闭/删除他人的锁目录。
++library;
++
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++/// 辅助进程内运行的锁事务程序（CommonJS，argv = node -e `<program>` `<piCliPath>` `<settingsPath>`）。
++///
++/// stdout 协议（逐行 JSON，与 DS1 保持一致）：
++/// 1. 持锁后输出 `{"text": 原文 | null}`；
++/// 2. 原文不是合法 UTF-8 时输出 `{"invalidUtf8": true}` 并退出 3（App 侧按坏文件拒绝并备份）；
++/// 3. 读入 `{"next": 新全文 | null}`：null = 放弃写入；字符串 = 校验为 JSON 对象后 temp+rename
++///    原子落盘；与原文逐字相同时跳过落盘；
++/// 4. 成功后输出 `{"committed": true}` 并退出 0。
++/// 退出码：0 = 已提交/放弃；2 = 锁、require、读、写或校验失败；3 = 协议被截断/畸形、坏 UTF-8。
++/// 锁释放：只有成功拿到的锁才会在 finally 释放；失败路径不碰任何已有锁。
++const String settingsLockProgram = r"""
++const fs = require('node:fs');
++const path = require('node:path');
++const readline = require('node:readline');
++const file = process.argv[2];
++// 与 proper-lockfile 的 250 × 20ms 重试预算一致；失败必须在该预算后及时退出，不靠父端看门狗。
++const LOCK_BUDGET_MS = 5000;
++// pi FileAuthStorageBackend 的异步锁 stale=30s（默认心跳间隔15s）；不能用 settings 的10s误回收。
++const LOCK_STALE_MS = path.basename(file) === 'auth.json' ? 30000 : 10000;
++// 关流、清 temp、释放自己锁的收尾预算；与锁预算分开记录。
++const CLEANUP_BUDGET_MS = 1000;
++const send = (value) => { try { process.stdout.write(JSON.stringify(value) + '\n'); } catch (_) {} };
++const log = (message) => { try { process.stderr.write(String(message) + '\n'); } catch (_) {} };
++const budget = (work, ms) => Promise.race([
++  Promise.resolve(work).catch(() => {}),
++  new Promise((resolve) => {
++    const timer = setTimeout(resolve, ms);
++    if (timer.unref) timer.unref();
++  }),
++]);
++// 父端在收到 committed 后可能先关掉读端；EPIPE 只是对端已不需要输出，
++// 不能让它变成 unhandled 'error' 把正常提交误报成 exit 1。
++process.stdout.on('error', () => {});
++process.stderr.on('error', () => {});
++const flush = (stream) => new Promise((resolve) => {
++  try {
++    if (stream.writableEnded || stream.destroyed) { resolve(); return; }
++    stream.once('error', resolve);
++    stream.write('', resolve);
++  } catch (_) { resolve(); }
++});
++// 显式墙钟预算：proper-lockfile 的 retries 是“次数 × 标称间隔”，实际 wall time 会被定时器/
++// 文件系统抖动放大（实测 250×20ms 约 7.8s）。这里用 retries:0 + 自有 20ms 退避，保证
++// LOCK_BUDGET_MS 是真实可测的墙钟上限，且失败后立即可收尾。
++const acquireWithinBudget = async (lockfile, target, budgetMs) => {
++  const deadline = Date.now() + budgetMs;
++  for (;;) {
++    try {
++      return await lockfile.lock(target, { realpath: false, stale: LOCK_STALE_MS, retries: 0 });
++    } catch (error) {
++      const code = error && error.code;
++      if (code !== 'ELOCKED' || Date.now() >= deadline) throw error;
++      await new Promise((resolve) => setTimeout(resolve, 20));
++    }
++  }
++};
++(async () => {
++  let input = null;
++  let release = null;
++  let temp = null;
++  let exitCode = 0;
++  try {
++    const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');
++    input = readline.createInterface({ input: process.stdin });
++    const messages = input[Symbol.asyncIterator]();
++    fs.mkdirSync(path.dirname(file), { recursive: true });
++    release = await acquireWithinBudget(lockfile, file, LOCK_BUDGET_MS);
++    const originalBytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
++    let text = null;
++    if (originalBytes !== null) {
++      try { text = new TextDecoder('utf-8', { fatal: true }).decode(originalBytes); }
++      catch (_) { send({ invalidUtf8: true }); exitCode = 3; return; }
++    }
++    send({ text: text });
++    const message = await messages.next();
++    if (message.done) { exitCode = 3; return; }
++    let payload;
++    try { payload = JSON.parse(message.value); }
++    catch (_) { exitCode = 3; return; }
++    if (!payload || !Object.prototype.hasOwnProperty.call(payload, 'next')) {
++      exitCode = 3;
++      return;
++    }
++    const next = payload.next;
++    if (next === null) { send({ committed: true, skipped: true }); return; }
++    if (typeof next !== 'string') { exitCode = 3; return; }
++    const decoded = JSON.parse(next);
++    if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
++      exitCode = 2;
++      return;
++    }
++    if (next === text) { send({ committed: true, skipped: true }); return; }
++    temp = file + '.tmp-' + process.pid + '-' + Date.now();
++    const mode = fs.existsSync(file) ? fs.statSync(file).mode : 0o600;
++    fs.writeFileSync(temp, next, { flag: 'wx', mode: mode });
++    fs.renameSync(temp, file);
++    temp = null;
++    send({ committed: true });
++  } catch (error) {
++    log('settings-lock-helper failed: ' + (error && error.stack ? error.stack : String(error)));
++    exitCode = 2;
++  } finally {
++    // 有界收尾：任何路径都关闭 stdin/readline、清理自己的 temp、只释放自己拿到的锁。
++    try { if (input) input.close(); } catch (_) {}
++    try { if (process.stdin && !process.stdin.destroyed) process.stdin.destroy(); } catch (_) {}
++    if (temp !== null) {
++      try { if (fs.existsSync(temp)) fs.unlinkSync(temp); } catch (_) {}
++      temp = null;
++    }
++    if (release !== null) {
++      const owned = release;
++      release = null;
++      await budget(owned(), CLEANUP_BUDGET_MS);
++    }
++    await budget(Promise.all([flush(process.stdout), flush(process.stderr)]), CLEANUP_BUDGET_MS);
++    process.exitCode = exitCode;
++  }
++})().catch((error) => {
++  log('settings-lock-helper crashed: ' + (error && error.stack ? error.stack : String(error)));
++  process.exitCode = 2;
++});
++""";
++
++/// 原文不是合法 UTF-8（与 ConfigStore.readText 同类损坏）。
++class SettingsFileInvalidUtf8Exception implements Exception {
++  const SettingsFileInvalidUtf8Exception();
++  @override
++  String toString() => 'settings 文件不是合法 UTF-8';
++}
++
++/// 锁事务失败（锁忙/超时、辅助进程退出、协议截断或写入错误）。
++class SettingsLockException implements Exception {
++  SettingsLockException(this.message);
++  final String message;
++  @override
++  String toString() => message;
++}
++
++/// 把已由 EngineService 启动的辅助进程当作一次「持锁读改写」事务执行。
++/// [change] 返回 null 表示放弃写入；返回与原文相同也跳过落盘。
++///
++/// DS1-R1：helper 自己的 5s 锁预算失败后必须自行退出；父端这里只是兜底（[timeout]）。
++/// 首帧缺失时先等 helper 退出并收齐 stderr，再报出「多少毫秒后、exit 多少、原因」。
++Future<void> runLockedSettingsTransaction(
++  Process process,
++  String? Function(String? text) change, {
++  Duration timeout = const Duration(seconds: 30),
++}) async {
++  final helperStartedAt = DateTime.now();
++  final errors = StringBuffer();
++  final stderrDone = process.stderr.transform(utf8.decoder).listen((chunk) {
++    if (errors.length < 8192) errors.write(chunk);
++  }).asFuture<void>();
++  final lines = StreamIterator(
++      process.stdout.transform(utf8.decoder).transform(const LineSplitter()));
++  var timedOut = false;
++  var missingFirstFrame = false;
++  final watchdog = Timer(timeout, () {
++    timedOut = true;
++    process.kill();
++  });
++  Object? failure;
++  StackTrace? failureTrace;
++  try {
++    if (!await lines.moveNext()) {
++      missingFirstFrame = true;
++    } else {
++      final frame = _frame(lines.current);
++      if (frame['invalidUtf8'] == true) {
++        throw const SettingsFileInvalidUtf8Exception();
++      }
++      if (!frame.containsKey('text')) {
++        throw SettingsLockException('settings 锁辅助进程协议缺 text 字段');
++      }
++      final next = change(frame['text'] as String?);
++      process.stdin.writeln(jsonEncode({'next': next}));
++      var committed = false;
++      if (await lines.moveNext()) {
++        committed = _frame(lines.current)['committed'] == true;
++      }
++      if (!committed) {
++        throw SettingsLockException('settings 锁辅助进程未确认提交');
++      }
++    }
++  } catch (error, trace) {
++    failure = error;
++    failureTrace = trace;
++  } finally {
++    watchdog.cancel();
++    // 先关 stdin（helper 需要 EOF 才会走“放弃/截断”分支），等它自己退出并收尾，
++    // 再取消 stdout 订阅。顺序反了会让 helper 在 flush 时收到 EPIPE，把成功提交误判为失败。
++    try { await process.stdin.close(); } catch (_) {}
++    var exit = -1;
++    try {
++      exit = await process.exitCode.timeout(const Duration(seconds: 5));
++    } on TimeoutException {
++      process.kill(ProcessSignal.sigkill);
++      try {
++        exit = await process.exitCode.timeout(const Duration(seconds: 3));
++      } catch (_) {}
++    }
++    try { await lines.cancel(); } catch (_) {}
++    await stderrDone.timeout(const Duration(seconds: 2), onTimeout: () {});
++    final elapsedMs = DateTime.now().difference(helperStartedAt).inMilliseconds;
++    final stderrText = errors.toString().trim();
++    String detail(String head) =>
++        stderrText.isEmpty ? head : '$head，stderr：$stderrText';
++    if (failure == null) {
++      if (missingFirstFrame) {
++        failure = SettingsLockException(detail(
++            'settings 锁辅助进程在 ${elapsedMs}ms 后退出（exit $exit）'));
++        failureTrace = StackTrace.current;
++      } else if (timedOut) {
++        failure = SettingsLockException(
++            'settings 锁事务超时（${timeout.inSeconds}s，辅助进程未在预算内结束）');
++        failureTrace = StackTrace.current;
++      } else if (exit != 0) {
++        failure = SettingsLockException(detail(
++            'settings 锁辅助进程失败（exit $exit，${elapsedMs}ms）'));
++        failureTrace = StackTrace.current;
++      }
++    }
++  }
++  if (failure != null) {
++    Error.throwWithStackTrace(failure, failureTrace ?? StackTrace.current);
++  }
++}
++
++Map<String, dynamic> _frame(String line) {
++  try {
++    final decoded = jsonDecode(line);
++    if (decoded is Map<String, dynamic>) return decoded;
++  } on FormatException {
++    // 落到统一协议错误。
++  }
++  throw SettingsLockException('settings 锁辅助进程协议畸形：$line');
++}
+--- a/app/lib/settings_manager.dart
++++ b/app/lib/settings_manager.dart
+@@ -37,13 +37,30 @@
+       final cur = ConfigStore.decode(f, text);
+       change(cur);
+       return jsonEncode(cur);
+-    });
++    }, transaction: _svc.settingsTransaction);
+   }
+ 
+   /// 合并写回 settings.json（浅层合并顶层键；嵌套对象整体替换）。
+   /// 读-改-写经 [mergeSettingsPatch]（W4：保留扩展直接写入的未知键，如 powerline）。
+   Future<void> writeSettings(Map<String, dynamic> patch) =>
+       _updateSettings((cur) => mergeSettingsPatch(cur, patch));
++
++  /// 首次设置种子及旧出厂模型迁移；与 pi/powerline 在同一共同锁内判断和提交。
++  Future<void> ensureInitialSettings(String seed) async {
++    final file = File('${(await EngineSetup.piHome()).path}/settings.json');
++    await _svc.settingsTransaction(file, (text) {
++      if (text == null) return seed;
++      Object? current;
++      try { current = jsonDecode(text); }
++      on FormatException { return null; }
++      if (current is! Map<String, dynamic> || !isLegacyFactoryDefault(current)) {
++        return null;
++      }
++      current.remove('defaultProvider');
++      current.remove('defaultModel');
++      return jsonEncode(current);
++    });
++  }
+ 
+   // ---------- 通用键值读写（ISSUE-013 设置页） ----------
+ 
+@@ -262,7 +279,8 @@
+ 
+   Future<void> _updateMcpText(String Function(String) change) async {
+     final f = await _mcpFile();
+-    await ConfigStore.update(f, (text) => change(text ?? '{}'));
++    await ConfigStore.update(f, (text) => change(text ?? '{}'),
++        transaction: _svc.settingsTransaction);
+   }
+ 
+   /// 设置某服务器的 exposure（`null` = 回到 pi 默认）。非法值 / 服务器不存在 ⇒ 抛错且**不落盘**。
+@@ -331,7 +349,7 @@
+       final env = Map<String, String>.from(extraEnv)..removeWhere((k, v) => v.trim().isEmpty);
+       existing[provider] = {'type': 'api_key', 'key': key, if (env.isNotEmpty) 'env': env};
+       return jsonEncode(existing);
+-    });
++    }, transaction: _svc.settingsTransaction);
+     try { await _setProviderBaseUrl(provider, baseUrl); }
+     catch (e) { throw CredentialPartialFailure(e); }
+   }
+@@ -368,7 +386,7 @@
+     await ConfigStore.update(f, (text) {
+       final existing = ConfigStore.decode(f, text)..remove(provider);
+       return jsonEncode(existing);
+-    });
++    }, transaction: _svc.settingsTransaction);
+     try { await _setProviderBaseUrl(provider, null); }
+     catch (e) { throw CredentialPartialFailure(e); }
+   }
+--- a/app/lib/ui/engine_page.dart
++++ b/app/lib/ui/engine_page.dart
+@@ -47,7 +47,11 @@
+ }
+ 
+ Future<void> confirmResetEngineAssets(BuildContext context, EngineViewModel vm) async {
+-  if (vm.installing || vm.busy || vm._svc.status.value != EngineStatus.stopped) return;
++  if (vm.installing || vm.busy) return;
++  final status = vm._svc.status.value;
++  // 崩溃态同样允许重置：资产损坏导致启动失败时状态是 crashed，若只允许 stopped，
++  // 唯一能修复 lens 资产的入口在正是最需要它的时候不可用。
++  if (status != EngineStatus.stopped && status != EngineStatus.crashed) return;
+   final ok = await piConfirm(
+     context,
+     title: '重置引擎资产',
+@@ -344,11 +348,22 @@
+ 
+ 
+   Future<void> resetAssets() async {
+-    if (installing || busy || _svc.status.value != EngineStatus.stopped) return;
++    if (installing || busy) return;
++    final startStatus = _svc.status.value;
++    if (startStatus != EngineStatus.stopped &&
++        startStatus != EngineStatus.crashed) {
++      return;
++    }
++    if (_svc.isRunning) return;
+     installing = true;
+     installMsg = '重置并安装中…';
+     notifyListeners();
+     try {
++      if (startStatus == EngineStatus.crashed) {
++        // 崩溃态可能挂着自动恢复定时器/待清理进程：先做一次正常停止（取消自动重启），
++        // 停止失败就直接报错——绝不带着活进程动资产。
++        await _svc.stop();
++      }
+       final quarantineBytes = await EngineSetup.resetEngineAssets(onProgress: (n) {
+         installMsg = '已解压 $n 个文件…';
+         notifyListeners();
+@@ -713,23 +728,24 @@
+       if (vm.installing) {
+         return [PiGhostButton(label: vm.installMsg, expand: narrow, height: 34, onTap: null)];
+       }
+-      if (ready == false) {
++      final canReset = status == EngineStatus.stopped || status == EngineStatus.crashed;
++      if (ready == false || status == EngineStatus.crashed) {
+         return [
+-          PiPrimaryButton(
+-            label: svc.assetsNeedsUpdate.value ? '重装引擎资产' : '安装引擎资产',
+-            expand: narrow,
+-            height: 34,
+-            icon: Icons.download_outlined,
+-            onTap: vm.installAssets,
+-          ),
+-          SizedBox(width: narrow ? 0 : 8, height: narrow ? 8 : 0),
++          if (ready == false) ...[
++            PiPrimaryButton(
++              label: svc.assetsNeedsUpdate.value ? '重装引擎资产' : '安装引擎资产',
++              expand: narrow,
++              height: 34,
++              icon: Icons.download_outlined,
++              onTap: vm.installAssets,
++            ),
++            SizedBox(width: narrow ? 0 : 8, height: narrow ? 8 : 0),
++          ],
+           PiGhostButton(
+             label: '重置引擎资产',
+             expand: narrow,
+             height: 34,
+-            onTap: status == EngineStatus.stopped
+-                ? () => confirmResetEngineAssets(context, vm)
+-                : null,
++            onTap: canReset ? () => confirmResetEngineAssets(context, vm) : null,
+           ),
+         ];
+       }
+@@ -908,8 +924,8 @@
+                 '· powerline-footer 0.22.0：footer/header/editor/custom 不随 RPC 发帧，状态见本页与会话统计\n'
+                 '· rpiv-todo 2.15.0：编辑区 overlay 为工厂组件，RPC 只发清除帧；任务见工具卡\n'
+                 '· pi-lens 4.4.8：图形诊断 widget 在 RPC 模式被自身门禁抑制，仅显示 pi-lens-lsp 状态\n'
+-                '· web-access 0.46.0：web-activity 为字符串数组 widget，按 widgetKey 显示\n'
+-                '· subagents 0.84：异步快照以 PI_SUBAGENT_ASYNC_JSON 前缀帧传输',
++                '· web-access 0.46.0：RPC 默认不发送活动组件，检索结果见工具卡\n'
++                '· subagents 0.84：异步状态与结果从运行目录读取，见异步任务视图',
+                 style: piText(t, size: 10.5, color: t.text3)),
+           ),
+         // ISSUE-065：扩展的 fire-and-forget 落点回显（v1 `_ExtCommandsCard` 的行为，v2 丢过一次）。
+@@ -1441,16 +1457,20 @@
+           ),
+         ),
+         const SizedBox(height: 14),
+-        if (svc.assetsReady.value == false) ...[
+-          PiPrimaryButton(
+-            label: vm.installing ? vm.installMsg : '安装引擎资产',
+-            icon: Icons.download_outlined,
+-            onTap: vm.installing ? null : vm.installAssets,
+-          ),
+-          const SizedBox(height: 7),
++        if (svc.assetsReady.value == false || status == EngineStatus.crashed) ...[
++          if (svc.assetsReady.value == false) ...[
++            PiPrimaryButton(
++              label: vm.installing ? vm.installMsg : '安装引擎资产',
++              icon: Icons.download_outlined,
++              onTap: vm.installing ? null : vm.installAssets,
++            ),
++            const SizedBox(height: 7),
++          ],
+           PiGhostButton(
+             label: '重置引擎资产',
+-            onTap: vm.installing || status != EngineStatus.stopped
++            onTap: vm.installing ||
++                    (status != EngineStatus.stopped &&
++                        status != EngineStatus.crashed)
+                 ? null
+                 : () => confirmResetEngineAssets(context, vm),
+           ),
+--- a/app/lib/ui/providers_page.dart
++++ b/app/lib/ui/providers_page.dart
+@@ -268,6 +268,7 @@
+     var advanced = false;
+     var saving = false;
+     var obscure = true;
++    ModalRoute<void>? sheetRoute;
+ 
+     await showModalBottomSheet<void>(
+       context: context,
+@@ -276,7 +277,9 @@
+       shape: const RoundedRectangleBorder(
+         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+       ),
+-      builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) {
++      builder: (ctx) {
++        sheetRoute = ModalRoute.of<void>(ctx);
++        return StatefulBuilder(builder: (ctx, setSt) {
+         Future<void> save() async {
+           final key = keyCtrl.text.trim();
+           if (key.isEmpty) return;
+@@ -414,8 +417,10 @@
+             ),
+           ),
+         );
+-      }),
+-    );
++        });
++      },
++    );
++    await sheetRoute?.completed;
+     keyCtrl.dispose();
+     baseCtrl.dispose();
+     for (final c in envCtrls.values) {

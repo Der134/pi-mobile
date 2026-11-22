@@ -1,0 +1,9 @@
+from run import *
+s=(ROOT/'q-tools.mjs').read_text(encoding='utf-8');s=s[:s.index('const usage=')].replace("'q-tools-v2'","'q-prefix'")
+s+='''const tool=name=>({name,description:name+' tool',parameters:{type:'object',properties:{}}});
+const baseTool=tool('base_tool'),dropTool=tool('drop_tool'),lateTool=tool('late_tool');
+const steps=[[{role:'user',content:'first',timestamp:1}],[{role:'system',content:'',toolsRemoved:[{name:'drop_tool'}],timestamp:2},{role:'user',content:'after removal',timestamp:3}],[{role:'system',content:'',toolsAdded:[lateTool],timestamp:4},{role:'user',content:'after first load',timestamp:5}],[{role:'system',content:'',toolsAdded:[tool('later_tool')],timestamp:6},{role:'user',content:'after second load',timestamp:7}]];
+const model=runtime.getModel('openai','gpt-5.6-sol');assert(model?.compat.supportsAdditionalTools);active={model,requests:[]};const messages=[{role:'system',content:'base prompt',toolsAdded:[baseTool,dropTool],timestamp:0}];const results=[];for(const step of steps){messages.push(...step);results.push(await runtime.complete(model,{messages:structuredClone(messages)},{apiKey:'C1-FAKE',maxRetries:0}));}
+save('result',{source:'Pinned transcript-tool-changes.test.ts captureToolHistory steps, actual catalog gpt-5.6-sol',model,steps,requests:active.requests,results});assert.equal(active.requests.length,4);assert(results.every(r=>r.stopReason==='stop'));const payloads=active.requests.map(r=>r.body);for(let i=1;i<payloads.length;i++)assert.deepEqual(payloads[i].input.slice(0,payloads[i-1].input.length),payloads[i-1].input);assert(payloads.every(p=>p.tools===undefined));assert.deepEqual(payloads.at(-1).input.filter(i=>i.type==='additional_tools').map(i=>i.tools.map(t=>t.name)),[['base_tool','drop_tool'],['late_tool'],['later_tool']]);console.log('4 actual requests preserve growing prefix');
+'''
+(ROOT/'q-prefix.mjs').write_text(s,encoding='utf-8')

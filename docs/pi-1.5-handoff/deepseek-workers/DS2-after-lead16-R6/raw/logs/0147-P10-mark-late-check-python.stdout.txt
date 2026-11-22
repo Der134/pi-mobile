@@ -1,0 +1,116 @@
+{
+  "attempt": "late fixture: wait for real user message, then run diagnostics/mark chain",
+  "fixture": {
+    "path": "D:\\PiAndroidTemp\\workspaces\\DS2-20261106-1247k3m9\\work\\device-config\\mark-late.ts",
+    "sha256": "ab29ef72bc63670e1f64be48b5ac87b312ea64711c04f5faff4f9c49628f73cf",
+    "waitsForUserMessage": true
+  },
+  "events": {
+    "path": "work\\device\\mark-late2-events.jsonl",
+    "bytes": 47965,
+    "sha256": "ae2f21252ce3788ba5a476c4546e1566061082668bc52f64b6ce2c0f5541ae9f",
+    "entryTypes": {
+      "fixture_start": 1,
+      "session_start": 1,
+      "model_selected": 1,
+      "pre_activation": 1,
+      "await_user_message": 1,
+      "tool_result": 11,
+      "phase_end": 11,
+      "lsp_retry": 10,
+      "restored": 1,
+      "blocked": 1,
+      "fixture_final": 1
+    }
+  },
+  "triggerFACT": "user message 'Run DS6 matrix' typed into the real composer and sent with Enter; the fixture received it and executed its phase-0 call (lens_diagnostics).",
+  "toolResults": [
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No files diagnosed yet this session.\n\n\n⚠ LSP sweep: 0 file(s) confirmed via LSP, 1 unconfirmed (no primary language server answered (it could not be started, or was still starting)) — NOT the same as 0 diagnostics for: /"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No files diagnosed yet this session.\n\n\n⚠ Auxiliary coverage incomplete: ast-grep did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lane(s).\n\nnot"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No files diagnosed yet this session.\n\n\n⚠ Auxiliary coverage incomplete: typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lane(s).\n\nnot ru"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No files diagnosed yet this session.\n\n\nnot run this call (quick mode): knip, jscpd, madge, gitleaks, govulncheck, opengrep, trivy, dead-code, test-runner. refreshRunners not requested this call (quick mode) — pass refres"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No issues across 1 file diagnosed this session. ✓\n\n\n⚠ Auxiliary coverage incomplete: typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lan"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No issues across 1 file diagnosed this session. ✓\n\n\n⚠ Auxiliary coverage incomplete: typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lan"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No issues across 1 file diagnosed this session. ✓\n\n\n⚠ Auxiliary coverage incomplete: typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lan"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No issues across 1 file diagnosed this session. ✓\n\n\n⚠ Auxiliary coverage incomplete: typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lan"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No issues across 1 file diagnosed this session. ✓\n\n\n⚠ Auxiliary coverage incomplete: typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lan"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No issues across 1 file diagnosed this session. ✓\n\n\n⚠ Auxiliary coverage incomplete: typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lan"
+    },
+    {
+      "tool": "lens_diagnostics",
+      "isError": false,
+      "head": "No issues across 1 file diagnosed this session. ✓\n\n\n⚠ Auxiliary coverage incomplete: typos did not answer for 1 file(s). Findings from answering servers are included; this is not a clean verdict for the named scanner lan"
+    }
+  ],
+  "restoredFACT": {
+    "sha256": "8c5894ba5ccaadc2e951bb40fbe2913368e99c267f86c2b16b9f50e185d39674",
+    "expectedSha256": "8c5894ba5ccaadc2e951bb40fbe2913368e99c267f86c2b16b9f50e185d39674"
+  },
+  "fixtureFinalFACT": {
+    "sampleSha256": "8c5894ba5ccaadc2e951bb40fbe2913368e99c267f86c2b16b9f50e185d39674",
+    "expectedSha256": "8c5894ba5ccaadc2e951bb40fbe2913368e99c267f86c2b16b9f50e185d39674",
+    "phases": 1,
+    "toolCount": 13,
+    "blocked": "no-identity"
+  },
+  "restoreAndFinalEqual": true,
+  "identityRootCauseFACT": "device test workspace tsconfig.json lacked noUnusedLocals and sample.initial.ts was not the sealed R2 fixture file, so lens_diagnostics could not report TS6133 and the fixture logged blocked=no-identity. The sealed R2 files were then pushed and sha-verified (checks/P10-project-fixtures.json).",
+  "sealedFixtureFiles": {
+    "sample.initial.ts": {
+      "src": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-R2\\ds6\\fixture\\sample.initial.ts",
+      "bytes": 215,
+      "sha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "deviceSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+      "match": true,
+      "pushExit": 0
+    },
+    "tsconfig.json": {
+      "src": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-R2\\ds6\\fixture\\tsconfig.json",
+      "bytes": 243,
+      "sha256": "1228ecc4f7b38d9bbd2439b4c6cc51091df22c50f05ce8b4110a1fa53e178e89",
+      "deviceSha256": "1228ecc4f7b38d9bbd2439b4c6cc51091df22c50f05ce8b4110a1fa53e178e89",
+      "match": true,
+      "pushExit": 0
+    }
+  },
+  "status": "restore path GREEN; lens_diagnostic_mark still UNMEASURED in this run (blocked=no-identity before the tsconfig fix; later trigger attempts hit App startup/dump flakiness)."
+}

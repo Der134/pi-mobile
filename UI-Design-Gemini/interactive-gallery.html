@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PiPocket UI 全景设计画廊 · 22 大风格体系与真实功能全景</title>
+<style>
+/* ========================================================
+   核心画廊外框与基础排版
+   ======================================================== */
+:root {
+  --gallery-bg: #0B0E14;
+  --gallery-bar-bg: #111622;
+  --gallery-border: #1E2638;
+  --gallery-text: #E2E8F0;
+  --gallery-text-dim: #94A3B8;
+  --gallery-accent: #3B82F6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--gallery-bg);
+  color: var(--gallery-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 顶部控制栏 */
+#control-bar {
+  background: var(--gallery-bar-bg);
+  border-bottom: 1px solid var(--gallery-border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 100;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+.brand-badge {
+  background: linear-gradient(135deg, #FF6B4A 0%, #D97757 100%);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(217, 119, 87, 0.4);
+}
+.brand-spec-tag {
+  font-size: 11px;
+  background: #1E293B;
+  color: #38BDF8;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid #334155;
+}
+
+.selectors {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #161D2B;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #242F44;
+}
+.control-label {
+  font-size: 11px;
+  color: #94A3B8;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+select {
+  background: #1E283C;
+  color: #F8FAFC;
+  border: 1px solid #37465E;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  outline: none;
+}
+select:hover {
+  background: #25334D;
+  border-color: #60A5FA;
+}
+
+/* 主画布视口区 */
+#canvas-stage {
+  flex: 1;
+  background: #06080D;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+  background-image: 
+    radial-gradient(#1E293B 1px, transparent 1px),
+    radial-gradient(#1E293B 1px, #06080D 1px);
+  background-size: 20px 20px;
+}
+
+/* 设备容器 */
+#device-wrapper {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 设备规格 */
+.viewport-phone-portrait {
+  width: 360px;
+  height: 792px;
+  border-radius: 36px;
+}
+.viewport-phone-landscape {
+  width: 792px;
+  height: 360px;
+  border-radius: 28px;
+}
+.viewport-tablet-portrait {
+  width: 854px;
+  height: 1280px;
+  border-radius: 30px;
+  transform: scale(0.68);
+  transform-origin: center center;
+}
+.viewport-tablet-wide {
+  width: 1280px;
+  height: 854px;
+  border-radius: 24px;
+  transform: scale(0.75);
+  transform-origin: center center;
+}
+
+/* 全屏无边框截图模式 */
+body.frameless-mode {
+  background: transparent !important;
+}
+body.frameless-mode #control-bar {
+  display: none !important;
+}
+body.frameless-mode #canvas-stage {
+  padding: 0 !important;
+  background: transparent !important;
+  display: block !important;
+}
+body.frameless-mode #device-wrapper {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  transform: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+body.frameless-mode .android-status-bar {
+  display: none !important;
+}
+
+/* 屏幕顶栏状态条 */
+.android-status-bar {
+  height: 26px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  z-index: 50;
+  user-select: none;
+  background: var(--bg-canvas);
+  color: var(--text-main);
+  border-bottom: var(--border-subtle);
+}
+.notch {
+  width: 70px;
+  height: 14px;
+  background: #000;
+  border-radius: 0 0 10px 10px;
+}
+
+/* 页面核心容器 */
+.app-screen-root {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-canvas);
+}
+
+/* ========================================================
+   22 大风格主题系统 (精细响应用户针对性改进指令)
+   ======================================================== */
+
+/* 1. Bento Box Grid (1.png: modular cards, asymmetric grid, varied sizes, clear hierarchy, rich vibrant accents) */
+.theme-bento {
+  --bg-canvas: #FAF8F5;
+  --bg-pane: #F2EDE4;
+  --bg-pane-alt: #E8E1D5;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #1E56D0;
+  --text-main: #1A202C;
+  --text-dim: #718096;
+  --accent: #1E56D0; /* Cobalt Blue */
+  --accent-contrast: #FFFFFF;
+  --accent-coral: #FF7A59; /* Vibrant Coral */
+  --accent-mint: #2EC4B6; /* Mint Jade */
+  --accent-yellow: #FFD166; /* Warm Mustard */
+  --accent-purple: #8338EC; /* Deep Violet */
+  --accent-subtle: #FDF2DC;
+  --border: 1.5px solid rgba(0, 0, 0, 0.08);
+  --border-subtle: 1px solid rgba(0, 0, 0, 0.05);
+  --radius: 20px;
+  --radius-btn: 12px;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 24px 24px 0 0;
+  --shadow: 0 8px 24px -4px rgba(60, 50, 30, 0.08), 0 2px 6px -1px rgba(60, 50, 30, 0.04);
+  --font-main: "Plus Jakarta Sans", sans-serif;
+}
+
+/* 2. Minimalism & Swiss Style (2.png: Swiss grid, clean typography, white space, high contrast, pure black & international red) */
+.theme-swiss {
+  --bg-canvas: #FFFFFF;
+  --bg-pane: #FAFAFA;
+  --bg-pane-alt: #F0F0F0;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #000000;
+  --text-main: #000000;
+  --text-dim: #555555;
+  --accent: #E60000; /* International Typographic Red */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #000000;
+  --accent-subtle: #F5F5F5;
+  --border: 1px solid #000000;
+  --border-subtle: 0.75px solid #000000;
+  --radius: 0px !important;
+  --radius-btn: 0px !important;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 0px !important;
+  --shadow: none;
+  --font-main: "Helvetica Neue", "Arial", sans-serif;
+}
+
+/* 3. Glassmorphism (3.png: overlapping and interleaved distinct background colors, fluid asymmetric layout, frosted blurs) */
+.theme-glass {
+  --bg-canvas: linear-gradient(135deg, #C7D2FE 0%, #E0E7FF 30%, #FBCFE8 70%, #F5D0FE 100%);
+  --bg-pane: rgba(255, 255, 255, 0.42);
+  --bg-pane-alt: rgba(255, 255, 255, 0.62);
+  --bg-card: rgba(255, 255, 255, 0.52);
+  --bg-card-alt: rgba(255, 255, 255, 0.85);
+  --text-main: #0F172A;
+  --text-dim: #475569;
+  --accent: #2563EB;
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #7C3AED;
+  --accent-subtle: rgba(255, 255, 255, 0.75);
+  --border: 1.5px solid rgba(255, 255, 255, 0.85);
+  --border-subtle: 1px solid rgba(255, 255, 255, 0.5);
+  --radius: 22px;
+  --radius-btn: 999px;
+  --drawer-bg: rgba(255, 255, 255, 0.9);
+  --drawer-radius: 28px 28px 0 0;
+  --shadow: 0 12px 32px rgba(99, 102, 241, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --font-main: -apple-system, sans-serif;
+}
+.theme-glass .card, .theme-glass .pane-sessions, .theme-glass .pane-engine, .theme-glass .pane-rail {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* 4. Neubrutalism (4.png: bold borders, 3px black strokes, high saturation, 4px hard shadow) */
+.theme-neubrutalism {
+  --bg-canvas: #FFFDF0;
+  --bg-pane: #FFF9D2;
+  --bg-pane-alt: #FFDE59;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #FFDE59;
+  --text-main: #000000;
+  --text-dim: #222222;
+  --accent: #FFDE59; /* Bold Yellow */
+  --accent-contrast: #000000;
+  --accent-alt: #2563EB; /* Cobalt Blue */
+  --accent-tertiary: #FF5757;
+  --accent-subtle: #FFF380;
+  --border: 2.5px solid #000000;
+  --border-subtle: 2px solid #000000;
+  --radius: 8px;
+  --radius-btn: 6px;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 12px 12px 0 0;
+  --shadow: 4px 4px 0px #000000;
+  --font-main: "Space Grotesk", sans-serif;
+}
+
+/* 5. Exaggerated Minimalism (5.png: oversized typography, extreme whitespace, high contrast, one accent color) */
+.theme-exaggerated {
+  --bg-canvas: #FFFFFF;
+  --bg-pane: #FAFAFA;
+  --bg-pane-alt: #F4F4F4;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #F8F8F8;
+  --text-main: #000000;
+  --text-dim: #737373;
+  --accent: #FF007F; /* Exact Single High-Contrast Magenta Accent */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #000000;
+  --accent-subtle: rgba(255, 0, 127, 0.08);
+  --border: 1px solid #E5E7EB;
+  --border-subtle: 0.5px solid #E5E7EB;
+  --radius: 0px !important;
+  --radius-btn: 0px !important;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 0px !important;
+  --shadow: none;
+  --font-main: -apple-system, sans-serif;
+}
+
+/* 6. Flat Design 2.0 (6.png: flat colors, simple shapes, clean icons, no decorative shadows) */
+.theme-flat {
+  --bg-canvas: #F4F6F9;
+  --bg-pane: #FFFFFF;
+  --bg-pane-alt: #E9ECEF;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #1E88E5;
+  --text-main: #1F2937;
+  --text-dim: #6B7280;
+  --accent: #1E88E5; /* Flat Blue */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #43A047; /* Flat Green */
+  --accent-tertiary: #E53935; /* Flat Red */
+  --accent-subtle: #E3F2FD;
+  --border: 1px solid #E5E7EB;
+  --border-subtle: 1px solid #E5E7EB;
+  --radius: 10px;
+  --radius-btn: 8px;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 16px 16px 0 0;
+  --shadow: none !important; /* Zero decorative shadows */
+  --font-main: -apple-system, sans-serif;
+}
+
+/* 7. Dimensional Layering (7.png: soft shadow, z-index depth, multi-stop ambient diffusion) */
+.theme-dimensional {
+  --bg-canvas: #F1F4F9;
+  --bg-pane: #FFFFFF;
+  --bg-pane-alt: #E8EEF7;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #2563EB;
+  --text-main: #0F172A;
+  --text-dim: #64748B;
+  --accent: #2563EB;
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #38BDF8;
+  --accent-subtle: rgba(37, 99, 235, 0.08);
+  --border: 1px solid rgba(0, 0, 0, 0.06);
+  --border-subtle: 1px solid rgba(0, 0, 0, 0.04);
+  --radius: 16px;
+  --radius-btn: 10px;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 24px 24px 0 0;
+  --shadow: 0 4px 18px rgba(15, 23, 42, 0.06), 0 16px 40px -4px rgba(15, 23, 42, 0.12); /* Soft ambient shadow */
+  --font-main: -apple-system, sans-serif;
+}
+
+/* 8. Soft UI Evolution (8.png: better contrast, more subtle shadow, gentle pastel tones) */
+.theme-softui {
+  --bg-canvas: #EDF1F7;
+  --bg-pane: #E4E9F2;
+  --bg-pane-alt: #DBE1EC;
+  --bg-card: #EDF1F7;
+  --bg-card-alt: #D7E3FC; /* Powder Blue */
+  --text-main: #0F172A; /* Better contrast AAA */
+  --text-dim: #475569;
+  --accent: #3B82F6;
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #10B981;
+  --accent-subtle: #FDE2E4; /* Soft Peach */
+  --border: 1px solid rgba(255, 255, 255, 0.85);
+  --border-subtle: 1px solid rgba(255, 255, 255, 0.6);
+  --radius: 18px;
+  --radius-btn: 12px;
+  --drawer-bg: #EDF1F7;
+  --drawer-radius: 24px 24px 0 0;
+  --shadow: -4px -4px 10px #FFFFFF, 4px 4px 12px rgba(166, 178, 195, 0.4); /* More subtle soft shadow */
+  --font-main: -apple-system, sans-serif;
+}
+
+/* 9. Dark Mode OLED (9.png: muted white, high contrast accents, night viewing, true black) */
+.theme-oled {
+  --bg-canvas: #000000; /* Pitch black */
+  --bg-pane: #08080A;
+  --bg-pane-alt: #0F0F12;
+  --bg-card: #101014;
+  --bg-card-alt: #000000;
+  --text-main: #D4D4D8; /* Muted white to prevent night glare */
+  --text-dim: #71717A;
+  --accent: #22C55E; /* Neon Emerald */
+  --accent-contrast: #000000;
+  --accent-alt: #00E5FF; /* Electric Cyan */
+  --accent-subtle: rgba(34, 197, 94, 0.15);
+  --border: 1px solid #1E2024;
+  --border-subtle: 1px solid #141518;
+  --radius: 10px;
+  --radius-btn: 6px;
+  --drawer-bg: #101014;
+  --drawer-radius: 16px 16px 0 0;
+  --shadow: 0 0 10px rgba(34, 197, 94, 0.18);
+  --font-main: -apple-system, monospace, sans-serif;
+}
+
+/* 10. Hero-Centric Design (10.png: dynamic gradient hero sections across all pages, high-tech sci-fi feel) */
+.theme-hero {
+  --bg-canvas: #F8FAFC;
+  --bg-pane: #FFFFFF;
+  --bg-pane-alt: #F1F5F9;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: linear-gradient(135deg, #0F172A 0%, #1E3A8A 50%, #2563EB 100%); /* High-tech gradient hero */
+  --text-main: #0F172A;
+  --text-dim: #64748B;
+  --accent: #FF5722; /* High-contrast Coral CTA */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #2563EB;
+  --accent-subtle: #EFF6FF;
+  --border: 1px solid #E2E8F0;
+  --border-subtle: 1px solid #CBD5E1;
+  --radius: 18px;
+  --radius-btn: 10px;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 24px 24px 0 0;
+  --shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.18);
+  --font-main: -apple-system, sans-serif;
+}
+
+/* 11. Feature-Rich Showcase (15.png: warm color scheme, glossy rounded pill buttons) */
+.theme-feature {
+  --bg-canvas: #FAF7F2;
+  --bg-pane: #FFFFFF;
+  --bg-pane-alt: #F4EFE6;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #FEF3C7;
+  --text-main: #292524;
+  --text-dim: #78716C;
+  --accent: #F59E0B; /* Warm Amber */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #EA580C; /* Warm Coral */
+  --accent-subtle: #FFFBEB;
+  --border: 1.5px solid rgba(0, 0, 0, 0.08);
+  --border-subtle: 1px solid rgba(0, 0, 0, 0.05);
+  --radius: 16px;
+  --radius-btn: 999px; /* Extra rounded glossy pill */
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 24px 24px 0 0;
+  --shadow: 0 4px 14px rgba(245, 158, 11, 0.1);
+  --font-main: -apple-system, sans-serif;
+}
+.theme-feature .btn {
+  background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%) !important;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+  border-radius: 999px !important;
+}
+
+/* 12. Storytelling-Driven (17.png: narrative sections, visual progression, mood journey header, chapter structure) */
+.theme-story {
+  --bg-canvas: #FAF7F2;
+  --bg-pane: #FFFFFF;
+  --bg-pane-alt: #F2ECE1;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #F7F2E9;
+  --text-main: #2A2521;
+  --text-dim: #7C7267;
+  --accent: #C05621; /* Terracotta Brand Journey */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #2D3748;
+  --accent-subtle: #FDF5ED;
+  --border: 1px solid #E8E2D8;
+  --border-subtle: 1px solid #DCD5C9;
+  --radius: 14px;
+  --radius-btn: 8px;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 20px 20px 0 0;
+  --shadow: 0 4px 16px rgba(42, 37, 33, 0.05);
+  --font-main: "Georgia", -apple-system, serif;
+}
+
+/* 13. Executive Dashboard (18.png: clear KPI trend indicators ▲ +18.4% / ▼ -4.2%, GROW/WATCH/ACT triage) */
+.theme-executive {
+  --bg-canvas: #F8F9FA;
+  --bg-pane: #FFFFFF;
+  --bg-pane-alt: #EEF2F6;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #F1F5F9;
+  --text-main: #0F172A;
+  --text-dim: #64748B;
+  --accent: #059669; /* GROW Green */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #D97706; /* WATCH Amber */
+  --accent-tertiary: #DC2626; /* ACT Crimson */
+  --accent-subtle: #ECFDF5;
+  --border: 1px solid #E2E8F0;
+  --border-subtle: 1px solid #CBD5E1;
+  --radius: 12px;
+  --radius-btn: 8px;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 20px 20px 0 0;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --font-main: -apple-system, sans-serif;
+}
+
+/* 14. Data-Dense Dashboard (19.png: compact efficiency, max data throughput, micro-sparklines) */
+.theme-dense {
+  --bg-canvas: #0D1117;
+  --bg-pane: #161B22;
+  --bg-pane-alt: #090D12;
+  --bg-card: #161B22;
+  --bg-card-alt: #0D1117;
+  --text-main: #E6EDF3;
+  --text-dim: #8B949E;
+  --accent: #00D2FF;
+  --accent-contrast: #0D1117;
+  --accent-alt: #238636;
+  --accent-subtle: rgba(0, 210, 255, 0.12);
+  --border: 1px solid #30363D;
+  --border-subtle: 1px solid #21262D;
+  --radius: 4px;
+  --radius-btn: 3px;
+  --drawer-bg: #161B22;
+  --drawer-radius: 6px 6px 0 0;
+  --shadow: none;
+  --font-main: monospace, sans-serif;
+}
+
+/* 15. Organic Biophilic (28.png: green environmental illustration background, translucent gradient pill buttons) */
+.theme-organic {
+  --bg-canvas: #F4F7F2;
+  --bg-pane: rgba(240, 245, 238, 0.85);
+  --bg-pane-alt: rgba(228, 236, 224, 0.75);
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-alt: #283618; /* Deep Forest Moss */
+  --text-main: #1C2812;
+  --text-dim: #4F5D2F;
+  --accent: #606C38; /* Botanical Sage */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #DDA15E; /* Warm Clay */
+  --accent-subtle: #E9EDC9;
+  --border: 1px solid #D8E0D0;
+  --border-subtle: 1px solid #CCD5AE;
+  --radius: 28px 14px 26px 18px; /* Organic pebble */
+  --radius-btn: 20px 10px 18px 12px;
+  --drawer-bg: rgba(244, 247, 242, 0.95);
+  --drawer-radius: 32px 32px 0 0;
+  --shadow: 0 8px 24px rgba(40, 54, 24, 0.08);
+  --font-main: -apple-system, sans-serif;
+}
+.theme-organic .btn {
+  background: linear-gradient(135deg, #606C38 0%, #283618 100%) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(40, 54, 24, 0.25) !important;
+}
+
+/* 16. Memphis Design (29.png: geometric shapes with playful patterns, squiggles, dots, stripes) */
+.theme-memphis {
+  --bg-canvas: #FAF8F5;
+  --bg-pane: #FFF0F5;
+  --bg-pane-alt: #FFE4E1;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #FFD166;
+  --text-main: #1A1A1A;
+  --text-dim: #555555;
+  --accent: #FF69B4; /* Hot Pink */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #4361EE; /* Bright Cobalt */
+  --accent-tertiary: #FFD166; /* Sunshine Yellow */
+  --accent-subtle: #FFE0F0;
+  --border: 2.5px solid #000000;
+  --border-subtle: 2px solid #000000;
+  --radius: 8px;
+  --radius-btn: 6px;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 12px 12px 0 0;
+  --shadow: 4px 4px 0px #000000;
+  --font-main: -apple-system, "Space Grotesk", sans-serif;
+}
+
+/* 17. Vaporwave (31.png: retro vaporwave illustrations, sunset neon grid, win95 chrome, scanlines) */
+.theme-vaporwave {
+  --bg-canvas: linear-gradient(180deg, #180B28 0%, #28124D 60%, #4A154B 100%);
+  --bg-pane: #25123E;
+  --bg-pane-alt: #C0C0C0;
+  --bg-card: #201035;
+  --bg-card-alt: #000080;
+  --text-main: #FFFFFF;
+  --text-dim: #B3A2C7;
+  --accent: #FF71CE; /* Neon Magenta */
+  --accent-contrast: #000000;
+  --accent-alt: #01CDFE; /* Neon Cyan */
+  --accent-subtle: rgba(255, 113, 206, 0.15);
+  --border: 2px solid #01CDFE;
+  --border-subtle: 1px solid #FF71CE;
+  --radius: 4px;
+  --radius-btn: 2px;
+  --drawer-bg: #201035;
+  --drawer-radius: 6px 6px 0 0;
+  --shadow: 0 0 16px rgba(1, 205, 254, 0.35);
+  --font-main: "MS Sans Serif", monospace, sans-serif;
+}
+
+/* 18. Aurora UI (32.png: mesh gradient, soft liquid blend, atmospheric cosmic radiance) */
+.theme-aurora {
+  --bg-canvas: #0A0B14;
+  --bg-pane: rgba(14, 18, 32, 0.7);
+  --bg-pane-alt: rgba(22, 28, 50, 0.6);
+  --bg-card: rgba(18, 24, 42, 0.65);
+  --bg-card-alt: rgba(10, 14, 26, 0.85);
+  --text-main: #FFFFFF;
+  --text-dim: rgba(255, 255, 255, 0.75);
+  --accent: #00F5A0; /* Aurora Green */
+  --accent-contrast: #0A0B14;
+  --accent-alt: #7F00FF; /* Electric Violet */
+  --accent-tertiary: #00F2FE;
+  --accent-subtle: rgba(0, 245, 160, 0.15);
+  --border: 1px solid rgba(0, 242, 254, 0.35);
+  --border-subtle: 1px solid rgba(127, 0, 255, 0.25);
+  --radius: 20px;
+  --radius-btn: 999px;
+  --drawer-bg: rgba(14, 18, 34, 0.95);
+  --drawer-radius: 28px 28px 0 0;
+  --shadow: 0 8px 32px rgba(0, 245, 160, 0.2), 0 0 20px rgba(0, 242, 254, 0.25);
+  --font-main: -apple-system, sans-serif;
+}
+.theme-aurora .card, .theme-aurora .pane-sessions, .theme-aurora .pane-engine {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* 19. Brutalism (36.png: raw concrete with high-contrast primary colors, 3px black strokes, 0px radius) */
+.theme-brutalism {
+  --bg-canvas: #F4F4EE; /* Raw Concrete */
+  --bg-pane: #EBEBE3;
+  --bg-pane-alt: #E0E0D6;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #0000FF; /* High-contrast Cobalt */
+  --text-main: #000000;
+  --text-dim: #333333;
+  --accent: #0000FF; /* Raw Cobalt */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #FF0000; /* High-contrast Vermilion */
+  --accent-tertiary: #FFFF00; /* Pure Yellow */
+  --accent-subtle: #E8E8FF;
+  --border: 2.5px solid #000000;
+  --border-subtle: 1.5px solid #000000;
+  --radius: 0px !important;
+  --radius-btn: 0px !important;
+  --drawer-bg: #FFFFFF;
+  --drawer-radius: 0px !important;
+  --shadow: none !important;
+  --font-main: "Courier New", monospace, sans-serif;
+}
+
+/* 20. Skeuomorphism (37.png: realistic physical metaphors, brushed aluminum, saddle stitched leather, dual VU meters) */
+.theme-skeuomorphic {
+  --bg-canvas: #3A2312; /* Saddle stitched leather */
+  --bg-pane: #2E1B0E;
+  --bg-pane-alt: #4D311B;
+  --bg-card: #4A2E19;
+  --bg-card-alt: #1F1208;
+  --text-main: #F5DEB3; /* Warm Wheat */
+  --text-dim: #C4A482;
+  --accent: #D4AF37; /* Brushed Brass */
+  --accent-contrast: #2E1B0E;
+  --accent-alt: #FF7700; /* Backlit Gauge Amber */
+  --accent-subtle: rgba(212, 175, 55, 0.15);
+  --border: 2px solid #5C3A21;
+  --border-subtle: 1px dashed rgba(255, 255, 255, 0.25);
+  --radius: 10px;
+  --radius-btn: 6px;
+  --drawer-bg: #4A2E19;
+  --drawer-radius: 12px 12px 0 0;
+  --shadow: inset 2px 2px 4px rgba(255,255,255,0.18), inset -2px -2px 4px rgba(0,0,0,0.6), 0 8px 20px rgba(0,0,0,0.7);
+  --font-main: -apple-system, sans-serif;
+}
+
+/* 21. PiPoC · Claude Code Warm Editorial (官方暖白升级版: 暖米白画布, 浅驼侧栏, 赤陶橙强调, 衬线点缀, 深色暖灰代码区) */
+.theme-pipoc {
+  --bg-canvas: #FAF9F5;
+  --bg-pane: #F0EEE6;
+  --bg-pane-alt: #E8E5DC;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #262624; /* Claude Dark Code Slate */
+  --text-main: #1F1E1D;
+  --text-dim: #6B6862;
+  --accent: #D97757; /* Terracotta Orange */
+  --accent-contrast: #FFFFFF;
+  --accent-alt: #BC5639; /* Deep Terracotta Button */
+  --accent-subtle: #F6E9E2;
+  --border: 1px solid #E5E1D6;
+  --border-subtle: 1px solid #ECE8DD;
+  --radius: 14px;
+  --radius-btn: 8px;
+  --drawer-bg: #FAF9F5;
+  --drawer-radius: 20px 20px 0 0;
+  --shadow: 0 1px 3px rgba(31, 30, 29, 0.05), 0 6px 16px rgba(31, 30, 29, 0.04);
+  --font-main: "Noto Sans SC", -apple-system, sans-serif;
+}
+.theme-pipoc .btn {
+  background: #BC5639 !important;
+  color: #FFFFFF !important;
+}
+
+/* 22. PiPoG · OpenAI Codex Monochrome Dark (官方深灰极简版: 暗炭黑画布, 极简单色, 白底黑字 ChatGPT 主按钮, 翠绿状态点) */
+.theme-pipog {
+  --bg-canvas: #212121;
+  --bg-pane: #171717;
+  --bg-pane-alt: #1E1E1E;
+  --bg-card: #1E1E1E;
+  --bg-card-alt: #2F2F2F;
+  --text-main: #ECECEC;
+  --text-dim: #9B9B9B;
+  --accent: #FFFFFF; /* White button ChatGPT style */
+  --accent-contrast: #0D0D0D;
+  --accent-alt: #2FB684; /* Codex Emerald */
+  --accent-subtle: rgba(255, 255, 255, 0.1);
+  --border: 1px solid #2E2E2E;
+  --border-subtle: 1px solid #262626;
+  --radius: 12px;
+  --radius-btn: 8px;
+  --drawer-bg: #1E1E1E;
+  --drawer-radius: 20px 20px 0 0;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --font-main: -apple-system, sans-serif;
+}
+.theme-pipog .btn {
+  background: #FFFFFF !important;
+  color: #0D0D0D !important;
+  font-weight: 700;
+}
+
+/* ========================================================
+   通用语义组件层
+   ======================================================== */
+
+.screen-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  color: var(--text-main);
+  background: var(--bg-canvas);
+  font-family: var(--font-main);
+  padding: 16px;
+  gap: 12px;
+}
+.card {
+  background: var(--bg-card);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text-main);
+  padding: 14px;
+}
+.card-alt {
+  background: var(--bg-card-alt);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--accent-contrast, #FFFFFF);
+  padding: 12px;
+}
+.btn {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: var(--border);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow);
+  font-family: var(--font-main);
+  padding: 8px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: var(--border);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-main);
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.input-field {
+  background: var(--bg-card);
+  border: var(--border);
+  color: var(--text-main);
+  border-radius: var(--radius-btn);
+  padding: 8px 12px;
+  font-family: var(--font-main);
+  outline: none;
+}
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--radius-btn);
+  font-size: 11px;
+  font-weight: 700;
+  border: var(--border-subtle);
+}
+.tag-accent { background: var(--accent); color: var(--accent-contrast); }
+.tag-accent-alt { background: var(--accent-alt); color: #fff; }
+.tag-subtle { background: var(--accent-subtle); color: var(--accent-text, var(--accent)); font-weight: 700; }
+
+/* 四栏宽屏响应式工作台 (Tablet Wide 1280dp) */
+.layout-four-panes {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-main);
+  font-family: var(--font-main);
+}
+.pane-rail { 
+  width: 72px; 
+  background: var(--bg-pane); 
+  border-right: var(--border); 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  padding: 16px 0; 
+  gap: 18px; 
+}
+.rail-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 900;
+  box-shadow: var(--shadow);
+  margin-bottom: 8px;
+}
+.rail-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-btn);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid transparent;
+  gap: 3px;
+  transition: all 0.2s;
+}
+.rail-icon svg { width: 18px; height: 18px; fill: currentColor; }
+.rail-icon.active {
+  background: var(--accent-subtle);
+  color: var(--accent-text, var(--accent));
+  border: var(--border-subtle);
+}
+
+.pane-sessions { 
+  width: 270px; 
+  background: var(--bg-pane); 
+  border-right: var(--border); 
+  display: flex; 
+  flex-direction: column; 
+  overflow: hidden;
+}
+.sessions-header {
+  padding: 16px;
+  border-bottom: var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sessions-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sessions-bottom-workspace {
+  padding: 12px 14px;
+  border-top: var(--border-subtle);
+  background: var(--bg-pane-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pane-chat { 
+  flex: 1; 
+  background: var(--bg-canvas); 
+  display: flex; 
+  flex-direction: column; 
+  overflow: hidden; 
+}
+.chat-top-header {
+  padding: 12px 18px;
+  border-bottom: var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-canvas);
+}
+.chat-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.chat-bottom-bar {
+  padding: 8px 18px 14px 18px;
+  border-top: var(--border-subtle);
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pane-engine { 
+  width: 310px; 
+  background: var(--bg-pane); 
+  border-left: var(--border); 
+  overflow-y: auto; 
+  padding: 16px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 12px; 
+}
+
+/* 消息与工具流组件 */
+.chat-msg-user {
+  align-self: flex-end;
+  max-width: 75%;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  font-weight: 500;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.chat-msg-ai {
+  align-self: flex-start;
+  max-width: 88%;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.thinking-block {
+  background: var(--bg-card-alt);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  color: var(--text-card-alt, var(--text-main));
+  font-size: 12px;
+}
+.mcp-tool-card {
+  background: var(--bg-card);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px;
+}
+
+/* 设置页双列两级导航布局 */
+.layout-settings-two-column {
+  display: flex;
+  flex: 1;
+  height: 100%;
+}
+.settings-nav-pane {
+  width: 220px;
+  background: var(--bg-pane);
+  border-right: var(--border);
+  padding: 16px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.settings-nav-section-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  padding: 0 8px;
+  letter-spacing: 0.5px;
+}
+.settings-nav-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--radius-btn);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-main);
+}
+.settings-nav-item.active {
+  background: var(--accent-subtle);
+  color: var(--accent-text, var(--accent));
+  border: var(--border-subtle);
+}
+.settings-content-pane {
+  flex: 1;
+  background: var(--bg-canvas);
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Drawer & Modal */
+.drawer-backdrop {
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+}
+.drawer-card {
+  background: var(--drawer-bg);
+  color: var(--text-main);
+  border: var(--border);
+  border-radius: var(--drawer-radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+.oauth-card {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  text-align: center;
+}
+.oauth-code {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border: var(--border);
+  border-radius: var(--radius-btn);
+  padding: 12px;
+  margin-bottom: 16px;
+}
+</style>
+</head>
+<body>
+
+<!-- 控制栏 -->
+<div id="control-bar">
+  <div class="brand">
+    <span class="brand-badge">π 1.1.10</span>
+    <span>PiPocket UI 全景设计画廊</span>
+    <span class="brand-spec-tag">22 大升级方案 · 真实功能 1:1 对齐</span>
+  </div>
+
+  <div class="selectors">
+    <!-- 风格选择: 22 种方案 -->
+    <div class="control-group">
+      <span class="control-label">方案风格:</span>
+      <select id="style-select">
+        <option value="bento">01. Bento Box Grid (便当盒网格 · 1.png)</option>
+        <option value="swiss">02. Minimalism & Swiss (瑞士极简 · 2.png)</option>
+        <option value="glass">03. Glassmorphism (毛玻璃拟态 · 3.png)</option>
+        <option value="neubrutalism">04. Neubrutalism (新野兽派 · 4.png)</option>
+        <option value="exaggerated">05. Exaggerated Minimalism (夸张极简 · 5.png)</option>
+        <option value="flat">06. Flat Design 2.0 (现代纯平 · 6.png)</option>
+        <option value="dimensional">07. Dimensional Layering (多维分层 · 7.png)</option>
+        <option value="softui">08. Soft UI Evolution (新拟态进化 · 8.png)</option>
+        <option value="oled">09. Dark Mode OLED (纯黑省电 · 9.png)</option>
+        <option value="hero">10. Hero-Centric (超级主角中心 · 10.png)</option>
+        <option value="feature">11. Feature-Rich Showcase (能力矩阵大赏 · 15.png)</option>
+        <option value="story">12. Storytelling-Driven (叙事编年史 · 17.png)</option>
+        <option value="executive">13. Executive Dashboard (高管驾驶舱 · 18.png)</option>
+        <option value="dense">14. Data-Dense Dashboard (数据高密 · 19.png)</option>
+        <option value="organic">15. Organic Biophilic (亲自然流动 · 28.png)</option>
+        <option value="memphis">16. Memphis Design (孟菲斯波普 · 29.png)</option>
+        <option value="vaporwave">17. Vaporwave (蒸汽波 Win95 · 31.png)</option>
+        <option value="aurora">18. Aurora UI (北极光弥散 · 32.png)</option>
+        <option value="brutalism">19. Brutalism (经典建筑粗野 · 36.png)</option>
+        <option value="skeuomorphic">20. Skeuomorphism (超精细拟物硬件 · 37.png)</option>
+        <option value="pipoc">21. PiPoC · Claude Warm Editorial (官方暖白升级版)</option>
+        <option value="pipog">22. PiPoG · OpenAI Codex Monochrome (官方深灰极简版)</option>
+      </select>
+    </div>
+
+    <!-- 设备与横竖屏选择 -->
+    <div class="control-group">
+      <span class="control-label">设备形态:</span>
+      <select id="viewport-select">
+        <option value="tablet-wide">💻 平板横屏四栏 (1280 × 854 dp)</option>
+        <option value="tablet-portrait">📟 平板竖屏 (854 × 1280 dp)</option>
+        <option value="phone-portrait">📱 手机竖屏 (360 × 792 dp)</option>
+        <option value="phone-landscape">🔄 手机横屏 (792 × 360 dp)</option>
+      </select>
+    </div>
+
+    <!-- 页面与层级菜单选择 -->
+    <div class="control-group">
+      <span class="control-label">页面/菜单层级:</span>
+      <select id="page-select">
+        <option value="chat">💬 聊天与 MCP 执行中枢 (完整四栏工作区)</option>
+        <option value="engine">⚡ 引擎运行时完整看板 (真实功能 1:1 对齐)</option>
+        <option value="settings">⚙️ 系统设置两级配置树 (完整 14 组设置)</option>
+        <option value="sessions">📑 会话历史管理列表 (Sessions List)</option>
+        <option value="mcp-hub">🔌 MCP 服务器协议看板 (ISSUE-080)</option>
+        <option value="mcp-drawer">📋 MCP 配置抽屉表单 (Drawer)</option>
+        <option value="mcp-oauth">🔑 MCP OAuth 凭证授权弹窗 (OAuth)</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- 画布工作区 -->
+<div id="canvas-stage">
+  <div id="device-wrapper" class="viewport-tablet-wide theme-bento">
+    <!-- Android 系统顶栏 -->
+    <div class="android-status-bar">
+      <span>00:14 10月8日 周四</span>
+      <div class="notch"></div>
+      <span>1.20 KB/s · 5G · 85%</span>
+    </div>
+
+    <!-- 动态视图挂载点 -->
+    <div id="screen-mount" class="app-screen-root">
+      <!-- 动态注入 -->
+    </div>
+  </div>
+</div>
+
+<script>
+// ========================================================
+// 专属风格签名组件 (严格按照用户针对性改进指令生成)
+// ========================================================
+function getStyleSignatureHeader(style) {
+  switch(style) {
+    case 'bento':
+      // 1. modular cards, asymmetric grid, varied sizes, clear hierarchy, rich vibrant color accents
+      return `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <div style="background:#1E56D0;color:#fff;border-radius:10px;padding:8px 10px;grid-column:span 2;box-shadow:0 4px 12px rgba(30,86,208,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:9px;text-transform:uppercase;letter-spacing:1px;opacity:0.85;">RPC 管道遥测</span>
+              <span style="background:rgba(255,255,255,0.2);padding:1px 6px;border-radius:8px;font-size:9px;font-weight:800;">14.2 帧/s</span>
+            </div>
+            <div style="font-size:15px;font-weight:900;margin:2px 0;">⚡ 0.18ms 延迟</div>
+            <div style="font-size:9px;opacity:0.85;">IPC stdio fd:3 · 0 阻塞</div>
+          </div>
+          <div style="background:#2EC4B6;color:#fff;border-radius:8px;padding:6px 8px;box-shadow:0 3px 8px rgba(46,196,182,0.2);">
+            <div style="font-size:8.5px;font-weight:700;opacity:0.9;">APP 内存</div>
+            <div style="font-size:12.5px;font-weight:900;">🧠 68MB</div>
+            <div style="font-size:8px;opacity:0.85;">120 FPS 流畅</div>
+          </div>
+          <div style="background:#FF7A59;color:#fff;border-radius:8px;padding:6px 8px;box-shadow:0 3px 8px rgba(255,122,89,0.2);">
+            <div style="font-size:8.5px;font-weight:700;opacity:0.9;">MCP 生态</div>
+            <div style="font-size:12.5px;font-weight:900;">📦 28 次</div>
+            <div style="font-size:8px;opacity:0.85;">100% 成功 · 3 智能体</div>
+          </div>
+        </div>
+      `;
+    case 'swiss':
+      // 2. Swiss grid, clean typography, white space, high contrast, red accent
+      return `
+        <div style="border:1.5px solid #000;padding:8px 10px;margin-bottom:6px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #000;padding-bottom:4px;margin-bottom:6px;">
+            <div style="font-size:11px;font-weight:900;letter-spacing:1px;">SWISS TELEMETRY</div>
+            <span style="background:#E60000;color:#fff;font-weight:900;padding:2px 8px;font-size:9px;">1.0.4 PASS</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:9.5px;text-align:center;">
+            <div style="border-right:1px solid #EEEEEE;padding-right:2px;">
+              <div style="color:#666;font-size:8.5px;">RPC 延迟</div>
+              <div style="font-weight:900;font-size:11px;">0.18ms</div>
+              <div style="color:#999;font-size:8px;">14.2 fps</div>
+            </div>
+            <div style="border-right:1px solid #EEEEEE;padding-right:2px;">
+              <div style="color:#666;font-size:8.5px;">APP 内存</div>
+              <div style="font-weight:900;font-size:11px;">68MB</div>
+              <div style="color:#999;font-size:8px;">120 FPS</div>
+            </div>
+            <div>
+              <div style="color:#666;font-size:8.5px;">MCP 节点</div>
+              <div style="font-weight:900;font-size:11px;">28 次</div>
+              <div style="color:#E60000;font-size:8px;font-weight:800;">100% OK</div>
+            </div>
+          </div>
+        </div>
+      `;
+    case 'glass':
+      // 3. overlapping and interleaved distinct background colors, fluid dynamic layout
+      return `
+        <div style="position:relative;margin-bottom:8px;padding:4px 0;">
+          <div style="position:absolute;top:-2px;right:6px;width:100px;height:45px;background:linear-gradient(135deg, #FF6EA7, #FF8E53);border-radius:18px;filter:blur(18px);opacity:0.65;z-index:1;"></div>
+          <div style="position:absolute;bottom:-2px;left:8px;width:110px;height:45px;background:linear-gradient(135deg, #4FACFE, #00F2FE);border-radius:18px;filter:blur(18px);opacity:0.65;z-index:1;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;position:relative;z-index:2;">
+            <div style="background:rgba(255,255,255,0.7);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.9);border-radius:10px;padding:6px 4px;text-align:center;box-shadow:0 4px 12px rgba(99,102,241,0.12);">
+              <div style="font-size:8.5px;color:#2563EB;font-weight:800;">RPC 延迟</div>
+              <div style="font-size:11.5px;font-weight:900;color:#0F172A;margin:2px 0;">⚡ 0.18ms</div>
+              <div style="font-size:8px;color:#64748B;">14.2 帧/s</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.7);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.9);border-radius:10px;padding:6px 4px;text-align:center;box-shadow:0 4px 12px rgba(16,185,129,0.12);">
+              <div style="font-size:8.5px;color:#059669;font-weight:800;">APP 内存</div>
+              <div style="font-size:11.5px;font-weight:900;color:#0F172A;margin:2px 0;">🧠 68MB</div>
+              <div style="font-size:8px;color:#64748B;">120 FPS</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.7);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.9);border-radius:10px;padding:6px 4px;text-align:center;box-shadow:0 4px 12px rgba(236,72,153,0.12);">
+              <div style="font-size:8.5px;color:#DB2777;font-weight:800;">MCP 生态</div>
+              <div style="font-size:11.5px;font-weight:900;color:#0F172A;margin:2px 0;">📦 28 次</div>
+              <div style="font-size:8px;color:#64748B;">100% 成功</div>
+            </div>
+          </div>
+        </div>
+      `;
+    case 'neubrutalism':
+      return `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:6px;">
+          <div style="background:#FFDE59;border:2px solid #000;box-shadow:3px 3px 0px #000;padding:6px 3px;text-align:center;border-radius:4px;">
+            <div style="font-size:8.5px;font-weight:900;">RPC 延迟</div>
+            <div style="font-size:11.5px;font-weight:900;margin:2px 0;">⚡ 0.18ms</div>
+            <div style="font-size:8px;font-weight:800;">14.2 帧/s</div>
+          </div>
+          <div style="background:#5CE1E6;border:2px solid #000;box-shadow:3px 3px 0px #000;padding:6px 3px;text-align:center;border-radius:4px;">
+            <div style="font-size:8.5px;font-weight:900;">APP 内存</div>
+            <div style="font-size:11.5px;font-weight:900;margin:2px 0;">🧠 68MB</div>
+            <div style="font-size:8px;font-weight:800;">120 FPS</div>
+          </div>
+          <div style="background:#FF66C4;border:2px solid #000;box-shadow:3px 3px 0px #000;padding:6px 3px;text-align:center;border-radius:4px;">
+            <div style="font-size:8.5px;font-weight:900;">MCP 生态</div>
+            <div style="font-size:11.5px;font-weight:900;margin:2px 0;">📦 28 次</div>
+            <div style="font-size:8px;font-weight:800;">100% OK</div>
+          </div>
+        </div>
+      `;
+    case 'exaggerated':
+      // 5. oversized typography, extreme whitespace, high contrast, one accent color
+      return `
+        <div style="border:1.5px solid #000;padding:8px 10px;margin-bottom:6px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span style="font-size:24px;font-weight:900;line-height:0.9;letter-spacing:-1px;">0.18<span style="font-size:12px;">ms</span></span>
+            <div style="text-align:right;">
+              <span style="font-size:9px;font-weight:800;color:#000;">⚡ RPC 延迟 · 14.2 帧/s</span><br>
+              <span style="font-size:8px;color:#737373;">🧠 68MB (120FPS) · 📦 28 次 MCP (100%)</span>
+            </div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#FF007F;box-shadow:0 0 8px rgba(255,0,127,0.5);"></div>
+          </div>
+        </div>
+      `;
+    case 'flat':
+      // 6. flat design with real un-displayed telemetry parameters
+      return `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px;">
+          <div style="background:#1E88E5;color:#fff;padding:8px 4px;border-radius:6px;text-align:center;font-weight:800;">
+            <div style="font-size:9px;opacity:0.85;">RPC 延迟</div>
+            <div style="font-size:12px;margin:2px 0;">⚡ 0.18ms</div>
+            <div style="font-size:8.5px;opacity:0.8;">14.2 帧/s</div>
+          </div>
+          <div style="background:#43A047;color:#fff;padding:8px 4px;border-radius:6px;text-align:center;font-weight:800;">
+            <div style="font-size:9px;opacity:0.85;">APP 内存</div>
+            <div style="font-size:12px;margin:2px 0;">🧠 68MB</div>
+            <div style="font-size:8.5px;opacity:0.8;">120 FPS</div>
+          </div>
+          <div style="background:#E53935;color:#fff;padding:8px 4px;border-radius:6px;text-align:center;font-weight:800;">
+            <div style="font-size:9px;opacity:0.85;">MCP 生态</div>
+            <div style="font-size:12px;margin:2px 0;">📦 28 次</div>
+            <div style="font-size:8.5px;opacity:0.8;">100% 成功</div>
+          </div>
+        </div>
+      `;
+    case 'dimensional':
+      // 7. soft shadow, z-index depth
+      return `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px;">
+          <div style="background:#FFFFFF;border-radius:10px;padding:8px 4px;text-align:center;box-shadow:0 4px 14px rgba(37,99,235,0.12);border:1px solid rgba(226,232,240,0.8);">
+            <div style="font-size:8.5px;color:#2563EB;font-weight:800;">RPC 延迟</div>
+            <div style="font-size:11.5px;font-weight:900;color:#0F172A;margin:2px 0;">⚡ 0.18ms</div>
+            <div style="font-size:8px;color:#64748B;">14.2 帧/s</div>
+          </div>
+          <div style="background:#FFFFFF;border-radius:10px;padding:8px 4px;text-align:center;box-shadow:0 4px 14px rgba(16,185,129,0.12);border:1px solid rgba(226,232,240,0.8);">
+            <div style="font-size:8.5px;color:#059669;font-weight:800;">APP 内存</div>
+            <div style="font-size:11.5px;font-weight:900;color:#0F172A;margin:2px 0;">🧠 68MB</div>
+            <div style="font-size:8px;color:#64748B;">120 FPS</div>
+          </div>
+          <div style="background:#FFFFFF;border-radius:10px;padding:8px 4px;text-align:center;box-shadow:0 4px 14px rgba(245,158,11,0.12);border:1px solid rgba(226,232,240,0.8);">
+            <div style="font-size:8.5px;color:#D97706;font-weight:800;">MCP 生态</div>
+            <div style="font-size:11.5px;font-weight:900;color:#0F172A;margin:2px 0;">📦 28 次</div>
+            <div style="font-size:8px;color:#64748B;">100% 成功</div>
+          </div>
+        </div>
+      `;
+    case 'softui':
+      // 8. better contrast, more subtle shadow, gentle pastel tones
+      return `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px;">
+          <div style="background:#E2E8F0;border-radius:10px;padding:7px 4px;text-align:center;box-shadow:-2px -2px 6px #FFFFFF, 2px 2px 6px rgba(166,178,195,0.35);border:1px solid rgba(255,255,255,0.7);">
+            <div style="font-size:8.5px;color:#334155;font-weight:800;">RPC 延迟</div>
+            <div style="font-size:11.5px;font-weight:900;color:#1E293B;margin:2px 0;">⚡ 0.18ms</div>
+            <div style="font-size:8px;color:#64748B;">14.2 帧/s</div>
+          </div>
+          <div style="background:#E2E8F0;border-radius:10px;padding:7px 4px;text-align:center;box-shadow:-2px -2px 6px #FFFFFF, 2px 2px 6px rgba(166,178,195,0.35);border:1px solid rgba(255,255,255,0.7);">
+            <div style="font-size:8.5px;color:#334155;font-weight:800;">APP 内存</div>
+            <div style="font-size:11.5px;font-weight:900;color:#1E293B;margin:2px 0;">🧠 68MB</div>
+            <div style="font-size:8px;color:#64748B;">120 FPS</div>
+          </div>
+          <div style="background:#E2E8F0;border-radius:10px;padding:7px 4px;text-align:center;box-shadow:-2px -2px 6px #FFFFFF, 2px 2px 6px rgba(166,178,195,0.35);border:1px solid rgba(255,255,255,0.7);">
+            <div style="font-size:8.5px;color:#334155;font-weight:800;">MCP 生态</div>
+            <div style="font-size:11.5px;font-weight:900;color:#1E293B;margin:2px 0;">📦 28 次</div>
+            <div style="font-size:8px;color:#64748B;">100% 成功</div>
+          </div>
+        </div>
+      `;
+    case 'oled':
+      // 9. muted white, high contrast accents, night viewing
+      return `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px;">
+          <div style="background:#101014;border:1px solid #1E2024;border-radius:8px;padding:7px 4px;text-align:center;">
+            <div style="font-size:8.5px;color:#71717A;font-weight:800;">RPC 延迟</div>
+            <div style="font-size:12px;font-weight:900;color:#00E5FF;margin:2px 0;">⚡ 0.18ms</div>
+            <div style="font-size:8px;color:#A1A1AA;">14.2 帧/s</div>
+          </div>
+          <div style="background:#101014;border:1px solid #1E2024;border-radius:8px;padding:7px 4px;text-align:center;">
+            <div style="font-size:8.5px;color:#71717A;font-weight:800;">APP 内存</div>
+            <div style="font-size:12px;font-weight:900;color:#22C55E;margin:2px 0;">🧠 68MB</div>
+            <div style="font-size:8px;color:#A1A1AA;">120 FPS</div>
+          </div>
+          <div style="background:#101014;border:1px solid #1E2024;border-radius:8px;padding:7px 4px;text-align:center;">
+            <div style="font-size:8.5px;color:#71717A;font-weight:800;">MCP 生态</div>
+            <div style="font-size:12px;font-weight:900;color:#EAB308;margin:2px 0;">📦 28 次</div>
+            <div style="font-size:8px;color:#22C55E;">100% OK</div>
+          </div>
+        </div>
+      `;
+    case 'hero':
+      // 10. high-tech gradient hero section across all pages
+      return `
+        <div style="background:linear-gradient(135deg, #0F172A 0%, #1E3A8A 50%, #2563EB 100%);color:#fff;border-radius:12px;padding:10px;margin-bottom:6px;box-shadow:0 6px 16px rgba(37,99,235,0.3);border:1px solid rgba(255,255,255,0.15);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:9px;font-weight:800;letter-spacing:1px;color:#38BDF8;">COMMANDING TELEMETRY</span>
+            <span style="font-size:8.5px;background:rgba(255,255,255,0.15);padding:1px 6px;border-radius:6px;">1.0.4 Ready</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;margin-top:6px;">
+            <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:4px;">
+              <div style="font-size:8px;opacity:0.8;">RPC 延迟</div>
+              <div style="font-size:11px;font-weight:900;">⚡ 0.18ms</div>
+            </div>
+            <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:4px;">
+              <div style="font-size:8px;opacity:0.8;">APP 内存</div>
+              <div style="font-size:11px;font-weight:900;">🧠 68MB</div>
+            </div>
+            <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:4px;">
+              <div style="font-size:8px;opacity:0.8;">MCP 生态</div>
+              <div style="font-size:11px;font-weight:900;">📦 28 次</div>
+            </div>
+          </div>
+        </div>
+      `;
+    case 'feature':
+      // 11. warm color scheme, glossy rounded pill buttons
+      return `
+        <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:8px 10px;margin-bottom:6px;box-shadow:0 4px 12px rgba(245,158,11,0.08);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:9.5px;font-weight:900;color:#92400E;">✦ 综合遥测指标组 ✦</span>
+            <span style="background:#FEF3C7;color:#B45309;padding:1px 6px;border-radius:10px;font-size:8.5px;font-weight:800;">100% 成功</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;">
+            <div style="background:#FEF3C7;padding:5px 2px;border-radius:8px;">
+              <div style="font-size:8px;color:#B45309;">RPC 延迟</div>
+              <div style="font-size:11px;font-weight:900;color:#78350F;">⚡ 0.18ms</div>
+            </div>
+            <div style="background:#FDE68A;padding:5px 2px;border-radius:8px;">
+              <div style="font-size:8px;color:#78350F;">APP 内存</div>
+              <div style="font-size:11px;font-weight:900;color:#78350F;">🧠 68MB</div>
+            </div>
+            <div style="background:#FEF3C7;padding:5px 2px;border-radius:8px;">
+              <div style="font-size:8px;color:#B45309;">MCP 生态</div>
+              <div style="font-size:11px;font-weight:900;color:#78350F;">📦 28 次</div>
+            </div>
+          </div>
+        </div>
+      `;
+    case 'story':
+      // 12. chapter structure, visual progression, mood journey header
+      return `
+        <div style="border-left:3px solid #C05621;padding-left:10px;margin-bottom:6px;background:#FDF5ED;padding:8px;border-radius:0 10px 10px 0;">
+          <div style="font-size:9px;color:#C05621;font-weight:800;text-transform:uppercase;">Chapter 01 · 运行遥测</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px;font-size:9px;">
+            <div><b>⚡ 0.18ms</b><br><span style="color:#7C7267;font-size:8px;">RPC 延迟</span></div>
+            <div><b>🧠 68MB</b><br><span style="color:#7C7267;font-size:8px;">120 FPS</span></div>
+            <div><b>📦 28 次</b><br><span style="color:#C05621;font-size:8px;font-weight:700;">100% OK</span></div>
+          </div>
+        </div>
+      `;
+    case 'executive':
+      // 13. clear KPI trend indicators ▲ +18.4% / ▼ -4.2%, GROW/WATCH/ACT triage
+      return `
+        <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px;margin-bottom:6px;box-shadow:0 3px 8px rgba(0,0,0,0.04);">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;">
+            <div style="border-right:1px solid #F1F5F9;padding-right:2px;">
+              <div style="font-size:8px;color:#64748B;">RPC 延迟</div>
+              <div style="font-size:11.5px;font-weight:900;color:#0F172A;">0.18ms</div>
+              <div style="font-size:8px;color:#059669;font-weight:800;">▼ -14%</div>
+            </div>
+            <div style="border-right:1px solid #F1F5F9;padding-right:2px;">
+              <div style="font-size:8px;color:#64748B;">APP 内存</div>
+              <div style="font-size:11.5px;font-weight:900;color:#0F172A;">68MB</div>
+              <div style="font-size:8px;color:#059669;font-weight:800;">120 FPS</div>
+            </div>
+            <div>
+              <div style="font-size:8px;color:#64748B;">MCP 成功率</div>
+              <div style="font-size:11.5px;font-weight:900;color:#0F172A;">28 次</div>
+              <div style="font-size:8px;color:#059669;font-weight:800;">100% SLA</div>
+            </div>
+          </div>
+        </div>
+      `;
+    case 'dense':
+      return `
+        <div style="background:#161B22;border:1px solid #30363D;border-radius:4px;padding:6px;margin-bottom:6px;font-family:monospace;font-size:9px;">
+          <div style="display:flex;justify-content:space-between;color:#00D2FF;border-bottom:1px solid #30363D;padding-bottom:2px;margin-bottom:4px;font-weight:700;">
+            <span>TELEMETRY</span><span>VALUE</span><span>STATUS</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:#E6EDF3;margin-bottom:2px;">
+            <span>RPC_LATENCY</span><span style="font-weight:700;">0.18ms</span><span style="color:#238636;">14.2 fps</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:#E6EDF3;margin-bottom:2px;">
+            <span>APP_RAM_RSS</span><span style="font-weight:700;">68MB</span><span style="color:#238636;">120 FPS</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:#E6EDF3;">
+            <span>MCP_EXECUTED</span><span style="font-weight:700;">28 ops</span><span style="color:#238636;">100% OK</span>
+          </div>
+        </div>
+      `;
+    case 'organic':
+      // 15. green environmental illustration background, translucent buttons
+      return `
+        <div style="background:linear-gradient(135deg, rgba(233,237,201,0.9), rgba(204,213,174,0.9));border-radius:12px;padding:8px 10px;margin-bottom:6px;border:1px solid #CCD5AE;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-weight:800;font-size:9.5px;color:#283618;">🌿 生态能效遥测</span>
+            <span style="font-size:8px;color:#4F5D2F;">3 智能体活跃</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;">
+            <div style="background:rgba(255,255,255,0.6);border-radius:6px;padding:4px 2px;">
+              <div style="font-size:8px;color:#4F5D2F;">RPC 延迟</div>
+              <div style="font-size:11px;font-weight:900;color:#283618;">⚡ 0.18ms</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.6);border-radius:6px;padding:4px 2px;">
+              <div style="font-size:8px;color:#4F5D2F;">APP 内存</div>
+              <div style="font-size:11px;font-weight:900;color:#283618;">🧠 68MB</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.6);border-radius:6px;padding:4px 2px;">
+              <div style="font-size:8px;color:#4F5D2F;">MCP 生态</div>
+              <div style="font-size:11px;font-weight:900;color:#283618;">📦 28 次</div>
+            </div>
+          </div>
+        </div>
+      `;
+    case 'memphis':
+      // 16. geometric shapes with playful patterns, squiggles, dots, stripes
+      return `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:6px;">
+          <div style="background:#FFD166;border:2px solid #000;box-shadow:3px 3px 0px #000;padding:6px 2px;text-align:center;border-radius:6px;">
+            <div style="font-size:8px;font-weight:900;">RPC 延迟</div>
+            <div style="font-size:11.5px;font-weight:900;">⚡ 0.18ms</div>
+            <div style="font-size:8px;">14.2 帧/s</div>
+          </div>
+          <div style="background:#06D6A0;border:2px solid #000;box-shadow:3px 3px 0px #000;padding:6px 2px;text-align:center;border-radius:6px;">
+            <div style="font-size:8px;font-weight:900;">APP 内存</div>
+            <div style="font-size:11.5px;font-weight:900;">🧠 68MB</div>
+            <div style="font-size:8px;">120 FPS</div>
+          </div>
+          <div style="background:#FF69B4;color:#fff;border:2px solid #000;box-shadow:3px 3px 0px #000;padding:6px 2px;text-align:center;border-radius:6px;">
+            <div style="font-size:8px;font-weight:900;">MCP 生态</div>
+            <div style="font-size:11.5px;font-weight:900;">📦 28 次</div>
+            <div style="font-size:8px;font-weight:800;">100% OK</div>
+          </div>
+        </div>
+      `;
+    case 'vaporwave':
+      // 17. retro vaporwave illustrations, sunset grid, win95 chrome, scanlines
+      return `
+        <div style="background:#201035;border:1.5px solid #01CDFE;box-shadow:0 0 10px rgba(1,205,254,0.3);border-radius:4px;padding:6px 8px;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #FF71CE;padding-bottom:3px;margin-bottom:4px;">
+            <span style="color:#FF71CE;font-weight:900;font-size:9.5px;letter-spacing:1px;">ＴＥＬＥＭＥＴＲＹ ９５</span>
+            <span style="color:#01CDFE;font-size:8.5px;">［１００％ ✓］</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;font-size:9px;">
+            <div style="color:#01CDFE;"><div style="font-size:8px;opacity:0.8;">ＲＰＣ</div><b>⚡ 0.18ms</b></div>
+            <div style="color:#05FFA1;"><div style="font-size:8px;opacity:0.8;">ＲＡＭ</div><b>🧠 68MB</b></div>
+            <div style="color:#FF71CE;"><div style="font-size:8px;opacity:0.8;">ＭＣＰ</div><b>📦 28 次</b></div>
+          </div>
+        </div>
+      `;
+    case 'aurora':
+      // 18. mesh gradient, soft liquid blend, atmospheric
+      return `
+        <div style="background:radial-gradient(circle at 20% 30%, rgba(0,245,160,0.25) 0%, transparent 60%), radial-gradient(circle at 80% 70%, rgba(127,0,255,0.3) 0%, transparent 60%), rgba(14,18,34,0.85);border:1px solid rgba(0,242,254,0.3);border-radius:12px;padding:8px 10px;margin-bottom:6px;box-shadow:0 4px 16px rgba(0,245,160,0.12);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:9.5px;color:#00F5A0;font-weight:800;letter-spacing:1px;">✦ AURORA TELEMETRY</span>
+            <span style="font-size:8.5px;color:rgba(255,255,255,0.8);">3 Agents Active</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;">
+            <div style="background:rgba(255,255,255,0.06);border-radius:6px;padding:4px 2px;">
+              <div style="font-size:8px;color:#94A3B8;">RPC 延迟</div>
+              <div style="font-size:11px;font-weight:900;color:#00F5A0;">⚡ 0.18ms</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.06);border-radius:6px;padding:4px 2px;">
+              <div style="font-size:8px;color:#94A3B8;">APP 内存</div>
+              <div style="font-size:11px;font-weight:900;color:#38BDF8;">🧠 68MB</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.06);border-radius:6px;padding:4px 2px;">
+              <div style="font-size:8px;color:#94A3B8;">MCP 生态</div>
+              <div style="font-size:11px;font-weight:900;color:#C084FC;">📦 28 次</div>
+            </div>
+          </div>
+        </div>
+      `;
+    case 'brutalism':
+      // 19. raw concrete with high-contrast primary colors
+      return `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:6px;">
+          <div style="border:2px solid #000;background:#0000FF;color:#fff;padding:6px 2px;text-align:center;">
+            <div style="font-size:8px;font-weight:900;">RPC 延迟</div>
+            <div style="font-size:12px;font-weight:900;">⚡ 0.18ms</div>
+            <div style="font-size:8px;">14.2 FPS</div>
+          </div>
+          <div style="border:2px solid #000;background:#FF0000;color:#fff;padding:6px 2px;text-align:center;">
+            <div style="font-size:8px;font-weight:900;">APP 内存</div>
+            <div style="font-size:12px;font-weight:900;">🧠 68MB</div>
+            <div style="font-size:8px;">120 FPS</div>
+          </div>
+          <div style="border:2px solid #000;background:#FFFF00;color:#000;padding:6px 2px;text-align:center;">
+            <div style="font-size:8px;font-weight:900;">MCP 生态</div>
+            <div style="font-size:12px;font-weight:900;">📦 28 次</div>
+            <div style="font-size:8px;font-weight:900;">100% OK</div>
+          </div>
+        </div>
+      `;
+    case 'skeuomorphic':
+      // 20. realistic physical metaphors, brushed aluminum, stitched leather, dual VU meters
+      return `
+        <div style="background:linear-gradient(180deg, #5C3A21 0%, #3D2211 100%);border:1.5px solid #784E2D;border-radius:10px;padding:8px 10px;margin-bottom:6px;box-shadow:inset 1px 1px 2px rgba(255,255,255,0.2), inset -1px -1px 3px rgba(0,0,0,0.8), 0 4px 12px rgba(0,0,0,0.5);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:9.5px;font-weight:800;color:#F5DEB3;letter-spacing:1px;">ANALOG STUDIO VU</span>
+            <span style="background:#2A1608;color:#FF7700;border:1px solid #5C3A21;padding:1px 6px;border-radius:3px;font-family:monospace;font-size:9.5px;">+1.7 dB · 100% OK</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div style="background:#F7F3E8;border:1.5px solid #2A1608;border-radius:4px;padding:4px;text-align:center;box-shadow:inset 0 1px 3px rgba(0,0,0,0.3);">
+              <div style="font-size:7.5px;color:#666;font-family:monospace;">-20 -10 -5 0 +3</div>
+              <div style="height:3px;background:#D01414;margin:2px 0;width:72%;border-radius:2px;"></div>
+              <div style="font-size:8.5px;font-weight:900;color:#2A1608;">⚡ 0.18ms RPC</div>
+            </div>
+            <div style="background:#F7F3E8;border:1.5px solid #2A1608;border-radius:4px;padding:4px;text-align:center;box-shadow:inset 0 1px 3px rgba(0,0,0,0.3);">
+              <div style="font-size:7.5px;color:#666;font-family:monospace;">-20 -10 -5 0 +3</div>
+              <div style="height:3px;background:#D01414;margin:2px 0;width:68%;border-radius:2px;"></div>
+              <div style="font-size:8.5px;font-weight:900;color:#2A1608;">🧠 68MB / 28 MCP</div>
+            </div>
+          </div>
+        </div>
+      `;
+    case 'pipoc':
+      // 21. PiPoC · Claude Code Warm Editorial
+      return `
+        <div style="background:#F0EEE6;border:1px solid #E5E1D6;border-radius:10px;padding:8px 10px;margin-bottom:6px;box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="background:#D97757;color:#fff;padding:1px 6px;border-radius:4px;font-size:9px;font-weight:800;">PiPoC 遥测</span>
+            <span style="font-size:9px;color:#6B6862;font-weight:700;">3 智能体活跃</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;">
+            <div style="background:#E8E4DA;padding:4px;border-radius:6px;">
+              <div style="font-size:8px;color:#6B6862;">RPC 延迟</div>
+              <div style="font-size:11px;font-weight:900;color:#1F1E1D;">⚡ 0.18ms</div>
+            </div>
+            <div style="background:#E8E4DA;padding:4px;border-radius:6px;">
+              <div style="font-size:8px;color:#6B6862;">APP 内存</div>
+              <div style="font-size:11px;font-weight:900;color:#1F1E1D;">🧠 68MB</div>
+            </div>
+            <div style="background:#E8E4DA;padding:4px;border-radius:6px;">
+              <div style="font-size:8px;color:#6B6862;">MCP 生态</div>
+              <div style="font-size:11px;font-weight:900;color:#D97757;">📦 28 次</div>
+            </div>
+          </div>
+        </div>
+      `;
+    case 'pipog':
+      // 22. PiPoG · OpenAI Codex Monochrome Dark
+      return `
+        <div style="background:#1E1E1E;border:1px solid #2E2E2E;border-radius:10px;padding:8px 10px;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:5px;">
+              <span style="width:6px;height:6px;border-radius:50%;background:#2FB684;display:inline-block;"></span>
+              <span style="font-size:9.5px;font-weight:800;color:#ECECEC;">Codex 遥测指标</span>
+            </div>
+            <span style="font-size:8.5px;color:#9B9B9B;">100% 成功</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;">
+            <div style="background:#262626;padding:4px;border-radius:6px;">
+              <div style="font-size:8px;color:#8E8E8E;">RPC 延迟</div>
+              <div style="font-size:11px;font-weight:900;color:#ECECEC;">⚡ 0.18ms</div>
+            </div>
+            <div style="background:#262626;padding:4px;border-radius:6px;">
+              <div style="font-size:8px;color:#8E8E8E;">APP 内存</div>
+              <div style="font-size:11px;font-weight:900;color:#ECECEC;">🧠 68MB</div>
+            </div>
+            <div style="background:#262626;padding:4px;border-radius:6px;">
+              <div style="font-size:8px;color:#8E8E8E;">MCP 生态</div>
+              <div style="font-size:11px;font-weight:900;color:#2FB684;">📦 28 次</div>
+            </div>
+          </div>
+        </div>
+      `;
+  }
+  return '';
+}
+
+// ========================================================
+// 页面渲染引擎 (彻底对齐用户提供的真实应用图例 1-3)
+// ========================================================
+const renderers = {
+
+  // ----------------------------------------------------
+  // 1. 聊天与主工作区 (对应 Image 1 真实聊天页面 + 平板四栏)
+  // ----------------------------------------------------
+  chat: (style, isWide) => {
+    const signature = getStyleSignatureHeader(style);
+
+    // 平板横屏四栏完整工作台 (Image 1 真实结构)
+    if (isWide) {
+      return `
+        <div class="layout-four-panes">
+          <!-- 1. 最左侧导航 Rail -->
+          <div class="pane-rail">
+            <div class="rail-logo">π</div>
+            <div class="rail-icon" onclick="pageSelect.value='engine';updateView();">
+              <span>⚡</span><span>引擎</span>
+            </div>
+            <div class="rail-icon" onclick="pageSelect.value='sessions';updateView();">
+              <span>📑</span><span>会话</span>
+            </div>
+            <div class="rail-icon active">
+              <span>💬</span><span>聊天</span>
+            </div>
+            <div class="rail-icon" onclick="pageSelect.value='settings';updateView();">
+              <span>⚙️</span><span>设置</span>
+            </div>
+            <div style="margin-top:auto;font-size:10px;color:var(--text-dim);font-weight:700;">v1.1.10</div>
+          </div>
+
+          <!-- 2. 会话列表栏 (用户要求: 把会话名栏上面的元素都放在聊天页面最左边会话选择栏目的下方) -->
+          <div class="pane-sessions">
+            <div class="sessions-header">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:900;font-size:16px;">会话</span>
+                <button class="btn" style="padding:4px 10px;font-size:12px;">+ 新建</button>
+              </div>
+              <input type="text" placeholder="搜索会话 (标题 / 目录)..." class="input-field" style="width:100%;font-size:11.5px;padding:6px 10px;">
+            </div>
+
+            <!-- 会话条目流 (严格还原 Image 1 真实数据) -->
+            <div class="sessions-list">
+              <div class="card" style="padding:10px;border-left:4px solid var(--accent);background:var(--bg-pane-alt);">
+                <div style="font-weight:800;font-size:13.5px;">hi</div>
+                <div style="font-size:11px;color:var(--text-dim);margin:2px 0;">10-05 · 128 条 · $0.05</div>
+                <div style="font-size:10.5px;color:var(--text-dim);opacity:0.8;">工作区 · /storage/emulated/0/pi ..</div>
+              </div>
+              <div class="card" style="padding:10px;">
+                <div style="font-weight:800;font-size:13.5px;">say a few phrases of greet...</div>
+                <div style="font-size:11px;color:var(--text-dim);margin:2px 0;">09-27 · 13 条 · $0.04</div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 3. 聊天主视窗 (严格还原 Image 1: 顶栏右对齐复制与设置图标，无阻挡直接展开对话) -->
+          <div class="pane-chat">
+            <!-- 聊天框正上方标头: 严格按用户指令两行架构（第 1 行会话名与团队/复制/设置；第 2 行模型/思考与指标组） -->
+            <div class="chat-top-header" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;">
+              <!-- 第 1 行: 会话名称 (左侧) + 智能体团队、复制与设置图标 (全都右对齐，从最右到左排列) -->
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-weight:900;font-size:16px;">新会话</span>
+                  <span style="font-size:12px;color:var(--text-dim);font-family:monospace;">~/pi agent/default</span>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <button class="btn-secondary" title="点击查看当前工作的所有智能体" onclick="alert('【当前协作智能体团队 (3)】\n1. [主调度架构师] deepseek-v4-pro (活跃)\n2. [代码终端专员] bash/fs-subagent (就绪)\n3. [自检与安全探针] health-check probe (1.7s ✓)');" style="padding:4px 10px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+                    <span style="font-size:12px;">👥</span>
+                    <span>智能体团队</span>
+                    <span class="badge-pill tag-accent" style="padding:1px 5px;font-size:9.5px;margin-left:2px;">3</span>
+                  </button>
+                  <span class="chat-header-icon" title="复制会话" style="cursor:pointer;font-size:16px;opacity:0.75;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;">📋</span>
+                  <span class="chat-header-icon" title="更多设置" style="cursor:pointer;font-size:18px;opacity:0.75;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;line-height:1;">⋮</span>
+                </div>
+              </div>
+
+              <!-- 第 2 行: 模型与思考级别 (左侧从最左到右) + 上下文/金额/条数按钮框文字 (右侧从最右到左) -->
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <!-- 左对齐：模型与思考级别 -->
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <span class="badge-pill tag-accent">● deepseek · deepseek-v4-pro ▾</span>
+                  <span class="badge-pill tag-subtle">思考 关 ▾</span>
+                </div>
+
+                <!-- 右对齐：上下文/金额/条数按钮框文字 -->
+                <div class="header-agent-metrics-row" style="display:flex;gap:6px;align-items:center;margin-left:auto;">
+                  <span class="badge-pill tag-subtle" style="font-size:11px;padding:4px 8px;font-weight:700;">上下文 <b>0%</b></span>
+                  <span class="badge-pill tag-subtle" style="font-size:11px;padding:4px 8px;font-weight:700;"><b>$0.00</b></span>
+                  <span class="badge-pill tag-subtle" style="font-size:11px;padding:4px 8px;font-weight:700;"><b>0 条</b></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 消息滚屏区 -->
+            <div class="chat-scroll-area">
+              <!-- 空白欢迎态 (还原 Image 1 原文) -->
+              <div style="text-align:center;padding:24px 10px;color:var(--text-dim);">
+                <div style="font-size:14px;font-weight:700;margin-bottom:4px;">引擎已就绪: deepseek-v4-pro · off</div>
+                <div style="font-size:12px;">输入问题开始对话。</div>
+              </div>
+
+              <!-- 示例消息流 -->
+              <div class="chat-msg-user">
+                请检查当前工作区的 MCP 文件系统连接，并测试本地 Node 26 执行链路。
+              </div>
+
+              <!-- 思考块 -->
+              <div class="thinking-block">
+                <div style="font-weight:700;display:flex;justify-content:space-between;color:var(--accent-text, var(--accent));">
+                  <span>✦ 思考过程 (deepseek-v4-pro · 1.2s)</span>
+                  <span>[折叠 -]</span>
+                </div>
+                <div style="line-height:1.6;margin-top:4px;">
+                  1. 检测到请求涉及 MCP 状态自检。<br>
+                  2. 检查本地 libnode.so + pi --mode rpc 常驻通道。<br>
+                  3. 验证当前工作区 /storage/emulated/0/pi agent/default 读写权限。
+                </div>
+              </div>
+
+              <!-- MCP 工具调用卡片 -->
+              <div class="mcp-tool-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:var(--border-subtle);padding-bottom:6px;">
+                  <span style="font-weight:800;font-family:monospace;font-size:12.5px;color:var(--accent-text, var(--accent));">⚡ [MCP::STDIO] mcp__engine__self_test</span>
+                  <span class="badge-pill tag-accent">执行成功 · 1.7s ✓</span>
+                </div>
+                <div class="card-alt" style="font-family:monospace;font-size:11px;margin:8px 0;padding:6px 10px;">
+                  入参: { "target": "all-tools", "timeoutMs": 5000 }
+                </div>
+                <div style="font-size:12px;line-height:1.5;">
+                  ✓ 已成功调取自检探针，8 个内置工具均已正常响应，网络连通性良好。
+                </div>
+              </div>
+
+              <div class="chat-msg-ai">
+                引擎与所有扩展服务已就绪！当前运行在 <b>Node 26.4.0 (arm64-v8a)</b> 上，自检耗时 <b>1.7s ✓</b>。你可以在右侧面板随时导出诊断包或管理工作区。
+              </div>
+            </div>
+
+            <!-- 底部 Composer (去除了发送框上方的一行统计条) -->
+            <div class="chat-bottom-bar">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="btn-secondary" style="padding:10px 14px;border-radius:50%;font-size:15px;line-height:1;">+</button>
+                <input type="text" placeholder="输入消息，或继续输入命令..." class="input-field" style="flex:1;padding:12px 16px;border-radius:24px;">
+                <button class="btn" style="padding:10px 16px;border-radius:50%;font-size:15px;line-height:1;">↑</button>
+              </div>
+
+              <div style="text-align:center;font-size:10.5px;color:var(--text-dim);">
+                Enter 发送 · Shift+Enter 换行 · 「/」本地命令零费用，永不发送给模型
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. 最右侧引擎栏 (严格还原 Image 1 真实已有全部功能与按钮，加 1.0.4 新特性) -->
+          <div class="pane-engine">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-weight:900;font-size:15px;">引擎</span>
+              <span class="badge-pill tag-accent">● 运行时</span>
+            </div>
+
+            <!-- 卡片 1: 运行时 -->
+            <div class="card" style="padding:12px;">
+              <div style="font-size:11px;font-weight:800;color:var(--text-dim);margin-bottom:8px;">运行时</div>
+              <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--text-dim);">pi 版本</span>
+                  <b>1.0.4</b>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--text-dim);">Node</span>
+                  <b>26.4.0 · arm64</b>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--text-dim);">资产</span>
+                  <b>assetVersion 6</b>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--text-dim);">保活</span>
+                  <b>前台服务 · 白名单 ✓</b>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--text-dim);">自愈</span>
+                  <b>退避 1s/2s/4s ×3</b>
+                </div>
+              </div>
+            </div>
+
+            <!-- 卡片 2: 已加载与 MCP 1.0.4 -->
+            <div class="card" style="padding:12px;">
+              <div style="font-size:11px;font-weight:800;color:var(--text-dim);margin-bottom:8px;">已加载</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="badge-pill tag-subtle">扩展命令 ×1</span>
+                <span class="badge-pill tag-subtle">工具 ×8</span>
+                <span class="badge-pill tag-accent">MCP 节点 ×2</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--accent-text, var(--accent));font-weight:700;">
+                上次自检 1.7s ✓
+              </div>
+            </div>
+
+            <!-- 卡片 3: 工作区 -->
+            <div class="card" style="padding:12px;">
+              <div style="font-size:11px;font-weight:800;color:var(--text-dim);margin-bottom:4px;">工作区</div>
+              <div style="font-size:11.5px;font-weight:700;font-family:monospace;word-break:break-all;">
+                /storage/emulated/0/pi agent/default
+              </div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:6px;line-height:1.4;">
+                GUI 与 /cd 共用同一入口；点击可更换 (不重启引擎，PID 不变)。
+              </div>
+            </div>
+
+            <!-- 风格特色视觉展板 (用户指令: 置于右侧引擎栏空白处，完美填充留白) -->
+            <div class="engine-signature-container" style="margin:2px 0;">
+              ${signature}
+            </div>
+
+            <!-- 操作按钮组 (严格对齐 Image 1 按钮列表) -->
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto;">
+              <button class="btn" style="width:100%;padding:10px;font-size:12px;">连通性自检 (上次自检 1.7s ✓)</button>
+              <button class="btn-secondary" style="width:100%;padding:8px;font-size:12px;">导出 HTML</button>
+              <button class="btn-secondary" style="width:100%;padding:8px;font-size:12px;">诊断包 (三层脱敏)</button>
+              <button class="btn-secondary" style="width:100%;padding:8px;font-size:12px;color:#DC2626;">停止引擎</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 手机竖屏聊天界面
+    return `
+      <div class="screen-content">
+        <!-- 聊天框正上方标头: 手机竖屏两行自适应排版（第 1 行会话名与团队/复制/设置；第 2 行模型/思考与指标组） -->
+        <div style="display:flex;flex-direction:column;gap:6px;border-bottom:var(--border-subtle);padding-bottom:8px;">
+          <!-- 第 1 行: 会话名 (左对齐) + 智能体团队、复制/设置 (全都右对齐，从最右到左排列) -->
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">新会话 ~/pi agent/default</div>
+            <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+              <button class="btn-secondary" title="点击查看当前工作的所有智能体" onclick="alert('【当前协作智能体团队 (3)】\n1. [主调度架构师] deepseek-v4-pro (活跃)\n2. [代码终端专员] bash/fs-subagent (就绪)\n3. [自检与安全探针] health-check probe (1.7s ✓)');" style="padding:1px 5px;font-size:9px;font-weight:800;display:inline-flex;align-items:center;gap:2px;cursor:pointer;">
+                <span>👥</span><span>团队</span><span class="badge-pill tag-accent" style="padding:0 3px;font-size:8px;">3</span>
+              </button>
+              <span style="cursor:pointer;font-size:14px;opacity:0.75;" title="复制会话">📋</span>
+              <span style="cursor:pointer;font-size:15px;opacity:0.75;line-height:1;" title="更多设置">⋮</span>
+            </div>
+          </div>
+          <!-- 第 2 行: 模型/思考胶囊 (左侧从最左到右) + 上下文指标 (右对齐从最右到左) -->
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:2px;">
+            <div style="display:flex;gap:3px;align-items:center;">
+              <span class="badge-pill tag-accent" style="font-size:9px;padding:1px 5px;">● deepseek</span>
+              <span class="badge-pill tag-subtle" style="font-size:9px;padding:1px 4px;">思考关</span>
+            </div>
+            <div style="display:flex;gap:3px;align-items:center;">
+              <span class="badge-pill tag-subtle" style="font-size:9px;padding:1px 5px;font-weight:700;">0% · $0 · 0条</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:6px 0;">
+          <div style="text-align:center;padding:16px 0;color:var(--text-dim);font-size:12px;">
+            引擎已就绪: deepseek-v4-pro · off<br>输入问题开始对话。
+          </div>
+          <div class="chat-msg-user">
+            测试当前工作区 MCP 节点与工具自检。
+          </div>
+          <div class="mcp-tool-card">
+            <div style="display:flex;justify-content:space-between;font-size:12px;">
+              <b style="color:var(--accent-text, var(--accent));">⚡ [MCP] self_test</b>
+              <span class="badge-pill tag-accent">1.7s ✓</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-dim);margin-top:4px;">已成功通过 8 个工具连通性自检。</div>
+          </div>
+        </div>
+
+        <!-- 底部 Composer (去除了发送框上方的一行统计条) -->
+        <div style="display:flex;flex-direction:column;gap:6px;border-top:var(--border-subtle);padding-top:8px;">
+          <div style="display:flex;gap:8px;">
+            <button class="btn-secondary" style="padding:8px 12px;border-radius:50%;">+</button>
+            <input type="text" placeholder="输入消息或 / 命令..." class="input-field" style="flex:1;border-radius:20px;">
+            <button class="btn" style="padding:8px 12px;border-radius:50%;">↑</button>
+          </div>
+          <div style="text-align:center;font-size:10px;color:var(--text-dim);margin-top:2px;">
+            Enter 发送 · Shift+Enter 换行 · 「/」本地命令零费用，永不发送给模型
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  // ----------------------------------------------------
+  // 2. 引擎运行时完整看板 (严格对应 Image 2 真实应用图例)
+  // ----------------------------------------------------
+  engine: (style) => {
+    const signature = getStyleSignatureHeader(style);
+    return `
+      <div class="screen-content" style="gap:14px;padding:20px;">
+        ${signature}
+
+        <!-- 标头与副标题 (还原 Image 2 原文) -->
+        <div>
+          <h2 style="font-size:22px;font-weight:900;margin-bottom:2px;">引擎</h2>
+          <div style="font-size:11.5px;color:var(--text-dim);">
+            EngineService 只管进程生命周期 · JSONL 帧拆装 · RPC 关联；两条执行通道刻意分开
+          </div>
+        </div>
+
+        <!-- 引擎运行中顶栏卡片 (还原 Image 2 运行条) -->
+        <div class="card" style="padding:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#10B981;"></span>
+              <span style="font-size:17px;font-weight:900;">引擎运行中</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-dim);margin-top:6px;">
+              前台 Service · specialUse · 已自愈 0 次 (退避 1s/2s/4s ×3) · 电池白名单 ✓ · 上次自检 1.7s ✓
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" style="padding:8px 16px;font-size:12px;">连通性自检</button>
+            <button class="btn-secondary" style="padding:8px 16px;font-size:12px;">停止引擎</button>
+            <button class="btn-secondary" style="padding:8px 16px;font-size:12px;">强制重启</button>
+          </div>
+        </div>
+
+        <!-- 4 组核心 KPI 卡片网格 (还原 Image 2) -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;">
+          <div class="card" style="padding:12px;">
+            <div style="font-size:11px;color:var(--text-dim);font-weight:700;">pi 版本</div>
+            <div style="font-size:20px;font-weight:900;margin:3px 0;">1.0.4</div>
+            <div style="font-size:10.5px;color:var(--text-dim);">assetVersion 6</div>
+          </div>
+          <div class="card" style="padding:12px;">
+            <div style="font-size:11px;color:var(--text-dim);font-weight:700;">Node</div>
+            <div style="font-size:20px;font-weight:900;margin:3px 0;">26.4.0</div>
+            <div style="font-size:10.5px;color:var(--text-dim);">arm64-v8a</div>
+          </div>
+          <div class="card" style="padding:12px;">
+            <div style="font-size:11px;color:var(--text-dim);font-weight:700;">上下文</div>
+            <div style="font-size:20px;font-weight:900;margin:3px 0;">—</div>
+            <div style="font-size:10.5px;color:var(--text-dim);">当前会话</div>
+          </div>
+          <div class="card" style="padding:12px;">
+            <div style="font-size:11px;color:var(--text-dim);font-weight:700;">本会话花费</div>
+            <div style="font-size:20px;font-weight:900;margin:3px 0;">—</div>
+            <div style="font-size:10.5px;color:var(--text-dim);">与聊天统计条同源</div>
+          </div>
+        </div>
+
+        <!-- 2 组中层状态卡片 (还原 Image 2) -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <!-- 已加载扩展与技能 -->
+          <div class="card" style="padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-weight:800;font-size:13.5px;">已加载扩展与技能</span>
+              <span class="badge-pill tag-subtle">信任已开启</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-dim);margin-bottom:10px;">
+              (未配置扩展; 在设置「扩展与技能」里添加)
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="badge-pill tag-subtle">扩展 ×0</span>
+              <span class="badge-pill tag-subtle">扩展命令 ×1</span>
+              <span class="badge-pill tag-subtle">工具 ×8</span>
+              <span class="badge-pill tag-accent">信任已开启</span>
+              <span class="badge-pill tag-accent-alt">MCP 服务 ×2</span>
+            </div>
+          </div>
+
+          <!-- 保活与自愈 -->
+          <div class="card" style="padding:14px;">
+            <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">保活与自愈</div>
+            <div style="display:flex;flex-direction:column;gap:5px;font-size:11.5px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-dim);">电池白名单</span>
+                <b>已加入 · 后台存活 ≈30min</b>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-dim);">崩溃自愈策略</span>
+                <b>退避 1s / 2s / 4s · 上限 3 次</b>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-dim);">engine_active 标记</span>
+                <b>存在 · 重开自动拉起</b>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-dim);">回前台对账</span>
+                <b>get_state + touch status</b>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 引擎日志 (还原 Image 2) -->
+        <div class="card" style="padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-weight:800;font-size:13.5px;">引擎日志</span>
+            <span style="font-size:11px;color:var(--accent-text, var(--accent));cursor:pointer;">⚙ 导出诊断包</span>
+          </div>
+          <div class="card-alt" style="font-family:monospace;font-size:11px;padding:10px;line-height:1.6;">
+            19:28:46 ── 引擎启动 (cwd=/storage/emulated/0/pi agent/default) ──<br>
+            23:50:35 ── 引擎启动 (cwd=/storage/emulated/0/pi agent/default) ──<br>
+            00:14:10 ── 自检成功: 8 工具响应，RPC 帧解析 0.18ms，无异常 ──
+          </div>
+          <div style="font-size:10.5px;color:var(--text-dim);margin-top:6px;cursor:pointer;">
+            展开完整日志 (400 行)
+          </div>
+        </div>
+
+        <!-- 工作区卡片 (还原 Image 2) -->
+        <div class="card" style="padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-weight:800;font-size:13.5px;">工作区</span>
+            <span style="font-size:11px;color:var(--text-dim);">2 个会话在此目录</span>
+          </div>
+          <div style="background:var(--bg-pane-alt);padding:8px 12px;border-radius:6px;font-family:monospace;font-size:12px;margin:6px 0;">
+            /storage/emulated/0/pi agent/default
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+            <span style="font-size:11px;color:var(--text-dim);">
+              GUI 与 /cd 共用同一入口；切换不重启引擎 (PID 不变、零模型调用)。
+            </span>
+            <button class="btn-secondary" style="padding:4px 12px;font-size:11.5px;">更换工作区…</button>
+          </div>
+        </div>
+
+        <!-- 内嵌引擎自检 (还原 Image 2) -->
+        <div class="card" style="padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:800;font-size:13.5px;">内嵌引擎自检 (node 执行链路)</div>
+              <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">
+                点击「运行」在 App 沙盒内测试 node 执行链路。
+              </div>
+            </div>
+            <button class="btn-secondary" style="padding:6px 16px;font-size:11.5px;">运行</button>
+          </div>
+        </div>
+
+        <!-- 供应商凭据 (还原 Image 2) -->
+        <div class="card" style="padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:800;font-size:13.5px;">供应商凭据</div>
+              <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">
+                Key 只落 App 私有目录，永不外传，界面永不回显。
+              </div>
+            </div>
+            <button class="btn-secondary" style="padding:6px 16px;font-size:11.5px;" onclick="pageSelect.value='settings';updateView();">前往设置</button>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  // ----------------------------------------------------
+  // 3. 系统设置两级配置树 (严格对应 Image 3 真实应用图例)
+  // ----------------------------------------------------
+  settings: (style) => {
+    const signature = getStyleSignatureHeader(style);
+    return `
+      <div class="screen-content" style="padding:0;background:var(--bg-canvas);">
+        <div style="padding:16px 20px 0 20px;">
+          ${signature}
+        </div>
+        <div class="layout-settings-two-column">
+          <!-- 左侧二级导航 (严格还原 Image 3) -->
+          <div class="settings-nav-pane">
+            <div class="settings-nav-section-title">模型与推理</div>
+            <div class="settings-nav-item active">
+              <span>模型</span><span class="badge-pill tag-subtle">4</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>内置工具</span><span class="badge-pill tag-subtle">8</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>Shell</span><span class="badge-pill tag-subtle">2</span>
+            </div>
+
+            <div class="settings-nav-section-title" style="margin-top:8px;">会话与上下文</div>
+            <div class="settings-nav-item">
+              <span>会话</span><span class="badge-pill tag-subtle">2</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>压缩与重试</span><span class="badge-pill tag-subtle">5</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>消息队列</span><span class="badge-pill tag-subtle">2</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>上下文与信任</span><span class="badge-pill tag-subtle">3</span>
+            </div>
+
+            <div class="settings-nav-section-title" style="margin-top:8px;">扩展与生态</div>
+            <div class="settings-nav-item">
+              <span>扩展与技能</span><span class="badge-pill tag-subtle">5</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>扩展 (启动)</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>供应商凭证</span><span class="badge-pill tag-subtle">3</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>MCP 协议生态 (1.0.4)</span><span class="badge-pill tag-accent">NEW</span>
+            </div>
+
+            <div class="settings-nav-section-title" style="margin-top:8px;">体验与系统</div>
+            <div class="settings-nav-item">
+              <span>网络</span><span class="badge-pill tag-subtle">6</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>图片</span><span class="badge-pill tag-subtle">2</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>外观</span><span class="badge-pill tag-subtle">2</span>
+            </div>
+            <div class="settings-nav-item">
+              <span>关于</span><span class="badge-pill tag-subtle">2</span>
+            </div>
+          </div>
+
+          <!-- 右侧详细配置卡片组 (严格还原 Image 3 实装参数) -->
+          <div class="settings-content-pane">
+            <!-- 模型板块 -->
+            <div class="card">
+              <div style="font-weight:900;font-size:15px;margin-bottom:12px;color:var(--accent-text, var(--accent));">模型</div>
+              
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:var(--border-subtle);">
+                <div>
+                  <div style="font-weight:700;font-size:13px;">默认供应商 / 模型</div>
+                  <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">点击 (引擎在线) · 下次启动生效</div>
+                </div>
+                <span style="font-size:12.5px;color:var(--accent-text, var(--accent));font-weight:700;">deepseek/deepseek-v4-flash ></span>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:var(--border-subtle);">
+                <div>
+                  <div style="font-weight:700;font-size:13px;">默认思考档位</div>
+                  <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">聊天页 chips 即时切换当前会话</div>
+                </div>
+                <span style="font-size:12.5px;font-weight:700;">off ▾</span>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:var(--border-subtle);">
+                <div>
+                  <div style="font-weight:700;font-size:13px;">模型轮换范围 (enabledModels)</div>
+                </div>
+                <span style="font-size:12.5px;color:var(--text-dim);">默认 ></span>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:var(--border-subtle);">
+                <div>
+                  <div style="font-weight:700;font-size:13px;">隐藏思考块 (hideThinkingBlock)</div>
+                </div>
+                <input type="checkbox" style="transform:scale(1.2);">
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;">
+                <div>
+                  <div style="font-weight:700;font-size:13px;">思考预算 (thinkingBudgets)</div>
+                </div>
+                <span style="font-size:12.5px;color:var(--text-dim);">默认 ></span>
+              </div>
+            </div>
+
+            <!-- 内置工具板块 (严格还原 Image 3 的 8 开关矩阵) -->
+            <div class="card">
+              <div style="font-weight:900;font-size:15px;margin-bottom:6px;color:var(--accent-text, var(--accent));">内置工具 (重启引擎生效)</div>
+              
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+                  <span style="font-size:13px;font-weight:700;">read</span>
+                  <input type="checkbox" checked style="transform:scale(1.3);">
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+                  <span style="font-size:13px;font-weight:700;">bash</span>
+                  <input type="checkbox" checked style="transform:scale(1.3);">
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+                  <span style="font-size:13px;font-weight:700;">powershell</span>
+                  <input type="checkbox" checked style="transform:scale(1.3);">
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+                  <span style="font-size:13px;font-weight:700;">edit</span>
+                  <input type="checkbox" checked style="transform:scale(1.3);">
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+                  <span style="font-size:13px;font-weight:700;">write</span>
+                  <input type="checkbox" checked style="transform:scale(1.3);">
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+                  <span style="font-size:13px;font-weight:700;">grep</span>
+                  <input type="checkbox" checked style="transform:scale(1.3);">
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+                  <span style="font-size:13px;font-weight:700;">find</span>
+                  <input type="checkbox" style="transform:scale(1.3);">
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+                  <span style="font-size:13px;font-weight:700;">ls</span>
+                  <input type="checkbox" style="transform:scale(1.3);">
+                </div>
+              </div>
+
+              <div style="font-size:11px;color:var(--text-dim);line-height:1.5;">
+                关闭中的工具下次启动不再注册 (--no-builtin-tools / --exclude-tools 等高级排除可用 defaultTools 全覆盖，不单独提供)。
+              </div>
+            </div>
+
+            <!-- 会话板块 -->
+            <div class="card">
+              <div style="font-weight:900;font-size:15px;margin-bottom:12px;color:var(--accent-text, var(--accent));">会话</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:var(--border-subtle);">
+                <span style="font-size:13px;font-weight:700;">会话存储目录 (sessionDir)</span>
+                <span style="font-size:12px;color:var(--text-dim);">默认 ></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;">
+                <span style="font-size:13px;font-weight:700;">新会话初始名 (--name)</span>
+                <span style="font-size:12px;color:var(--text-dim);">默认 ></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  // ----------------------------------------------------
+  // 4. 会话管理页
+  // ----------------------------------------------------
+  sessions: (style) => `
+    <div class="screen-content">
+      <div style="display:flex;gap:10px;">
+        <input type="text" placeholder="搜索会话 (标题 / 目录)..." class="input-field" style="flex:1;">
+        <button class="btn">+ 新建</button>
+      </div>
+      <div style="font-size:11.5px;font-weight:700;color:var(--text-dim);">工作区: /storage/emulated/0/pi agent/default</div>
+      <div class="card" style="border-left:4px solid var(--accent);">
+        <div style="font-weight:800;">hi</div>
+        <div style="font-size:11.5px;color:var(--text-dim);margin:3px 0;">10-05 · 128 条 · $0.05</div>
+        <span class="badge-pill tag-accent">当前活跃</span>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;">say a few phrases of greet...</div>
+        <div style="font-size:11.5px;color:var(--text-dim);margin:3px 0;">09-27 · 13 条 · $0.04</div>
+        <span class="badge-pill" style="border:var(--border-subtle);">已归档</span>
+      </div>
+    </div>
+  `,
+
+  // ----------------------------------------------------
+  // 5. MCP 管理中心看板
+  // ----------------------------------------------------
+  "mcp-hub": () => `
+    <div class="screen-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:18px;font-weight:800;">MCP 服务器管理</h3>
+        <button class="btn">+ 添加 Server</button>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:800;font-size:14px;">mcp-filesystem</span>
+          <span class="badge-pill tag-accent-alt">stdio</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-dim);margin:6px 0;">命令: node mcp-server.js --root=/sdcard</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+          <span>暴露策略: <b>direct (直通)</b></span>
+          <span style="color:var(--accent-text, var(--accent));font-weight:700;">● 已连接 (0.18ms)</span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:800;font-size:14px;">mcp-remote-database</span>
+          <span class="badge-pill tag-accent">http</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-dim);margin:6px 0;">URL: https://api.pipocket.io/mcp</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+          <span>暴露策略: <b>codemode</b></span>
+          <span style="color:var(--accent-alt);font-weight:700;">○ 等待 OAuth 认证</span>
+        </div>
+      </div>
+    </div>
+  `,
+
+  // ----------------------------------------------------
+  // 6. stdio / HTTP 表单抽屉
+  // ----------------------------------------------------
+  "mcp-drawer": () => `
+    <div class="drawer-backdrop">
+      <div class="drawer-card">
+        <h3 style="margin-bottom:12px;font-size:16px;">添加 MCP 服务器 (stdio)</h3>
+        <label style="font-size:11px;font-weight:700;color:var(--text-dim);">服务器标识:</label>
+        <input type="text" value="my-python-mcp" class="input-field" style="width:100%;margin:4px 0 10px 0;">
+        <label style="font-size:11px;font-weight:700;color:var(--text-dim);">执行命令 (Command):</label>
+        <input type="text" value="python" class="input-field" style="width:100%;margin:4px 0 10px 0;">
+        <label style="font-size:11px;font-weight:700;color:var(--text-dim);">命令行参数 (Args):</label>
+        <input type="text" value="-m mcp_server --port=8080" class="input-field" style="width:100%;margin:4px 0 10px 0;">
+        <label style="font-size:11px;font-weight:700;color:var(--text-dim);">工具暴露等级:</label>
+        <select class="input-field" style="width:100%;margin:4px 0 14px 0;">
+          <option>codemode (模型沙盒执行)</option>
+          <option selected>direct (直接作为模型工具可用)</option>
+          <option>deferred (延迟载入)</option>
+        </select>
+        <button class="btn" style="width:100%;padding:10px;">保存并重启引擎生效</button>
+      </div>
+    </div>
+  `,
+
+  // ----------------------------------------------------
+  // 7. OAuth 设备流授权弹窗
+  // ----------------------------------------------------
+  "mcp-oauth": () => `
+    <div class="screen-content" style="display:flex;align-items:center;justify-content:center;">
+      <div class="oauth-card" style="width:90%;max-width:340px;">
+        <div style="font-size:36px;margin-bottom:8px;">🔑</div>
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;">MCP OAuth 设备授权</h3>
+        <p style="font-size:12px;color:var(--text-dim);margin-bottom:16px;">请在浏览器中输入下列验证码完成授权：</p>
+        <div class="oauth-code">
+          WDJB-72KP
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn" style="flex:1;">复制验证码</button>
+          <button class="btn-secondary" style="flex:1;">打开浏览器</button>
+        </div>
+      </div>
+    </div>
+  `
+};
+
+// 状态控制
+const styleSelect = document.getElementById('style-select');
+const viewportSelect = document.getElementById('viewport-select');
+const pageSelect = document.getElementById('page-select');
+const deviceWrapper = document.getElementById('device-wrapper');
+const screenMount = document.getElementById('screen-mount');
+
+function updateView() {
+  const style = styleSelect.value;
+  const viewport = viewportSelect.value;
+  const page = pageSelect.value;
+
+  // 更新设备类
+  deviceWrapper.className = `viewport-${viewport} theme-${style}`;
+
+  // 渲染页面
+  const isWide = viewport === 'tablet-wide';
+  screenMount.innerHTML = renderers[page](style, isWide);
+}
+
+// URL 参数解析与全屏无框无边截图支持
+const urlParams = new URLSearchParams(window.location.search || (window.location.hash.startsWith('#') ? window.location.hash.substring(1) : ''));
+if (urlParams.has('style')) styleSelect.value = urlParams.get('style');
+if (urlParams.has('viewport')) viewportSelect.value = urlParams.get('viewport');
+if (urlParams.has('page')) pageSelect.value = urlParams.get('page');
+
+if (urlParams.get('frameless') === '1') {
+  document.body.classList.add('frameless-mode');
+}
+
+styleSelect.addEventListener('change', updateView);
+viewportSelect.addEventListener('change', updateView);
+pageSelect.addEventListener('change', updateView);
+
+// 初始化首屏
+updateView();
+
+</script>
+</body>
+</html>

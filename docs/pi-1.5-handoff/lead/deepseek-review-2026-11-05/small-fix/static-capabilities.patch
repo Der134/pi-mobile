@@ -1,0 +1,13 @@
+--- a/app/lib/ui/engine_page.dart
++++ b/app/lib/ui/engine_page.dart
+@@ -908,8 +908,8 @@
+                 '· powerline-footer 0.22.0：footer/header/editor/custom 不随 RPC 发帧，状态见本页与会话统计\n'
+                 '· rpiv-todo 2.15.0：编辑区 overlay 为工厂组件，RPC 只发清除帧；任务见工具卡\n'
+                 '· pi-lens 4.4.8：图形诊断 widget 在 RPC 模式被自身门禁抑制，仅显示 pi-lens-lsp 状态\n'
+-                '· web-access 0.46.0：web-activity 为字符串数组 widget，按 widgetKey 显示\n'
+-                '· subagents 0.84：异步快照以 PI_SUBAGENT_ASYNC_JSON 前缀帧传输',
++                '· web-access 0.46.0：RPC 默认不发送活动组件，检索结果见工具卡\n'
++                '· subagents 0.84：异步状态与结果从运行目录读取，见异步任务视图',
+                 style: piText(t, size: 10.5, color: t.text3)),
+           ),
+         // ISSUE-065：扩展的 fire-and-forget 落点回显（v1 `_ExtCommandsCard` 的行为，v2 丢过一次）。

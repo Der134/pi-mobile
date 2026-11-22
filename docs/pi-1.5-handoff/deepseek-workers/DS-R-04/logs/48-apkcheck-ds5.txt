@@ -1,0 +1,19 @@
+# aapt2 / apksigner output on DS5 precheck APK and release APK (DS-R independent run, read-only)
+
+=== PRECHECK-APK (DS5-after-lead16/artifacts/pipocket-engine17-ds5precheck-debug.apk) ===
+package: name='com.pipocket.pipoc.ds5precheck.debug' versionCode='253' versionName='1.4.4-debug' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+native-code: 'arm64-v8a'
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: b6cde0ba10e046583dd2d7de3457f94e93017c04dba47b5a18dbec23f2e7ffc3
+apksigner exit=0; APK bytes 192,886,441; sha256 11a781eade3e504d7453637524f7800eebc9040b595de0ae2d4363cabdc5307f; members 644; testzip OK
+
+=== RELEASE-APK (pipocket/releases/pipocket-v1.4.4-reviewed-arm64-release.apk) ===
+package: name='com.pipocket.pipoc' versionCode='253' versionName='1.4.4' platformBuildVersionName='16' ...
+minSdkVersion:'24'
+targetSdkVersion:'36'
+native-code: 'arm64-v8a'
+Signer #1 certificate DN: CN=PiPocket, OU=Personal, O=PiPocket, L=Unknown, ST=Unknown, C=CN
+Signer #1 certificate SHA-256 digest: 450abf95a807d7e4d39fe6dc8dec8f37c60b7fe5402c2891c0df6c6f4310b556
+release bytes 78,463,858; sha256 ca0176ef4d3b2f433b6ae5d317615184b3e20428d434d26d04719dd469d74bf7

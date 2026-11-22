@@ -1,0 +1,1 @@
+export function openBrowser(url){globalThis.__deviceCalls.push({type:"open",url})}export async function copyToClipboard(code){globalThis.__deviceCalls.push({type:"copy",code})}

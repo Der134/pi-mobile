@@ -1,0 +1,51 @@
+{
+  "poll": [
+    {
+      "i": 0,
+      "sec": 7.4,
+      "logLines": [
+        "07:00:09 ════ 引擎启动（cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.ds2r4.debug/files/project-ds2r4）════",
+        "07:08:37 ════ 引擎启动（cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.ds2r4.debug/files/project-ds2r4）════",
+        "07:08:40 ════ 引擎退出：已停止 code=-15 ════"
+      ],
+      "logCount": 16,
+      "engineActive": "NO",
+      "children": [],
+      "card": null
+    },
+    {
+      "i": 1,
+      "sec": 16.1,
+      "logLines": [
+        "07:00:09 ════ 引擎启动（cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.ds2r4.debug/files/project-ds2r4）════",
+        "07:08:37 ════ 引擎启动（cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.ds2r4.debug/files/project-ds2r4）════",
+        "07:08:40 ════ 引擎退出：已停止 code=-15 ════"
+      ],
+      "logCount": 16,
+      "engineActive": "NO",
+      "children": [
+        "4546  3580 ndk_translation_program_runner_binfmt_misc_arm64 /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so -e const fs = require('node:fs');?const path = require('node:path');?const readline = require('node:readline');?const file = process.argv[2];?// 与 proper-lockfile 的 250 × 20ms 重试预算一致；失败必须在该预算后及时退出，不靠父端看门狗。?const LOCK_BUDGET_MS = 5000;?// pi FileAuthStorageBackend 的异步锁 stale=30s（默认心跳间隔15s）；不能用 settings 的10s误回收。?const LOCK_STALE_MS = path.basename(file) === 'auth.json' ? 30000 : 10000;?// 关流、清 temp、释放自己锁的收尾预算；与锁预算分开记录。?const CLEANUP_BUDGET_MS = 1000;?const send = (value) => { try { process.stdout.write(JSON.stringify(value) + '\\n'); } catch (_) {} };?const log = (message) => { try { process.stderr.write(String(message) + '\\n'); } catch (_) {} };?const budget = (work, ms) => Promise.race([?  Promise.resolve(work).catch(() => {}),?  new Promise((resolve) => {?    const timer = setTimeout(resolve, ms);?    if (timer.unref) timer.unref();?  }),?]);?// 父端在收到 committed 后可能先关掉读端；EPIPE 只是对端已不需要输出，?// 不能让它变成 unhandled 'error' 把正常提交误报成 exit 1。?process.stdout.on('error', () => {});?process.stderr.on('error', () => {});?const flush = (stream) => new Promise((resolve) => {?  try {?    if (stream.writableEnded || stream.destroyed) { resolve(); return; }?    stream.once('error', resolve);?    stream.write('', resolve);?  } catch (_) { resolve(); }?});?// 显式墙钟预算：proper-lockfile 的 retries 是“次数 × 标称间隔”，实际 wall time 会被定时器/?// 文件系统抖动放大（实测 250×20ms 约 7.8s）。这里用 retries:0 + 自有 20ms 退避，保证?// LOCK_BUDGET_MS 是真实可测的墙钟上限，且失败后立即可收尾。?const acquireWithinBudget = async (lockfile, target, budgetMs) => {?  const deadline = Date.now() + budgetMs;?  for (;;) {?    try {?      return await lockfile.lock(target, { realpath: false, stale: LOCK_STALE_MS, retries: 0 });?    } catch (error) {?      const code = error && error.code;?      if (code !== 'ELOCKED' || Date.now() >= deadline) throw error;?      await new Promise((resolve) => setTimeout(resolve, 20));?    }?  }?};?(async () => {?  let input = null;?  let release = null;?  let temp = null;?  let exitCode = 0;?  try {?    const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');?    input = readline.createInterface({ input: process.stdin });?    const messages = in"
+      ],
+      "card": "引擎运行中&#10;前台 Service · specialUse · 已自愈 0 次（退避 1s/2s/4s ×3） · 电池白名单未加"
+    }
+  ],
+  "problems": [],
+  "tapped": [
+    452,
+    925,
+    715,
+    1019
+  ],
+  "final": {
+    "logLines": [
+      "07:08:37 ════ 引擎启动（cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.ds2r4.debug/files/project-ds2r4）════",
+      "07:08:40 ════ 引擎退出：已停止 code=-15 ════",
+      "07:29:23 ════ 引擎启动（cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.ds2r4.debug/files/project-ds2r4）════"
+    ],
+    "logCount": 17,
+    "engineActive": "2026-11-06T07:29:23.585483",
+    "children": [
+      "4584  3580 ndk_translation_program_runner_binfmt_misc_arm64 /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so /data/user/0/com.pipocket.pipoc.ds2r4.debug/files/pi-apk/dist/bundle/cli.js --approve --mode rpc"
+    ]
+  }
+}

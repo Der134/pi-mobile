@@ -1,0 +1,18 @@
+--- a/app/test/host/settings_lock_host.dart
++++ b/app/test/host/settings_lock_host.dart
+@@ -73,8 +73,14 @@
+ /// 模拟“引擎资产尚未安装”：真实 EngineSetup.piCli 在 bundle 未安装时抛的类型化错误。
+ class MissingAssetsStartup extends FakeStartup {
+   MissingAssetsStartup(super.support, super.piCliPath, super.npmCliPath);
++  bool settingsRuntimePrepared = false;
+   @override
+-  Future<File> piCli() async => throw const EngineAssetsNotInstalledException();
++  Future<void> prepareSettingsRuntime() async { settingsRuntimePrepared = true; }
++  @override
++  Future<File> piCli() async {
++    if (!settingsRuntimePrepared) throw const EngineAssetsNotInstalledException();
++    return super.piCli();
++  }
+ }
+ 
+ class FakeNative extends EnginePlatform {

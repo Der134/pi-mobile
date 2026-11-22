@@ -1,0 +1,82 @@
+{
+  "classification": "FACT",
+  "status": "RETAINED_AUTOMATIC_REVIEW_REJECTION",
+  "attemptedAction": "Native PowerShell Remove-Item -LiteralPath -Recurse -Force against four explicitly recorded owned system TEMP children, preceded by absolute path/ownership and old-denial exclusion checks",
+  "toolResult": "exec_command CreateProcess rejected: blocked by policy",
+  "processCreated": false,
+  "deletionExecuted": false,
+  "alternateRetryOrDelegation": false,
+  "targets": [
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-direct-closeout-20261106-kjhiqig5",
+      "ownershipRecord": "TEMP.json",
+      "owner": "root direct resolution 2026-11-06; not any old retained TEMP",
+      "existsBefore": true,
+      "existsAfterRejectedCall": true
+    },
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final16-runtime-20261106-s7oxxhnw",
+      "ownershipRecord": "FINAL16/TEMP.json",
+      "owner": "final_runtime_validation only",
+      "existsBefore": true,
+      "existsAfterRejectedCall": true
+    },
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-v2-recovery-20261106-yr35w6xc",
+      "ownershipRecord": "BUNDLE-V2/TEMP.json",
+      "owner": "bundle_runtime_closeout V2 recovery self-created only",
+      "existsBefore": true,
+      "existsAfterRejectedCall": true
+    },
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final-runtime-20261106-iib4o1i7",
+      "ownershipRecord": "VALIDATION/TEMP.json",
+      "owner": "final_runtime_validation only",
+      "existsBefore": true,
+      "existsAfterRejectedCall": true
+    }
+  ],
+  "oldDeniedRootsNotTouched": [
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi15-ds1close-pn_74hn5",
+      "source": "DS1/CLEANUP.json",
+      "existsAtFinalRead": true,
+      "rule": "No retry or alternate deletion"
+    },
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds2-direct-20261106-mvzjq8ke",
+      "source": "DS2/CLEANUP.json",
+      "existsAtFinalRead": true,
+      "rule": "No retry or alternate deletion"
+    },
+    {
+      "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a",
+      "source": "DS3/CLEANUP.json",
+      "existsAtFinalRead": true,
+      "rule": "No retry or alternate deletion"
+    },
+    {
+      "path": "C:/Users/12648/AppData/Local/Temp/pipocket-bundle-closeout-20261106-knfg8ys6",
+      "source": "BUNDLE/CLEANUP.json",
+      "existsAtFinalRead": true,
+      "rule": "No retry or alternate deletion"
+    },
+    {
+      "path": "C:/Users/12648/AppData/Local/Temp/pipocket-bundle-reproduce-20261106-6uco9jqq",
+      "source": "BUNDLE/CLEANUP.json",
+      "existsAtFinalRead": true,
+      "rule": "No retry or alternate deletion"
+    }
+  ],
+  "retainedForensicOrUnverifiedRoots": [
+    {
+      "path": "C:/Users/12648/AppData/Local/Temp/pipocket-bundle-v2-20261106-8f6i23ik",
+      "reason": "Original missing-tree forensic root, read-only; no new deletion requested"
+    },
+    {
+      "path": "C:/Users/12648/AppData/Local/Temp/pipocket-bundle-v2-recovery-20261106-oo8f6e5m",
+      "reason": "Interrupted recovery partial root, final ownership material incomplete; no deletion requested"
+    }
+  ],
+  "durableDeliveries": "FINAL16 source/APK/patches/logs/fixture-source verified before cleanup; device and own ports/server already cleaned and read back"
+}

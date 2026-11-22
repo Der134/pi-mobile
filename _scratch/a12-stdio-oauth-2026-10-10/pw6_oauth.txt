@@ -1,0 +1,19 @@
+=== PW6 2026-10-10 22:37:41 ===
+mock started pid=83332；adb reverse up
+菜单项 = '添加 HTTP Server |'
+标识 字段数=2
+  标识 = 'probe-oauth'
+URL 字段数=2
+  URL = 'http://127.0.0.1:8899/mcp-auth'
+保存回执: []
+列表: ['probe-oauth http 未连接 URL: http://127.0.0.1:8899/mcp-auth 暴露策略: direct |']
+登录入口 = '登录 OAuth |'
+t=95s 登录对话框命中: ['| http://127.0.0.1:8899/oauth/authorize?response_type=code&amp;client_id=probe-client&amp;code_challenge=KOf8CP36owdTb8n_DjO8LEJl4FQD2rmMM3hTrIoLBtU&amp;code_ch', '复制链接 |']
+已点「复制链接」
+删除后: ['服务器：probe-oauth |']
+done
+mock stopped；adb reverse removed
+mock log（8 行，摘录 3）:
+  {"t":"2026-10-10T14:38:40.632Z","event":"http","method":"GET","path":"/.well-known/oauth-protected-resource","accept":"application/json","session":null,"auth":null,"bytes":0}
+  {"t":"2026-10-10T14:38:40.650Z","event":"http","method":"GET","path":"/.well-known/oauth-authorization-server","accept":"application/json","session":null,"auth":null,"bytes":0}
+  {"t":"2026-10-10T14:38:40.668Z","event":"http","method":"POST","path":"/oauth/register","accept":"application/json","session":null,"auth":null,"bytes":215}

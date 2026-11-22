@@ -1,0 +1,317 @@
+{
+  "node": "v24.21.0",
+  "engine": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-schema-nine-fix-3krrxj6c\\engine-final\\pi-apk",
+  "scope": "real packaged pi-ai validator and Agent loop with local faux provider; no Android or real provider claim",
+  "cases": [
+    {
+      "name": "draft7 JSON rejects invalid text",
+      "expectedValid": false,
+      "actualValid": false,
+      "error": "Validation failed for tool \"schema_probe\":\n  - payload: invalid application/json content\n\nReceived arguments:\n{\n  \"payload\": \"{:}\"\n}",
+      "executions": 0,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Validation failed for tool \"schema_probe\":\n  - payload: invalid application/json content\n\nReceived arguments:\n{\n  \"payload\": \"{:}\"\n}"
+            }
+          ],
+          "details": {}
+        },
+        "isError": true
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    },
+    {
+      "name": "draft7 JSON accepts actual JSON",
+      "expectedValid": true,
+      "actualValid": true,
+      "value": {
+        "payload": "{\"n\":1}"
+      },
+      "executions": 1,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":\"{\\\"n\\\":1}\"}"
+            }
+          ],
+          "details": {
+            "payload": "{\"n\":1}"
+          }
+        },
+        "isError": false,
+        "durationMs": 0
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    },
+    {
+      "name": "draft7 base64 rejects invalid alphabet",
+      "expectedValid": false,
+      "actualValid": false,
+      "error": "Validation failed for tool \"schema_probe\":\n  - payload: invalid base64 content\n\nReceived arguments:\n{\n  \"payload\": \"%not-base64\"\n}",
+      "executions": 0,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Validation failed for tool \"schema_probe\":\n  - payload: invalid base64 content\n\nReceived arguments:\n{\n  \"payload\": \"%not-base64\"\n}"
+            }
+          ],
+          "details": {}
+        },
+        "isError": true
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    },
+    {
+      "name": "draft7 base64 rejects encoded invalid JSON",
+      "expectedValid": false,
+      "actualValid": false,
+      "error": "Validation failed for tool \"schema_probe\":\n  - payload: invalid application/json content\n\nReceived arguments:\n{\n  \"payload\": \"ezp9Cg==\"\n}",
+      "executions": 0,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Validation failed for tool \"schema_probe\":\n  - payload: invalid application/json content\n\nReceived arguments:\n{\n  \"payload\": \"ezp9Cg==\"\n}"
+            }
+          ],
+          "details": {}
+        },
+        "isError": true
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    },
+    {
+      "name": "draft7 base64 rejects JSON that is not base64",
+      "expectedValid": false,
+      "actualValid": false,
+      "error": "Validation failed for tool \"schema_probe\":\n  - payload: invalid base64 content\n\nReceived arguments:\n{\n  \"payload\": \"{}\"\n}",
+      "executions": 0,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Validation failed for tool \"schema_probe\":\n  - payload: invalid base64 content\n\nReceived arguments:\n{\n  \"payload\": \"{}\"\n}"
+            }
+          ],
+          "details": {}
+        },
+        "isError": true
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    },
+    {
+      "name": "draft7 base64 JSON accepts UTF8",
+      "expectedValid": true,
+      "actualValid": true,
+      "value": {
+        "payload": "eyJ0ZXh0Ijoi5Lit5paH8J+YgCJ9"
+      },
+      "executions": 1,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":\"eyJ0ZXh0Ijoi5Lit5paH8J+YgCJ9\"}"
+            }
+          ],
+          "details": {
+            "payload": "eyJ0ZXh0Ijoi5Lit5paH8J+YgCJ9"
+          }
+        },
+        "isError": false,
+        "durationMs": 0
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    },
+    {
+      "name": "historic resource ignores prefixItems",
+      "expectedValid": true,
+      "actualValid": true,
+      "value": {
+        "payload": [
+          1,
+          2,
+          3
+        ]
+      },
+      "executions": 1,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":[1,2,3]}"
+            }
+          ],
+          "details": {
+            "payload": [
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        "isError": false,
+        "durationMs": 0
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    },
+    {
+      "name": "future resource enforces dependentRequired",
+      "expectedValid": false,
+      "actualValid": false,
+      "error": "Validation failed for tool \"schema_probe\":\n  - payload.bar: required when foo is present\n\nReceived arguments:\n{\n  \"payload\": {\n    \"foo\": 1\n  }\n}",
+      "executions": 0,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Validation failed for tool \"schema_probe\":\n  - payload.bar: required when foo is present\n\nReceived arguments:\n{\n  \"payload\": {\n    \"foo\": 1\n  }\n}"
+            }
+          ],
+          "details": {}
+        },
+        "isError": true
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    },
+    {
+      "name": "future resource accepts dependency present",
+      "expectedValid": true,
+      "actualValid": true,
+      "value": {
+        "payload": {
+          "foo": 1,
+          "bar": 2
+        }
+      },
+      "executions": 1,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":{\"foo\":1,\"bar\":2}}"
+            }
+          ],
+          "details": {
+            "payload": {
+              "foo": 1,
+              "bar": 2
+            }
+          }
+        },
+        "isError": false,
+        "durationMs": 0
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    },
+    {
+      "name": "2020 content remains annotation",
+      "expectedValid": true,
+      "actualValid": true,
+      "value": {
+        "payload": "{}"
+      },
+      "executions": 1,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":\"{}\"}"
+            }
+          ],
+          "details": {
+            "payload": "{}"
+          }
+        },
+        "isError": false,
+        "durationMs": 0
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    },
+    {
+      "name": "existing numeric coercion remains",
+      "expectedValid": true,
+      "actualValid": true,
+      "value": {
+        "count": 42
+      },
+      "executions": 1,
+      "fauxRequests": 2,
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "call:1",
+        "toolName": "schema_probe",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"count\":42}"
+            }
+          ],
+          "details": {
+            "count": 42
+          }
+        },
+        "isError": false,
+        "durationMs": 0
+      },
+      "finalText": "SCHEMA-RUNTIME-DONE"
+    }
+  ],
+  "fetchCalls": 0,
+  "paidRequests": 0
+}

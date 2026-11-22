@@ -1,0 +1,31 @@
+diff --git a/app/lib/engine_service.dart b/app/lib/engine_service.dart
+index 22c89d3..ccd54c5 100644
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -1367,6 +1367,8 @@ fi
+     if (expected != null && expected != sessionToken) {
+       throw const RpcException('会话操作已被停止或重启取消');
+     }
++    _pendingStarts++;
++    try {
+     if (expected == null) _sessionCancellationEpoch++;
+     // Reserve a single lane operation; another stop still revokes this intent.
+     if (status.value == EngineStatus.stopping) {
+@@ -1382,12 +1384,16 @@ fi
+     _userStopped = true; _current?.acceptingRpc = false;
+     if (_current != null) _clearRunState(_current!);
+     status.value = EngineStatus.stopping;
+-    return _enqueue(() async {
++    await _enqueue(() async {
+       await _stopInternal(intent, support, deadline, supportLookup: supportLookup);
+       if (saving != null) await _bounded(saving, const Duration(seconds: 1));
+       await _startInternal(intent,
+           spawnCwd == null && saving != null ? cwdOverride : cwd, true);
+     });
++    } finally {
++      _pendingStarts--;
++      availabilityVersion.value++;
++    }
+   }
+ 
+   /// Explicit recovery retries owned cleanup; never forget a live or unknown process.

@@ -1,0 +1,7 @@
+FACT: extracted markers from functions.exec tool result for native PowerShell bounded cleanup attempt (not an unabridged transcript):
+Script failed
+Wall time 0.0 seconds
+Script error:
+exec_command failed: CreateProcess { message: "Rejected(... rejected: blocked by policy)" }
+
+The tool-rendered command was escaped and truncated with "2091 chars truncated". The rejection happened before process creation. No alternate deletion attempt was made. The complete intended target/guard is described in CLEANUP.md; the residual is independently read in CLEANUP-RESIDUAL.json.

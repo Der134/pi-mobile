@@ -1,0 +1,28 @@
+{
+ "postImageMatchesWork": true,
+ "deterministic": true,
+ "allCheckAndApplyExitZero": true
+}
+{
+ "baselineFiles": [
+  "tools/ds3r1/cases.py",
+  "tools/ds3r1/device.py",
+  "tools/ds3r1/expectations.py",
+  "tools/ds3r1/fakeworld.py",
+  "tools/ds3r1/layout.py",
+  "tools/ds3r1/session_probe.py"
+ ],
+ "addedFiles": [
+  "device-config-r2.sample.json",
+  "fixtures/CONTRACT-DISCONNECT.json",
+  "fixtures/FIXTURE-TYPES.json",
+  "fixtures/faux-server-r2.mjs",
+  "fixtures/faux-server-r2.patch",
+  "tools/ds3r1/cli_lifecycle.py",
+  "tools/ds3r1/lifecycle_extra.py",
+  "tools/ds3r1/process_identity.py"
+ ],
+ "patchBaseline": "9b5ab0e2dbb135ce2916ba43dbd5a8f0326122c289a35885eb9a13da980d0793",
+ "patchAdditions": "a167672a7bda356579dc060d63c5a50e8b3f0616cb7d5cfdf53f33789b77f3b5",
+ "files": 51
+}

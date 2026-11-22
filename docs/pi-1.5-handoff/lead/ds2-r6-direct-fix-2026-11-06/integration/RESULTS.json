@@ -1,0 +1,889 @@
+{
+  "workRoot": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa",
+  "temp": "D:\\PiAndroidTemp\\temp",
+  "inputs": {
+    "source": {
+      "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\FINAL16\\candidate-source.zip",
+      "sha256": "7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659",
+      "bytes": 427334154
+    },
+    "apk": {
+      "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\artifacts\\pipocket-ds2r4-debug.apk",
+      "sha256": "d3c4d21261da2870f78b12f9002def792408c420973c7abcce9190afb4322d81",
+      "bytes": 192888609
+    },
+    "ds4": {
+      "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS4-after-lead16-R1\\run2-20261106-0525\\bundles\\schema-documents-bundle-runtime.zip",
+      "sha256": "ddbd6a225e4132d478063864795819375137982d55d8a7449a7a23d453aacf87",
+      "bytes": 2197399
+    },
+    "asset17": {
+      "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS5-after-lead16\\after-images\\pi-asset17-provisional.tgz",
+      "sha256": "74b423ee11749049bf69b7cfd92d21929557286077f16f4ac5010b2b1b48b749",
+      "bytes": 15064769
+    },
+    "asset17manifest": {
+      "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS5-after-lead16\\after-images\\engine_manifest-asset17.json",
+      "sha256": "9e9e4916673cf995227eb972a7b3e86bfd51819b1b586f59a07dc0b638d20e65",
+      "bytes": 43
+    }
+  },
+  "patches": [
+    {
+      "path": "app/lib/engine_runtime_deps.dart",
+      "patchSha256": "2c48a9afb78ee788b00cebd371c86ecc640715723f5eceedc3a5812a70496ba3",
+      "check": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "--check",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__engine_runtime_deps.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "apply": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__engine_runtime_deps.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "before": "cbfd6eafd3e0d03713685c62a55386b3ade19dc449a882fc7d6c99bf539c40f4",
+      "after": "c1a0c6074efb47fb8630d5c2e811c638e1b269a5890e58a479e6685e86c04352"
+    },
+    {
+      "path": "app/lib/engine_service.dart",
+      "patchSha256": "ce8e6bc570037d68703a40d399a11217844ed6909ece47d35b267c003a2dc9d6",
+      "check": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "--check",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__engine_service.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "apply": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__engine_service.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "before": "dd13c77ef4936199c2fe72b74d526698c298902dcbb460a92f26102812dec73a",
+      "after": "4bd977b56c7595f9c57cd702b7d58bc655d3d1cf0aae67e6340587fabaaa883c"
+    },
+    {
+      "path": "app/lib/lens_assets.dart",
+      "patchSha256": "61d3ad001b434de71c72ce5477504cfa9f98aaaf3353699a06fe1f84536ed3de",
+      "check": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "--check",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__lens_assets.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "apply": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__lens_assets.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "before": "c3f793d0437f6596827e76fd25b6349e38e0501fcbb66b28bb351fea2f4fd80e",
+      "after": "1cab8f61c2bd09c08b11d8e637bd259d3afd4c97fba034ba1976e28954a3e00e"
+    },
+    {
+      "path": "app/lib/session_manager.dart",
+      "patchSha256": "a0d17398591fc7bad76190b12b1ebea7f2adc9ecbb609362dda4957576c7978f",
+      "check": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "--check",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__session_manager.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "apply": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__session_manager.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "before": "514f9db1e1d26ea3d19237e1ba3a64b22333a0c63e423d6bb219879d0cbdc032",
+      "after": "d4df2cb34b114a3470699272966e85cfa511be67dd59045841c2912c86f17ad6"
+    },
+    {
+      "path": "app/lib/workspace_manager.dart",
+      "patchSha256": "0ec17b783a02147227a5f853fab006f86425978bde4dabe5906dbc4feec9e406",
+      "check": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "--check",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__workspace_manager.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "apply": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__workspace_manager.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "before": "40b7d61535489024f2960153c5949d1981bff48bd4f3772fa1ae9d68da62fb6e",
+      "after": "e6affdca4097ec337f8209b29c2c78e28760694bcca5bf8522d2f62ef56b7020"
+    },
+    {
+      "path": "app/lib/workspace_paths.dart",
+      "patchSha256": "076c32dccf5fbff082dd2dfeaa19b7d8a07bad23b19e8769ad214d7fa6cb7dab",
+      "check": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "--check",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__workspace_paths.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "apply": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\product\\app__lib__workspace_paths.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "before": "6a3897116f7ed254988e87104d52eab6821a146f591a59fbabfe6b3ce5e44a5b",
+      "after": "4022f24bbc6908f6017569a0d0ba7a033d2894aaf734bc93e7dd0fcd0b0dddd8"
+    },
+    {
+      "path": "app/test/asset/ds2r4_lens_install_test.dart",
+      "patchSha256": "ca27b05b687c173cf84e315ba7ec99a9a535e1ba2d34ac6339d8ad9b739e0431",
+      "check": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "--check",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\tests\\app__test__asset__ds2r4_lens_install_test.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "apply": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\tests\\app__test__asset__ds2r4_lens_install_test.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "after": "66942d9b69db5716292e6cbb7e59bbf324ee80c88380571419c80e654df85942"
+    },
+    {
+      "path": "app/test/logic/safe_owned_paths_test.dart",
+      "patchSha256": "93d33d42074e0090f5ff5bebb9711aa9ac9a0a4cfe27f25f19b781f1ac37dfe9",
+      "check": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "--check",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\tests\\app__test__logic__safe_owned_paths_test.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "apply": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\tests\\app__test__logic__safe_owned_paths_test.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "after": "01a89b00d55315e356e1c454e7e8ce2b80ea1fe3ba927965b1accd1b54f4dd4a"
+    },
+    {
+      "path": "app/test/runtime/ds2r4_engine_heap_test.dart",
+      "patchSha256": "9b2cd87c7e8ed9c55f24ebbae6c65c09d846ee0f23d3c5222809e8290767dbf2",
+      "check": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "--check",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\tests\\app__test__runtime__ds2r4_engine_heap_test.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "apply": {
+        "args": [
+          "git",
+          "-c",
+          "core.autocrlf=false",
+          "apply",
+          "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\patches\\tests\\app__test__runtime__ds2r4_engine_heap_test.dart.patch"
+        ],
+        "cwd": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "after": "b30cef07fde6cab852a5f36b32f217c30f13e649f943db59f1d9c8264aea93bd"
+    }
+  ],
+  "assetChecks": {
+    "version": 4,
+    "archiveSha256": "6e8572ae5f5bcd0bba8027850065b17dc374e0b175b5c4d17ed064d61125d9b7",
+    "manifestSha256": "7ed6719dbde0bfde3afdd9ec29e0ae6ebf928f39fa2077cb39c5d1d5ebd0b94d",
+    "members": 1691,
+    "notices": {
+      "notices/tree-sitter-bash.wasm.LICENSE": "49bf33cf78ef5897e4e161ce1517df7de1ae5042a65b6bcfd44401e0fc606559",
+      "notices/tree-sitter-c.wasm.LICENSE": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "notices/tree-sitter-cpp.wasm.LICENSE": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "notices/tree-sitter-css.wasm.LICENSE": "c5cfb43042b6b72045f4ba997834d0a7786d2793d91680868b5815b39f14fc78",
+      "notices/tree-sitter-cue.wasm.LICENSE": "b8f5cf03ad4cbe616b948981f8cff6795a3aa2cfe7d91600d6e0d2ce9951f0c9",
+      "notices/tree-sitter-go.wasm.LICENSE": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "notices/tree-sitter-html.wasm.LICENSE": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "notices/tree-sitter-java.wasm.LICENSE": "52ed137b039cd9c46409bc22e89938af911c95b157feae2d040b51e6084369a7",
+      "notices/tree-sitter-javascript.wasm.LICENSE": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "notices/tree-sitter-json.wasm.LICENSE": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "notices/tree-sitter-python.wasm.LICENSE": "d724405ce238a22c0d35769c5a36b386ad5958192efe8bbb304fb2896254575f",
+      "notices/tree-sitter-rust.wasm.LICENSE": "31d5b6f4243d5c7c6e1c4ebbbb9f6407bd1457a08bcc4f706521710341acba36",
+      "notices/tree-sitter-tsx.wasm.LICENSE": "c873307dab492c1ea6e6d26bf43d0ef9aaac09447d25ff017b20e590f9c6ebe2",
+      "notices/tree-sitter-typescript.wasm.LICENSE": "c873307dab492c1ea6e6d26bf43d0ef9aaac09447d25ff017b20e590f9c6ebe2",
+      "notices/tree-sitter-yaml.wasm.LICENSE": "2d181298822a124f6d106118dcc69c8d4d26ac668559be29682c452e712b0947"
+    },
+    "nativeSha256": "ea4964fa237d3048fc8797c39d531de927ed4098ebb1d3a9f4183aac62235def"
+  },
+  "apk": {
+    "lens-assets.tgz": {
+      "entry": "assets/flutter_assets/assets/engine/lens-assets.tgz",
+      "sha256": "6e8572ae5f5bcd0bba8027850065b17dc374e0b175b5c4d17ed064d61125d9b7"
+    },
+    "lens-assets-manifest.json": {
+      "entry": "assets/flutter_assets/assets/engine/lens-assets-manifest.json",
+      "sha256": "7ed6719dbde0bfde3afdd9ec29e0ae6ebf928f39fa2077cb39c5d1d5ebd0b94d"
+    },
+    "pi.tgz": {
+      "entry": "assets/flutter_assets/assets/engine/pi.tgz",
+      "sha256": "0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505"
+    },
+    "npm.tgz": {
+      "entry": "assets/flutter_assets/assets/engine/npm.tgz",
+      "sha256": "cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866"
+    },
+    "engine_manifest.json": {
+      "entry": "assets/flutter_assets/assets/engine/engine_manifest.json",
+      "sha256": "31dfc95e5fae222818249f2de6f5b644784d276b7eb6c8a85b0d1bd7d79752a2"
+    },
+    "libnode.so": {
+      "entry": "lib/arm64-v8a/libnode.so",
+      "sha256": "a0d21a1589312919114b24a5cc520c30ab7f26f9985b3f0c643c153172ebd1e6"
+    },
+    "libbash.so": {
+      "entry": "lib/arm64-v8a/libbash.so",
+      "sha256": "0179c7b15fb3df857608ef745daa17077523ffc42b7755ccc725ad7a712698a2"
+    },
+    "libast_grep.so": {
+      "entry": "lib/arm64-v8a/libast_grep.so",
+      "sha256": "ea4964fa237d3048fc8797c39d531de927ed4098ebb1d3a9f4183aac62235def"
+    },
+    "kernel": {
+      "sha256": "6fe72b9b9d0ead6f1e532570750bab23a3f6cde25077917b66910119415881ed",
+      "bytes": 57985360,
+      "engineHeapNodeOptionsCount": 5
+    }
+  },
+  "ds4": {
+    "members": 82,
+    "matched": 82,
+    "mapping": [
+      {
+        "ds4": "chunks/anthropic-messages-Y7DVRENO.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/anthropic-messages-Y7DVRENO.js"
+        ]
+      },
+      {
+        "ds4": "chunks/anthropic.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/anthropic.js"
+        ]
+      },
+      {
+        "ds4": "chunks/azure-openai-responses-OT7NHZYA.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/azure-openai-responses-OT7NHZYA.js"
+        ]
+      },
+      {
+        "ds4": "chunks/bedrock-converse-stream.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/bedrock-converse-stream.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-34OGSQR7.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-34OGSQR7.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-37ATLPRE.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-37ATLPRE.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-4F64JBXQ.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-4F64JBXQ.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-4L3WN2XY.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-4L3WN2XY.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-4XFXH5BV.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-4XFXH5BV.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-5FDOJRDS.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-5FDOJRDS.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-5KJH3GGH.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-5KJH3GGH.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-6CYCI3EJ.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-6CYCI3EJ.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-6QGV3IWD.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-6QGV3IWD.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-6VYRLG5F.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-6VYRLG5F.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-7ZC4UXSL.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-7ZC4UXSL.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-APKJ4JGA.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-APKJ4JGA.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-AXX7FFFD.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-AXX7FFFD.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-D3ZCGC4T.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-D3ZCGC4T.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-D7OGRPQY.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-D7OGRPQY.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-EW6XFEHX.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-EW6XFEHX.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-F5ZABL6Z.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-F5ZABL6Z.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-FNGB3ASD.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-FNGB3ASD.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-FU7TIYGK.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-FU7TIYGK.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-GCKVOFWP.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-GCKVOFWP.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-H3UF54OB.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-H3UF54OB.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-IC6JXX2J.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-IC6JXX2J.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-JEIV47WR.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-JEIV47WR.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-MXF46PSA.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-MXF46PSA.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-NKMWQLBK.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-NKMWQLBK.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-O5CCM2IZ.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-O5CCM2IZ.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-OO6DJ3CL.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-OO6DJ3CL.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-OPO7VE5R.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-OPO7VE5R.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-P7VXFB2M.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-P7VXFB2M.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-Q74S7ILH.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-Q74S7ILH.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-RAIYJ5FC.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-RAIYJ5FC.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-RZ2V53SP.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-RZ2V53SP.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-S3GGRYIO.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-S3GGRYIO.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-TRSJS3FM.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-TRSJS3FM.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-UP6RLTHQ.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-UP6RLTHQ.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-UUB3KMJ6.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-UUB3KMJ6.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-WBYFXCB3.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-WBYFXCB3.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-WWBSZG5V.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-WWBSZG5V.js"
+        ]
+      },
+      {
+        "ds4": "chunks/chunk-YFTZOAZN.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/chunk-YFTZOAZN.js"
+        ]
+      },
+      {
+        "ds4": "chunks/cli-KAWZKI2P.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/cli-KAWZKI2P.js"
+        ]
+      },
+      {
+        "ds4": "chunks/cloudflare-workers-ai-system-one-4L2ABUJE.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/cloudflare-workers-ai-system-one-4L2ABUJE.js"
+        ]
+      },
+      {
+        "ds4": "chunks/codemode-worker.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/codemode-worker.js"
+        ]
+      },
+      {
+        "ds4": "chunks/easter-egg-3d-BPLJRVNV.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/easter-egg-3d-BPLJRVNV.js"
+        ]
+      },
+      {
+        "ds4": "chunks/execute-YSMM3KQ2.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/execute-YSMM3KQ2.js"
+        ]
+      },
+      {
+        "ds4": "chunks/github-copilot.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/github-copilot.js"
+        ]
+      },
+      {
+        "ds4": "chunks/google-generative-ai-EHGO3B6F.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/google-generative-ai-EHGO3B6F.js"
+        ]
+      },
+      {
+        "ds4": "chunks/google-vertex-TC4PNYCY.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/google-vertex-TC4PNYCY.js"
+        ]
+      },
+      {
+        "ds4": "chunks/https-proxy-agent-JOOPB4RE.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/https-proxy-agent-JOOPB4RE.js"
+        ]
+      },
+      {
+        "ds4": "chunks/image-resize-worker.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/image-resize-worker.js"
+        ]
+      },
+      {
+        "ds4": "chunks/jiti-loader-BFSSLU7G.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/jiti-loader-BFSSLU7G.js"
+        ]
+      },
+      {
+        "ds4": "chunks/jiti-static-loader-CLT3YR3B.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/jiti-static-loader-CLT3YR3B.js"
+        ]
+      },
+      {
+        "ds4": "chunks/kimi-coding.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/kimi-coding.js"
+        ]
+      },
+      {
+        "ds4": "chunks/lib-TEDK3E5I.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/lib-TEDK3E5I.js"
+        ]
+      },
+      {
+        "ds4": "chunks/llama-cpp-classify-XHAVT37C.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/llama-cpp-classify-XHAVT37C.js"
+        ]
+      },
+      {
+        "ds4": "chunks/meta.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/meta.js"
+        ]
+      },
+      {
+        "ds4": "chunks/mistral-conversations-DPS66CNS.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/mistral-conversations-DPS66CNS.js"
+        ]
+      },
+      {
+        "ds4": "chunks/multipart-parser-SQ6GDJL7.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/multipart-parser-SQ6GDJL7.js"
+        ]
+      },
+      {
+        "ds4": "chunks/node-N5BSDOA5.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/node-N5BSDOA5.js"
+        ]
+      },
+      {
+        "ds4": "chunks/node-TWVVAGPO.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/node-TWVVAGPO.js"
+        ]
+      },
+      {
+        "ds4": "chunks/openai-chatgpt.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/openai-chatgpt.js"
+        ]
+      },
+      {
+        "ds4": "chunks/openai-codex-responses-FLJIHX46.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/openai-codex-responses-FLJIHX46.js"
+        ]
+      },
+      {
+        "ds4": "chunks/openai-codex.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/openai-codex.js"
+        ]
+      },
+      {
+        "ds4": "chunks/openai-completions-DTYAX76B.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/openai-completions-DTYAX76B.js"
+        ]
+      },
+      {
+        "ds4": "chunks/openai-decisions-7A36EAHE.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/openai-decisions-7A36EAHE.js"
+        ]
+      },
+      {
+        "ds4": "chunks/openai-responses-P4CGF6YI.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/openai-responses-P4CGF6YI.js"
+        ]
+      },
+      {
+        "ds4": "chunks/openrouter-images-X7PX72ON.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/openrouter-images-X7PX72ON.js"
+        ]
+      },
+      {
+        "ds4": "chunks/openrouter.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/openrouter.js"
+        ]
+      },
+      {
+        "ds4": "chunks/pi-messages-TXNWPLI4.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/pi-messages-TXNWPLI4.js"
+        ]
+      },
+      {
+        "ds4": "chunks/radius.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/radius.js"
+        ]
+      },
+      {
+        "ds4": "chunks/runtime-3G6G6NHF.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/runtime-3G6G6NHF.js"
+        ]
+      },
+      {
+        "ds4": "chunks/src-UK77SYZE.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/src-UK77SYZE.js"
+        ]
+      },
+      {
+        "ds4": "chunks/typesafe-system-one-XJGMSHWL.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/typesafe-system-one-XJGMSHWL.js"
+        ]
+      },
+      {
+        "ds4": "chunks/virtual-modules-KUS5ZGMT.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/virtual-modules-KUS5ZGMT.js"
+        ]
+      },
+      {
+        "ds4": "chunks/xai.js",
+        "asset17": [
+          "pi-apk/dist/bundle/chunks/xai.js"
+        ]
+      },
+      {
+        "ds4": "cli-runtime.js",
+        "asset17": [
+          "pi-apk/dist/bundle/cli-runtime.js"
+        ]
+      },
+      {
+        "ds4": "cli.js",
+        "asset17": [
+          "pi-apk/dist/bundle/cli.js"
+        ]
+      },
+      {
+        "ds4": "index.js",
+        "asset17": [
+          "pi-apk/dist/bundle/index.js"
+        ]
+      },
+      {
+        "ds4": "rpc-entry.js",
+        "asset17": [
+          "pi-apk/dist/bundle/rpc-entry.js"
+        ]
+      }
+    ],
+    "asset17IsProvisional": true
+  }
+}

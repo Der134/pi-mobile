@@ -1,0 +1,17 @@
+{
+  "result": "D:\\PiAndroidTemp\\workspaces\\DS2-20261106-1247k3m9\\checks\\P3-js-patch.json",
+  "beforeSha256": "49a69d8749a47917962c17f7bc771a70f2f28e0be618e79b7e91dc2c4f72ef43",
+  "afterSha256": "8aadb707c25b8e1e8a2fd8548a67bb807443d31978787dd43726126d98068d9a",
+  "appliedNow": true,
+  "insertedBytes": 1543,
+  "nodeSyntaxCheck": {
+    "node": "D:\\Programs\\nodejs\\node.exe",
+    "ran": true,
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "nodeVersion": "v24.21.0"
+  },
+  "diffLines": 35,
+  "diff": "--- a/dist/index.js\n+++ b/dist/index.js\n@@ -52944,6 +52944,32 @@\n         this.sweepHostStallMs = 0;\n         this.sweepDurablyMissing = [];\n         const trustedProject = getProjectTrustState() === \"trusted\";\n+        // PiPocket Android: the App ships ast-grep as a native library and exports the\n+        // managed tools dir through PIPOCKET_LENS_TOOLS_DIR (see TOOLS_DIR above). A bare\n+        // argv[0] cannot resolve its own realpath on Android, so ask the existing managed\n+        // resolver for its ABSOLUTE path. Only absolute paths whose realpath is outside the\n+        // project cwd are accepted; relative or project-controlled paths stay rejected so\n+        // they cannot bypass the project-trust gate that guards the PATH/npx tiers below.\n+        if (process.platform === \"android\" && process.env.PIPOCKET_LENS_TOOLS_DIR) {\n+          const managedCandidate = await discoverManagedTool(\"ast-grep\");\n+          if (managedCandidate) {\n+            try {\n+              if (path71.isAbsolute(managedCandidate)) {\n+                const realManaged = fs58.realpathSync(managedCandidate);\n+                const relManaged = path71.relative(process.cwd(), realManaged);\n+                const projectControlled = relManaged === \"\" || (!relManaged.startsWith(\"..\") && !path71.isAbsolute(relManaged));\n+                if (!projectControlled && await this.probeCommand(realManaged, [])) {\n+                  this.sgPath = realManaged;\n+                  this.sgArgsPrefix = [];\n+                  this.sgSpawnOptions = void 0;\n+                  this.noteAvailable(startedAt, `ast-grep found in managed tools dir: ${realManaged}`);\n+                  return true;\n+                }\n+              }\n+            } catch {\n+            }\n+          }\n+        }\n         const pathCommand = await this.probeCommandCandidates([\n           ...trustedProject ? [\n             { cmd: \"ast-grep\", argsPrefix: [] },\n"
+}

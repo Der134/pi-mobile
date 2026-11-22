@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(raised.events.filter(x=>x.type==='tool_execution_end').every(x=>!x.isError))
+
+    at file:///C:/Users/12648/AppData/Local/Temp/pipocket-C1-R3-f118c53630d24889b61e17a0a48a89fa/workers-r3.mjs:16:276 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

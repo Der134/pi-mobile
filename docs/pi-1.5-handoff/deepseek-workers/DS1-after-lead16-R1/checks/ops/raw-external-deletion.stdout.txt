@@ -1,0 +1,172 @@
+== grep previous delivery for deletion/rebuild mentions (non-raw) ==
+  build-delivery.py:89: "rule": "every deleted path was resolved absolute and had to be a direct child of "
+  build-delivery.py:100: "externalDeletion": json.load(open(os.path.join(OUT, "checks", "EXTERNAL-DELETION.json"),
+  build-delivery.py:144: {"id": "CSOURCE-EXTERNAL-DELETION", "owner": "leader", "status": "OPEN",
+  build-delivery.py:146: "trees mid-run (rebuilt from frozen assets; recorded in checks/EXTERNAL-DELETION.json)",
+  build-host-34.py:2: """Rebuild the leader's FINAL16 host run item by item (no aggregate totals).
+  CHANGED_FILES.json:52: "checks/EXTERNAL-DELETION.json",
+  CHANGED_FILES.json:57: "checks/SOURCE-CHECK-after-deletion.json",
+  EXTERNAL-DELETION.json:22: "rebuildNeeded": false,
+  FINAL-CASE-VERDICTS.json:28: "leader_auth_lock_test.dart / auth delete shares the actual FileAuthStorageBackend lock": "success",
+  FINAL-CASE-VERDICTS.json:284: "case": "auth delete shares the actual FileAuthStorageBackend lock",
+  HOST-34-CASES.json:221: "case": "auth delete shares the actual FileAuthStorageBackend lock",
+  cleanup-my-temp.py:6: No wildcard deletion of any prefix outside that root, no retry after a refusal.
+  ds1_flush_probe.dart:38: if (dest.existsSync()) dest.deleteSync(recursive: true);
+  ensure-fixtures.py:2: """Make sure the shared fixture tree exists and is complete; rebuild it if anything is gone.
+  ensure-fixtures.py:5: mid-run (see checks/EXTERNAL-DELETION.json). This script re-creates them from the frozen
+  ensure-fixtures.py:6: candidate assets, records what it found and what it rebuilt, and never deletes anything
+  ensure-fixtures.py:52: report["rebuildNeeded"] = need
+  ensure-fixtures.py:86: report["rebuildSeconds"] = round(time.monotonic() - t0, 2)
+  ensure-fixtures.py:94: with open(os.path.join(CHECKS, "EXTERNAL-DELETION.json"), "w", encoding="utf-8") as f:
+  gen-report.py:88: A("**FACT 事实｜自有夹具**：从冻结资产在自己的 TEMP 重建，pristine pi 文件数 {:,}，与 leader FINAL16 的 "
+  INPUTS.json:190: "rule": "every deleted path was resolved absolute and had to be a direct child of this root; nothing outside it was touched"
+  INPUTS.json:200: "externalDeletion": {
+  INPUTS.json:221: "rebuildNeeded": false,
+  OPEN-ITEMS.json:41: "id": "CSOURCE-EXTERNAL-DELETION",
+  OPEN-ITEMS.json:44: "observation": "an external process removed <TEMPROOT>/fixtures/pristine/pi-apk and the case trees mid-run (rebuilt from frozen assets; recorded in ch
+  engine_asset_transaction.dart:197: await stage.delete(recursive: true);
+  engine_asset_transaction.dart:204: await backup.delete(recursive: true);
+  engine_asset_transaction.dart:295: if (active.existsSync()) await active.delete();
+  engine_asset_transaction.dart:297: await journal.delete();
+  engine_asset_transaction.dart:311: await stage.delete(recursive: true);
+  total = 50
+
+== fixtures-prep.json / source-extraction.json ==
+-- fixtures-prep.json
+{
+  "fixtures": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds1-after-lead16-20261106-023458\\fixtures",
+  "piVersion": "1.5.0",
+  "npmVersion": "11.19.0",
+  "caseCount": 6,
+  "cases": [
+    "version-mismatch",
+    "bad-manifest",
+    "missing-marker",
+    "incomplete-bundle",
+    "fresh",
+    "fresh-bad-manifest"
+  ],
+  "pristinePiFiles": 6422,
+  "pristinePiBytes": 60989595,
+  "marker": {
+    "assetVersion": 13,
+    "piVersion": "1.5.0",
+    "npmVersion": "11.19.0",
+    "piArchiveHash": "frozen-asset16-pi-tgz-fixture-archive-hash",
+    "npmArchiveHash": "frozen-asset16-npm-tgz-fixture-archive-hash",
+    "piCliHash": "-6096ecafbe369ca5",
+    "npmCliHash": "-52030a746739c260"
+  },
+  "piTgz": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds1-after-lead16-20261106-023458\\repo\\app\\assets\\engine\\pi.tgz",
+  "piTgzSha256": "0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505",
+  "npmTgz": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds1-after-lead16-20261106-023458\\repo\\app\\assets\\engine\\npm.tgz",
+  "npmTgzSha256": "cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866",
+  "nodeExe": "D:\\Programs\\nodejs\\node.exe"
+}
+-- source-extraction.json
+{
+  "zip": "F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/FINAL16/candidate-source.zip",
+  "tempRoot": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds1-after-lead16-20261106-023458",
+  "dest": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds1-after-lead16-20261106-023458\\repo",
+  "steps": {
+    "stat": {
+      "at": 0.0,
+      "ok": true,
+      "size": 427334154
+    },
+    "sha256": {
+      "at": 0.287,
+      "ok": true,
+      "sha256": "7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659",
+      "seconds": 0.287
+    },
+    "zipscan": {
+      "at": 1.381,
+      "testzip": null,
+      "members": 622,
+      "fileMembers": 622,
+      "unsafe": 0
+    },
+    "extract": {
+      "at": 2.875,
+      "files": 622,
+      "bytes": 546271380,
+      "seconds": 2.875
+    }
+  },
+  "size": 427334154,
+  "sizeMatch": true,
+  "sha256": "7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659",
+  "sha256Match": true,
+  "memberCount": 622,
+  "fileMembers": 622,
+  "dirMembers": 0,
+  "testzip": null,
+  "unsafeMembers": [],
+  "duplicateNames": 0,
+  "verdict": "OK",
+  "extractedAt": 2.843,
+  "extractedFiles": 622,
+  "extractedBytes": 546271380,
+  "extractedMatchesMembers": true,
+  "totalSeconds": 2.875
+}
+
+== ensure-fixtures.py head ==
+#!/usr/bin/env python3
+"""Make sure the shared fixture tree exists and is complete; rebuild it if anything is gone.
+
+An external process removed <TEMPROOT>/fixtures/pristine/pi-apk and <TEMPROOT>/fixtures/cases/*
+mid-run (see checks/EXTERNAL-DELETION.json). This script re-creates them from the frozen
+candidate assets, records what it found and what it rebuilt, and never deletes anything
+outside this worker's own TEMP root.
+argv: <tempRoot> <deliveryChecksDir> <nodeExe>
+"""
+import datetime, hashlib, json, os, shutil, subprocess, sys, tarfile, time
+
+TEMP = os.path.normpath(sys.argv[1]); CHECKS = os.path.normpath(sys.argv[2]); NODE = sys.argv[3]
+FIX = os.path.join(TEMP, "fixtures")
+APP = os.path.join(TEMP, "repo", "app")
+PI_TGZ = os.path.join(APP, "assets", "engine", "pi.tgz")
+NPM_TGZ = os.path.join(APP, "assets", "engine", "npm.tgz")
+PI_SHA = "0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505"
+NPM_SHA = "cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866"
+assert TEMP in os.path.normpath(FIX), "refusing to touch a path outside my own TEMP root"
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+def fnv(b):
+    v = 0xcbf29ce484222325
+    for x in b:
+        v = ((v ^ x) * 0x100000001b3) & 0xffffffffffffffff
+    if v >= 1 << 63:
+        v -= 1 << 64
+    return ("-" + format(-v, "x")) if v < 0 else format(v, "x")
+
+def count_files(d):
+    return sum(len(fs) for _b, _s, fs in os.walk(d)) if os.path.isdir(d) else 0
+
+report = {"at": datetime.datetime.now().astimezone().isoformat(), "fixtures": FIX,
+          "piTgzSha256": sha(PI_TGZ), "npmTgzSha256": sha(NPM_TGZ)}
+assert report["piTgzSha256"] == PI_SHA and report["npmTgzSha256"] == NPM_SHA
+
+before = {"pristinePiFiles": count_files(os.path.join(FIX, "pristine", "pi-apk")),
+          "pristineNpmFiles": count_files(os.path.join(FIX, "pristine", "npm")),
+          "cases": sorted(os.listdir(os.path.join(FIX, "cases"))) if os.path.isdir(os.path.join(FIX, "cases")) else [],
+
+== disk-cleanup: does any record name the prior DS1 temp root? ==
+  files referencing it = 0
+
+== cleanup delete summaries (timestamps) ==
+  DELETE-14-SUMMARY.json ﻿{     "Started":  "2026-11-06T04:03:03.1014160+08:00",     "Finished":  "2026-11-06T04:03:45.3716157+08:00",     "BeforeFreeBytes":  11486707712,     "AfterFreeBytes":  46413623296,     "NetIncreaseBytes":  34926915584,     "Remaining":  [                    ] } 
+  DELETE-FOURTH-SUMMARY.json ﻿{     "Started":  "2026-11-06T04:17:38.2510365+08:00",     "Finished":  "2026-11-06T04:17:41.1126994+08:00",     "BeforeFreeBytes":  60996177920,     "AfterFreeBytes":  67705425920,     "NetIncreaseBytes":  6709248000,     "Remaining":  [                    ] } 
+  DELETE-SECOND-SUMMARY.json ﻿{     "Started":  "2026-11-06T04:10:24.6990112+08:00",     "Finished":  "2026-11-06T04:10:43.0545236+08:00",     "BeforeFreeBytes":  47167172608,     "AfterFreeBytes":  54719156224,     "NetIncreaseBytes":  7551983616,     "Remaining":  [                    ] } 
+  DELETE-THIRD-SUMMARY.json ﻿{     "Started":  "2026-11-06T04:13:22.6513185+08:00",     "Finished":  "2026-11-06T04:15:22.2579992+08:00",     "BeforeFreeBytes":  54754717696,     "AfterFreeBytes":  60978716672,     "NetIncreaseBytes":  6223998976,     "Remaining":  [                    ] } 
+
+== TARGETS-14.json (names only) ==
+[{"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C1-4d515a5afae84ebab9d6b69fe7631625", "task": "C1", "source": "C1/CLEANUP.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-7c3b7f34db5547f1a8507e0986beb766", "task": "C3", "source": "C3/temp-path.txt"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-9uu7unwq", "origin": "temp-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-device-vsvcnxrt", "origin": "trace-life-safe\\phone-diagnostic-safe\\temporary-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-device-cgtp1rz4", "origin": "final-v2\\phone-interrupt\\temporary-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-device-a1p_rc10", "origin": "final-v2\\phone-matrix\\temporary-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-device-2xmamsgl", "origin": "final-v2\\phone-recovery-and-cases\\temporary-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-device-xqnh2x2l", "origin": "final-v2\\tablet-recovery-and-cases\\temporary-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-device-j1i5au7a", "origin": "final\\phone-abort-recovery\\temporary-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-device-oxrop3wm", "origin": "final\\phone-abort-recovery-retry\\temporary-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-device-8lyq2sh0", "origin": "final\\phone-abort-recovery-simple\\temporary-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-device-uhrr19bg", "origin": "final\\phone-matrix\\temporary-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C3-R4-device-qu2g_zcr", "origin": "final\\phone-stop-recovery\\temporary-path.txt", "task": "C3-R4", "source": "C3-R4/cleanup-plan.json"}, {"path": "C:\\Users\\12648\\AppData\\Local\\T

@@ -1,0 +1,425 @@
+{
+  "scope": "SIMULATED real Python CLI invocation; own files only; unchanged source/test under review",
+  "baseline": {
+    "name": "neg-phase-crash-resume",
+    "driverExit": 0,
+    "driverStderr": "",
+    "resumed": {
+      "case": "case-d",
+      "resume": true,
+      "approve": null,
+      "argv": [
+        "F:\\Program Files\\Python314\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "ds3r1.cli_lifecycle",
+        "case-d",
+        "--config",
+        "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli\\neg-phase-crash-resume\\config.json",
+        "--tag",
+        "CLI-CRASH",
+        "--fake-world",
+        "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli\\neg-phase-crash-resume\\world.json",
+        "--resume"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\work\\tools",
+      "startedAt": "2026-11-06T12:27:24",
+      "exit": 3,
+      "status": "PAUSED_FOR_VISUAL_REVIEW",
+      "payload": {
+        "status": "PAUSED_FOR_VISUAL_REVIEW",
+        "exitCode": 3,
+        "evidenceClass": null,
+        "identity": null,
+        "pendingVisual": {
+          "tag": "D-resumed-terminal",
+          "path": "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli\\neg-phase-crash-resume\\evidence\\D-resumed-terminal.png",
+          "sha256": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2",
+          "width": 1440,
+          "height": 3168,
+          "allowedSizes": [
+            [
+              1440,
+              3168
+            ],
+            [
+              3168,
+              1440
+            ]
+          ],
+          "at": "2026-11-06T12:27:25.650+08:00",
+          "runBinding": {
+            "identitySha256": "cba51c4634c47ab5ec8bae0ae0244ae2e129f9293e74925d4ffc6041cbd8a85c",
+            "caseType": "case-d",
+            "variant": null,
+            "tag": "CLI-CRASH",
+            "phaseIndex": 6,
+            "deviceSerial": "3B1647011PA00000",
+            "package": "com.pipocket.pipoc.debug",
+            "transport": "fake-world:D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli\\neg-phase-crash-resume\\world.json",
+            "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+            "expectedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+            "roundId": "case-d-success-r01",
+            "cardHashes": [
+              "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+              "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+              "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+            ],
+            "cardCount": 3,
+            "imageCards": 3,
+            "page": "chat",
+            "stopVisible": false,
+            "roundCardHashes": [
+              "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+              "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+              "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+            ]
+          },
+          "instruction": "A human must open this PNG and record approval before the run continues."
+        },
+        "evidence": "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli\\neg-phase-crash-resume\\evidence"
+      },
+      "stdoutLog": "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli-logs\\case-d-resume-45662.stdout.log",
+      "stderrLog": "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli-logs\\case-d-resume-45662.stderr.log",
+      "stderrTail": ""
+    },
+    "checks": [
+      {
+        "name": "driver-left-sent-record",
+        "pass": true,
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "name": "resume-no-resend",
+        "pass": true,
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "name": "single-round-id",
+        "pass": true,
+        "expected": [
+          "case-d-success-r01"
+        ],
+        "actual": [
+          "case-d-success-r01"
+        ]
+      },
+      {
+        "name": "phase-round-mapping-persisted",
+        "pass": true,
+        "expected": "case-d-success-r01",
+        "actual": "case-d-success-r01"
+      }
+    ]
+  },
+  "baselineProgress": {
+    "phaseIndex": 6,
+    "pausedPhaseIndex": 6,
+    "phases": [
+      {
+        "name": "D3-success-round",
+        "status": "PASS",
+        "at": "2026-11-06T12:27:25.340+08:00",
+        "detail": {
+          "verdict": "PASS",
+          "checks": [
+            {
+              "name": "stop-button-absent",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "no-duplicate-card-content",
+              "ok": true,
+              "detail": {
+                "cards": 3,
+                "duplicates": 0
+              }
+            },
+            {
+              "name": "total-card-count",
+              "ok": true,
+              "detail": {
+                "now": 3,
+                "baseline": 0
+              }
+            },
+            {
+              "name": "baseline-cards-preserved",
+              "ok": true,
+              "detail": {
+                "baseline": 0,
+                "missingOrChanged": []
+              }
+            },
+            {
+              "name": "baseline-card-content-unchanged",
+              "ok": true,
+              "detail": {
+                "expected": 3,
+                "lost": []
+              }
+            },
+            {
+              "name": "labels-ABC",
+              "ok": true,
+              "detail": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            {
+              "name": "card-modes-match-round",
+              "ok": true,
+              "detail": {
+                "A": "success",
+                "B": "success",
+                "C": "success"
+              }
+            },
+            {
+              "name": "required-cards-have-image",
+              "ok": true,
+              "detail": {
+                "required": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "missing": [],
+                "observed": {
+                  "A": true,
+                  "B": true,
+                  "C": true
+                }
+              }
+            },
+            {
+              "name": "each-card-authoritative-terminal",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "tool-outcomes-match-fixture",
+              "ok": true,
+              "detail": {}
+            },
+            {
+              "name": "final-markers-per-label",
+              "ok": true,
+              "detail": {}
+            },
+            {
+              "name": "assistant-final-present",
+              "ok": true,
+              "detail": "C1 final success"
+            },
+            {
+              "name": "session-binding-available",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "binding-round-id",
+              "ok": true,
+              "detail": {
+                "binding": "case-d-success-r01",
+                "round": "case-d-success-r01"
+              }
+            },
+            {
+              "name": "three-unique-tool-ids",
+              "ok": true,
+              "detail": [
+                "c1-r2-1-A",
+                "c1-r2-1-B",
+                "c1-r2-1-C"
+              ]
+            },
+            {
+              "name": "tool-names-c1_multi",
+              "ok": true,
+              "detail": [
+                "c1_multi",
+                "c1_multi",
+                "c1_multi"
+              ]
+            },
+            {
+              "name": "tool-arguments-label-mode",
+              "ok": true,
+              "detail": {}
+            },
+            {
+              "name": "tool-labels-ABC",
+              "ok": true,
+              "detail": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            {
+              "name": "one-tool-result-per-id",
+              "ok": true,
+              "detail": {
+                "toolCallIds": [
+                  "c1-r2-1-A",
+                  "c1-r2-1-B",
+                  "c1-r2-1-C"
+                ],
+                "count": 3
+              }
+            },
+            {
+              "name": "card-labels-unique",
+              "ok": true,
+              "detail": {
+                "labels": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "duplicates": []
+              }
+            },
+            {
+              "name": "one-card-per-tool-id",
+              "ok": true,
+              "detail": {
+                "cards": 3,
+                "toolIds": 3
+              }
+            },
+            {
+              "name": "card-content-bound-to-tool-result",
+              "ok": true,
+              "detail": {}
+            },
+            {
+              "name": "binding-round-id",
+              "ok": true,
+              "detail": {
+                "binding": "case-d-success-r01",
+                "round": "case-d-success-r01"
+              }
+            }
+          ],
+          "scrollAttempts": []
+        }
+      },
+      {
+        "name": "D4-note-prebg",
+        "status": "PASS",
+        "at": "2026-11-06T12:27:25.405+08:00",
+        "detail": {
+          "cards": 3,
+          "hashes": [
+            "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+            "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+            "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+          ]
+        }
+      },
+      {
+        "name": "D5-background",
+        "status": "PASS",
+        "at": "2026-11-06T12:27:25.460+08:00",
+        "detail": {
+          "backgroundPackage": "com.android.launcher3"
+        }
+      },
+      {
+        "name": "D6-foreground",
+        "status": "PASS",
+        "at": "2026-11-06T12:27:25.609+08:00",
+        "detail": {
+          "cards": 3,
+          "duplicates": 0
+        }
+      }
+    ],
+    "pendingTag": "D-resumed-terminal"
+  },
+  "wrongTag": {
+    "name": "neg-phase-crash-resume",
+    "driverExit": 0,
+    "driverStderr": "",
+    "resumed": {
+      "case": "case-d",
+      "resume": true,
+      "approve": null,
+      "argv": [
+        "F:\\Program Files\\Python314\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "ds3r1.cli_lifecycle",
+        "case-d",
+        "--config",
+        "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli\\neg-phase-crash-resume\\config.json",
+        "--tag",
+        "CLI-CRASH-FOREIGN-RUN",
+        "--fake-world",
+        "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli\\neg-phase-crash-resume\\world.json",
+        "--resume"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\work\\tools",
+      "startedAt": "2026-11-06T12:27:26",
+      "exit": 4,
+      "status": "BLOCKED",
+      "payload": {
+        "status": "BLOCKED",
+        "exitCode": 4,
+        "reasons": [
+          "cannot resume: saved run identity differs: tag: saved='CLI-CRASH' current='CLI-CRASH-FOREIGN-RUN'"
+        ]
+      },
+      "stdoutLog": "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli-logs\\case-d-resume-46581.stdout.log",
+      "stderrLog": "D:\\PiAndroidTemp\\workspaces\\audit-ds3-r2-tests-20261106-9bdc10b2fe\\checks\\cli-logs\\case-d-resume-46581.stderr.log",
+      "stderrTail": ""
+    },
+    "checks": [
+      {
+        "name": "driver-left-sent-record",
+        "pass": true,
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "name": "resume-no-resend",
+        "pass": true,
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "name": "single-round-id",
+        "pass": true,
+        "expected": [
+          "case-d-success-r01"
+        ],
+        "actual": [
+          "case-d-success-r01"
+        ]
+      },
+      {
+        "name": "phase-round-mapping-persisted",
+        "pass": true,
+        "expected": "case-d-success-r01",
+        "actual": "case-d-success-r01"
+      }
+    ]
+  },
+  "wrongTagProgress": {
+    "phaseIndex": 2,
+    "phases": [],
+    "pendingVisual": null
+  },
+  "falsePositive": true
+}

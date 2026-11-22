@@ -1,0 +1,75 @@
+13:15:41 ════ 引擎启动（cwd=/data/user/0/com.pipocket.pipoc.debug/files）════
+13:15:43 [ext-ui setStatus] {"type":"extension_ui_request","id":"0735e61a-b591-4de4-a2ac-23d6018d32eb","method":"setStatus","statusKey":"stash"}
+13:15:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"fb3dd768-15cd-4f8c-b570-bcd91791feac","method":"setWidget","widgetKey":"powerline-top"}
+13:15:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"9e16d50a-398e-4b0f-a08d-6139ebf7aa3e","method":"setWidget","widgetKey":"powerline-secondary"}
+13:15:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"ee87f4af-f0ba-4d17-9c0a-381474877e1b","method":"setWidget","widgetKey":"powerline-bash-transcript"}
+13:15:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"74009fa2-9c81-465e-8eb1-15eef12b534c","method":"setWidget","widgetKey":"powerline-status"}
+13:15:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"ae963844-b909-4fed-814f-77e1ca22e1f3","method":"setWidget","widgetKey":"powerline-pending-send"}
+13:15:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"25490a0e-0507-480d-bd45-1950b54a0216","method":"setWidget","widgetKey":"powerline-queue-preview"}
+13:15:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"c881b255-1dbc-480d-a8da-68819a0819ff","method":"setWidget","widgetKey":"powerline-last-prompt"}
+13:15:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"7519bb93-4829-4eee-9fbc-86ffeb75a6c8","method":"setWidget","widgetKey":"powerline-status","widgetLines":["model openai/gpt-6.1-sol · thinking medium","context 0/272000 · cost $0 · subagents $0","cwd /data/data/com.pipocket.pipoc.debug/files","git unavailable"],"widgetPlacement":"aboveEditor"}
+13:15:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"8a7b7971-e595-4c57-9b98-41180b40f17a","method":"setWidget","widgetKey":"powerline-queue-preview","widgetLines":["probe-C4-queue follow-up probe-C4-queued-text · global"],"widgetPlacement":"belowEditor"}
+13:16:36 [ext-ui setWidget] {"type":"extension_ui_request","id":"74a28630-620a-43fa-807f-a8a79e3fdc4a","method":"setWidget","widgetKey":"powerline-queue-preview","widgetLines":["probe-C4-queue follow-up probe-C4-queued-text · global"],"widgetPlacement":"belowEditor"}
+13:16:36 [ext-ui select] {"type":"extension_ui_request","id":"cd167c83-74e7-4da7-9f41-52f3d0e5052a","method":"select","title":"Powerline queue","options":["1. probe-C4-queue follow-up probe-C4-queued-text · global"]}
+13:16:57 [ext-ui reply] {"type":"extension_ui_response","id":"cd167c83-74e7-4da7-9f41-52f3d0e5052a","cancelled":true}
+13:17:08 [ext-ui setWidget] {"type":"extension_ui_request","id":"18db846a-4f82-48a9-93ff-7480407cc020","method":"setWidget","widgetKey":"powerline-queue-preview","widgetLines":["probe-C4-queue follow-up probe-C4-queued-text · global"],"widgetPlacement":"belowEditor"}
+13:17:08 [ext-ui select] {"type":"extension_ui_request","id":"1cef52f0-6648-4d96-a415-ba49d45d7ff7","method":"select","title":"Powerline queue","options":["1. probe-C4-queue follow-up probe-C4-queued-text · global"]}
+13:17:12 [ext-ui reply] {"type":"extension_ui_response","id":"1cef52f0-6648-4d96-a415-ba49d45d7ff7","value":"1. probe-C4-queue follow-up probe-C4-queued-text · global"}
+13:17:12 [ext-ui select] {"type":"extension_ui_request","id":"c6d41652-707c-4f53-9afd-3ba0a2a0ca45","method":"select","title":"Queue item probe-C4-queue","options":["1. Send to current session · Deliver as prompt/follow-up","2. Edit in prompt · Move text into the editor","3. Retry · Mark queued and deliver","4. Clear · Mark item done","5. Cancel"]}
+13:17:33 [ext-ui reply] {"type":"extension_ui_response","id":"c6d41652-707c-4f53-9afd-3ba0a2a0ca45","value":"2. Edit in prompt · Move text into the editor"}
+13:17:33 [ext-ui set_editor_text] {"type":"extension_ui_request","id":"dc7b72f4-4b3a-4a00-b7bc-255d3acb793a","method":"set_editor_text","text":"probe-C4-queued-text"}
+13:17:33 [ext-ui setWidget] {"type":"extension_ui_request","id":"c496cf98-2231-4be8-8248-97bbe454b6f4","method":"setWidget","widgetKey":"powerline-queue-preview","widgetPlacement":"belowEditor"}
+13:17:33 [ext-ui setWidget] {"type":"extension_ui_request","id":"255450da-6aa8-4789-a6da-8ed9224df61e","method":"setWidget","widgetKey":"powerline-status","widgetLines":["model openai/gpt-6.1-sol · thinking medium","context 0/272000 · cost $0 · subagents $0","cwd /data/data/com.pipocket.pipoc.debug/files","git unavailable"],"widgetPlacement":"aboveEditor"}
+13:18:10 [ext-ui select] {"type":"extension_ui_request","id":"9b25cf2d-dcbc-4f11-8f38-9d42f44c1151","method":"select","title":"Prompt history","options":["1. Stashed prompts · 1 saved","2. Recent project prompts · load on demand"]}
+13:18:26 [ext-ui reply] {"type":"extension_ui_response","id":"9b25cf2d-dcbc-4f11-8f38-9d42f44c1151","value":"1. Stashed prompts · 1 saved"}
+13:18:26 [ext-ui select] {"type":"extension_ui_request","id":"0282a2f5-8925-4ab4-8950-1a187cbe68eb","method":"select","title":"Stash history","options":["1. #1 probe-C4-stashed-text"]}
+13:18:33 [ext-ui reply] {"type":"extension_ui_response","id":"0282a2f5-8925-4ab4-8950-1a187cbe68eb","value":"1. #1 probe-C4-stashed-text"}
+13:18:33 [ext-ui select] {"type":"extension_ui_request","id":"e29da7c9-ff21-4e46-9bde-2c452d557801","method":"select","title":"Stashed prompt","options":["Insert","Cancel"]}
+13:18:41 [ext-ui reply] {"type":"extension_ui_response","id":"e29da7c9-ff21-4e46-9bde-2c452d557801","value":"Insert"}
+13:18:41 [ext-ui set_editor_text] {"type":"extension_ui_request","id":"966da0f2-ea68-41da-af24-556d8c20f823","method":"set_editor_text","text":"probe-C4-stashed-text"}
+13:18:41 [ext-ui notify] {"type":"extension_ui_request","id":"d6740ef3-b7b1-44be-b679-5617654b38a2","method":"notify","message":"Inserted prompt","notifyType":"info"}
+13:19:17 ════ 引擎退出：已停止 code=143 ════
+13:19:42 ════ 引擎启动（cwd=/data/user/0/com.pipocket.pipoc.debug/files）════
+13:19:43 [ext-ui setStatus] {"type":"extension_ui_request","id":"80a599e7-9b07-4d69-afd3-c208322c2bff","method":"setStatus","statusKey":"stash"}
+13:19:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"abda3f5a-0e51-46a0-a4e2-1a73d33f9891","method":"setWidget","widgetKey":"powerline-top"}
+13:19:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"df08006d-0304-4068-ad9a-982876abd7bf","method":"setWidget","widgetKey":"powerline-secondary"}
+13:19:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"47b8cffb-1a9e-4d03-9cba-2d8da9231d9b","method":"setWidget","widgetKey":"powerline-bash-transcript"}
+13:19:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"e4803c03-fe72-48d4-bf7f-0668f8d02dfd","method":"setWidget","widgetKey":"powerline-status"}
+13:19:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"3c387967-10a0-4fe5-bccd-8c71ac7e5d5f","method":"setWidget","widgetKey":"powerline-pending-send"}
+13:19:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"e4c9e36c-c928-44c8-8760-1256fd6f6d4f","method":"setWidget","widgetKey":"powerline-queue-preview"}
+13:19:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"c05c485a-a605-433a-b8ee-8fd42d3cbb5d","method":"setWidget","widgetKey":"powerline-last-prompt"}
+13:19:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"88995a54-30d7-4478-8fed-6fe21e2698c3","method":"setWidget","widgetKey":"powerline-status","widgetLines":["model openai/gpt-6.1-sol · thinking medium","context 0/272000 · cost $0 · subagents $0","cwd /data/data/com.pipocket.pipoc.debug/files","git unavailable"],"widgetPlacement":"aboveEditor"}
+13:19:43 [ext-ui setWidget] {"type":"extension_ui_request","id":"f5397179-493f-45f1-b368-210d7a32439b","method":"setWidget","widgetKey":"powerline-queue-preview","widgetLines":["probe-C4-queue follow-up probe-C4-queued-text · global"],"widgetPlacement":"belowEditor"}
+13:19:55 [ext-ui setStatus] {"type":"extension_ui_request","id":"9a0c4f0e-c7ea-45ea-b1bf-b10bcb4e5295","method":"setStatus","statusKey":"stash"}
+13:19:55 [ext-ui setWidget] {"type":"extension_ui_request","id":"9b0b0052-b324-4df2-a6d7-468eb03925aa","method":"setWidget","widgetKey":"powerline-top"}
+13:19:55 [ext-ui setWidget] {"type":"extension_ui_request","id":"8b1ed521-1863-4d78-a90c-9e350a98864b","method":"setWidget","widgetKey":"powerline-secondary"}
+13:19:55 [ext-ui setWidget] {"type":"extension_ui_request","id":"5f2fe487-a922-42d8-9464-82d8b3006f96","method":"setWidget","widgetKey":"powerline-bash-transcript"}
+13:19:55 [ext-ui setWidget] {"type":"extension_ui_request","id":"46bf534d-b04b-4409-a4d1-c8b92b875d08","method":"setWidget","widgetKey":"powerline-status"}
+13:19:55 [ext-ui setWidget] {"type":"extension_ui_request","id":"bb5d6fe0-7c9b-44ef-932f-26cadc8366ed","method":"setWidget","widgetKey":"powerline-pending-send"}
+13:19:55 [ext-ui setWidget] {"type":"extension_ui_request","id":"ef9128c3-1bad-485b-84a3-8ff269e30b94","method":"setWidget","widgetKey":"powerline-queue-preview"}
+13:19:55 [ext-ui setWidget] {"type":"extension_ui_request","id":"8e030fcf-a5ce-41ff-81dd-5b837af6187f","method":"setWidget","widgetKey":"powerline-last-prompt"}
+13:19:55 [ext-ui notify] {"type":"extension_ui_request","id":"42e6c61c-d86a-4736-ae21-e2c4fb48a2fb","method":"notify","message":"Powerline disabled","notifyType":"info"}
+13:20:30 [ext-ui select] {"type":"extension_ui_request","id":"910449cd-9767-4eca-ae37-d408dd5c0231","method":"select","title":"Powerline queue","options":["1. probe-C4-queue follow-up probe-C4-queued-text · global"]}
+13:20:33 [ext-ui reply] {"type":"extension_ui_response","id":"910449cd-9767-4eca-ae37-d408dd5c0231","cancelled":true}
+13:21:13 [ext-ui setWidget] {"type":"extension_ui_request","id":"d01bddc9-96d3-4a76-8b97-7bba7d42ad54","method":"setWidget","widgetKey":"powerline-top"}
+13:21:13 [ext-ui setWidget] {"type":"extension_ui_request","id":"0eb18603-73ae-4542-a437-bd6adf191ce2","method":"setWidget","widgetKey":"powerline-secondary"}
+13:21:13 [ext-ui setWidget] {"type":"extension_ui_request","id":"ad341c86-cc15-4750-9257-4606c5e3b015","method":"setWidget","widgetKey":"powerline-bash-transcript"}
+13:21:13 [ext-ui setWidget] {"type":"extension_ui_request","id":"cf2752c6-9e19-41fe-90fd-71d24f286251","method":"setWidget","widgetKey":"powerline-status"}
+13:21:13 [ext-ui setWidget] {"type":"extension_ui_request","id":"aecc9636-4bb8-4a0a-8380-ff25c76c5004","method":"setWidget","widgetKey":"powerline-pending-send"}
+13:21:13 [ext-ui setWidget] {"type":"extension_ui_request","id":"0af6cff9-c8dd-4c25-ae61-c9180fda12b4","method":"setWidget","widgetKey":"powerline-queue-preview"}
+13:21:13 [ext-ui setWidget] {"type":"extension_ui_request","id":"34b88c52-1419-4c9e-9c72-b5bd156e6546","method":"setWidget","widgetKey":"powerline-last-prompt"}
+13:21:13 [ext-ui setWidget] {"type":"extension_ui_request","id":"b7e99211-e77e-4fd1-a365-ed046a19ee5e","method":"setWidget","widgetKey":"powerline-status","widgetLines":["model openai/gpt-6.1-sol · thinking medium","context 0/272000 · cost $0 · subagents $0","cwd /data/data/com.pipocket.pipoc.debug/files","git unavailable"],"widgetPlacement":"aboveEditor"}
+13:21:13 [ext-ui setWidget] {"type":"extension_ui_request","id":"93f5e64e-7878-452c-aafe-b5cc48778004","method":"setWidget","widgetKey":"powerline-queue-preview","widgetLines":["probe-C4-queue follow-up probe-C4-queued-text · global"],"widgetPlacement":"belowEditor"}
+13:21:13 [ext-ui notify] {"type":"extension_ui_request","id":"489438dd-4983-4021-ba51-af31c17f7141","method":"notify","message":"Powerline enabled","notifyType":"info"}
+13:21:25 ════ 引擎退出：已停止 code=143 ════
+13:21:27 ════ 引擎启动（cwd=/data/user/0/com.pipocket.pipoc.debug/files）════
+13:21:28 [ext-ui setStatus] {"type":"extension_ui_request","id":"d69e3b05-44a6-47c2-b021-5626bc542445","method":"setStatus","statusKey":"stash"}
+13:21:28 [ext-ui setWidget] {"type":"extension_ui_request","id":"24b872c6-c8f3-47cd-95ca-7a85ad3dc68f","method":"setWidget","widgetKey":"powerline-top"}
+13:21:28 [ext-ui setWidget] {"type":"extension_ui_request","id":"2ef98d0b-91e0-454b-90ae-edbcf453093c","method":"setWidget","widgetKey":"powerline-secondary"}
+13:21:28 [ext-ui setWidget] {"type":"extension_ui_request","id":"e51dd7ff-4a62-4eb2-ae0e-51387c059156","method":"setWidget","widgetKey":"powerline-bash-transcript"}
+13:21:28 [ext-ui setWidget] {"type":"extension_ui_request","id":"801e8e04-82b4-4ac0-b136-83fa37b53562","method":"setWidget","widgetKey":"powerline-status"}
+13:21:28 [ext-ui setWidget] {"type":"extension_ui_request","id":"5cf04bce-d1f9-4b41-b896-859884077cec","method":"setWidget","widgetKey":"powerline-pending-send"}
+13:21:28 [ext-ui setWidget] {"type":"extension_ui_request","id":"13e40055-2bc2-4549-a22b-9fefe539ab34","method":"setWidget","widgetKey":"powerline-queue-preview"}
+13:21:28 [ext-ui setWidget] {"type":"extension_ui_request","id":"860b1b1f-8c84-4c6a-9088-1f9c43a8918c","method":"setWidget","widgetKey":"powerline-last-prompt"}
+13:21:28 [ext-ui setWidget] {"type":"extension_ui_request","id":"8f951171-1c3f-495e-89f3-db95ce29cec6","method":"setWidget","widgetKey":"powerline-status","widgetLines":["model openai/gpt-6.1-sol · thinking medium","context 0/272000 · cost $0 · subagents $0","cwd /data/data/com.pipocket.pipoc.debug/files","git unavailable"],"widgetPlacement":"aboveEditor"}
+13:21:28 [ext-ui setWidget] {"type":"extension_ui_request","id":"7fa75890-4bfd-46f2-a760-b0de2d575c54","method":"setWidget","widgetKey":"powerline-queue-preview","widgetLines":["probe-C4-queue follow-up probe-C4-queued-text · global"],"widgetPlacement":"belowEditor"}

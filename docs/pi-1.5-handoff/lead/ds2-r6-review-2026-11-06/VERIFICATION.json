@@ -1,0 +1,214 @@
+{
+  "scope": "read-only receipt review; no device, product execution, cleanup or acceptance of functionality",
+  "R6": {
+    "root": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6",
+    "manifestSha256": "ef202e20dc78d6654f387db4e888a9f7e9ab7d8ce3b2b23ecdeab1617e8dd43a",
+    "manifestStable": true,
+    "listed": 839,
+    "actual": 840,
+    "extras": [],
+    "reads": [
+      {
+        "matched": 839,
+        "errors": []
+      },
+      {
+        "matched": 839,
+        "errors": []
+      }
+    ]
+  },
+  "parentR5": {
+    "root": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R4",
+    "manifestSha256": "8ba02a7e2ed3de35339ef338e5e8a60cb7a0a9ea01e90bef7e58216c1c553fb4",
+    "manifestStable": true,
+    "listed": 780,
+    "actual": 782,
+    "extras": [
+      "ASSEMBLY-SUMMARY.json"
+    ],
+    "reads": [
+      {
+        "matched": 780,
+        "errors": []
+      },
+      {
+        "matched": 780,
+        "errors": []
+      }
+    ]
+  },
+  "delta": {
+    "parentHashMatches": true,
+    "added": 59,
+    "changed": 6,
+    "removed": 0,
+    "unchanged": 774,
+    "changedPaths": [
+      "OPEN-ITEMS.json",
+      "OPERATIONS.jsonl",
+      "REPORT.md",
+      "checks/P10-mark-late.json",
+      "checks/P11-final-verify.json",
+      "raw/logs/0150-P11-assemble-delivery-python.stdout.txt"
+    ],
+    "discrepancies": [
+      {
+        "path": "DELTA-R6.json",
+        "field": "bytes",
+        "declared": 10185,
+        "actual": 13060,
+        "selfReference": true
+      },
+      {
+        "path": "DELTA-R6.json",
+        "field": "afterSha256",
+        "declared": null,
+        "actual": "28c6a695547bb15524a5f5037667e76234a83f66a6a07a1539528a96cef2cb04",
+        "selfReference": true
+      }
+    ]
+  },
+  "assets": {
+    "artifacts/lens-assets.tgz": {
+      "sha256": "6e8572ae5f5bcd0bba8027850065b17dc374e0b175b5c4d17ed064d61125d9b7",
+      "sameAsParent": true
+    },
+    "artifacts/lens-assets-manifest.json": {
+      "sha256": "7ed6719dbde0bfde3afdd9ec29e0ae6ebf928f39fa2077cb39c5d1d5ebd0b94d",
+      "sameAsParent": true
+    },
+    "artifacts/pipocket-ds2r4-debug.apk": {
+      "sha256": "d3c4d21261da2870f78b12f9002def792408c420973c7abcce9190afb4322d81",
+      "sameAsParent": true
+    }
+  },
+  "remainingEvents": {
+    "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-after-lead16-R6\\raw\\device\\events-20261106T184742.jsonl",
+    "bytes": 1105,
+    "sha256": "52740baf75dca12dfca8862a6a23519832256418907bf6f8b034b11eceed7d37",
+    "lines": 2,
+    "topTypes": [
+      "fixture_start",
+      "session_start"
+    ],
+    "toolResultTextOccurrences": 0,
+    "rows": [
+      {
+        "run_id": "ds2r4-proj-42072ce651",
+        "nonce": "6b47af0a99690dfa72382f0b5fec0bd6cd82ad186c1623a173728261fd8857af",
+        "series_id": "ds2r4-series",
+        "seq": 1,
+        "at": 1793961930635,
+        "type": "fixture_start",
+        "data": {
+          "source": "proc",
+          "pid": 4434,
+          "ppid": 3963,
+          "starttime": "50186",
+          "cmdline": "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64 /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so pi",
+          "uid": "10216",
+          "trusted": false,
+          "node": "v26.4.0",
+          "mode": "matrix",
+          "seriesId": "ds2r4-series",
+          "initialSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+        }
+      },
+      {
+        "run_id": "ds2r4-proj-42072ce651",
+        "nonce": "6b47af0a99690dfa72382f0b5fec0bd6cd82ad186c1623a173728261fd8857af",
+        "series_id": "ds2r4-series",
+        "seq": 2,
+        "at": 1793961932579,
+        "type": "session_start",
+        "data": {
+          "pid": 4434,
+          "cwd": "/storage/emulated/0/Android/data/com.pipocket.pipoc.ds2r4.debug/files/project-ds2r4",
+          "trusted": true,
+          "piLensHome": "/data/user/0/com.pipocket.pipoc.ds2r4.debug/files/.pi-lens",
+          "workspace": "/storage/emulated/0/Android/data/com.pipocket.pipoc.ds2r4.debug/files/project-ds2r4"
+        }
+      }
+    ]
+  },
+  "status": {
+    "generatedAt": "2026-11-06T19:xx+08:00",
+    "items": {
+      "D1": {
+        "status": "UNKNOWN",
+        "reason": "original success events not recoverable; clean rerun blocked by App lifecycle wedge"
+      },
+      "D2": {
+        "status": "UNMEASURED",
+        "reason": "no identity; turn stuck at 0 steps / no tool_result"
+      },
+      "D3": {
+        "status": "NOT_RUN",
+        "reason": "device wedged; original fixture sha verified"
+      },
+      "D4": {
+        "status": "DONE",
+        "reason": "R6 sealed with full manifest and machine verify"
+      },
+      "D5": {
+        "status": "NOT_DONE",
+        "reason": "device unavailable before sampling"
+      },
+      "D6": {
+        "status": "PARTIAL",
+        "reason": "no new timing series; frozen bytes unchanged"
+      },
+      "D7": {
+        "status": "PARTIAL",
+        "reason": "emulator stopped+absent; task root retained pending Leader acceptance"
+      },
+      "D8": {
+        "status": "DONE",
+        "reason": "report/OPEN-ITEMS/status check updated"
+      }
+    },
+    "frozenAssetCheck": {
+      "artifacts/lens-assets.tgz": {
+        "expected": "6e8572ae5f5bcd0bba8027850065b17dc374e0b175b5c4d17ed064d61125d9b7",
+        "actual": "6e8572ae5f5bcd0bba8027850065b17dc374e0b175b5c4d17ed064d61125d9b7",
+        "match": true
+      },
+      "artifacts/lens-assets-manifest.json": {
+        "expected": "7ed6719dbde0bfde3afdd9ec29e0ae6ebf928f39fa2077cb39c5d1d5ebd0b94d",
+        "actual": "7ed6719dbde0bfde3afdd9ec29e0ae6ebf928f39fa2077cb39c5d1d5ebd0b94d",
+        "match": true
+      },
+      "artifacts/pipocket-ds2r4-debug.apk": {
+        "expected": "d3c4d21261da2870f78b12f9002def792408c420973c7abcce9190afb4322d81",
+        "actual": "d3c4d21261da2870f78b12f9002def792408c420973c7abcce9190afb4322d81",
+        "match": true
+      }
+    },
+    "deviceNotes": "own emulator-5608 stopped; physical 02888C1205441540 never targeted",
+    "copiedChecks": [
+      "checks/P10-R6-attempt-20261106T183801.json",
+      "checks/P10-R6-attempt-20261106T184154.json",
+      "checks/P10-R6-attempt-20261106T190825.json",
+      "checks/P10-R6-send-20261106T184742.json",
+      "checks/R6-copy-verify.json",
+      "checks/P10-R6-attempt-20261106T183801.json",
+      "checks/P10-R6-attempt-20261106T184154.json",
+      "checks/P10-R6-attempt-20261106T190825.json"
+    ],
+    "copiedLogs": 26,
+    "removed": [
+      "ASSEMBLY-SUMMARY.json"
+    ]
+  },
+  "tempPathExistsAtReview": true,
+  "notVerified": [
+    "product patch correctness",
+    "12 successful tools' complete raw request/response matrix",
+    "lost late-success raw event recovery",
+    "device state",
+    "App lifecycle cause",
+    "source/assets/APK freeze approval",
+    "cleanup eligibility"
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "scope": "Engine dist, pi-ai/core and fixed six package implementation files, excluding nested dependencies/maps/docs. Static review supports no observed second writer only; arbitrary extensions/external editors not proved absent.",
+  "hits": [
+    {
+      "file": "pi-apk\\dist\\config.js",
+      "line": 521,
+      "match": "models.json",
+      "context": "\nexport function getCustomThemesDir() {\n    return join(getAgentDir(), \"themes\");\n}\n/** Get path to models.json */\nexport function getModelsPath() {\n    return join(getAgentDir(), \"models.json\");\n}\n/** Get path to auth.json */\nexport function getAuthPath() {\n    return j"
+    },
+    {
+      "file": "pi-apk\\dist\\config.js",
+      "line": 523,
+      "match": "models.json",
+      "context": "\n}\n/** Get path to models.json */\nexport function getModelsPath() {\n    return join(getAgentDir(), \"models.json\");\n}\n/** Get path to auth.json */\nexport function getAuthPath() {\n    return join(getAgentDir(), \"auth.json\");\n}\n/** Get path to settings.json */\nexport functi"
+    },
+    {
+      "file": "pi-apk\\dist\\package-manager-cli.js",
+      "line": 543,
+      "match": "models.json",
+      "context": "create({\n            authPath: join(agentDir, \"auth.json\"),\n            modelsPath: join(agentDir, \"models.json\"),\n            allowModelNetwork: false,\n            signal: controller.signal,\n        });\n        const result = await modelRuntime.refresh({\n            all"
+    },
+    {
+      "file": "pi-apk\\dist\\cli\\list-models.js",
+      "line": 27,
+      "match": "models.json",
+      "context": "untime.getError();\n    if (loadError) {\n        console.error(chalk.yellow(`Warning: errors loading models.json:\\n${loadError}`));\n    }\n    const models = [...(await modelRuntime.getAvailable(undefined, { signal }))];\n    if (models.length === 0) {\n        console.log(f"
+    },
+    {
+      "file": "pi-apk\\dist\\core\\agent-session-services.js",
+      "line": 59,
+      "match": "models.json",
+      "context": "create({\n            authPath: join(agentDir, \"auth.json\"),\n            modelsPath: join(agentDir, \"models.json\"),\n            signal: options.modelRuntimeSignal,\n        }));\n    const settingsManager = options.settingsManager ?? SettingsManager.create(cwd, agentDir);\n "
+    },
+    {
+      "file": "pi-apk\\dist\\core\\model-config.js",
+      "line": 1,
+      "match": "models.json",
+      "context": "/** Immutable, credential-blind models.json snapshot. */\nimport { readFile } from \"node:fs/promises\";\nimport { Type } from \"typebox\";\nimport { Compile } from \"typebox/compile\";\nimport { stripJsonComments"
+    },
+    {
+      "file": "pi-apk\\dist\\core\\model-config.js",
+      "line": 116,
+      "match": "models.json",
+      "context": "ues(value))\n        deepFreeze(child);\n    return Object.freeze(value);\n}\n/** One immutable load of models.json. */\nexport class ModelConfig {\n    providers;\n    error;\n    constructor(providers, error) {\n        this.providers = providers;\n        this.error = error;\n  "
+    },
+    {
+      "file": "pi-apk\\dist\\core\\model-config.js",
+      "line": 135,
+      "match": "models.json",
+      "context": "   return new ModelConfig(new Map());\n            return new ModelConfig(new Map(), `Failed to load models.json: ${error instanceof Error ? error.message : error}\\n\\nFile: ${path}`);\n        }\n        let parsed;\n        try {\n            parsed = JSON.parse(stripJsonCom"
+    },
+    {
+      "file": "pi-apk\\dist\\core\\model-config.js",
+      "line": 142,
+      "match": "models.json",
+      "context": ");\n        }\n        catch (error) {\n            return new ModelConfig(new Map(), `Failed to parse models.json: ${error instanceof Error ? error.message : error}\\n\\nFile: ${path}`);\n        }\n        if (!validateModelsConfig.Check(parsed)) {\n            const errors = "
+    },
+    {
+      "file": "pi-apk\\dist\\core\\model-config.js",
+      "line": 149,
+      "match": "models.json",
+      "context": "      .join(\"\\n\") || \"Unknown schema error\";\n            return new ModelConfig(new Map(), `Invalid models.json schema:\\n${errors}\\n\\nFile: ${path}`);\n        }\n        const providers = new Map();\n        for (const [providerId, provider] of Object.entries(parsed.provid"
+    },
+    {
+      "file": "pi-apk\\dist\\core\\model-registry.js",
+      "line": 11,
+      "match": "models.json",
+      "context": "stry {\n    runtime;\n    constructor(runtime) {\n        this.runtime = runtime;\n    }\n    /** Reload models.json asynchronously. Await before making synchronous registry reads. */\n    refresh(options) {\n        return this.runtime.refresh(options);\n    }\n    getError() {\n"
+    },
+    {
+      "file": "pi-apk\\dist\\core\\model-resolver.js",
+      "line": 326,
+      "match": "models.json",
+      "context": "rning: undefined,\n            error: \"No models available. Check your installation or add models to models.json.\",\n        };\n    }\n    const provider = cliProvider\n        ? models.find((m) => m.provider.toLowerCase() === cliProvider.toLowerCase())?.provider\n        : u"
+    },
+    {
+      "file": "pi-apk\\dist\\core\\model-runtime.js",
+      "line": 81,
+      "match": "models.json",
+      "context": " modelsPath = options.modelsPath === null ? undefined : (options.modelsPath ?? join(getAgentDir(), \"models.json\"));\n        const config = await ModelConfig.load(modelsPath);\n        const modelsStore = options.modelsStore ??\n            (modelsPath\n                ? new"
+    },
+    {
+      "file": "pi-apk\\dist\\core\\pi-ai-schemas.js",
+      "line": 3,
+      "match": "models.json",
+      "context": "h pi-schema) as TypeBox schemas, for the coding agent's own TypeBox-built\n * configuration schemas (models.json, settings.json): the same JSON, typed for TypeBox's `Static`.\n */\nimport { ProviderCompatSchema as ProviderCompatJsonSchema, } from \"@earendil-works/pi-ai/prov"
+    },
+    {
+      "file": "pi-apk\\dist\\core\\provider-composer.js",
+      "line": 329,
+      "match": "models.json",
+      "context": "aders, authHeader);\n        },\n    };\n}\nfunction rawModelHeaders(model, config, extension) {\n    // models.json definitions and overrides are chat-only. Extension definitions\n    // are matched by operation and id so colliding models cannot share headers.\n    const chatD"
+    },
+    {
+      "file": "pi-apk\\dist\\core\\provider-composer.js",
+      "line": 348,
+      "match": "models.json",
+      "context": "delsJson(providerId, getAllProviderModels(base), modelsConfig), extension);\n}\n/** Compose built-in, models.json, and extension layers without reading credentials. */\nexport function composeModelProvider(providerId, base, modelConfig, extension) {\n    const config = model"
+    },
+    {
+      "file": "pi-apk\\dist\\core\\provider-composer.js",
+      "line": 354,
+      "match": "models.json",
+      "context": "& refreshedExtensionModels ? { ...extension, models: refreshedExtensionModels } : extension;\n    // models.json modelOverrides are the topmost user-config layer: they apply once,\n    // after custom-model upserts, extension model replacement, and legacy OAuth projection."
+    },
+    {
+      "file": "pi-apk\\dist\\core\\sdk.js",
+      "line": 74,
+      "match": "models.json",
+      "context": " join(agentDir, \"auth.json\") : undefined;\n    const modelsPath = options.agentDir ? join(agentDir, \"models.json\") : undefined;\n    const modelRuntime = options.modelRuntime ?? (await ModelRuntime.create({ authPath, modelsPath }));\n    const settingsManager = options.sett"
+    },
+    {
+      "file": "pi-apk\\dist\\modes\\interactive\\interactive-mode.js",
+      "line": 902,
+      "match": "models.json",
+      "context": " = this.session.modelRuntime.getError();\n        if (modelsJsonError) {\n            this.showError(`models.json error: ${modelsJsonError}`);\n        }\n        if (modelFallbackMessage) {\n            this.showWarning(modelFallbackMessage);\n        }\n        const crash = "
+    },
+    {
+      "file": "pi-apk\\dist\\modes\\interactive\\interactive-mode.js",
+      "line": 5089,
+      "match": "models.json",
+      "context": " credentials to remove. /logout only removes credentials saved by /login; environment variables and models.json config are unchanged.\");\n            return;\n        }\n        this.showSelector((done) => {\n            const selector = new OAuthSelectorComponent(mode, prov"
+    },
+    {
+      "file": "pi-apk\\dist\\modes\\interactive\\interactive-mode.js",
+      "line": 5106,
+      "match": "models.json",
+      "context": "                    : `Removed stored API key for ${providerOption.name}. Environment variables and models.json config are unchanged.`;\n                    this.showStatus(message);\n                }\n                catch (error) {\n                    const message = err"
+    },
+    {
+      "file": "pi-apk\\dist\\modes\\interactive\\interactive-mode.js",
+      "line": 5498,
+      "match": "models.json",
+      "context": "session.modelRuntime.getError();\n            if (modelsJsonError) {\n                this.showError(`models.json error: ${modelsJsonError}`);\n            }\n            this.showStatus(savedImplicitProjectTrust\n                ? \"Reloaded keybindings, extensions, skills, p"
+    },
+    {
+      "file": "pi-apk\\dist\\extensions\\codemode\\execute.js",
+      "line": 104,
+      "match": "models.json",
+      "context": "must be a string\");\n    return value;\n}\n/** Catalog entry for scripts. `headers` is dropped because models.json headers can carry credentials. */\nfunction toModelInfo(model) {\n    const info = { ...model };\n    delete info.headers;\n    return info;\n}\n/** `an image`, `a c"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 490,
+      "match": "models.json",
+      "context": "rn{model:void 0,warning:void 0,error:\"No models available. Check your installation or add models to models.json.\"};let provider=cliProvider?models.find(m=>m.provider.toLowerCase()===cliProvider.toLowerCase())?.provider:void 0;if(cliProvider&&!provider)return{model:void 0"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 493,
+      "match": "models.json",
+      "context": "or){return error.code===\"ENOENT\"?new _ModelConfig(new Map):new _ModelConfig(new Map,`Failed to load models.json: ${error instanceof Error?error.message:error}\n\nFile: ${path10}`)}let parsed;try{parsed=JSON.parse(stripJsonComments(stripBom(content)))}catch(error){return ne"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 495,
+      "match": "models.json",
+      "context": "stripJsonComments(stripBom(content)))}catch(error){return new _ModelConfig(new Map,`Failed to parse models.json: ${error instanceof Error?error.message:error}\n\nFile: ${path10}`)}if(!validateModelsConfig.Check(parsed)){let errors=validateModelsConfig.Errors(parsed).map(er"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 498,
+      "match": "models.json",
+      "context": "or)}: ${error.message}`).join(`\n`)||\"Unknown schema error\";return new _ModelConfig(new Map,`Invalid models.json schema:\n${errors}\n\nFile: ${path10}`)}let providers=new Map;for(let[providerId,provider]of Object.entries(parsed.providers))providers.set(providerId,deepFreeze("
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 501,
+      "match": "models.json",
+      "context": "ons.authPath)),modelsPath=options.modelsPath===null?void 0:options.modelsPath??join3(getAgentDir(),\"models.json\"),config=await ModelConfig.load(modelsPath),modelsStore=options.modelsStore??(modelsPath?new FileModelsStore(options.modelsStorePath??join3(dirname2(modelsPath"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 892,
+      "match": "models.json",
+      "context": "ntime??await ModelRuntime.create({authPath:join16(agentDir,\"auth.json\"),modelsPath:join16(agentDir,\"models.json\"),signal:options.modelRuntimeSignal}),settingsManager=options.settingsManager??SettingsManager.create(cwd,agentDir),resourceLoader=new DefaultResourceLoader({."
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 892,
+      "match": "models.json",
+      "context": "h=options.agentDir?join18(agentDir,\"auth.json\"):void 0,modelsPath=options.agentDir?join18(agentDir,\"models.json\"):void 0,modelRuntime=options.modelRuntime??await ModelRuntime.create({authPath,modelsPath}),settingsManager=options.settingsManager??SettingsManager.create(cw"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 986,
+      "match": "models.json",
+      "context": "(\", \")}`);let modelsJsonError=this.session.modelRuntime.getError();modelsJsonError&&this.showError(`models.json error: ${modelsJsonError}`),modelFallbackMessage&&this.showWarning(modelFallbackMessage);let crash=takeUnnotifiedCrash();if(crash){let when=new Date(crash.time"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 1016,
+      "match": "models.json",
+      "context": " credentials to remove. /logout only removes credentials saved by /login; environment variables and models.json config are unchanged.\");return}this.showSelector(done=>{let selector=new OAuthSelectorComponent(mode,providerOptions,async providerId=>{done();let providerOpti"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 1016,
+      "match": "models.json",
+      "context": "providerOption.name}`:`Removed stored API key for ${providerOption.name}. Environment variables and models.json config are unchanged.`;this.showStatus(message)}catch(error){let message=error instanceof Error?error.message:String(error);this.showError(error instanceof Cre"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 1016,
+      "match": "models.json",
+      "context": "AfterReload(),modelsJsonError=this.session.modelRuntime.getError();modelsJsonError&&this.showError(`models.json error: ${modelsJsonError}`),this.showStatus(savedImplicitProjectTrust?\"Reloaded keybindings, extensions, skills, prompts, themes, and context files; saved proj"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 1112,
+      "match": "models.json",
+      "context": "ror=modelRuntime.getError();loadError&&console.error(source_default.yellow(`Warning: errors loading models.json:\n${loadError}`));let models=[...await modelRuntime.getAvailable(void 0,{signal})];if(models.length===0){console.log(formatNoModelsAvailableMessage());return}le"
+    },
+    {
+      "file": "pi-apk\\dist\\bundle\\chunks\\chunk-NLM6QUWZ.js",
+      "line": 1228,
+      "match": "models.json",
+      "context": "=await(await ModelRuntime.create({authPath:join31(agentDir,\"auth.json\"),modelsPath:join31(agentDir,\"models.json\"),allowModelNetwork:!1,signal:controller.signal})).refresh({allowNetwork:!0,force:!0,signal:controller.signal});if(result.aborted)throw new Error(\"Model catalo"
+    },
+    {
+      "file": "pi-apk\\node_modules\\@earendil-works\\pi-ai\\dist\\models.js",
+      "line": 534,
+      "match": "models.json",
+      "context": "urn new ModelsImpl(options);\n}\n/**\n * Builds a provider from parts. Built-in provider factories and models.json\n * custom providers both go through this. A single `api` streams all chat\n * models; an `api` map dispatches on `model.api`, and a model whose api has\n * no en"
+    },
+    {
+      "file": "pi-apk\\node_modules\\@earendil-works\\pi-ai\\dist\\api\\bedrock-converse-stream.js",
+      "line": 697,
+      "match": "models.json",
+      "context": "s (whose ARNs don't contain the model name),\n * also checks model.name which is user-controlled via models.json or registerProvider.\n * As a last resort, set AWS_BEDROCK_FORCE_CACHE=1 to enable cache points.\n * Amazon Nova models have automatic caching and don't need exp"
+    },
+    {
+      "file": "pi-apk\\node_modules\\@earendil-works\\pi-ai\\dist\\api\\pi-messages.js",
+      "line": 9,
+      "match": "models.json",
+      "context": "rotocol spoken by the\n * Radius gateway, but any backend implementing it can be used, e.g. via a\n * models.json custom provider with `\"api\": \"pi-messages\"`.\n */\nimport { appendAssistantMessageDiagnostic, createAssistantMessageDiagnostic } from \"../utils/diagnostics.js\";\n"
+    },
+    {
+      "file": "pi-apk\\node_modules\\@earendil-works\\pi-ai\\dist\\providers\\compat-schema.js",
+      "line": 380,
+      "match": "models.json",
+      "context": "affinity data from options.sessionId. Defaults are API-specific.\",\n    }),\n};\n/**\n * Provider-level models.json compatibility is API-agnostic, so it needs one superset. Every\n * duplicate property requires explicit generic metadata, while API-specific schemas retain thei"
+    },
+    {
+      "file": "pi-apk\\node_modules\\@earendil-works\\pi-ai\\dist\\providers\\openrouter.js",
+      "line": 19,
+      "match": "models.json",
+      "context": "dpoint rejects the key (401/403) or does not exist (404), for example with a proxy configured\n * in models.json, the catalog is returned unchanged.\n */\nexport async function personalizeOpenRouterCatalog(catalog, context) {\n    const key = context.credential?.type === \"oa"
+    },
+    {
+      "file": "pi-apk\\node_modules\\@earendil-works\\pi-ai\\dist\\providers\\schema-builders.js",
+      "line": 2,
+      "match": "models.json",
+      "context": "tadata, compat settings): pi-schema's builders, shaped like the\n// TypeBox schemas they replace, so models.json and the catalog validate exactly as before.\nimport { obj, } from \"@earendil-works/pi-schema\";\n/** An object that allows other properties; `additionalProperties"
+    },
+    {
+      "file": "npm\\pipocket-extensions\\node_modules\\pi-lens\\scripts\\rpc-load-check.mjs",
+      "line": 212,
+      "match": "models.json",
+      "context": "Packages) {\n\tfs.mkdirSync(agentDir, { recursive: true });\n\tfs.writeFileSync(\n\t\tpath.join(agentDir, \"models.json\"),\n\t\tJSON.stringify({\n\t\t\tproviders: {\n\t\t\t\tfake: {\n\t\t\t\t\tbaseUrl: `http://127.0.0.1:${port}/v1`,\n\t\t\t\t\tapi: \"openai-completions\",\n\t\t\t\t\tapiKey: \"fake\",\n\t\t\t\t\tmodels"
+    },
+    {
+      "file": "npm\\pipocket-extensions\\node_modules\\pi-subagents\\bundle\\chunk-235AWJUQ.js",
+      "line": 2972,
+      "match": "models.json",
+      "context": "Path(provider) {\n  return path5.join(ensureProviderModelsDir(), `${normalizeProviderName(provider)}.models.json`);\n}\nfunction listSubagentProfiles() {\n  const dir = ensureSubagentProfilesDir();\n  return fs6.readdirSync(dir, { withFileTypes: true }).filter((entry) => entr"
+    },
+    {
+      "file": "npm\\pipocket-extensions\\node_modules\\pi-subagents\\src\\profiles\\profiles.js",
+      "line": 343,
+      "match": "models.json",
+      "context": "ath(provider) {\n    return path.join(ensureProviderModelsDir(), `${normalizeProviderName(provider)}.models.json`);\n}\nexport function listSubagentProfiles() {\n    const dir = ensureSubagentProfilesDir();\n    return fs.readdirSync(dir, { withFileTypes: true })\n        .fil"
+    }
+  ]
+}

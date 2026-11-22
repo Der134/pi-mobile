@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import {fauxProvider,fauxAssistantMessage,fauxToolCall} from "file:///C:/Users/12648/AppData/Local/Temp/pipocket-ds4-lead-review-20261106-w87iz23t/root/runtime/pi-apk/node_modules/%40earendil-works/pi-ai/dist/providers/faux.js";
+export default function(pi){
+ const faux=fauxProvider({tokenSize:{min:256,max:256}}), model=faux.getModel();
+ let executions=0;
+ faux.setResponses([fauxAssistantMessage([fauxToolCall('probe_registry', {"value": {"numberProperty": 1}}, {id:'registry-call'})],{stopReason:'toolUse'}),fauxAssistantMessage('REGISTRY-PROBE-DONE')]);
+ pi.registerProvider('leader-local',{api:model.api,baseUrl:model.baseUrl,apiKey:'probe-local-only',models:[model],streamSimple:(_model,context,options)=>faux.provider.streamSimple(model,context,options)});
+ pi.registerTool({name:'probe_registry',label:'registry probe',description:'Owned local registry boundary probe',parameters:{"type": "object", "properties": {"value": {"$id": "https://schema/using/no/validation", "$schema": "http://localhost:1234/draft2020-12/metaschema-no-validation.json", "properties": {"badProperty": false, "numberProperty": {"minimum": 10}}}}, "required": ["value"]}, schemas:{"http://localhost:1234/draft2020-12/metaschema-no-validation.json": {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "http://localhost:1234/draft2020-12/metaschema-no-validation.json", "$vocabulary": {"https://json-schema.org/draft/2020-12/vocab/applicator": true, "https://json-schema.org/draft/2020-12/vocab/core": true}, "$dynamicAnchor": "meta", "allOf": [{"$ref": "https://json-schema.org/draft/2020-12/meta/applicator"}, {"$ref": "https://json-schema.org/draft/2020-12/meta/core"}]}},execute:async()=>{executions++;return {content:[{type:'text',text:'SHOULD-EXECUTE-WHEN-REGISTRY-REACHES-VALIDATOR'}]};}});
+ pi.on('agent_end',()=>fs.writeFileSync("C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\registry-main\\execution-count.json",JSON.stringify({executions,calls:faux.state.callCount})));
+}

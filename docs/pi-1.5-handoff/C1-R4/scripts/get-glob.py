@@ -1,0 +1,2 @@
+import urllib.request,pathlib,hashlib,json,tarfile,sys
+r=pathlib.Path(sys.argv[1]);url='https://codeload.github.com/isaacs/minimatch/tar.gz/refs/tags/v11.0.3';data=urllib.request.urlopen(url,timeout=20).read();(r/'minimatch-v11.0.3.tgz').write_bytes(data);(r/'evidence/glob-source.json').write_text(json.dumps({'url':url,'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data)}));tarfile.open(r/'minimatch-v11.0.3.tgz').extractall(r/'glob-official',filter='data')

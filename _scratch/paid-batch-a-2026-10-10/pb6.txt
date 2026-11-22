@@ -1,0 +1,11 @@
+=== PB6 2026-10-10 14:54:42 ===
+① 基线：marker=True 内容='2026-10-10T14:53:54.828947'；引擎 pid=5680；状态=引擎运行中 前台 Service · s；自愈=已自愈 0 次（退避 1s/2s/4s 
+② 杀引擎 pid=5680 -> ''
+   +2s：pid=None（期望 None）；marker=True
+   +8s：pid=6186
+   +26s：pid=6186（非空=自愈成功）
+   引擎卡：状态=引擎运行中 前台 Service · s；自愈=已自愈 1 次（退避 1s/2s/4s ；marker=True
+③ 杀引擎 pid=6186；force-stop 前 marker=True；pid=None
+   force-stop 后：pid=None（期望 None）
+   重开后（未点启动）：pid=7102（非空=autoResume 成功）；marker=True
+   引擎卡：状态=引擎运行中 前台 Service · s；自愈=已自愈 0 次（退避 1s/2s/4s 

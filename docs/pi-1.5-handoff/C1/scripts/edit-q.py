@@ -1,0 +1,6 @@
+from run import *
+p=ROOT/'q.mjs';shutil.copyfile(p,OUT/'q-v1-script.mjs');s=p.read_text(encoding='utf-8');s=s.replace("'delivery','q'","'delivery','q-v2'").replace("'runtime',name","'runtime','q-v2-'+name").replace("runtime.getModel(provider,'gpt-4o')","runtime.getModel(provider,'gemini-3.8-flash')")
+s=s.replace("const prepared=prepareCompaction(preManager.getBranch(),settings.compaction);","let prepared; const candidates=[]; for(let k=1;k<=4000;k++){const p=prepareCompaction(preManager.getBranch(),{...settings.compaction,keepRecentTokens:k}); if(p && p.isSplitTurn===split && p.messagesToSummarize.length>0 && (split?p.turnPrefixMessages.length>0:p.turnPrefixMessages.length===0) && p.firstKeptEntryId!==preManager.getLeafId()){settings.compaction.keepRecentTokens=k;prepared=p;break;}} assert(prepared,'no matching preparation'); t.session.settingsManager.setCompactionSettings(settings.compaction);")
+# SettingsManager has no bulk setter; keep same settings object mutation is not sufficient. Use existing setter below after inspecting.
+s=s.replace('t.session.settingsManager.setCompactionSettings(settings.compaction);','t.session.settingsManager.settings.compaction = settings.compaction;')
+p.write_text(s,encoding='utf-8')

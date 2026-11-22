@@ -1,0 +1,13 @@
+--- a/app/test/host/leader_settings_closeout_test.dart
++++ b/app/test/host/leader_settings_closeout_test.dart
+@@ -217,7 +217,9 @@
+       'modelsStoreWritten': File('${support.path}/pihome/models-store.json').existsSync(),
+       'scope': 'Actual bundled archives installed and actual proper-lockfile helper; fake path/native boundary; no resident engine/device/model request',
+     }));
+-  }, timeout: const Timeout(Duration(seconds: 120)));
++  // Host-only allowance for real asset16 unpacking; assertions are unchanged.
++  // Preserve the original 120 s observation; this is no device timing pass.
++  }, timeout: const Timeout(Duration(seconds: 240)));
+ 
+   test('first save fails closed if bundled runtime cannot be prepared', () async {
+     final support = Directory('${root.path}/$phase-first-save-bad/support')..createSync(recursive: true);

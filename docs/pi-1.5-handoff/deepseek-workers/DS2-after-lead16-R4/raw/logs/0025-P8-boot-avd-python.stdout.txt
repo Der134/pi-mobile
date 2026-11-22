@@ -1,0 +1,55 @@
+{
+  "result": "D:\\PiAndroidTemp\\workspaces\\DS2-20261106-1247k3m9\\checks\\P8-boot.json",
+  "booted": true,
+  "emulatorPid": 38840,
+  "emulatorRunning": true,
+  "memTotal": "MemTotal:        4013812 kB",
+  "sdk": [
+    {
+      "argv": [
+        "D:\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "emulator-5608",
+        "shell",
+        "getprop",
+        "ro.build.version.sdk"
+      ],
+      "exit": 0,
+      "stdout": "36\n",
+      "stderr": "",
+      "name": "props"
+    },
+    {
+      "argv": [
+        "D:\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "emulator-5608",
+        "shell",
+        "getprop",
+        "ro.product.cpu.abi"
+      ],
+      "exit": 0,
+      "stdout": "x86_64\n",
+      "stderr": "",
+      "name": "abi"
+    },
+    {
+      "argv": [
+        "D:\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "emulator-5608",
+        "shell",
+        "wm",
+        "size"
+      ],
+      "exit": 0,
+      "stdout": "Physical size: 1080x2340\n",
+      "stderr": "",
+      "name": "wm"
+    }
+  ],
+  "devices": [
+    "List of devices attached\nemulator-5606          device product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:4\nemulator-5608          device product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:5\n\n"
+  ],
+  "problems": []
+}

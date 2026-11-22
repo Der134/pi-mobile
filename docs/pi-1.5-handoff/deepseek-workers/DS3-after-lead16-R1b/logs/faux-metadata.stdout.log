@@ -1,0 +1,74 @@
+{
+ "classification": "FACT: real invocation of the derived controlled faux server on loopback; fixture metadata only",
+ "port": 1962,
+ "responses": {
+  "interruptFirst": {
+   "status": 200,
+   "bytes": 781
+  },
+  "successFirst": {
+   "status": 200,
+   "bytes": 1419
+  },
+  "successFollowup": {
+   "status": 200,
+   "bytes": 265
+  }
+ },
+ "rows": [
+  {
+   "serial": 1,
+   "mode": "interrupt",
+   "followup": false,
+   "at": 1793920154350,
+   "responseBytes": 781,
+   "responseSha256": "bf475f258ab4eecd005f9bf2f548b3638a962fd9af7a9be2868b25a0c3006068",
+   "messageCount": 2,
+   "toolIds": [],
+   "deliberateDisconnect": true,
+   "responseEndsDone": false,
+   "responseTruncated": true
+  },
+  {
+   "serial": 2,
+   "mode": "success",
+   "followup": false,
+   "at": 1793920154404,
+   "responseBytes": 1419,
+   "responseSha256": "b61e2024d32be65a3393a93e98165d19ecf9797fcf2f578a19ecf274d694f02a",
+   "messageCount": 2,
+   "toolIds": [],
+   "deliberateDisconnect": false,
+   "responseEndsDone": true,
+   "responseTruncated": false
+  },
+  {
+   "serial": 3,
+   "mode": "success",
+   "followup": true,
+   "at": 1793920154432,
+   "responseBytes": 265,
+   "responseSha256": "92767b1f2bab67f1e206f4b767a182c4dad4c78f302db595b5050f39269a809a",
+   "messageCount": 4,
+   "toolIds": [
+    "x-1"
+   ],
+   "deliberateDisconnect": false,
+   "responseEndsDone": true,
+   "responseTruncated": false
+  }
+ ],
+ "checks": {
+  "three-rows-logged": true,
+  "interrupt-deliberateDisconnect": true,
+  "interrupt-responseEndsDone-false": true,
+  "interrupt-responseTruncated": true,
+  "success-deliberateDisconnect-false": true,
+  "success-responseEndsDone-true": true,
+  "positive-responseBytes": true,
+  "sha256-shape": true,
+  "no-request-or-response-bodies": true,
+  "no-credentials": true
+ },
+ "allPassed": true
+}

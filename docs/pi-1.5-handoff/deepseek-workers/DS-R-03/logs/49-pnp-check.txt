@@ -1,0 +1,7 @@
+# Read-only host PnP recheck (no ADB command was issued by DS-R, 2026-11-06 ~15:56 +0800)
+ADB_INTERFACES=0
+TABLET_PNP=0
+# Queries: Get-PnpDevice -PresentOnly where InstanceId matches 'ADB' => 0;
+#          Get-PnpDevice -PresentOnly where InstanceId/FriendlyName matches 02888C1205441540 => 0;
+#          Win32_USBControllerDevice dependent IDs matching ADB|02888C => none.
+# This corroborates DS6's archived PnP evidence without sending any adb command.

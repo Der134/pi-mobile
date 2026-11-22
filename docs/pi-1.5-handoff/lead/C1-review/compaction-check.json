@@ -1,0 +1,110 @@
+[
+  {
+    "case": "c1-litellm-single",
+    "transport_counts": {
+      "generation": 2,
+      "history": 1
+    },
+    "entry_count": 3,
+    "stack_functions": [
+      [
+        "at streamAssistantResponse"
+      ],
+      [
+        "at generateSummaryWithUsage"
+      ],
+      [
+        "at streamAssistantResponse"
+      ]
+    ],
+    "recorded_counts": {
+      "generation": 2,
+      "history": 1,
+      "prefix": 0
+    },
+    "counts_match": true
+  },
+  {
+    "case": "c1-litellm-split",
+    "transport_counts": {
+      "generation": 2,
+      "history": 1,
+      "prefix": 1
+    },
+    "entry_count": 4,
+    "stack_functions": [
+      [
+        "at streamAssistantResponse"
+      ],
+      [
+        "at generateSummaryWithUsage"
+      ],
+      [
+        "at generateTurnPrefixSummary"
+      ],
+      [
+        "at streamAssistantResponse"
+      ]
+    ],
+    "recorded_counts": {
+      "generation": 2,
+      "history": 1,
+      "prefix": 1
+    },
+    "counts_match": true
+  },
+  {
+    "case": "github-copilot-single",
+    "transport_counts": {
+      "generation": 2,
+      "history": 1
+    },
+    "entry_count": 3,
+    "stack_functions": [
+      [
+        "at streamAssistantResponse"
+      ],
+      [
+        "at generateSummaryWithUsage"
+      ],
+      [
+        "at streamAssistantResponse"
+      ]
+    ],
+    "recorded_counts": {
+      "generation": 2,
+      "history": 1,
+      "prefix": 0
+    },
+    "counts_match": true
+  },
+  {
+    "case": "github-copilot-split",
+    "transport_counts": {
+      "generation": 2,
+      "history": 1,
+      "prefix": 1
+    },
+    "entry_count": 4,
+    "stack_functions": [
+      [
+        "at streamAssistantResponse"
+      ],
+      [
+        "at generateSummaryWithUsage"
+      ],
+      [
+        "at generateTurnPrefixSummary"
+      ],
+      [
+        "at streamAssistantResponse"
+      ]
+    ],
+    "recorded_counts": {
+      "generation": 2,
+      "history": 1,
+      "prefix": 1
+    },
+    "counts_match": true
+  }
+]

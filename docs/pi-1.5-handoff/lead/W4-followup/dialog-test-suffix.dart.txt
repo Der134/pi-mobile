@@ -1,0 +1,23 @@
+
+void main() {
+  testWidgets('expired lower dialog is removed without closing upper dialog', (tester) async {
+    final navigator = GlobalKey<NavigatorState>();
+    final lower = StreamController<void>();
+    final upper = StreamController<void>();
+    await tester.pumpWidget(MaterialApp(navigatorKey: navigator, home: const SizedBox()));
+    final first = showDialog<void>(context: navigator.currentContext!, builder: (_) => _DismissOn(stream: lower.stream, child: const AlertDialog(content: Text('lower'))));
+    await tester.pumpAndSettle();
+    final second = showDialog<void>(context: navigator.currentContext!, builder: (_) => _DismissOn(stream: upper.stream, child: const AlertDialog(content: Text('upper'))));
+    await tester.pumpAndSettle();
+    lower.add(null);
+    await tester.pumpAndSettle();
+    await first;
+    expect(find.text('lower', skipOffstage: false), findsNothing);
+    expect(find.text('upper'), findsOneWidget);
+    upper.add(null);
+    await tester.pumpAndSettle();
+    await second;
+    expect(find.text('upper', skipOffstage: false), findsNothing);
+    await lower.close(); await upper.close();
+  });
+}

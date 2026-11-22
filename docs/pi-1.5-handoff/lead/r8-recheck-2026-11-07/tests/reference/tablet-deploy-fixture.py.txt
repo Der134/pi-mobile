@@ -1,0 +1,55 @@
+#!/usr/bin/env python
+"""Deploy the matrix fixture the way the app loads extensions (engine_args.json --extension)."""
+import hashlib
+import json
+import pathlib
+import subprocess
+
+ADB = r"D:\Android\sdk\platform-tools\adb.exe"
+SER = "02888C1205441540"
+PKG = "com.pipocket.pipoc.codexlifecycle.debug"
+FILES = "/data/user/0/%s/files" % PKG
+PROJ = "/storage/emulated/0/Android/data/%s/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1" % PKG
+SRC = pathlib.Path(r"D:\PiAndroidTemp\workspaces\DS2-R8-1941a8fb47d1\tablet-fixture\matrix-fixture.ts")
+EXT = FILES + "/pihome/extensions/ds2-probe-r8matrix.ts"
+INITIAL = "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+
+
+def run(args, data=None, timeout=180):
+    return subprocess.run([ADB, "-s", SER] + args, input=data, capture_output=True, timeout=timeout)
+
+
+def readas(cmd, timeout=180):
+    p = run(["exec-out", "run-as", PKG, "sh", "-c", cmd], timeout=timeout)
+    return p.stdout.decode("utf-8", "replace")
+
+
+def writeas(cmd, data):
+    p = run(["exec-in", "run-as", PKG, "sh", "-c", cmd], data=data)
+    assert p.returncode == 0, (cmd, p.stderr[-300:])
+
+
+def shell(cmd, timeout=180):
+    p = run(["shell", cmd], timeout=timeout)
+    return p.stdout.decode("utf-8", "replace")
+
+
+fixture = SRC.read_bytes()
+writeas("mkdir -p %s/pihome/extensions" % FILES, None)
+writeas("umask 077; cat > %s" % EXT, fixture)
+engine_args = json.dumps({"extensions": [EXT]}, ensure_ascii=False)
+writeas("umask 077; cat > %s/engine_args.json" % FILES, engine_args.encode())
+remote_sha = readas("sha256sum %s" % EXT).split()[0]
+print("extension sha local", hashlib.sha256(fixture).hexdigest())
+print("extension sha device", remote_sha)
+print("engine_args:", readas("cat %s/engine_args.json" % FILES))
+# reset sample + drop duplicate project extension + archive events
+shell("rm -rf %s/.pi" % PROJ)
+shell("cp -f %s/sample.initial.ts %s/sample.ts" % (PROJ, PROJ))
+stamp = __import__("time").strftime("%Y%m%d-%H%M%S")
+shell("mv -n %s/device-events.jsonl %s/device-events.tablet-before-%s.jsonl" % (PROJ, PROJ, stamp))
+print("sample sha:", shell("sha256sum %s/sample.ts" % PROJ).split()[0], "expected", INITIAL)
+print("events reset:", shell("ls %s/device-events.jsonl 2>/dev/null" % PROJ).strip() or "(none)")
+shell("am force-stop %s" % PKG)
+shell("am start -n %s/com.pipocket.pipocket.MainActivity" % PKG)
+print("app restarted")

@@ -1,0 +1,52 @@
+npm notice run @earendil-works/pi-schema@1.5.0 bench
+npm notice run node --expose-gc test/bench/all.ts --out "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C1-R5\benchmark-platform\official-result.json"
+C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\node_modules\esbuild\lib\main.js:1752
+  let error = new Error(text);
+              ^
+
+Error: Build failed with 1 error:
+<stdin>:1:24: ERROR: Could not resolve "/C:/Users/12648/AppData/Local/Temp/pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8/pi-f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/src/index.ts"
+    at failureErrorWithLog (C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\node_modules\esbuild\lib\main.js:1752:15)
+    at C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\node_modules\esbuild\lib\main.js:1211:25
+    at C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\node_modules\esbuild\lib\main.js:1163:52
+    at buildResponseToResult (C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\node_modules\esbuild\lib\main.js:1209:7)
+    at C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\node_modules\esbuild\lib\main.js:1236:16
+    at responseCallbacks.<computed> (C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\node_modules\esbuild\lib\main.js:886:9)
+    at handleIncomingPacket (C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\node_modules\esbuild\lib\main.js:941:12)
+    at Socket.readFromStdout (C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:568:12) {
+  errors: [Getter/Setter],
+  warnings: [Getter/Setter]
+}
+
+Node.js v24.21.0
+node:internal/errors:986
+  const err = new Error(message);
+              ^
+
+Error: Command failed: D:\Programs\nodejs\node.exe C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\packages\schema\test\bench\size.ts --json C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-schema-bench-size.json
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:942:11)
+    at execFileSync (node:child_process:978:15)
+    at file:///C:/Users/12648/AppData/Local/Temp/pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8/pi-f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/test/bench/all.ts:32:2
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 26732,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v24.21.0
+npm error Lifecycle script `bench` failed with error:
+npm error code 1
+npm error path C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\packages\schema
+npm error workspace @earendil-works/pi-schema@1.5.0
+npm error location C:\Users\12648\AppData\Local\Temp\pipocket-C1-R5-bench-d2ce3bcbffc5417c8c07883e90a986c8\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\packages\schema
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c node --expose-gc test/bench/all.ts --out ^"\^"F:\workspace\pi-mobile\docs\pi-1.5-handoff\C1-R5\benchmark-platform\official-result.json\^"^"

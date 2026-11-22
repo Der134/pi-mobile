@@ -1,0 +1,109 @@
+[message_start] Running subagent...
+
+[message_end] Running subagent...
+
+[message_start] ## Subagent result
+
+Subagents doctor report
+
+Runtime
+- cwd: C:\Users\12648\AppData\Local\Temp\pisub-cwd2-6j0yN2
+- async support: available
+- configured session dir: not configured
+- current session file: not available
+- current session dir: not available
+- current session id: 01a12817-ac57-76c1-be99-9deb3090e2a4
+
+Filesystem
+- temp root: ok (C:\Users\12648\AppData\Local\Temp\pi-subagents-user-12648)
+- async runs: ok (C:\Users\12648\AppData\Local\Temp\pi-subagents-user-12648\async-subagent-runs)
+- results: ok (C:\Users\12648\AppData\Local\Temp\pi-subagents-user-12648\async-subagent-results)
+- chain runs: missing (C:\Users\12648\AppData\Local\Temp\pi-subagents-user-12648\chain-runs)
+
+Discovery
+- agents: total 13 (builtin 13, package 0, user 0, project 0)
+- skills: total 5 (user 5)
+
+Spawn budget
+- usage: unlimited
+- recent grants: none
+- reset boundary: a new parent session resets usage and grants; compaction does not
+
+Run fan-out budget
+- configured limit: 64 (default)
+- usage: available after a run starts
+- reset boundary: cumulative claims are never released; a new top-level run creates a new budget
+
+Active async capacity
+- usage: 0/unlimited used
+- scope: top-level async runs in the current parent session; foreground and nested workflow children are not charged again
+- release: terminal state plus matching observed process-terminal proof, or abandoned-timeout for failed runs with a dead runner PID and stale activity when enabled; false keeps unknown-proof slots
+
+Workflow script
+- launch: write a ```js workflow block in the reply, then call subagent({ workflow: true }); or pass a file as workflow: "./path.js"
+- helpers: runs.run, runs.all, runs.steer, runs.status, runs.ref/refs, emit, console
+- recovery: if runs.all is missing, reload or update pi-subagents; await Promise.all([runs.run(...)]) is also supported
+
+Permission system
+- root parent session: not set (healthy) — detached forwarding is attached at runner launch
+- foreground external ask forwarding: unavailable until the permission extension supports a session-scoped target
+- subagent process: no
+
+Intercom bridge
+- bridge: active
+- mode: always; context: unspecified
+- orchestrator target: subagent-chat-01a12817-ac57-76c1
+- supervisor channel: available (native:pi-subagents-supervisor-channel)
+
+[message_end] ## Subagent result
+
+Subagents doctor report
+
+Runtime
+- cwd: C:\Users\12648\AppData\Local\Temp\pisub-cwd2-6j0yN2
+- async support: available
+- configured session dir: not configured
+- current session file: not available
+- current session dir: not available
+- current session id: 01a12817-ac57-76c1-be99-9deb3090e2a4
+
+Filesystem
+- temp root: ok (C:\Users\12648\AppData\Local\Temp\pi-subagents-user-12648)
+- async runs: ok (C:\Users\12648\AppData\Local\Temp\pi-subagents-user-12648\async-subagent-runs)
+- results: ok (C:\Users\12648\AppData\Local\Temp\pi-subagents-user-12648\async-subagent-results)
+- chain runs: missing (C:\Users\12648\AppData\Local\Temp\pi-subagents-user-12648\chain-runs)
+
+Discovery
+- agents: total 13 (builtin 13, package 0, user 0, project 0)
+- skills: total 5 (user 5)
+
+Spawn budget
+- usage: unlimited
+- recent grants: none
+- reset boundary: a new parent session resets usage and grants; compaction does not
+
+Run fan-out budget
+- configured limit: 64 (default)
+- usage: available after a run starts
+- reset boundary: cumulative claims are never released; a new top-level run creates a new budget
+
+Active async capacity
+- usage: 0/unlimited used
+- scope: top-level async runs in the current parent session; foreground and nested workflow children are not charged again
+- release: terminal state plus matching observed process-terminal proof, or abandoned-timeout for failed runs with a dead runner PID and stale activity when enabled; false keeps unknown-proof slots
+
+Workflow script
+- launch: write a ```js workflow block in the reply, then call subagent({ workflow: true }); or pass a file as workflow: "./path.js"
+- helpers: runs.run, runs.all, runs.steer, runs.status, runs.ref/refs, emit, console
+- recovery: if runs.all is missing, reload or update pi-subagents; await Promise.all([runs.run(...)]) is also supported
+
+Permission system
+- root parent session: not set (healthy) — detached forwarding is attached at runner launch
+- foreground external ask forwarding: unavailable until the permission extension supports a session-scoped target
+- subagent process: no
+
+Intercom bridge
+- bridge: active
+- mode: always; context: unspecified
+- orchestrator target: subagent-chat-01a12817-ac57-76c1
+- supervisor channel: available (native:pi-subagents-supervisor-channel)

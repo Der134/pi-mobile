@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\PiAndroidTemp\workspaces\DS2-20261106-1247k3m9\start-and-ws.py", line 245, in <module>
+    main()
+    ~~~~^^
+  File "D:\PiAndroidTemp\workspaces\DS2-20261106-1247k3m9\start-and-ws.py", line 123, in main
+    nodes = wait_nodes(60)
+  File "D:\PiAndroidTemp\workspaces\DS2-20261106-1247k3m9\start-and-ws.py", line 105, in wait_nodes
+    nodes = dump("w-%d" % int(time.time() * 1000) % 100000)
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+TypeError: not all arguments converted during string formatting

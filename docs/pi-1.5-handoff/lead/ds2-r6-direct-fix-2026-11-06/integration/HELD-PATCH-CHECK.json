@@ -1,0 +1,72 @@
+{
+  "product": [
+    {
+      "args": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\integration\\held-pipe-product.patch"
+      ],
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "args": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\integration\\held-pipe-product.patch"
+      ],
+      "exit": 0,
+      "stdout": ""
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\integration\\held-pipe-tests.patch"
+      ],
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "args": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\integration\\held-pipe-tests.patch"
+      ],
+      "exit": 0,
+      "stdout": ""
+    }
+  ],
+  "productPatchSha256": "fd5766bc578fec04bf1db9eb32df6df3fedb576f3278dcf8583e0c4dea897a32",
+  "testsPatchSha256": "2578e23c82edd7367fe00a411d6072e13d5003b3f605899bc8fac50874d08b03",
+  "files": {
+    "app/lib/engine_service.dart": {
+      "before": "4bd977b56c7595f9c57cd702b7d58bc655d3d1cf0aae67e6340587fabaaa883c",
+      "after": "da0be2f4a99d557efd12197de2cdba1887567b4987a52c5fd45ea1d1f9be6744"
+    },
+    "app/lib/engine_runtime_deps.dart": {
+      "before": "c1a0c6074efb47fb8630d5c2e811c638e1b269a5890e58a479e6685e86c04352",
+      "after": "148b5677de4406e8230663c4242fe9859f43ac7eb0489f040ce6891c0637c3fb"
+    },
+    "app/test/runtime/engine_lifecycle_test.dart": {
+      "before": "de5821b7e2db18a3534a152f649352626dee3dce91bf04ab3b28ddc35d3a6857",
+      "after": "1ce281701e227c17bde28a0d326a3ef514c9b4dbacf593e3c44bbbd903f710b0"
+    },
+    "app/test/runtime/held_pipe_stop_test.dart": {
+      "before": null,
+      "after": "68775f56ec996ab311d5c33d99b9884236905b60cee4b3ddb43299161b3eae4a"
+    }
+  }
+}

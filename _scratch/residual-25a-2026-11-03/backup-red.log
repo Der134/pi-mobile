@@ -1,0 +1,49 @@
+COMMAND: F:/flutter-sdk/bin/flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime --plain-name backup_failure
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-ut60lqfe/test/runtime/data_safety_test.dart
+test/runtime/data_safety_test.dart:52:31: Error: The return type of the method 'FailedBackupFile.readAsBytes' is 'Future<List<int>>', which does not match the return type, 'Future<Uint8List>', of the overridden method, 'FailedWriteFile.readAsBytes'.
+ - 'Future' is from 'dart:async'.
+ - 'List' is from 'dart:core'.
+ - 'Uint8List' is from 'dart:typed_data'.
+Change to a subtype of 'Future<Uint8List>'.
+  @override Future<List<int>> readAsBytes() => inner.readAsBytes();
+                              ^
+test/runtime/data_safety_test.dart:22:7: Context: This is the overridden method ('readAsBytes').
+class FailedWriteFile implements File {
+      ^
+00:00 +0 -1: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-ut60lqfe/test/runtime/data_safety_test.dart [E]
+  Failed to load "C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-ut60lqfe/test/runtime/data_safety_test.dart":
+  Compilation failed for testPath=C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-ut60lqfe/test/runtime/data_safety_test.dart: test/runtime/data_safety_test.dart:52:31: Error: The return type of the method 'FailedBackupFile.readAsBytes' is 'Future<List<int>>', which does not match the return type, 'Future<Uint8List>', of the overridden method, 'FailedWriteFile.readAsBytes'.
+   - 'Future' is from 'dart:async'.
+   - 'List' is from 'dart:core'.
+   - 'Uint8List' is from 'dart:typed_data'.
+  Change to a subtype of 'Future<Uint8List>'.
+    @override Future<List<int>> readAsBytes() => inner.readAsBytes();
+                                ^
+  test/runtime/data_safety_test.dart:22:7: Context: This is the overridden method ('readAsBytes').
+  class FailedWriteFile implements File {
+        ^
+  .
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1024:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 816:35                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 810:35                      _CustomZone.run
+  dart:async/zone.dart 702:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 743:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-ut60lqfe/test/runtime/data_safety_test.dart: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-ut60lqfe/test/runtime/data_safety_test.dart
+TEMP_CLEANED

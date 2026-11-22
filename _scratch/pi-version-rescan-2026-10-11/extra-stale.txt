@@ -1,0 +1,25 @@
+===== pipocket/README.md : 40-52 =====
+[40] 1. 安装 releases/pipocket-v1.2.0-arm64-release.apk（72,216,786 B ≈ 68.9MiB，arm64-v8a，Android 7.0+）
+[41] 2. 引擎页：点「安装引擎资产」→「启动引擎」；设置 → 供应商凭证里录一家 API Key
+[42] 3. 聊天页：新建会话 → 提问 → 看工具调用跑起来
+[43] ```
+[44] 
+[45] > 当前交付 **v1.2.0 (189) 单包**（同签名 `450abf95…10b556`，可覆盖升级、数据保留）；
+[46] > 平板（Xiaomi Pad 7S Pro）已真机复验（覆盖安装 `Success`、版本位 1.2.0、设置页 10 个工具开关、
+[47] > F1 codemode/tool_search 开关默认关、非白比 0.9995）；**手机（OPPO PMA110）本轮未接入**。
+[48] > 验收明细见 [`docs/acceptance.md`](docs/acceptance.md)、[`docs/progress.md`](docs/progress.md)
+[49] > 与 `releases/VERSIONS-v1.2.0.md`。
+[50] > ⚠️ 本轮 `assetVersion` 由 5 升到 6：**覆盖安装新 APK 后首次启动会提示「引擎资产已过期」**，
+[51] > 需在引擎页点「重装引擎资产」，下次启动才生效（既有防线的预期行为）。
+[52] 
+
+===== pipocket/docs/acceptance.md : 74-82 =====
+[74] | 前台 Service 保活（切后台不中断引擎） | ✅ PASS（真机回归） | specialUse 静默通知 channel=`pipocket_engine_channel`；返回键退后台 pi 存活已在两 ROM 复验（phase-29/ISSUE-030） |
+[75] | 后台保活（OEM 省电策略） | ⚠️ 需用户加白（App 引导） | ColorOS 未加白时切后台 26 秒被系统 `o-stop`（前台 Service 无效）；phase-49（ISSUE-050）加白后后台存活 ≈30min、`am force-stop` 后重开 App 自动恢复引擎 PASS |
+[76] | 崩溃自愈（指数退避 1/2/4s，上限 3 次） | ✅ **真机 PASS（2026-09-28 phase-84，私有 debug 验证包）** | release 仍无 `run-as`（不可直接验）；本轮用私有副本 `com.pipocket.pipoc.tbverify`（debug，仅私有副本改 `applicationIdSuffix`，**未进仓库**）以 `run-as … kill -9 <pi pid>` 实测：`已自愈 1 次` → `2 次` → 第 3 次后 `引擎异常（已自愈 3 次）`（**上限 honored**），SIGKILL 记为 `异常退出 code=-9`，手动停止后 25s 内未自动重启（`_userStopped` 守卫）；`restart_policy` 纯函数 10 断言兜底仍在（ISSUE-031/041；证据 `_scratch/tb81/evidence3/TASK8_REPORT.md` §1） |
+[77] | 诊断包 key 脱敏 | ✅ PASS（**口径限定，见 F4**） | phase-33（ISSUE-034）三层脱敏，真机包内 grep 不到 key 原文。⚠️ **F4 口径澄清（2026-09-29 phase-86，用户拍板）**：本行 PASS **只指「导出脱敏 / 泄漏扫描 0」**，**不是**「错误行落盘」；ISSUE-034 里「错误行落盘」的验收口径已**收窄为「引擎 start/exit + `[ext-ui]` 事件落盘且导出脱敏」**，**prompt 级错误行落盘实测未达成**，另立新项跟踪（`ISSUE-073` 第一部分，见 §5 与 §6 O16） |
+[78] | **已交付 APK 与 HEAD 一致性** | ⚠️ **对账停在 2026-09-23（见说明）** | 当时对账 PASS：APK mtime 09-22 20:24 早于 phase-48 commit 20:59，反查产物 `libapp.so` 内含 phase-48 文案、`assetVersion=3`。**该行已过期**：当前交付 v1.1.5/117 + `assetVersion 5`，**v1.1.0~v1.1.5 五轮都没有重做「APK ↔ HEAD mtime」对账**；phase-81 只做了 `apksigner verify`（同签名 `450abf95…10b556`）+ `install -r` 后 `dumpsys package` 版本确认 + 产物 sha256 落库 → 记为方法学缺口（见 `progress.md` phase-81「已知文档漂移」）。**部分偿还（2026-09-28 phase-84 平板侧静态审计）**：已对 v1.1.5 双 flavor 补做 phase-48 那套「APK ↔ HEAD mtime 反查」——APK mtime 14:07/14:08 晚于最新源码 13:51，`app/lib` 中晚于 APK 的文件数 = **0**，HEAD commit 15:54 晚于 APK（方向正常）；并新增 **D4：设备实装 `base.apk` 与仓库产物 sha256 逐字节相同**（双 flavor）（`_scratch/tb81/static/static-artifacts.md`、`_scratch/tb81/evidence/D4_installed_vs_repo_sha256.txt`、`_scratch/tb81/summary.md` §4）。**仍未偿还**：v1.1.6/118 存在多套不同产物（见 §6 O1），v1.1.7/119 交付后须再对账一次 |
+[79] | README / docs/install.md | ✅ PASS | phase-13/16 收尾 |
+[80] 
+[81] ## 4. 构建与安装记录
+[82] 

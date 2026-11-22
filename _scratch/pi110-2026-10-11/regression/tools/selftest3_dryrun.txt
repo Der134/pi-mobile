@@ -1,0 +1,36 @@
+=== 自测③ 端到端干跑（桩替 adb；不接设备）===
+夹具副本 = 9 个 → F:\workspace\pi-mobile\_scratch\pi110-2026-10-11\regression\dryrun\fixtures
+dump 序列长度 = 33
+--- 干跑阶段 gate ---
+--- 干跑阶段 chat ---
+--- 干跑阶段 sessions ---
+--- 干跑阶段 engine ---
+--- 干跑阶段 settings ---
+--- 干跑阶段 themes ---
+--- 干跑阶段 wrap ---
+被调用的 adb 出口统计（全部为桩，未触真机）：
+   dumpsys window         x40
+   input swipe            x18
+   rm /sdcard/_probe.png  x7
+   rm /sdcard/_sweep.png  x2
+   rm /sdcard/_ui.xml     x30
+   screencap -p           x9
+   settings get           x2
+   uiautomator dump       x30
+pull 次数 = 39（截图/探针，均为本地拷贝）
+结论：PASS（无异常，控制流贯通）
+干跑报告 = F:\workspace\pi-mobile\_scratch\pi110-2026-10-11\regression\dryrun\DRYRUN-REPORT.md（存在=False，-1 字节）
+verdict 条数 = 13
+   [gate] 前台包名含 com.pipocket.pipoc = PASS | Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivit
+   [gate] 截图尺寸 = 2136x3200（竖屏） = PASS | 2136x3200
+   [gate] 启动时无残留模态 = PASS | 无 Scrim 节点
+   [chat] rail「聊天」可点 = FAIL | 未找到 rail 节点
+   [sessions] rail「会话」可点 = FAIL | 未找到 rail 节点
+   [engine] rail「引擎」可点 = FAIL | 未找到 rail 节点
+   [settings] rail「设置」可点 = FAIL | 未找到 rail 节点
+   [themes] 打开主题选择器（只读） = FAIL | 未到达外观/选择主题
+   [wrap] 收尾前台仍是 PiPocket = PASS | Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivit
+   [wrap] 收尾截图尺寸仍 2136x3200 = PASS | 2136x3200
+   [wrap] 收尾无残留模态/选择器 = PASS | Scrim 数=0
+   [wrap] IME 未被本轮改动 = PASS | 基线='com.iflytek.inputmethod.miui/.FlyIME' 收尾='com.iflytek.inputmethod.
+   [wrap] 主题与打开前一致（本轮只读未写配置） = PASS | 打开前=None 收尾=None

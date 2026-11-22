@@ -1,0 +1,83 @@
+--- a/packages/ai/src/types.ts
++++ b/packages/ai/src/types.ts
+@@ -1,3 +1,4 @@
++import type { CompileOptions } from "@earendil-works/pi-schema";
+ import type { TelemetrySpan } from "@earendil-works/pi-telemetry";
+ import type { AnthropicOptions } from "./api/anthropic-messages.ts";
+ import type { AzureOpenAIResponsesOptions } from "./api/azure-openai-responses.ts";
+@@ -773,6 +774,11 @@
+ 	description: string;
+ 	parameters: TParameters;
+ 	constrainedSampling?: false | ConstrainedSamplingConfig;
++	/**
++	 * Local schema documents by URI, resolved while this tool's arguments are validated. Validation metadata only:
++	 * it is never part of the model-facing tool declaration and never reaches a provider request.
++	 */
++	schemaDocuments?: NonNullable<CompileOptions["schemas"]>;
+ }
+ 
+ export interface ToolReference {
+--- a/packages/ai/src/utils/validation.ts
++++ b/packages/ai/src/utils/validation.ts
+@@ -5,7 +5,11 @@
+ // One compiled validator per schema object: tool schemas are long-lived, so the WeakMap drops entries with their tools.
+ const validatorCache = new WeakMap<object, CoercingValidator>();
+ 
+-function getValidator(schema: Tool["parameters"]): CoercingValidator {
++function getValidator(schema: Tool["parameters"], schemaDocuments: Tool["schemaDocuments"]): CoercingValidator {
++	if (schemaDocuments !== undefined) {
++		// An explicit registry can differ between tools that share one schema object, so this path must not cache.
++		return compile(schema, { formats, coerce: true, unresolvedRefs: "reject", schemas: schemaDocuments });
++	}
+ 	const cached = validatorCache.get(schema);
+ 	if (cached) {
+ 		return cached;
+@@ -56,7 +60,7 @@
+ 		throw new Error(`Invalid arguments for tool "${toolCall.name}": ${toolCall.argumentsError}`);
+ 	}
+ 	// A copy, so tools that modify their arguments never modify the tool call in the transcript.
+-	const result = getValidator(tool.parameters).parse(structuredClone(toolCall.arguments));
++	const result = getValidator(tool.parameters, tool.schemaDocuments).parse(structuredClone(toolCall.arguments));
+ 	if (result.ok) {
+ 		return result.value;
+ 	}
+--- a/packages/coding-agent/src/core/extensions/types.ts
++++ b/packages/coding-agent/src/core/extensions/types.ts
+@@ -39,6 +39,7 @@
+ 	RefreshModelsContext,
+ 	SimpleStreamOptions,
+ 	TextContent,
++	Tool,
+ 	ToolResultMessage,
+ 	TranscriptContext,
+ 	Usage,
+@@ -609,6 +610,11 @@
+ 	promptGuidelines?: string[];
+ 	/** Parameter schema (TypeBox) */
+ 	parameters: TParams;
++	/**
++	 * Optional local schema documents by URI, resolved when this tool's arguments are validated. Validation metadata
++	 * only: never part of the model-facing tool declaration or a provider request.
++	 */
++	schemaDocuments?: Tool["schemaDocuments"];
+ 	/** Optional provider-side constrained sampling request for this tool. Set false to explicitly disable it, equivalent to leaving it undefined. */
+ 	constrainedSampling?: false | ConstrainedSamplingConfig;
+ 	/** Controls whether ToolExecutionComponent renders the standard colored shell or the tool renders its own framing. */
+--- a/packages/coding-agent/src/core/tools/tool-definition-wrapper.ts
++++ b/packages/coding-agent/src/core/tools/tool-definition-wrapper.ts
+@@ -33,6 +33,7 @@
+ 		label: definition.label,
+ 		description: definition.description,
+ 		parameters: definition.parameters,
++		schemaDocuments: definition.schemaDocuments,
+ 		outputSchema: definition.outputSchema,
+ 		constrainedSampling: definition.constrainedSampling,
+ 		prepareArguments: definition.prepareArguments,
+@@ -68,6 +69,7 @@
+ 		label: tool.label,
+ 		description: tool.description,
+ 		parameters: tool.parameters as any,
++		schemaDocuments: tool.schemaDocuments,
+ 		outputSchema: tool.outputSchema,
+ 		constrainedSampling: tool.constrainedSampling,
+ 		prepareArguments: tool.prepareArguments,

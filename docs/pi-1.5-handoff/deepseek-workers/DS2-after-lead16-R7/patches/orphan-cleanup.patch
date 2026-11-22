@@ -1,0 +1,264 @@
+diff --git a/app/lib/engine_orphan_cleanup.dart b/app/lib/engine_orphan_cleanup.dart
+new file mode 100644
+index 0000000..768c919
+--- /dev/null
++++ b/app/lib/engine_orphan_cleanup.dart
+@@ -0,0 +1,172 @@
++import 'dart:io';
++
++/// One process-table row needed to prove ownership of an engine descendant.
++class EngineProcessRow {
++  const EngineProcessRow({
++    required this.pid,
++    required this.ppid,
++    required this.sid,
++    required this.startTime,
++    required this.uid,
++  });
++
++  final int pid;
++  final int ppid;
++
++  /// Session id (`stat` field 6). A detached background runner gets its own
++  /// session via setsid, so it must never be reaped with the engine.
++  final int sid;
++
++  /// Process start time (`stat` field 22). Combined with pid this guards
++  /// against killing an unrelated process that reused the pid.
++  final int startTime;
++
++  final int uid;
++
++  @override
++  String toString() =>
++      'EngineProcessRow(pid: $pid, ppid: $ppid, sid: $sid, '
++      'startTime: $startTime, uid: $uid)';
++}
++
++/// Reads and kills processes. Injectable so host tests can prove the selection
++/// without a real `/proc`.
++abstract class EngineProcessTree {
++  const EngineProcessTree();
++
++  Future<List<EngineProcessRow>> snapshot();
++
++  /// Sends SIGKILL to [pid]. Returns false when the process is already gone.
++  Future<bool> kill(int pid);
++}
++
++/// Default implementation backed by `/proc` on Android/Linux.
++///
++/// On hosts without `/proc` (Windows test runners) [snapshot] returns an empty
++/// list, so the cleanup is a no-op there.
++class ProcEngineProcessTree extends EngineProcessTree {
++  const ProcEngineProcessTree({this.root = '/proc'});
++
++  final String root;
++
++  @override
++  Future<List<EngineProcessRow>> snapshot() async {
++    final directory = Directory(root);
++    if (!directory.existsSync()) return const [];
++    final rows = <EngineProcessRow>[];
++    for (final entity in directory.listSync(followLinks: false)) {
++      if (entity is! Directory) continue;
++      final pid = int.tryParse(entity.path.split(Platform.pathSeparator).last);
++      if (pid == null) continue;
++      final stat = _readStat(entity.path, pid);
++      if (stat == null) continue;
++      final uid = _readUid(entity.path);
++      if (uid == null) continue;
++      rows.add(EngineProcessRow(
++        pid: pid,
++        ppid: stat.ppid,
++        sid: stat.sid,
++        startTime: stat.startTime,
++        uid: uid,
++      ));
++    }
++    return rows;
++  }
++
++  _StatFields? _readStat(String dir, int pid) {
++    try {
++      // Format: pid (comm) state ppid pgrp session tty ... starttime(field 22)
++      final raw = File('$dir/stat').readAsStringSync();
++      final close = raw.lastIndexOf(')');
++      if (close < 0 || close + 2 > raw.length) return null;
++      final fields = raw.substring(close + 2).split(' ');
++      if (fields.length < 20) return null;
++      return _StatFields(
++        ppid: int.parse(fields[1]),
++        sid: int.parse(fields[3]),
++        startTime: int.parse(fields[19]),
++      );
++    } on FileSystemException {
++      return null; // The process exited while scanning.
++    } on FormatException {
++      return null;
++    }
++  }
++
++  int? _readUid(String dir) {
++    try {
++      for (final line in File('$dir/status').readAsLinesSync()) {
++        if (line.startsWith('Uid:')) {
++          return int.tryParse(line.split(RegExp(r'\s+'))[1]);
++        }
++      }
++    } on FileSystemException {
++      return null;
++    }
++    return null;
++  }
++
++  @override
++  Future<bool> kill(int pid) async {
++    try {
++      return Process.killPid(pid, ProcessSignal.sigkill);
++    } on ArgumentError {
++      return false;
++    }
++  }
++}
++
++class _StatFields {
++  const _StatFields({required this.ppid, required this.sid, required this.startTime});
++  final int ppid;
++  final int sid;
++  final int startTime;
++}
++
++/// Pids that are engine descendants in the pre-stop snapshot **and** still
++/// provably the same processes after the engine exited.
++///
++/// A process is reaped only when all of these hold:
++///  * reachable from [rootPid] through the `before` ppid chain (descendant);
++///  * same real uid as the engine;
++///  * same session id as the engine (setsid'd background runs differ);
++///  * same startTime as in `before` (guards pid reuse);
++///  * not in [keepPids].
++List<int> engineDescendantsToKill({
++  required List<EngineProcessRow> before,
++  required List<EngineProcessRow> after,
++  required int rootPid,
++  required int uid,
++  required Set<int> keepPids,
++}) {
++  final beforeByPid = {for (final row in before) row.pid: row};
++  final root = beforeByPid[rootPid];
++  if (root == null || root.uid != uid) return const [];
++  final children = <int, List<EngineProcessRow>>{};
++  for (final row in before) {
++    children.putIfAbsent(row.ppid, () => []).add(row);
++  }
++  final descendants = <EngineProcessRow>[];
++  final pending = [rootPid];
++  final seen = <int>{rootPid};
++  while (pending.isNotEmpty) {
++    final parent = pending.removeLast();
++    for (final child in children[parent] ?? const <EngineProcessRow>[]) {
++      if (!seen.add(child.pid)) continue;
++      descendants.add(child);
++      pending.add(child.pid);
++    }
++  }
++  final afterByPid = {for (final row in after) row.pid: row};
++  final kill = <int>[];
++  for (final row in descendants) {
++    if (keepPids.contains(row.pid)) continue;
++    final now = afterByPid[row.pid];
++    if (now == null) continue;
++    if (now.uid != uid || now.sid != root.sid) continue;
++    if (now.startTime != row.startTime) continue;
++    kill.add(row.pid);
++  }
++  kill.sort();
++  return kill;
++}
+diff --git a/app/lib/engine_service.dart b/app/lib/engine_service.dart
+index 19859c3..de10764 100644
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -19,6 +19,7 @@ import 'package:flutter/services.dart';
+ import 'config_store.dart';
+ import 'context_stats.dart';
+ import 'engine_log.dart';
++import 'engine_orphan_cleanup.dart';
+ import 'engine_setup.dart';
+ import 'extension_ui.dart';
+ import 'engine_runtime_deps.dart';
+@@ -88,6 +89,7 @@ class EngineService {
+   EngineService({this.launcher = const EngineProcessLauncher(),
+     this.startupIo = const EngineStartupIo(), this.platform = const EnginePlatform(),
+     this.marker = const EngineActiveMarker(), this.scheduler = const EngineScheduler(),
++    this.processTree = const ProcEngineProcessTree(),
+     this.settingsTransactionOverride});
+   static final EngineService instance = EngineService();
+ 
+@@ -115,6 +117,7 @@ class EngineService {
+   final EnginePlatform platform;
+   final EngineActiveMarker marker;
+   final EngineScheduler scheduler;
++  final EngineProcessTree processTree;
+ 
+   /// 测试专用：受控替身（假资产/假进程边界）无法提供真实 proper-lockfile 时由 Fixture 注入；
+   /// 生产路径永远为 null。见 runtime 测试里的 skipSettingsTransaction 注释。
+@@ -1595,7 +1598,16 @@ fi
+   Future<void> _cleanupProcess(EngineGeneration g, DateTime deadline, {required bool force}) async {
+     _clearRunState(g);
+     g.acceptingRpc = false;
++    List<EngineProcessRow>? descendantsBefore;
+     if (!g.exitSeen) {
++      // Snapshot ownership proof while the engine is still the parent. After it
++      // exits, auxiliary children (e.g. LSP servers) are reparented to init and
++      // can no longer be attributed to this generation.
++      try {
++        descendantsBefore = await processTree.snapshot();
++      } catch (_) {
++        descendantsBefore = null; // No proof: never guess which processes to kill.
++      }
+       if (!force) {
+         try { g.process.stdin.writeln(jsonEncode({'type': 'abort'})); } catch (_) {}
+         await _bounded(Future.any<void>([g.exited.future,
+@@ -1607,6 +1619,7 @@ fi
+         on RpcException { if (!g.exitSeen) g.process.kill(ProcessSignal.sigkill); }
+       }
+       await _bounded(g.exited.future, _remaining(deadline));
++      await _reapOwnedDescendants(g, descendantsBefore);
+     }
+     try {
+       await _bounded(Future.wait([g.stdoutDone.future, g.stderrDone.future]), _minBudget(deadline));
+@@ -1621,6 +1634,32 @@ fi
+     await _bounded(g.stdinCloseFuture ??= _closeInput(g), _remaining(deadline));
+   }
+ 
++  /// Reaps auxiliary descendants that inherited the engine's session (LSP
++  /// servers and their helpers) after the engine exited.
++  ///
++  /// Background delegation runs are spawned detached on Android
++  /// (`detached: platform != win32` in pi-subagents), so they own a different
++  /// session id and are intentionally left alive. Because this runs after the
++  /// stop result is already decided, a failure here must not change it.
++  Future<void> _reapOwnedDescendants(EngineGeneration g, List<EngineProcessRow>? before) async {
++    if (before == null || before.isEmpty) return;
++    EngineProcessRow? root;
++    for (final row in before) {
++      if (row.pid == g.process.pid) { root = row; break; }
++    }
++    if (root == null) return;
++    try {
++      final after = await processTree.snapshot();
++      final kills = engineDescendantsToKill(before: before, after: after,
++          rootPid: g.process.pid, uid: root.uid, keepPids: {g.process.pid, pid});
++      for (final childPid in kills) {
++        await processTree.kill(childPid);
++      }
++    } catch (_) {
++      // Diagnostic cleanup only: the engine exit and stop state stand.
++    }
++  }
++
+   Future<void> _closeInput(EngineGeneration g) async {
+     try {
+       await g.process.stdin.close();

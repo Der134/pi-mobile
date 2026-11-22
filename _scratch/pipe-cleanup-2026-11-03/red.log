@@ -1,0 +1,73 @@
+COMMAND: F:/flutter-sdk/bin/flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime --plain-name real_pipe
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-50drrjle/test/runtime/engine_lifecycle_test.dart
+00:00 +0: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-50drrjle/test/runtime/engine_lifecycle_test.dart: real_pipe_tail_stop
+00:00 +0 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-50drrjle/test/runtime/engine_lifecycle_test.dart: real_pipe_tail_stop [E]
+  SocketException: Write failed (OS Error: 管道正在被关闭。, errno = 232), port = 0
+  dart:io                                         _StdSink.writeln
+  package:pipocket/engine_service.dart 1093:31    EngineService._cleanupProcess
+  package:pipocket/engine_service.dart 1081:30    EngineService._cleanup
+  package:pipocket/engine_service.dart 1026:24    EngineService._stopInternal
+  package:pipocket/engine_service.dart 943:35     EngineService.stop.<fn>
+  package:pipocket/engine_service.dart 96:44      EngineService._enqueue.<fn>
+  ===== asynchronous gap ===========================
+  dart:io                                         Process.start
+  test\runtime\engine_lifecycle_test.dart 117:35  RealLauncher.start
+  test\runtime\engine_lifecycle_test.dart 142:36  PipeLauncher.start
+  package:pipocket/engine_service.dart 442:30     EngineService._startInternal
+  ===== asynchronous gap ===========================
+  dart:async                                      _CustomZone.registerUnaryCallback
+  package:pipocket/engine_service.dart 396:23     EngineService._startInternal
+  package:pipocket/engine_service.dart 368:13     EngineService.start.<fn>
+  package:pipocket/engine_service.dart 96:44      EngineService._enqueue.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                      Future.then
+  package:pipocket/engine_service.dart 96:26      EngineService._enqueue
+  package:pipocket/engine_service.dart 366:12     EngineService.start
+  test\runtime\engine_lifecycle_test.dart 501:23  main.<fn>
+  
+  Expected: null
+    Actual: RpcException:<清理未完成：SocketException: Write failed (OS Error: 管道正在被关闭。, errno = 232), port = 0>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 510:11      main.<fn>
+  
+00:00 +0 -1: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-50drrjle/test/runtime/engine_lifecycle_test.dart: real_pipe_tail_force_reset
+00:00 +0 -2: C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-50drrjle/test/runtime/engine_lifecycle_test.dart: real_pipe_tail_force_reset [E]
+  SocketException: Write failed (OS Error: 管道正在被关闭。, errno = 232), port = 0
+  dart:io                                         _StdSink.writeln
+  package:pipocket/engine_service.dart 1093:31    EngineService._cleanupProcess
+  package:pipocket/engine_service.dart 1081:30    EngineService._cleanup
+  package:pipocket/engine_service.dart 1026:24    EngineService._stopInternal
+  package:pipocket/engine_service.dart 943:35     EngineService.stop.<fn>
+  package:pipocket/engine_service.dart 96:44      EngineService._enqueue.<fn>
+  ===== asynchronous gap ===========================
+  dart:io                                         Process.start
+  test\runtime\engine_lifecycle_test.dart 117:35  RealLauncher.start
+  test\runtime\engine_lifecycle_test.dart 142:36  PipeLauncher.start
+  package:pipocket/engine_service.dart 442:30     EngineService._startInternal
+  ===== asynchronous gap ===========================
+  dart:async                                      _CustomZone.registerUnaryCallback
+  package:pipocket/engine_service.dart 396:23     EngineService._startInternal
+  package:pipocket/engine_service.dart 368:13     EngineService.start.<fn>
+  package:pipocket/engine_service.dart 96:44      EngineService._enqueue.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                      Future.then
+  package:pipocket/engine_service.dart 96:26      EngineService._enqueue
+  package:pipocket/engine_service.dart 366:12     EngineService.start
+  test\runtime\engine_lifecycle_test.dart 501:23  main.<fn>
+  
+  Expected: contains 'controlled marker removal failure'
+    Actual: '清理未完成：SocketException: Write failed (OS Error: 管道正在被关闭。, errno = 232), port = 0'
+     Which: does not contain 'controlled marker removal failure'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 506:11      main.<fn>
+  
+00:01 +0 -2: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-50drrjle/test/runtime/engine_lifecycle_test.dart: real_pipe_tail_force_reset
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-50drrjle/test/runtime/engine_lifecycle_test.dart: real_pipe_tail_stop
+TEMP_CLEANED

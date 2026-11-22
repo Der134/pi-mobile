@@ -1,0 +1,7 @@
+# DS1 E3: pure-Dart proper-lockfile compatibility probe
+create#1 ok
+create#2 ok (NO throw -> cannot detect EEXIST)
+exists=true
+file create#1 threw: PathExistsException: Cannot create file, path = 'C:Users12648AppDataLocalTemppi15-ds1-20261105-150822\spike\filetest' (OS Error: 文件存在。, errno = 80)
+file create#2 threw: PathExistsException code=80 msg=文件存在。
+dir modified=2026-11-05 15:13:27.178087

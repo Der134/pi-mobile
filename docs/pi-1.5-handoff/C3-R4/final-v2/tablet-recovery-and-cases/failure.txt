@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\tablet_recovery_cases.py", line 341, in <module>
+    try:main()
+        ~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\tablet_recovery_cases.py", line 234, in main
+    if not any(n.attrib.get('content-desc')=='安装引擎资产' and n.attrib.get('clickable')=='true' for n in nodes):tap('引擎')
+                                                                                                                  ~~~^^^^^^^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final-v2\tablet_recovery_cases.py", line 91, in tap
+    if len(matches)!=1:raise RuntimeError('tap target not unique '+str((label,cls,len(matches))))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: tap target not unique ('引擎', None, 0)

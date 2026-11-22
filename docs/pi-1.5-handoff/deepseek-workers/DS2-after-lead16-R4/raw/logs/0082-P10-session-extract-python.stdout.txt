@@ -1,0 +1,107 @@
+{
+  "result": "D:\\PiAndroidTemp\\workspaces\\DS2-20261106-1247k3m9\\checks\\P10-session-tools.json",
+  "sessionFiles": [
+    "2026-11-06T06-42-16-498853Z_01a1af97-ff32-7df7-89ba-e886ae9e7ed8.jsonl",
+    "2026-11-06T06-51-14-145Z_01a1afa0-3342-701f-b5c6-30664ff3cfc7.jsonl",
+    "2026-11-06T07-00-16-234Z_01a1afa8-78d7-72df-84ae-405fb7536b90.jsonl"
+  ],
+  "sessions": {
+    "2026-11-06T06-42-16-498853Z_01a1af97-ff32-7df7-89ba-e886ae9e7ed8.jsonl": {
+      "bytes": 337,
+      "sha256": "3fe93612fb955c6ee4be2877046e45fd8b810b14415e5280e1b0fb5f306d762a",
+      "entries": 2,
+      "types": {
+        "session": 1,
+        "thinking_level_change": 1
+      }
+    },
+    "2026-11-06T06-51-14-145Z_01a1afa0-3342-701f-b5c6-30664ff3cfc7.jsonl": {
+      "bytes": 33472,
+      "sha256": "4f8255d4c1b1631cf1aab159392e45fa16382bc63110691b367004fc95433ccd",
+      "entries": 15,
+      "types": {
+        "session": 1,
+        "model_change": 2,
+        "thinking_level_change": 1,
+        "message": 11
+      }
+    },
+    "2026-11-06T07-00-16-234Z_01a1afa8-78d7-72df-84ae-405fb7536b90.jsonl": {
+      "bytes": 28613,
+      "sha256": "f121063ab1aefb8396fd5dbea30570618d06f804b8723d4a5c37438711e60955",
+      "entries": 8,
+      "types": {
+        "session": 1,
+        "model_change": 2,
+        "thinking_level_change": 1,
+        "message": 4
+      }
+    }
+  },
+  "toolCalls": [
+    {
+      "session": "2026-11-06T06-51-14-145Z_01a1afa0-3342-701f-b5c6-30664ff3cfc7.jsonl",
+      "tool": "pi_lens_activate_tools",
+      "id": "tool:1793947887156:fvkdzeq8ojo",
+      "input": null
+    },
+    {
+      "session": "2026-11-06T06-51-14-145Z_01a1afa0-3342-701f-b5c6-30664ff3cfc7.jsonl",
+      "tool": "read_symbol",
+      "id": "tool:1793947887159:40j9amqkkr8",
+      "input": null
+    },
+    {
+      "session": "2026-11-06T06-51-14-145Z_01a1afa0-3342-701f-b5c6-30664ff3cfc7.jsonl",
+      "tool": "read_enclosing",
+      "id": "tool:1793947887159:8pzpur9wm1p",
+      "input": null
+    },
+    {
+      "session": "2026-11-06T06-51-14-145Z_01a1afa0-3342-701f-b5c6-30664ff3cfc7.jsonl",
+      "tool": "module_report",
+      "id": "tool:1793947887160:ljk5d3vr86",
+      "input": null
+    },
+    {
+      "session": "2026-11-06T06-51-14-145Z_01a1afa0-3342-701f-b5c6-30664ff3cfc7.jsonl",
+      "tool": "lsp_navigation",
+      "id": "tool:1793947887160:lx7bv0nrco",
+      "input": null
+    },
+    {
+      "session": "2026-11-06T07-00-16-234Z_01a1afa8-78d7-72df-84ae-405fb7536b90.jsonl",
+      "tool": "pi_lens_activate_tools",
+      "id": "tool:1793948424921:r4jauqjto7b",
+      "input": null
+    }
+  ],
+  "toolResults": [
+    {
+      "tool": "pi_lens_activate_tools",
+      "isError": false,
+      "textHead": "Activated: ast_grep_search, ast_grep_replace, ast_grep_outline, lsp_navigation, lens_diagnostic_mark. Available starting next turn.\n\nresult ok\nusage tokens=33 e"
+    },
+    {
+      "tool": "read_symbol",
+      "isError": false,
+      "textHead": "function alpha  sample.ts:1-3\n\nexport function alpha(x: number): number {\n  return x + 1;\n}\n\nresult ok\nusage tokens=23 elapsed-ms=0 bytes=91 truncated=false"
+    },
+    {
+      "tool": "read_enclosing",
+      "isError": false,
+      "textHead": "function alpha  sample.ts:1-3\n\nexport function alpha(x: number): number {\n  return x + 1;\n}\n\nresult ok\nusage tokens=23 elapsed-ms=0 bytes=91 truncated=false"
+    },
+    {
+      "tool": "module_report",
+      "isError": false,
+      "textHead": "{\"available\":true,\"staleness\":\"fresh\",\"path\":\"sample.ts\",\"language\":\"jsts\",\"lineCount\":7,\"summary\":{\"imports\":0,\"exports\":2,\"symbols\":2},\"imports\":{\"external\":["
+    },
+    {
+      "tool": "pi_lens_activate_tools",
+      "isError": false,
+      "textHead": "Activated: ast_grep_search, ast_grep_replace, ast_grep_outline, lsp_navigation, lens_diagnostic_mark. Available starting next turn.\n\nresult ok\nusage tokens=33 e"
+    }
+  ],
+  "assistantTexts": []
+}

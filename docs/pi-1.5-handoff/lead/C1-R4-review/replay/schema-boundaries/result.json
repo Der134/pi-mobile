@@ -1,0 +1,171 @@
+{
+  "runtimeCompileCalls": 9,
+  "checks": 9,
+  "errorCalls": 9,
+  "results": [
+    {
+      "name": "draft2020-12/optional/cross-draft > refs to historic drafts are processed as historic drafts > first item not a string is valid",
+      "draft": "2020-12",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "$ref": "http://localhost:1234/draft2019-09/ignore-prefixItems.json"
+      },
+      "input": [
+        1,
+        2,
+        3
+      ],
+      "expectedByOfficialSuite": true,
+      "actual": false,
+      "errors": [
+        {
+          "path": "/0",
+          "keyword": "type",
+          "message": "expected string, got integer"
+        }
+      ],
+      "category": "per-reference draft switching"
+    },
+    {
+      "name": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: false > format-assertion: false: invalid string",
+      "draft": "2020-12",
+      "schema": {
+        "$id": "https://schema/using/format-assertion/false",
+        "$schema": "http://localhost:1234/draft2020-12/format-assertion-false.json",
+        "format": "ipv4"
+      },
+      "input": "not-an-ipv4",
+      "expectedByOfficialSuite": false,
+      "actual": true,
+      "errors": [],
+      "category": "custom metaschema vocabulary/format policy"
+    },
+    {
+      "name": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: true > format-assertion: true: invalid string",
+      "draft": "2020-12",
+      "schema": {
+        "$id": "https://schema/using/format-assertion/true",
+        "$schema": "http://localhost:1234/draft2020-12/format-assertion-true.json",
+        "format": "ipv4"
+      },
+      "input": "not-an-ipv4",
+      "expectedByOfficialSuite": false,
+      "actual": true,
+      "errors": [],
+      "category": "custom metaschema vocabulary/format policy"
+    },
+    {
+      "name": "draft2020-12/vocabulary > schema that uses custom metaschema with with no validation vocabulary > no validation: invalid number, but it still validates",
+      "draft": "2020-12",
+      "schema": {
+        "$id": "https://schema/using/no/validation",
+        "$schema": "http://localhost:1234/draft2020-12/metaschema-no-validation.json",
+        "properties": {
+          "badProperty": false,
+          "numberProperty": {
+            "minimum": 10
+          }
+        }
+      },
+      "input": {
+        "numberProperty": 1
+      },
+      "expectedByOfficialSuite": true,
+      "actual": false,
+      "errors": [
+        {
+          "path": "/numberProperty",
+          "keyword": "minimum",
+          "message": "expected >= 10"
+        }
+      ],
+      "category": "custom metaschema vocabulary/format policy"
+    },
+    {
+      "name": "draft7/optional/content > validation of string-encoded content based on media type > an invalid JSON document",
+      "draft": "7",
+      "schema": {
+        "contentMediaType": "application/json"
+      },
+      "input": "{:}",
+      "expectedByOfficialSuite": false,
+      "actual": true,
+      "errors": [],
+      "category": "optional content assertions"
+    },
+    {
+      "name": "draft7/optional/content > validation of binary string-encoding > an invalid base64 string (% is not a valid character)",
+      "draft": "7",
+      "schema": {
+        "contentEncoding": "base64"
+      },
+      "input": "eyJmb28iOi%iYmFyIn0K",
+      "expectedByOfficialSuite": false,
+      "actual": true,
+      "errors": [],
+      "category": "optional content assertions"
+    },
+    {
+      "name": "draft7/optional/content > validation of binary-encoded media type documents > a validly-encoded invalid JSON document",
+      "draft": "7",
+      "schema": {
+        "contentMediaType": "application/json",
+        "contentEncoding": "base64"
+      },
+      "input": "ezp9Cg==",
+      "expectedByOfficialSuite": false,
+      "actual": true,
+      "errors": [],
+      "category": "optional content assertions"
+    },
+    {
+      "name": "draft7/optional/content > validation of binary-encoded media type documents > an invalid base64 string that is valid JSON",
+      "draft": "7",
+      "schema": {
+        "contentMediaType": "application/json",
+        "contentEncoding": "base64"
+      },
+      "input": "{}",
+      "expectedByOfficialSuite": false,
+      "actual": true,
+      "errors": [],
+      "category": "optional content assertions"
+    },
+    {
+      "name": "draft7/optional/cross-draft > refs to future drafts are processed as future drafts > missing bar is invalid",
+      "draft": "7",
+      "schema": {
+        "type": "object",
+        "allOf": [
+          {
+            "properties": {
+              "foo": true
+            }
+          },
+          {
+            "$ref": "http://localhost:1234/draft2019-09/dependentRequired.json"
+          }
+        ]
+      },
+      "input": {
+        "foo": "any value"
+      },
+      "expectedByOfficialSuite": false,
+      "actual": true,
+      "errors": [],
+      "category": "per-reference draft switching"
+    }
+  ],
+  "categories": {
+    "per-reference draft switching": 2,
+    "custom metaschema vocabulary/format policy": 3,
+    "optional content assertions": 4
+  },
+  "source": {
+    "commit": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+    "testSha256": "c8a4ff57f6a93a380b9ac1020ad6fc1cb8ce1805657fd4b761ede18340f3fcf0",
+    "readmeSha256": "b998346f8149065ea3f8a76b082b7639aec390ded6c41e7918c10375ed1a649f"
+  },
+  "scope": "execute exact upstream expected-failure inputs, preserve true expected/actual mismatch; no conformance feature or content parser added; no expectation reversal called a pass"
+}

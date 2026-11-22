@@ -1,0 +1,12 @@
+输出 `F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS3-after-lead16-R3/` 唯一新交付。本轮只修测试工具和证据门，不重做产品功能、不设备、不另派worker。R2封存不改；已测宿主范围继续有效，不能自行关闭设备或early原语义。
+
+1. 核本包DS3-INPUT-VERIFY.json及REVIEW.md。R2的397列明文件、37ae→R2双补丁→51后像完整链作为输入，先check/apply后像，不重叠R1b累计补丁。验收：原expected/37负例不变，重放只在新D任务根，禁止直接运行会硬编码删除旧任务目录的原repro_r2.py。
+2. 在自己的R2 tests副本check/apply本包DS3-repro-owned-directory.patch，核CORRECTION中的后像，保留所有测试判据。任何带输出的脚本先复制D任务树，不写F封存。验收：复跑r2全部原门、输出路径在本轮根；只创建/清理唯一自有子目录，旧根零访问，预置相邻哨兵字节不变，子目录已消失；不要复用旧绝对路径或按前缀批删。
+3. 首先修真实请求合同：faux每HTTP请求递增serial，工具请求与follow-up是两次不同请求，不能要求两行serial相等。按现有roundId/caseId/sentAtMs、第一行index+serial和会话真实toolCallIds关联；followup已有toolIds应精确对应首请求实际生成的三ID，并核mode/followup/时间边界/追加次序，不放松为任意后续行。K3须在现有有界等待内等本轮follow-up真正到达，缺失超时非通过，不能刚发送就要求两行同步存在。FakeWorld模拟必须采用真实逐请求序号及延迟，不再复用同serial掩盖冲突。验收：真实本地Node服务取得两请求元数据后喂入真实verify_tool_started_truncation/CLI路径，同判据从旧拒真转绿；错轮、迟到旧行、反序、无follow-up均拒绝，不用只写手工同serial JSON当整链证据。
+4. 修CLI恢复测试的真实出口与进展门：driver必须正常达到指定持久化边界且输出DRIVER-STOPPED-AFTER-SEND、round/phase/send身份一致，resume须到预期PAUSED_FOR_VISUAL_REVIEW和指定phase/pending截图，而非任意错误后sends仍1就算通过。repro_same_phase不能吞任意execute异常仅凭发送数报绿；核具体允许的暂停/进展或拒绝原因。另在实际_send_mode已持久化sends但round记录尚未保存的更早断点验证恢复领养；现driver完整方法返回后才退出不能覆盖该分支。验收：driver提前失败、resume在恢复前失败、无进展、错误状态、缺/错持久项分别必须使对应测试失败；两个边界恢复均恰一次发送。正常退出构造的持久化断点只称跨进程边界模拟，不称真实进程被杀。
+5. metadata测试按客户端实际响应而非仅服务端预写flags断言：每次status200、实际arrayBuffer长度/SHA256、实际SSE DONE/截断状态与本次mode/followup/serial逐行对应，保留只含派生元数据/无正文凭据的约束。验收：真实loopback正常五次成立；HTTP500、错误hash/长度、缺/错结束标志或错序必须被目标门拒绝，不能只验证64hex形状。不能把服务器发送前写日志当作客户端已收到。
+6. 等价测试必须两边都200、客户端实际字节一致，并耐久记录10对各自status/bytes/SHA256/结束标志，不落正文。验收：原五模式两轮仍相同；两边同500、单侧错正文/hash、缺一对均拒绝。复跑前在D副本从固定输入生成work/fixtures，不能假定已删除旧work可用；不在脚本对任意argv目录直接rmSync，使用本轮唯一自有目录并核归属。
+7. 对以上测试门先保留原错放反例再同判据转拒绝，真实响应与显式故障注入分标，不将异常一律算通过。新JSON汇总必须参与整体exit；记录完整argv/cwd/退出码及原始输出。测试总数可因新增门增长，原37/41/9/10的历史数量不改，未跑项单列。
+8. C阶段的范围和名字如实说明：early永不PASS，原tool_started/image_kept/cancel_recovery保持OPEN；当前interrupt-tools是工具成功结束后在follow-up响应截断，只能证明该已完成工具子场景，不冒称工具运行中取消/旧代晚帧已通过。保留ABC唯一卡/图/参数/toolResult/终态和后续轮原硬门，不为命名改expected。runbook中宿主模拟transport标SIMULATED；若未来真实模拟器有实测另列Android模拟器，不一律伪称SIMULATED或实体设备。
+9. 保留并回归R2已有修复：唯一nonce/APK/run/会话/逻辑轮、sent先持久与同阶段领养、超时不降级、停止显式旧PID/代身份、截图前后稳定活页面与卡片绑定、HOME紧邻前台、无正文/凭据及可回放类型。原37负例、重放目标门、跨进程CLI、两份Node检查均在最终字节执行；不要用更多无关正常绿例代替故障门。
+10. 交仅测试/文档窄补丁（必要原工具代码修复单列）、精确后像、完整重跑入口、报告/OPEN/DS6手册、实测退出和完整清单。无产品字节改动就明示，assetVersion不由本worker变更。DS5可继续不依赖脚本的源集成；DS6仍等脚本与最终包经leader接收，设备层、真实人工目视、512K与subagent status.json继续UNKNOWN。

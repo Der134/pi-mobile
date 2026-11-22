@@ -1,0 +1,37 @@
+[CmdletBinding()]
+param([switch]$Show)
+
+$PiAndroidTempRoot = 'D:\PiAndroidTemp'
+$PiAndroidRuntimeTemp = Join-Path $PiAndroidTempRoot 'temp'
+$PiAndroidWorkspaces = Join-Path $PiAndroidTempRoot 'workspaces'
+
+foreach ($PiAndroidDirectory in @($PiAndroidTempRoot, $PiAndroidRuntimeTemp, $PiAndroidWorkspaces)) {
+    if (Test-Path -LiteralPath $PiAndroidDirectory) {
+        $PiAndroidItem = Get-Item -LiteralPath $PiAndroidDirectory -Force -ErrorAction Stop
+        if (-not $PiAndroidItem.PSIsContainer -or
+            (($PiAndroidItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0)) {
+            throw "Project temp path must be a real directory: $PiAndroidDirectory"
+        }
+    } else {
+        New-Item -ItemType Directory -Path $PiAndroidDirectory -ErrorAction Stop | Out-Null
+    }
+}
+
+# Process scope only. Child processes inherit these settings.
+# Invoke this file in EVERY new shell/tool call before starting a project worker.
+$env:PI_ANDROID_TEMP_ROOT = $PiAndroidTempRoot
+$env:PI_ANDROID_WORKSPACE_ROOT = $PiAndroidWorkspaces
+$env:TEMP = $PiAndroidRuntimeTemp
+$env:TMP = $PiAndroidRuntimeTemp
+$env:TMPDIR = $PiAndroidRuntimeTemp
+
+if ($Show) {
+    [pscustomobject]@{
+        TEMP = $env:TEMP
+        TMP = $env:TMP
+        TMPDIR = $env:TMPDIR
+        WorkspaceRoot = $env:PI_ANDROID_WORKSPACE_ROOT
+        DotNetTemp = [IO.Path]::GetTempPath()
+        Scope = 'Current process and newly launched children only'
+    } | ConvertTo-Json -Compress
+}

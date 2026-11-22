@@ -1,0 +1,45 @@
+===== RESEARCH.md =====
+[6] pat=现状校正
+     > **2026-10-11 现状校正（勿混用；本节为权威「当前」锚点）**：引擎已换代 **pi 1.1.0 / assetVersion 10**（`pipocket/app/assets/engine/engine_manifest.json:1` = `{"assetVersion": 10, "piVersi
+[8] pat=已更正（2026-10-11
+     > 已更正（2026-10-11）：原「2026-10-09 现状校正：**pi 1.0.4 / assetVersion 7**｜当前交付 **v1.2.36 / 225**（2026-10-10 phase-148）」→ 现「**pi 1.1.0 / assetVersion 10**｜当前交付 **v1.3.0 
+[145] pat=当前 = 1.1.0
+     - **D3 `rpc-probe.md:3`**：写 pi 0.85.1 / Node 24.21.0；**2026-10-09 复核值 1.0.4 / 26.4.0**，**当前 = 1.1.0 / 26.4.0**（2026-10-11 v1.3.0 起）；`:66-74` 仍标 7 项「尚未实测」（多数已补齐未
+[145] pat=复核值 1.0.4
+     - **D3 `rpc-probe.md:3`**：写 pi 0.85.1 / Node 24.21.0；**2026-10-09 复核值 1.0.4 / 26.4.0**，**当前 = 1.1.0 / 26.4.0**（2026-10-11 v1.3.0 起）；`:66-74` 仍标 7 项「尚未实测」（多数已补齐未
+[163] pat=1.0.4 / 1.1.0 是否仍成立
+     - **U2 R3 的 7 处差异在 1.0.4 / 1.1.0 是否仍成立**（原写 0.87.1；引擎已于 v1.1.12 换代 1.0.4，v1.3.0 起为 1.1.0 —— **1.0.4 为历史时点**）：用 `_scratch/probe-*.mjs` 重跑对照。（`rpc-probe.md:3`）
+
+===== DECISIONS.md =====
+[99] pat=历史序列：**2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10**
+     - **更新 `pi.tgz` / `.so` 必须 bump `assetVersion`**，否则升级不生效；历史序列：**2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10**（`49fb2f4` 引入 / `984c265` / `4cbd072` / `c59752a` / `6718864
+[100] pat=2026-10-11 实测 = **10**
+     （来源：commit `49fb2f4`（phase-31「engine_manifest.json(assetVersion=2)+marker改JSON带版本」）；根 `项目记忆.md:624-627`；`pipocket/app/assets/engine/engine_manifest.json:1`（2026
+[583] pat=D28 模型选择
+     ### D28 模型选择要固化：App 写 pi 的 `settings.json`（2026-10-11，**v1.2.49 / 238** —— 历史交付时点；**当前交付 = v1.3.0 / 240**，用户拍板「需要固化」）
+
+===== LESSONS.md =====
+[452] pat=该次事故时点实际
+     引擎（pi 0.87.1 / assetVersion 6 → 该次事故时点实际 1.0.4 / 7，散落 6 份文档）、测试基线（24/24 → 27/27，散落 4 份文档），
+[970] pat=自 v1.3.0 起恒为 10
+     ① **假 PASS：内嵌 `assetVersion` ≠ 设备 `assetVersion`**。引擎页 KPI 卡的 `assetVersion 8` 来自 **APK 内 manifest**（v1.2.37 时点恒为 8；**自 v1.3.0 起恒为 10** —— 判据语义不变：它反映 APK 内 mani
+
+===== UI-Design-Gemini/00-MASTER-INDEX-DESIGN-SYSTEM.md =====
+[63] pat=assetVersion **10**
+     - 运行时卡片（pi **1.1.0**、Node 26.4.0 arm64、assetVersion **10**、前台保活白名单 ✓、自愈退避 1s/2s/4s ×3）；
+[64] pat=已更正（2026-10-11
+     > 已更正（2026-10-11）：原「pi 1.0.4、assetVersion 6」→ 现「**pi 1.1.0、assetVersion 10**」（v1.3.0 / 240；前者为历史时点口径）。（依据：`pipocket/app/assets/engine/engine_manifest.json:1`；`p
+
+===== pipocket/README.md =====
+[20] pat=pi **1.1.0**
+     | 内嵌引擎：ARM64 Node 26.4.0 + pi **1.1.0**（RPC 模式，资产 assetVersion **10**），沙盒内拉起 | ✅ 真机实测 |
+[45] pat=当前交付 **v1.3.0
+     > 当前交付 **v1.3.0 / 240 单包**（同签名 `450abf95…10b556`，可覆盖升级、数据保留）；
+[40] pat=pipocket-v1.3.0-arm64-release.apk
+     1. 安装 `releases/pipocket-v1.3.0-arm64-release.apk`（**75,213,914 B ≈ 71.7MiB**，arm64-v8a，Android 7.0+）
+
+===== pipocket/docs/acceptance.md =====
+[35] pat=时点值 = 5
+     | ISSUE-018 | 引擎资产入 APK + 首启落盘 + 通信实测 | ✅ PASS | phase-08；后续 ISSUE-032 加了 `assetVersion` 版本判定，**时点值 = 5（pi 0.87.1）**；**当前资产 = 10（pi 1.1.0，v1.3.0 / 240）** |
+[372] pat=v1.1.15 时点实测
+     | 6 | 签名模块支持「标题 / 大值 / 副行」三行结构（**v1.1.15 时点实测副行 = `assetVersion 7`**、`内置工具集`） | ✅ | 同上（副行可见） |

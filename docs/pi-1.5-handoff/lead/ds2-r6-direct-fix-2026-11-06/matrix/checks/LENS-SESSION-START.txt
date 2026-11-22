@@ -1,0 +1,307 @@
+156792:   pi.on("session_start", wrapSessionEventHandler("session_start", async (event, ctx) => {
+156793:     const sessionStartEvent = event;
+156794:     const isNewSessionStartEvent = reserveSessionStart(sessionStartEvent);
+156795:     const sessionStartReason = sessionStartEvent.reason;
+156796:     const sessionIdentityParts = (() => {
+156797:       try {
+156798:         const sessionManager = ctx?.sessionManager;
+156799:         noteHostSessionManager(sessionManager);
+156800:         return {
+156801:           sessionId: sessionManager?.getSessionId?.(),
+156802:           sessionFile: getSessionFile(ctx)
+156803:         };
+156804:       } catch {
+156805:         return { sessionId: void 0, sessionFile: void 0 };
+156806:       }
+156807:     })();
+156808:     if (!isNewSessionStartEvent) {
+156809:       const duplicateSubject = sessionIdentityParts.sessionId ?? sessionIdentityParts.sessionFile ?? "session_start";
+156810:       emitBounded("session_start_duplicate_suppressed", duplicateSubject, {
+156811:         durationMs: 0,
+156812:         metadata: {
+156813:           reason: "duplicate start suppressed",
+156814:           eventIdentity: "same-event-object"
+156815:         }
+156816:       }, {
+156817:         ledgerKind: "session-start-duplicate",
+156818:         risingEdgePer: "identity",
+156819:         reason: "duplicate start suppressed"
+156820:       });
+156821:       return;
+156822:     }
+156823:     const sessionStartMonotonicAt = performance5.now();
+156824:     lensEnabled = !getLensFlag("no-lens");
+156825:     contextInjectionEnabled = !getLensFlag("no-lens-context");
+156826:     if (lensEnabled) {
+156827:       warmDispatchAtSessionStart();
+156828:       void warmLspService().then(() => logExtension({
+156829:         subsystem: "lsp",
+156830:         level: "debug",
+156831:         message: "LSP warm resolved"
+156832:       })).catch((err) => logExtension({
+156833:         subsystem: "lsp",
+156834:         level: "warn",
+156835:         message: `LSP warm failed: ${err}`
+156836:       }));
+156837:       void warmFormatters().catch((err) => logExtension({
+156838:         subsystem: "format",
+156839:         level: "warn",
+156840:         message: `formatter warm failed: ${err}`
+156841:       }));
+156842:     }
+156843:     rememberOwnEventCtx(ctx);
+156844:     refreshCtxDerivedPlumbing();
+156845:     const sessionStartFiredAt = Date.now();
+156846:     try {
+156847:       dbg("session_start fired");
+156848:       if (getLensFlag("lens-compact-tool-line") === true) {
+156849:         for (const tool of wrapToolsForCompactLine(loadedLensTools))
+156850:           pi.registerTool(tool);
+156851:       }
+156852:       const buildIdentity = getBuildIdentity(import.meta.url);
+156853:       if (buildIdentity)
+156854:         dbg(formatBuildIdentity(buildIdentity));
+156855:       const sessionReason = sessionStartReason;
+156856:       const disabledTools = disabledToolNames();
+156857:       if (disabledTools.length > 0) {
+156858:         dbg(`session_start: disabled tools = ${formatDisabledToolNames(disabledTools)}`);
+156859:       }
+156860:       const trustState2 = adoptProjectTrustFromPorts(hostPorts);
+156861:       if (trustState2 !== "unknown") {
+156862:         dbg(`session_start: project trust = ${trustState2}`);
+156863:       }
+156864:       if (trustState2 === "untrusted") {
+156865:         dbg("session_start: untrusted project \u2014 tool auto-install and LSP spawns are disabled for this session");
+156866:       }
+156867:       const stableSessionId2 = (() => {
+156868:         try {
+156869:           return ctx?.sessionManager?.getSessionId?.();
+156870:         } catch {
+156871:           return void 0;
+156872:         }
+156873:       })();
+156874:       const sessionStartCwd = (() => {
+156875:         try {
+156876:           return ctx?.cwd;
+156877:         } catch {
+156878:           return void 0;
+156879:         }
+156880:       })();
+156881:       const sessionStartDecision = decideSessionStart(
+156882:         ctx,
+156883:         stableSessionId2,
+156884:         sessionStartCwd,
+156885:         // #3662: a `startup` start in a replacement gap is not the
+156886:         // successor, so it must not take the primary slot.
+156887:         sessionStartReason,
+156888:         // #3855: nor is any start whose reason and key differ from
+156889:         // the successor the primary's shutdown named.
+156890:         startKey(getSessionFile(ctx), getSessionManager(ctx))
+156891:       );
+156892:       ownedSessionRole = sessionStartDecision.runFullSessionStart ? "primary" : "concurrent-secondary";
+156893:       if (sessionStartDecision.runFullSessionStart) {
+156894:         admittedPrimary = true;
+156895:         for (let i = liveSessionMembers.length - 1; i >= 0; i--) {
+156896:           if (liveSessionMembers[i].role === "primary")
+156897:             liveSessionMembers.splice(i, 1);
+156898:         }
+156899:       }
+156900:       const startingMember = enterLiveSession(stableSessionId2, ownedSessionRole, ctx);
+156901:       if (!sessionStartDecision.runFullSessionStart) {
+156902:         dbg(`session_start: ${sessionStartDecision.classification} detected (count=${sessionStartDecision.secondaryCount}, sameRoot=${sessionStartDecision.sameRoot}) \u2014 skipping handleSessionStart`);
+156903:         logConcurrentSessionBind({
+156904:           secondaryCount: sessionStartDecision.secondaryCount,
+156905:           sessionReason,
+156906:           sameCwd: ctx?.cwd === process.cwd(),
+156907:           // #2129: `sameCwd` above compares against `process.cwd()`,
+156908:           // which answers a different question and read `true` for every
+156909:           // pre-fix bind. These three fields record the input the
+156910:           // classification actually consulted — the registered PRIMARY's
+156911:           // root — so a log reader can tell a root-declined start from a
+156912:           // live-sibling one.
+156913:           classification: sessionStartDecision.classification,
+156914:           sameRoot: sessionStartDecision.sameRoot,
+156915:           primaryRoot: sessionStartDecision.primaryRoot
+156916:         });
+156917:         if (sessionStartDecision.sameRoot === false && typeof sessionStartCwd === "string") {
+156918:           ownedSecondaryRoot = sessionStartCwd;
+156919:           void registerInstanceRoot(sessionStartCwd, secondaryRootHolder).catch(() => {
+156920:           });
+156921:         }
+156922:         const discardedSlot = discardHandoff({
+156923:           reason: sessionReason,
+156924:           sessionFile: getSessionFile(ctx),
+156925:           sessionManager: getSessionManager(ctx)
+156926:         });
+156927:         scope = beginScope({ role: "secondary" });
+156928:         startingMember.scope = scope;
+156929:         bindSessionId(scope, sessionLookupKey(stableSessionId2, ownedSessionRole));
+156930:         logScopeTransition(scope, {
+156931:           transition: "start",
+156932:           reason: sessionReason,
+156933:           sessionId: stableSessionId2,
+156934:           cwd: sessionStartCwd ?? runtime.projectRoot
+156935:         });
+156936:         if (sessionStartDecision.basis === "successor-pending")
+156937:           logScopeTransition(scope, {
+156938:             transition: "demote",
+156939:             reason: sessionReason,
+156940:             sessionId: stableSessionId2,
+156941:             cwd: sessionStartCwd ?? runtime.projectRoot,
+156942:             detail: {
+156943:               classification: sessionStartDecision.classification,
+156944:               basis: sessionStartDecision.basis,
+156945:               gapMs: sessionStartDecision.gapMs,
+156946:               lineageMatch: sessionStartDecision.lineageMatch,
+156947:               discardedSlot
+156948:             }
+156949:           });
+156950:         return;
+156951:       }
+156952:       const inFlight2 = { reason: sessionReason, shutDown: false };
+156953:       startInFlight = inFlight2;
+156954:       resetVerifiedPathAttributionGuessCount();
+156955:       resetCurrentPhaseForSession();
+156956:       resetOncePerSessionPhases();
+156957:       startSituationalToolTelemetrySession("pi");
+156958:       emitConcurrentSessionBindRollupAtSessionEnd(runtime.projectRoot);
+156959:       resetConcurrentSessionBindRollupCounts();
+156960:       await configureWarmAttach(ctx.cwd ?? process.cwd());
+156961:       void registerInstance(ctx.cwd ?? process.cwd()).catch(() => {
+156962:       });
+156963:       void readInstanceRegistry().then((registry4) => logVanishedInstances(registry4)).catch(() => {
+156964:       }).finally(() => {
+156965:         void sweepOrphans();
+156966:       });
+156967:       scheduleUntrackedOrphanSweep();
+156968:       void checkCrossProcessLspBudget();
+156969:       void readCrossProcessTouchesForSessionStart({
+156970:         cwd: ctx.cwd ?? process.cwd()
+156971:       }).then((entries) => {
+156972:         if (entries.length === 0)
+156973:           return;
+156974:         recordCrossProcessTouches(entries.map((e) => ({
+156975:           path: e.path,
+156976:           reason: e.reason,
+156977:           sessionId: e.sessionId
+156978:         })));
+156979:         dbg(`session_start: cross-process nudge \u2014 ${entries.length} file(s) from other instance(s)`);
+156980:       }).catch((err) => {
+156981:         dbg(`session_start: cross-process nudge read failed: ${err}`);
+156982:       });
+156983:       updateRuntimeIdentityFromCtx(ctx);
+156984:       try {
+156985:         await ensureLSPConfigInitialized(ctx.cwd ?? process.cwd());
+156986:       } catch (cfgErr) {
+156987:         dbg(`lsp config init failed: ${cfgErr}`);
+156988:       }
+156989:       const handlerEnteredAt = Date.now();
+156990:       const emitHostReadyDelay = consumeHostReadyDelayAnchor();
+156991:       resetMemorySamplerCadence();
+156992:       resetTurnContext(stableSessionId2);
+156993:       const sessionStartWork = handleSessionStart({
+156994:         ctxCwd: ctx.cwd,
+156995:         sessionStartFiredAt,
+156996:         sessionStartMonotonicAt,
+156997:         extensionLoadedAt: PI_LENS_LOADED_AT_MS,
+156998:         emitHostReadyDelay,
+156999:         sessionReason,
+157000:         handlerEnteredAt,
+157001:         globalConfig,
+157002:         projectConfig: loadPiLensProjectConfig(runtime.projectRoot),
+157003:         // #2967: the session-start orientation renders from the set the
+157004:         // registration predicate actually loaded, never a constant.
+157005:         disabledToolNames: disabledTools,
+157006:         // #2129: this call site is only reached for "primary"/
+157007:         // "sequential-replacement" — a declined start returned above.
+157008:         sessionStartClassification: sessionStartDecision.classification,
+157009:         sessionStartSameRoot: sessionStartDecision.sameRoot,
+157010:         sessionStartBasis: sessionStartDecision.basis,
+157011:         sessionStartGapMs: sessionStartDecision.gapMs,
+157012:         sessionStartLineageMatch: sessionStartDecision.lineageMatch,
+157013:         // #4704: another live session in the process (an in-process
+157014:         // subagent) still drives the shared LSP fleet, so this full
+157015:         // start must not reset it under that session.
+157016:         keepSharedLsp: hasLiveSessionInProcess(startingMember),
+157017:         getFlag: (name2) => getLensFlag(name2),
+157018:         notify: (msg, level) => notifyUi(ctx, msg, level),
+157019:         dbg,
+157020:         log,
+157021:         runtime,
+157022:         cacheManager,
+157023:         astGrepClient,
+157024:         bootstrap: sessionBootstrapAccess,
+157025:         ensureTool: async (name2) => (await Promise.resolve().then(() => (init_installer(), installer_exports))).ensureTool(name2),
+157026:         cleanStaleTsBuildInfo,
+157027:         resetDispatchBaselines: resetDispatchBaselines2,
+157028:         resetLSPService
+157029:       });
+157030:       scope = runtime.sessionScope;
+157031:       startingMember.scope = scope;
+157032:       bindSessionId(scope, sessionLookupKey(stableSessionId2, ownedSessionRole));
+157033:       registerPrimaryBridges(scope);
+157034:       _turnSummaryEmitCtxGetter = rebindableProcessBridgeDeps("turn-summary-emit-context", 1, scope, {
+157035:         runtime,
+157036:         pi,
+157037:         getLensFlag: (name2) => getLensFlag(name2),
+157038:         isLensEnabled: () => lensEnabled
+157039:       });
+157040:       runtime.setSessionLifecycle({
+157041:         sessionId: stableSessionId2,
+157042:         reason: sessionReason
+157043:       });
+157044:       await bounded(sessionStartWork, {
+157045:         ms: HOOK_WALL_BUDGET_MS.session_start,
+157046:         signal: ctx.signal,
+157047:         hook: "session_start",
+157048:         label: "handleSessionStart"
+157049:       });
+157050:       if (ctx.ui)
+157051:         updateLspStatus(ctx.ui.setStatus, ctx.ui.theme);
+157052:       scopeCell(scope, READ_GUARD_CELL, () => runtime.readGuard);
+157053:       if (inFlight2.shutDown)
+157054:         return;
+157055:       const stateCwd = ctx.cwd ?? process.cwd();
+157056:       const handoffSource = await adoptHandoff(scope, {
+157057:         reason: sessionReason,
+157058:         sessionFile: getSessionFile(ctx),
+157059:         sessionManager: ctx.sessionManager,
+157060:         cwd: stateCwd,
+157061:         dbg,
+157062:         loadOwnSidecar: () => loadSessionState(stateCwd, stableSessionId2),
+157063:         loadParentSidecar: async () => {
+157064:           const parentFile = (() => {
+157065:             try {
+157066:               return ctx?.sessionManager?.getHeader?.()?.parentSession;
+157067:             } catch {
+157068:               return void 0;
+157069:             }
+157070:           })();
+157071:           const parentId = parentFile ? await readSessionHeaderId(parentFile) : void 0;
+157072:           return loadSessionState(stateCwd, parentId);
+157073:         }
+157074:       });
+157075:       logScopeTransition(scope, {
+157076:         transition: "start",
+157077:         reason: sessionReason,
+157078:         sessionId: stableSessionId2,
+157079:         cwd: stateCwd,
+157080:         handoffSource
+157081:       });
+157082:       dbg(`session_start: ${sessionReason ?? "startup"} \u2014 session stores from ${handoffSource}`);
+157083:       if (lensWidgetVisible) {
+157084:         mountLensWidget(ctx.ui, readExtensionMode(ctx));
+157085:       }
+157086:     } catch (sessionErr) {
+157087:       if (isStaleExtensionCtxError(sessionErr))
+157088:         throw sessionErr;
+157089:       surfaceHandlerCrash("session_start", sessionErr, { dbg });
+157090:     } finally {
+157091:       startInFlight = void 0;
+157092:       applyToolSetPlan(ctx, sessionStartReason);
+157093:     }
+157094:   }, { dbg }));
+157095:   pi.on("model_select", (event) => {
+157096:     applyToolSetPlan({ model: event.model }, void 0, "model_select");
+157097:   });
+157098:   pi.on("session_tree", wrapSessionEventHandler("session_tree", (_event, ctx) => {

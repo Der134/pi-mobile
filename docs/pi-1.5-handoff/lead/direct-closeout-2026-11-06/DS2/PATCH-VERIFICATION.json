@@ -1,0 +1,109 @@
+{
+  "at": "2026-11-06T00:52:05.061734+08:00",
+  "base": "Sealed DS2-R2, no product change",
+  "sourceManifestSha256": "c7fcc5020a73a4c43f77528e04dbadb26179bf0dcedd8b3275cc54b76be7bc52",
+  "patchSha256": "b3aff3eda4c4ae23d4a2556357958e9845266e969573f93bd0d1604051943ec2",
+  "postImages": [
+    {
+      "path": "ds6/APP-WORKFLOW.md",
+      "beforeSha256": "505ae92d78abcd6a9c25c2ac8ab65786763137d17bac666aacfc02e39b90ad9a",
+      "afterSha256": "5ce1f989ca617cfe1605a4782aac5ea28eb32fb4fa15007fb7b3e078cca42a7e",
+      "beforeBytes": 9873,
+      "afterBytes": 11157,
+      "CRLFBefore": 0,
+      "CRLFAfter": 0
+    },
+    {
+      "path": "ds6/ds6_app_runner.py",
+      "beforeSha256": "1cdf4bfde9aae8ce56777ea6bcbd6fdc2a327e4d2a1e0a921c4c6415cf3f71cf",
+      "afterSha256": "e8418c0718ce3c3e1fcbde4bc3a4123c347ec691c6779881df9038b1dcd50230",
+      "beforeBytes": 63370,
+      "afterBytes": 65725,
+      "CRLFBefore": 0,
+      "CRLFAfter": 0
+    },
+    {
+      "path": "ds6/ds6_common.py",
+      "beforeSha256": "d29b82c61110068005af434a5302a15214afbf9aa7d58be43ad0fc180f0acb2f",
+      "afterSha256": "24c0f1e8298bb6d04b46be921b54d6cd49896847fe949df6dd972ee57ee5beb9",
+      "beforeBytes": 21011,
+      "afterBytes": 22066,
+      "CRLFBefore": 0,
+      "CRLFAfter": 0
+    },
+    {
+      "path": "ds6/ds6_events.py",
+      "beforeSha256": "b704383a513a77a52432e160a560eca137a97566bbcd3ff05f194a6f14bad605",
+      "afterSha256": "904d24ad786db279436717db5718274d4d0fd6a1fa8a2794acb021483ebdd443",
+      "beforeBytes": 24758,
+      "afterBytes": 24875,
+      "CRLFBefore": 0,
+      "CRLFAfter": 0
+    },
+    {
+      "path": "ds6/fixture/matrix-faux.ts",
+      "beforeSha256": "ff9b68785e6dcc1f3543f9702d824a1dca6b0047b916c861c82cd450b47de725",
+      "afterSha256": "3b8f43f24a4cc4b5452984c2f56e588e756b93c92a3597f46a5af756629d49ac",
+      "beforeBytes": 10880,
+      "afterBytes": 11022,
+      "CRLFBefore": 0,
+      "CRLFAfter": 0
+    },
+    {
+      "path": "ds6/fixture/fresh-faux.ts",
+      "beforeSha256": "9b74598af016899792bc6e86350fb0b55bb263bbc99032d3aa2b412ebf982ac1",
+      "afterSha256": "c385fc9f1b74060799b7399be188263d3988dc439f521182f06af4f5072cb75c",
+      "beforeBytes": 9708,
+      "afterBytes": 9850,
+      "CRLFBefore": 0,
+      "CRLFAfter": 0
+    },
+    {
+      "path": "tests/support/app_e2e.py",
+      "beforeSha256": "ee0f2bd897f18b0b28123b7d90e2f14c4ba747c0311fe9db79b589b5e9a9bbf5",
+      "afterSha256": "f516f2fcd9a187d2efab167194883fa890634340ed35ef538cd059a8ffc7568b",
+      "beforeBytes": 11429,
+      "afterBytes": 11464,
+      "CRLFBefore": 0,
+      "CRLFAfter": 0
+    },
+    {
+      "path": "tests/test_safety_closeout.py",
+      "beforeSha256": null,
+      "afterSha256": "c8ee6974a6cfa5e1a5ebab9d228865a91b9ce5055bf412c89d29287adf15b2a5",
+      "beforeBytes": 0,
+      "afterBytes": 7033,
+      "CRLFBefore": 0,
+      "CRLFAfter": 0
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS2\\patches\\ds2-direct-vs-r2.patch"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds2-direct-20261106-mvzjq8ke\\final-patch-check",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS2\\patches\\ds2-direct-vs-r2.patch"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds2-direct-20261106-mvzjq8ke\\final-patch-check",
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "allPostImagesByteEqual": true,
+  "pythonAstErrors": 0
+}

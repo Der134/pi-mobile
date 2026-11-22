@@ -1,0 +1,41 @@
+{
+  "symptom": "lsp_navigation returned no toolResult for >5 min; pi-lens status stayed 'LSP Inactive' (matrix phase0 later showed status 'no_server').",
+  "rootCauseFACT": [
+    "pi-lens sessionstart.log: 'auto-install verify: failed for .../.bin/tsc (check=... --version, kind=timeout)' at ~10 s after start",
+    "immediately followed by 'auto-install ensure typescript: start' that never completed, so the typescript LSP never became ready",
+    "source FACT: getToolVerificationTimeout(tool) returned tool.verificationTimeoutMs ?? 1e4 (10 s) for every platform"
+  ],
+  "fixFACT": {
+    "file": "work\\lens-source\\package\\npm\\node_modules\\pi-lens\\dist\\index.js",
+    "beforeSha256": "8aadb707c25b8e1e8a2fd8548a67bb807443d31978787dd43726126d98068d9a",
+    "afterSha256": "686c2aa950fabde708be278b8f05a7f66230b12430cc571f6b5a579f804558c9",
+    "change": "process.platform === 'android' ? Math.max(base, 12e4) : base",
+    "appliedTo": "candidate lens asset v4 (pi-lens dist/index.js inside npm tree)",
+    "nodeSyntaxCheck": {
+      "ran": true,
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "deviceProofFACT": {
+    "fixture": "lsp-only (single lsp_navigation definition call)",
+    "fixtureFinalSeen": true,
+    "lspNavigationSuccess": true,
+    "lspStatusLines": [
+      "07:31:08 [ext-ui setStatus] {\"type\":\"extension_ui_request\",\"id\":\"dab63ec3-8af6-4744-a7ac-b1be7f456f2e\",\"method\":\"setStatus\",\"statusKey\":\"pi-lens-lsp\",\"statusText\":\"\\u001b[38;5;2mLSP Active: typescript, ast-grep\\u001b[39m\"}",
+      "07:31:08 [ext-ui setStatus] {\"type\":\"extension_ui_request\",\"id\":\"836d28bc-e9bb-4d57-80aa-ed4e329a087f\",\"method\":\"setStatus\",\"statusKey\":\"pi-lens-lsp\",\"statusText\":\"\\u001b[38;5;2mLSP Active: typescript, ast-grep\\u001b[39m\"}"
+    ],
+    "lspServerProcesses": [
+      "4720  4584 ndk_translation_program_runner_binfmt_misc_arm64 /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so /data/user/0/com.pipocket.pipoc.ds2r4.debug/files/pipocket-lens-assets/tools/node_modules/.bin/typescript-language-server --stdio",
+      "4738  4720 ndk_translation_program_runner_binfmt_misc_arm64 /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so /data/data/com.pipocket.pipoc.ds2r4.debug/files/pipocket-lens-assets/tools/node_modules/typescript/lib/tsserver.js --serverMode partialSemantic --useInferredProjectPerProjectRoot --disableAutomaticTypingAcquisition --cancellationPipeName /data/data/com.pipocket.pipoc.ds2r4.debug/cache/5f4362d3bc2a46d675a0dd5410482137/tscancellation* --locale en --validateDefaultNpmLocation --useNodeIpc",
+      "4739  4720 ndk_translation_program_runner_binfmt_misc_arm64 /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so /data/app/~~anMkpWRKpj03zcf0xBKGQg==/com.pipocket.pipoc.ds2r4.debug-29RKmzjlDN54uskd1pDqsA==/lib/arm64/libnode.so /data/data/com.pipocket.pipoc.ds2r4.debug/files/pipocket-lens-assets/tools/node_modules/typescript/lib/tsserver.js --useInferredProjectPerProjectRoot --cancellationPipeName /data/data/com.pipocket.pipoc.ds2r4.debug/cache/d606cee5555b1a2b18a7046e0c0c98c2/tscancellation* --locale en --validateDefaultNpmLocation --useNodeIpc"
+    ]
+  },
+  "assetFACT": {
+    "lensVersion": 4,
+    "archiveSha256": "6e8572ae5f5bcd0bba8027850065b17dc374e0b175b5c4d17ed064d61125d9b7",
+    "manifestSha256": "7ed6719dbde0bfde3afdd9ec29e0ae6ebf928f39fa2077cb39c5d1d5ebd0b94d",
+    "members": 1691
+  },
+  "limitation": "typescript LSP is not stable across all engine restarts on this emulator (later warm session reported 'LSP Failed: typescript, deno' and a slow-filesystem scan reduction notice); the fix removes the 10 s verify false-negative but does not make tsserver startup fast."
+}

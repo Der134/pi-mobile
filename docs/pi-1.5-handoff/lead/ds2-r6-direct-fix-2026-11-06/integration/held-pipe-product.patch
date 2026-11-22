@@ -1,0 +1,44 @@
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -838,14 +838,14 @@
+         _gate(g).unknown = true; _runChanged(g);
+       }
+     }));
+-    g.stdoutSubscription = g.process.stdout
++    g.process.stdout
+         .transform(const Utf8Decoder(allowMalformed: true)).transform(const LineSplitter())
+         .listen((line) => _onLine(g, line), onDone: () {
+           if (!g.stdoutDone.isCompleted) g.stdoutDone.complete();
+         }, onError: (Object e) {
+           if (_publishes(g)) lastError.value = 'stdout: $e';
+         });
+-    g.stderrSubscription = g.process.stderr
++    g.process.stderr
+         .transform(const Utf8Decoder(allowMalformed: true)).transform(const LineSplitter())
+         .listen((line) {
+           if (!_publishes(g)) return;
+@@ -1472,11 +1472,7 @@
+     try {
+       await _bounded(Future.wait([g.stdoutDone.future, g.stderrDone.future]), _minBudget(deadline));
+     } on RpcException {
+-      // A descendant may hold a pipe open. Cancel only this generation's streams.
+-      await _bounded(g.cancelStreamsFuture ??= Future.wait<void>([
+-        if (g.stdoutSubscription != null) g.stdoutSubscription!.cancel(),
+-        if (g.stderrSubscription != null) g.stderrSubscription!.cancel(),
+-      ]).then<void>((_) {}), _remaining(deadline));
++      throw const RpcException('引擎输出通道尚未关闭，无法确认停止；请等待后重试复位');
+     }
+     _failPending(g, const RpcException('引擎已退出'));
+     await _bounded(g.stdinCloseFuture ??= _closeInput(g), _remaining(deadline));
+--- a/app/lib/engine_runtime_deps.dart
++++ b/app/lib/engine_runtime_deps.dart
+@@ -37,9 +37,7 @@
+   bool cleanupRunning = false;
+   bool cleanupFailed = false;
+   Future<void>? stdinCloseFuture;
+-  Future<void>? cancelStreamsFuture;
+   final pending = <String, EnginePending>{};
+-  StreamSubscription<String>? stdoutSubscription, stderrSubscription;
+   final stdoutDone = Completer<void>();
+   final stderrDone = Completer<void>();
+   final exited = Completer<void>();

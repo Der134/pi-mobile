@@ -1,0 +1,162 @@
+[
+  {
+    "run": "host-run",
+    "results": [
+      {
+        "tool": "pi_lens_activate_tools",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'Activated: ast_grep_search, ast_grep_replace, ast_grep_outline, lsp_navigation, lens_diagnostic_mark. Available starting next turn.\\n\\nresult ok\\nusage tokens=33 elapsed-ms=0 bytes=131 truncated=false'}]"
+      },
+      {
+        "tool": "ast_grep_outline",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'sample.ts\\n1-3 export function alpha — export function alpha(x: number) {\\n5-9 export class Beta — export class Beta {\\n11-11 constant r — r = alpha(2)\\n\\nresult ok\\nusage tokens=39 elapsed-ms=0 bytes=154 truncated=false'}]"
+      },
+      {
+        "tool": "ast_grep_search",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-c2-xf24s17l\\\\host-run\\\\cwd\\\\sample.ts:11:11: alpha(2)  [TypeScript]\\n  $$$ARGS=2\\n\\nresult ok\\nusage tokens=30 elapsed-ms=0 bytes=119 truncated=false'}]"
+      },
+      {
+        "tool": "read_symbol",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'function alpha  sample.ts:1-3\\n\\nexport function alpha(x: number) {\\n  return x + 1;\\n}\\n\\nresult ok\\nusage tokens=21 elapsed-ms=0 bytes=83 truncated=false'}]"
+      },
+      {
+        "tool": "read_enclosing",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'function alpha  sample.ts:1-3\\n\\nexport function alpha(x: number) {\\n  return x + 1;\\n}\\n\\nresult ok\\nusage tokens=21 elapsed-ms=0 bytes=83 truncated=false'}]"
+      },
+      {
+        "tool": "symbol_search",
+        "isError": true,
+        "text": "[{'type': 'text', 'text': 'Word index is building in the background for this workspace — retry this query shortly.\\n\\nresult error\\nusage tokens=23 elapsed-ms=0 bytes=89 truncated=false'}]"
+      },
+      {
+        "tool": "module_report",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': '{\"available\":true,\"staleness\":\"fresh\",\"path\":\"sample.ts\",\"language\":\"jsts\",\"lineCount\":12,\"summary\":{\"imports\":0,\"exports\":2,\"symbols\":3},\"imports\":{\"external\":[],\"internal\":[]},\"api\":[{\"name\":\"alpha\",\"kind\":\"function\",\"startLine\":1,\"endLine\":3,\"exported\":true,\"signature\":\"(x: number)\"},{\"name\":\"Beta\",\"kind\":\"class\",\"startLine\":5,\"endLine\":9,\"exported\":true,\"members\":[{\"name\":\"method\",\"kind\":\"method\",\"startLine\":6,\"endLine\":8,\"exported\":true,\"signature\":\"()\"}]}],\"internal\":[],\"callbacks\":[],\"callbackSupport\":\"tuned\",\"recommendedReads\":[{\"reason\":\"exported\",\"symbol\":\"alpha\",\"startLine\":1,\"endLine\":3},{\"reason\":\"exported\",\"symbol\":\"Beta\",\"startLine\":5,\"endLine\":9},{\"reason\":\"exported\",\"symbol\":\"method\",\"startLine\":6,\"endLine\":8}],\"provenance\":{\"symbols\":\"syntax\",\"i"
+      },
+      {
+        "tool": "project_report",
+        "isError": true,
+        "text": "[{'type': 'text', 'text': 'No review graph cached for this workspace yet — a build was kicked off in the background; retry this call shortly.\\n\\n```json\\n{\\n  \"available\": false,\\n  \"hint\": \"No review graph cached for this workspace yet — a build was kicked off in the background; retry this call shortly.\",\\n  \"lastBuildAttempt\": {\\n    \"when\": \"2026-11-04T17:53:06.113Z\",\\n    \"outcome\": \"running\",\\n    \"buildId\": 1\\n  },\\n  \"view\": \"compact\"\\n}\\n```\\n\\nresult error\\nusage tokens=105 elapsed-ms=0 bytes=417 truncated=false'}]"
+      },
+      {
+        "tool": "effective_config",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'effective_config — 0 config file(s)\\n\\n{\"cwd\":\"C:/Users/12648/AppData/Local/Temp/pipocket-c2-xf24s17l/host-run/cwd\",\"documents\":[],\"provenance\":[],\"provenanceCounts\":{\"builtin\":0,\"global\":0,\"project\":0,\"nested-project\":0,\"env\":0,\"cli\":0,\"host\":0},\"recordCounts\":{},\"tools\":[{\"name\":\"ast_grep_search\",\"enabled\":true},{\"name\":\"ast_grep_replace\",\"enabled\":true},{\"name\":\"ast_grep_outline\",\"enabled\":true},{\"name\":\"lsp_navigation\",\"enabled\":true},{\"name\":\"lens_diagnostics\",\"enabled\":true},{\"name\":\"lens_diagnostic_mark\",\"enabled\":true},{\"name\":\"symbol_search\",\"enabled\":true},{\"name\":\"module_report\",\"enabled\":true},{\"name\":\"project_report\",\"enabled\":true},{\"name\":\"read_symbol\",\"enabled\":true},{\"name\":\"read_enclosing\",\"enabled\":true},{\"name\":\"effective_config\",\"enabled\":tru"
+      },
+      {
+        "tool": "lens_diagnostics",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': \"No files diagnosed yet this session.\\n\\n\\n⚠ LSP sweep: 0 file(s) confirmed via LSP, 1 unconfirmed (no primary language server answered (it could not be started, or was still starting)) — NOT the same as 0 diagnostics for: C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-c2-xf24s17l\\\\host-run\\\\cwd\\\\sample.ts. These files' LSP contribution is excluded from this result; re-run mode=full to retry them (they may still show findings above from cached/project-runner state).\\n\\nnot run this call (quick mode): knip, jscpd, madge, gitleaks, govulncheck, opengrep, trivy, dead-code, test-runner. refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it. Absence of their findings is NOT a clean verdict.\\"
+      },
+      {
+        "tool": "lsp_navigation",
+        "isError": true,
+        "text": "[{'type': 'text', 'text': '{\"tool\":\"lsp_navigation\",\"operation\":\"definition\",\"ok\":false,\"status\":\"no_server\",\"filePath\":\"C:\\\\\\\\Users\\\\\\\\12648\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Temp\\\\\\\\pipocket-c2-xf24s17l\\\\\\\\host-run\\\\\\\\cwd\\\\\\\\sample.ts\",\"resultCount\":0,\"notes\":[\"No LSP server available for sample.ts: no language server answered (it could not be started, or was still starting).\"],\"errors\":[\"No LSP server available for sample.ts: no language server answered (it could not be started, or was still starting).\"]}\\n\\nresult error\\nusage tokens=115 elapsed-ms=0 bytes=457 truncated=false'}]"
+      },
+      {
+        "tool": "ast_grep_replace",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': '[DRY-RUN] 1 replacement(s):\\n\\nC:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-c2-xf24s17l\\\\host-run\\\\cwd\\\\sample.ts:11:11\\n  - alpha(2)\\n  + alphaRenamed(2)\\n  $$$ARGS=2\\n\\n(Dry run — use apply=true to apply changes)\\n\\nresult ok\\nusage tokens=51 elapsed-ms=0 bytes=204 truncated=false'}]"
+      },
+      {
+        "tool": "ast_grep_replace",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': '[APPLIED] 1 replacement(s):\\n\\nC:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-c2-xf24s17l\\\\host-run\\\\cwd\\\\sample.ts:11:11: alpha(2)  [TypeScript]\\n  $$$ARGS=2\\n\\nresult ok\\nusage tokens=37 elapsed-ms=0 bytes=148 truncated=false'}]"
+      },
+      {
+        "tool": "lens_diagnostic_mark",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'sample.ts:2 deferred for this session.\\n\\nresult ok\\nusage tokens=10 elapsed-ms=0 bytes=38 truncated=false'}]"
+      }
+    ]
+  },
+  {
+    "run": "host-run2",
+    "results": [
+      {
+        "tool": "pi_lens_activate_tools",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'Activated: ast_grep_search, ast_grep_replace, ast_grep_outline, lsp_navigation, lens_diagnostic_mark. Available starting next turn.\\n\\nresult ok\\nusage tokens=33 elapsed-ms=0 bytes=131 truncated=false'}]"
+      },
+      {
+        "tool": "ast_grep_outline",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'sample.ts\\n1-3 export function alpha — export function alpha(x: number) {\\n5-9 export class Beta — export class Beta {\\n11-11 constant r — r = alpha(2)\\n\\nresult ok\\nusage tokens=39 elapsed-ms=0 bytes=154 truncated=false'}]"
+      },
+      {
+        "tool": "ast_grep_search",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-c2-xf24s17l\\\\host-run2\\\\cwd\\\\sample.ts:11:11: alpha(2)  [TypeScript]\\n  $$$ARGS=2\\n\\nresult ok\\nusage tokens=30 elapsed-ms=0 bytes=120 truncated=false'}]"
+      },
+      {
+        "tool": "read_symbol",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'function alpha  sample.ts:1-3\\n\\nexport function alpha(x: number) {\\n  return x + 1;\\n}\\n\\nresult ok\\nusage tokens=21 elapsed-ms=0 bytes=83 truncated=false'}]"
+      },
+      {
+        "tool": "read_enclosing",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'function alpha  sample.ts:1-3\\n\\nexport function alpha(x: number) {\\n  return x + 1;\\n}\\n\\nresult ok\\nusage tokens=21 elapsed-ms=0 bytes=83 truncated=false'}]"
+      },
+      {
+        "tool": "symbol_search",
+        "isError": true,
+        "text": "[{'type': 'text', 'text': 'Word index is building in the background for this workspace — retry this query shortly.\\n\\nresult error\\nusage tokens=23 elapsed-ms=0 bytes=89 truncated=false'}]"
+      },
+      {
+        "tool": "module_report",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': '{\"available\":true,\"staleness\":\"fresh\",\"path\":\"sample.ts\",\"language\":\"jsts\",\"lineCount\":12,\"summary\":{\"imports\":0,\"exports\":2,\"symbols\":3},\"imports\":{\"external\":[],\"internal\":[]},\"api\":[{\"name\":\"alpha\",\"kind\":\"function\",\"startLine\":1,\"endLine\":3,\"exported\":true,\"signature\":\"(x: number)\"},{\"name\":\"Beta\",\"kind\":\"class\",\"startLine\":5,\"endLine\":9,\"exported\":true,\"members\":[{\"name\":\"method\",\"kind\":\"method\",\"startLine\":6,\"endLine\":8,\"exported\":true,\"signature\":\"()\"}]}],\"internal\":[],\"callbacks\":[],\"callbackSupport\":\"tuned\",\"recommendedReads\":[{\"reason\":\"exported\",\"symbol\":\"alpha\",\"startLine\":1,\"endLine\":3},{\"reason\":\"exported\",\"symbol\":\"Beta\",\"startLine\":5,\"endLine\":9},{\"reason\":\"exported\",\"symbol\":\"method\",\"startLine\":6,\"endLine\":8}],\"provenance\":{\"symbols\":\"syntax\",\"i"
+      },
+      {
+        "tool": "project_report",
+        "isError": true,
+        "text": "[{'type': 'text', 'text': 'No review graph cached for this workspace yet — a build was kicked off in the background; retry this call shortly.\\n\\n```json\\n{\\n  \"available\": false,\\n  \"hint\": \"No review graph cached for this workspace yet — a build was kicked off in the background; retry this call shortly.\",\\n  \"lastBuildAttempt\": {\\n    \"when\": \"2026-11-04T17:55:44.264Z\",\\n    \"outcome\": \"running\",\\n    \"buildId\": 1\\n  },\\n  \"view\": \"compact\"\\n}\\n```\\n\\nresult error\\nusage tokens=105 elapsed-ms=0 bytes=417 truncated=false'}]"
+      },
+      {
+        "tool": "effective_config",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'effective_config — 0 config file(s)\\n\\n{\"cwd\":\"C:/Users/12648/AppData/Local/Temp/pipocket-c2-xf24s17l/host-run2/cwd\",\"documents\":[],\"provenance\":[],\"provenanceCounts\":{\"builtin\":0,\"global\":0,\"project\":0,\"nested-project\":0,\"env\":0,\"cli\":0,\"host\":0},\"recordCounts\":{},\"tools\":[{\"name\":\"ast_grep_search\",\"enabled\":true},{\"name\":\"ast_grep_replace\",\"enabled\":true},{\"name\":\"ast_grep_outline\",\"enabled\":true},{\"name\":\"lsp_navigation\",\"enabled\":true},{\"name\":\"lens_diagnostics\",\"enabled\":true},{\"name\":\"lens_diagnostic_mark\",\"enabled\":true},{\"name\":\"symbol_search\",\"enabled\":true},{\"name\":\"module_report\",\"enabled\":true},{\"name\":\"project_report\",\"enabled\":true},{\"name\":\"read_symbol\",\"enabled\":true},{\"name\":\"read_enclosing\",\"enabled\":true},{\"name\":\"effective_config\",\"enabled\":tr"
+      },
+      {
+        "tool": "lens_diagnostics",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': \"No files diagnosed yet this session.\\n\\n\\n⚠ LSP sweep: 0 file(s) confirmed via LSP, 1 unconfirmed (no primary language server answered (it could not be started, or was still starting)) — NOT the same as 0 diagnostics for: C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-c2-xf24s17l\\\\host-run2\\\\cwd\\\\sample.ts. These files' LSP contribution is excluded from this result; re-run mode=full to retry them (they may still show findings above from cached/project-runner state).\\n\\nnot run this call (quick mode): knip, jscpd, madge, gitleaks, govulncheck, opengrep, trivy, dead-code, test-runner. refreshRunners not requested this call (quick mode) — pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it. Absence of their findings is NOT a clean verdict."
+      },
+      {
+        "tool": "lsp_navigation",
+        "isError": true,
+        "text": "[{'type': 'text', 'text': '{\"tool\":\"lsp_navigation\",\"operation\":\"definition\",\"ok\":false,\"status\":\"no_server\",\"filePath\":\"C:\\\\\\\\Users\\\\\\\\12648\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Temp\\\\\\\\pipocket-c2-xf24s17l\\\\\\\\host-run2\\\\\\\\cwd\\\\\\\\sample.ts\",\"resultCount\":0,\"notes\":[\"No LSP server available for sample.ts: no language server answered (it could not be started, or was still starting).\"],\"errors\":[\"No LSP server available for sample.ts: no language server answered (it could not be started, or was still starting).\"]}\\n\\nresult error\\nusage tokens=115 elapsed-ms=0 bytes=458 truncated=false'}]"
+      },
+      {
+        "tool": "ast_grep_replace",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': '[DRY-RUN] 1 replacement(s):\\n\\nC:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-c2-xf24s17l\\\\host-run2\\\\cwd\\\\sample.ts:11:11\\n  - alpha(2)\\n  + alphaRenamed(2)\\n  $$$ARGS=2\\n\\n(Dry run — use apply=true to apply changes)\\n\\nresult ok\\nusage tokens=52 elapsed-ms=0 bytes=205 truncated=false'}]"
+      },
+      {
+        "tool": "ast_grep_replace",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': '[APPLIED] 1 replacement(s):\\n\\nC:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-c2-xf24s17l\\\\host-run2\\\\cwd\\\\sample.ts:11:11: alpha(2)  [TypeScript]\\n  $$$ARGS=2\\n\\nresult ok\\nusage tokens=38 elapsed-ms=0 bytes=149 truncated=false'}]"
+      },
+      {
+        "tool": "lens_diagnostic_mark",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'sample.ts:2 deferred for this session.\\n\\nresult ok\\nusage tokens=10 elapsed-ms=0 bytes=38 truncated=false'}]"
+      },
+      {
+        "tool": "symbol_search",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'Top 1 file(s) for \"alpha\":\\n  1. sample.ts 1 (score 0.40, 2 hit(s), fanIn 0, complexity 1)\\n\\nIndex covers 1 files.\\nNext: module_report sample.ts\\n\\nresult ok\\nusage tokens=36 elapsed-ms=0 bytes=142 truncated=false'}]"
+      },
+      {
+        "tool": "project_report",
+        "isError": false,
+        "text": "[{'type': 'text', 'text': 'TRUST: built 2026-11-04T17:55:44.472Z — 1/1 files (100% coverage) — no resolution-tagged edges yet\\nSUBSYSTEMS: 1 directories, 0 cross-dir edge group(s)\\nDEAD WEIGHT (Low confidence: dynamic imports, runtime registration, and test-only reachability all produce false positives here — verify with a real usage search (symbol_search/grep) before deleting anything listed.):\\n  sample.ts\\n\\nresult ok\\nusage tokens=97 elapsed-ms=0 bytes=387 truncated=false'}]"
+      }
+    ]
+  }
+]

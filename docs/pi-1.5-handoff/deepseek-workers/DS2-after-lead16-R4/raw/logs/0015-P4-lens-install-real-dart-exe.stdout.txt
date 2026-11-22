@@ -1,0 +1,36 @@
+PASS candidate lens manifest version is 3
+PASS candidate archive matches manifest archiveSha256
+PASS candidate manifest lists 1691 members
+PASS native fixture matches manifest nativeSha256
+PASS candidate archive has the single package/ top level
+PASS flat top-level archive refused by real EngineAssetTransaction
+PASS refused flat install left no committed dir
+PASS real transaction marker records assetVersion 3
+PASS real transaction extracted 1691 files
+PASS single top-level segment is stripped by the real extractor
+PASS added notice extracted byte-exact
+PASS patched pi-lens SgRunner extracted
+PASS user canary preserved: D:\PiAndroidTemp\temp\ds2r4-lens-install-36c1a97/support/pihome/settings.json
+PASS user canary preserved: D:\PiAndroidTemp\temp\ds2r4-lens-install-36c1a97/support/pihome/extensions/local.ts
+PASS user canary preserved: D:\PiAndroidTemp\temp\ds2r4-lens-install-36c1a97/support/pihome/npm/node_modules/example/canary
+PASS user canary preserved: D:\PiAndroidTemp\temp\ds2r4-lens-install-36c1a97/support/.pi-lens/state/canary
+FACT real transaction accepted the same unified tgz
+UNKNOWN ensure(intact-tree): symlink privilege unavailable on this host (errno 1314); asset transaction steps already executed and were verified below
+PASS repeat ensure on intact tree did not reinstall (marker installedAt unchanged)
+UNKNOWN ensure(repair): symlink privilege unavailable on this host (errno 1314); asset transaction steps already executed and were verified below
+PASS damaged notice repaired byte-exact
+PASS missing LSP entry repaired through real ensure
+UNKNOWN ensure(intact-after-repair): symlink privilege unavailable on this host (errno 1314); asset transaction steps already executed and were verified below
+PASS second ensure after repair did not reinstall again (marker unchanged)
+PASS reset moved the managed lens tree into quarantine
+PASS quarantine contains the managed lens tree
+UNKNOWN ensure(after-reset): symlink privilege unavailable on this host (errno 1314); asset transaction steps already executed and were verified below
+PASS ensure after reset reinstalled the lens tree
+PASS reinstall marker records assetVersion 3
+PASS user canary preserved after reset/reinstall: D:\PiAndroidTemp\temp\ds2r4-lens-install-36c1a97/support/pihome/settings.json
+PASS user canary preserved after reset/reinstall: D:\PiAndroidTemp\temp\ds2r4-lens-install-36c1a97/support/pihome/extensions/local.ts
+PASS user canary preserved after reset/reinstall: D:\PiAndroidTemp\temp\ds2r4-lens-install-36c1a97/support/pihome/npm/node_modules/example/canary
+PASS user canary preserved after reset/reinstall: D:\PiAndroidTemp\temp\ds2r4-lens-install-36c1a97/support/.pi-lens/state/canary
+FACT cold install / damage repair / reset+reinstall / canaries verified
+LINK_PRIVILEGE UNKNOWN-windows-1314
+PASS test root cleanup

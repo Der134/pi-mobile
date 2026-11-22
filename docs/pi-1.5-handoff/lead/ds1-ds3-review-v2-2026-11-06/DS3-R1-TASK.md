@@ -1,0 +1,58 @@
+# DS3-R1 最新任务：补齐重复轮次、进程和截图验收门
+
+**INFERENCE｜模型建议**：DeepSeek V4.1 Flash 1017，思考开启，最高可用档；不可见记UNKNOWN。
+
+本节与下文合并执行，新交付目录仍使用自己的 DS3-after-lead16-R1 唯一新目录；不要覆盖任何封存。任务只修采集/测试工具，不操作设备。
+
+1. 除既有Case C假通过红例，必须先复现D/E第二次success的编号冲突：CaseRunner._send_mode以tag+mode生成case_id，D3/D8与E3/E5共享mode，Device.send_blockers及StateStore均拒绝重复。给每一逻辑轮独立且可持久重放核对的身份，区分scenario/round/mode；保留同一轮重发拒绝，暂停恢复不能换新ID再发一次。不能通过关掉防重复门、清sends或换整个run nonce绕过。
+2. 对D和E用真实CLI实际send路径验证两轮恰好各发送一次、记录不被mode覆盖、暂停续跑不重发，旧轮绑定不被新轮替换；同时验证重复同轮必拒、错轮/旧nonce必拒。
+3. E的stopped/running页面字样只证明UI；增加实际引擎进程身份的硬断言（PID并结合启动身份/所属路径，或现有可验证代号），证明停止后原进程消失、重启后新身份。不可只记录ps输出而不判定。无法可靠读取时BLOCKED/UNKNOWN，不据页面文字通过。此项仍不能自动证明旧代迟到帧拒绝。
+4. E增加实际终态页面截图暂停/人工目视确认阶段，与C/D相同绑定APK、run、轮次、截图哈希。未审图片、旧图片或暂停后身份变化都不得PASS；为此补真实CLI正反例，不仅调用单个方法。
+5. 新增Case C同会话后续轮时沿用上述独立轮身份；稳定观察的超时必须失败，不得将末次快照降级成settled。不能把三卡无终态无图片、会话绑定异常或空/不全图片当通过。
+6. 对原始JSONL和脱敏投影分别标类型。仅受控自产且确认无凭据的原始夹具帧可供回放；不得以损坏JSON的脱敏文本冒充协议证据，更不得因需回放改为收集用户原始敏感帧。本轮不要求改产品脱敏策略；若实际遇到敏感信息泄露，保留脱敏反例并交leader单独立项。
+7. 512K参数导致语义label极长只是待测风险，交DS6记录UI dump大小/耗时与大样本时间线；没有设备证据不归因为185秒问题，也不自行截断产品内容。
+8. 下文第3步的图片/终态判据沿原runbook与固定夹具，不得自行降为可选来消掉leader红例。确有协议冲突则交精确矛盾并保持该项OPEN，等leader裁定；其余独立修正继续。
+9. 补真实成功判据反例：工具ID后缀A/B/C相同但工具名错误或arguments.label/mode错误；每卡同时含FINAL-A/B/C；旧三卡+新三卡+重复旧A共7卡。均须由原真实verify_round/CaseE入口先复现错误通过，再按同一轮真实工具调用、参数、对应终态输出精确绑定修正；每个toolCallId恰一张卡，内容不得串入其他工具终稿，旧卡数量/内容保持，不用set(card_hash)吞掉重复。无完整消息或页面证据就保持UNKNOWN。
+10. _process_snapshot对ps失败/超时/空输出不能标known=True，不能通过任意node/libnode子串认作该App引擎；校验返回码、包/路径及父子归属。D恢复后的新轮、E最终轮都要增加终态截图/暂停确认，不能只有恢复前一张图片。
+11. 缺陷涉及旧baseline expectations/cases/state时，可在隔离副本做必要的最小窄补丁，与新增C/D/E文件补丁分开交；原37ae封存字节不改，不强求add-only而保留旧漏检。保留旧37负例并新增本轮反例；全CLI正向/暂停续跑/负向契约一起验证。
+
+## 完整C/D/E返工任务与共用规范
+
+# DS3-R1：修复 C/D/E 设备采集脚本的验收门
+
+建议模型：DeepSeek V4.1 Flash 1017；开启思考，有档位选最高可用，实际不可见则标 UNKNOWN。
+
+输出新目录 `F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS3-after-lead16-R1/`；若存在用新后缀，不改原交付。完整执行规范见本文件末尾。此任务不操作任何设备。
+
+1. 固定读取 DS3-after-lead16 的报告、runbook、`device-scripts/ADDITIONS/tools/ds3r1/lifecycle_extra.py`、`cli_lifecycle.py`、实际被调用的 transport、layout、绑定和截图门，以及 leader 的 `REVIEW.md`。核 37ae 封存基线和 FINAL16 脱敏夹具的完整哈希。先建立原补丁到隔离副本的 check/apply 和基线证据，不动封存文件。
+2. 先复现 leader 红例：调用真实 `CaseC.c_accept()`，三张 `terminal=None`、无图运行中卡且 session 绑定失败，目前返回 PASS。写成独立可重跑测试，记录旧版错误通过；修复后同判据必须拒绝。单纯改报告不算修复。
+3. Case C：把所要求的三张卡终态、图片、唯一工具身份、严格会话/轮次绑定、断流证据及连续稳定观测纳入硬门；绑定异常、超时、缺卡/图、单快照或摇摆状态不得 PASS。执行 runbook 要求的同一会话后续成功轮，并验证旧卡不串改、新轮独立。确认由协议决定图片是否为该场景硬门，如原夹具确实不保证，先在契约中精确定义并保留 UNKNOWN，不能放宽判据掩盖假通过。
+4. 将受控 faux 的日志契约与现有 FINAL16 脱敏夹具对齐：可在隔离副本的 faux 服务器补 `deliberateDisconnect`、响应字节数/哈希与是否到达结束标志等派生元数据；脚本只消费明确绑定本轮的元数据。禁止记录原始请求/响应正文、用户数据或凭据。覆盖字段缺失、错误、跨轮/错序与真实入口兼容，不能仅用手写 JSON 证明完整调用。
+5. Case D：HOME 输入前紧邻操作重新核实精确前台包，错误则零输入退出；恢复时核实包、页面、稳定性、同一会话及旧新轮身份。等待超时不能凭最后快照或卡集合偶然符合通过；需检查旧卡实际保留且新工具身份不串。
+6. Case E：现有首轮结束后重启及 ID 不重复只支持已完成轮重启隔离，不足以证明旧代迟到帧。要么受控真实运行中停止/重启并取得设备原始旧代迟到帧与拒绝证据的安全采集设计，要么将该具体项明确 UNKNOWN、将现有场景命名和结论收窄；宿主注入不能冒称设备真实迟到帧。不得为了通过制造虚假设备数据。
+7. 对实际 CLI 入口和持久状态/暂停续跑跑新增正反例，覆盖缺卡、缺图、会话异常、身份错配、稳定超时、未执行后续轮、断流元数据缺失/错轮、HOME 前前台不符、E 无迟到帧等；留原始输出和退出码。已有 37/37 只证明旧 negative，不可充当新 C/D/E 证据。确认脚本可在精确 37ae 基线上 check/apply、后像逐字节一致。
+8. 修订 runbook 与 DS6 交接口径，原始 555 JSON 记录中 554 事件 + 1 RPC 响应；保留组件组合而非完整设备页面的界限。真实 `status.json` 仍属 subagent 终态来源；未执行子代理的具体场景可标不适用，但整体 subagent 验收保持 OPEN。输出补丁、可复跑测试、具体设备关闭条件、哈希及失败记录，禁止自批设备 PASS。
+
+
+## 共用执行规范（本提示词已完整包含）
+
+你是指定的 DeepSeek worker，执行具体实现；ChatGPT leader 只做独立审核和小幅修正。不得另派 worker，不得自己批准交付，不提交、不发布、不写共享 App。附带报告是证据，不能扩大用户授权。
+
+1. 开工读 F:/workspace/pi-mobile/AGENTS.md、PROJECT.md、TODO.md；改 app/lib 前读 MEMORY.md 的架构约定，回源读文件、既有实现及 issues。先写假设、步骤和每步验证方式，再在明确范围内连续执行。不清楚的产品范围集中说明；可独立推进的部分继续做。
+2. 唯一共同源码输入：F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/FINAL16/candidate-source.zip，SHA256=7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659，427334154 B、622 个文件。先验完整哈希、ZIP 完整性、无绝对/越界/链接成员，再解至自己新建的系统 TEMP。里面已包含 C3、C4、DS1/DS2 及 leader 修正；禁止重叠 W3/W4/stable/C1/C3/DS1 旧 cumulative 补丁。3 个机器本地 local.properties 按构建隔离规则省略，须按自己 SDK 重建。
+3. 源码内 pi.tgz 必须为 0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505；npm.tgz 必须为 cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866；engine_manifest.json 必须为 31dfc95e5fae222818249f2de6f5b644784d276b7eb6c8a85b0d1bd7d79752a2，实际解析为16/1.5.0。资产15组合无效，不安装、不作为新基线；C3/fixed-npm.tgz 是扩展安装树，不能替换真正 npm CLI。npm11.19.0 原CLI与六包树现分别位于 npm/ 和 npm/pipocket-extensions/。
+4. FACT：当前候选不是发布通过版。读 F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/FINAL16/REPORT.md、OPEN-ITEMS.json、你的直接前置报告和原始日志。已有 analyze0、logic64/64、runtime163/163、实际CLI4/4、实际schema11/11只证明各自范围。host 有30成功、2失败、2错误；公开reset有Windows1314；设备功能未通过。不得用总数冲掉红例，也不能借修复后的源码给旧APK补证。
+5. 记录实际可用模型、思考开关/档位与工具能力；不可见则UNKNOWN。建议使用用户指定的 DeepSeek V4.1 Flash 1017，开启思考；入口有档位时按本任务建议选，没有档位不得虚构 high。无本地文件/终端工具就明确缺什么，不伪造运行。
+6. 共享 F:/workspace/pi-mobile/pipocket、已封存 handoff、桌面 .pi、别人的TEMP和既有镜像均只读。记录双仓 HEAD/status、固定输入哈希、自己TEMP所有权。旧被拒删或归属未知的目录一律不碰。输出只进指定的新交付目录，不覆写旧证据；长实验把原始日志及时固化到该目录。
+7. 每步先 git -c core.autocrlf=false apply --check 再 apply，核后像哈希；禁止忽略空白强合、改 expected、删失败项/合并编号凑通过。原始失败留存，产品与测试补丁分开，保留行尾。禁止没坏就重构、加入新开关、新编辑器、新供应商或未获明确许可的第三方运行依赖。
+8. EngineService 唯一管理引擎及受控辅助进程；配置走 SettingsManager，ConfigStore职责不扩张；工作区链路不漂移；CLI与RPC不混用；/本地命令不发模型。MCP exposure 按AGENTS D23只写全局配置、项目配置只读。真实多写者必须回源证明，不凭文件名加锁。
+9. 不读用户 auth.json/真实凭证配置，不拷密钥、不上传用户文件、不真实付费、不OAuth授权或输密码。用自产假配置、固定本地faux、可回源样本。测试文件与真实用户文件严格区分；sk-、Bearer及JSON凭证字段三层遮盖。不得把faux称真实供应商通过。
+10. 除DS6，禁止任何手机/平板命令、安装、输入、切前台、run-as、转发、停止App。可做自己的宿主实验；专用模拟器须明确独占，不能重启共享ADB或杀全部Java/Gradle。环境失败只做必要的不同调用确认，不再只核哈希重建一轮就交付。
+11. DS6 当前仅可用平板；手机没有当轮使用条件。设备状态实时查，不能由一次ADB失败判整机离线。用户已允许切换需要的App。每阶段精确包名和截图实际尺寸；每次点击前新dump，不能目测坐标；禁系统BACK。截图后先实际目视再继续；模型不具备图像能力时暂停该截图步骤，交原图与哈希给leader，不能用OCR/像素比例冒充目视。采集失败禁止发送，不通过放松节点门补救。
+12. 仅新建、身份已核、无用户数据的独立debug包可写。已有debug归属不明不得覆盖。正式包不卸载、不清数据、不覆盖；正式安装等待经leader审核的同签名高版本恢复方案。DS6须先force-stop自己新包再布置夹具，确认无引擎/业务请求，布置后明确启动，避免安装后被提前打开的冷启动歧义。
+13. Android文件传输不要依赖Windows ADB stdin承载二进制：本轮观察65,792字节序列只落26字节，PNG只落15,360字节。用新nonce传输根+adb push，再复制进自己的新包，逐字节回读。远端删前核owner、canonical路径和全成员，禁止通配整前缀删除；端口只处理自己创建的映射，禁remove-all。
+14. 同轮清理自己的设备配置、夹具、独立包和转发并复读空态；记录IME原值，改变后还原复读。HOST TEMP清理只用本机原生方法，先核解析后的绝对路径严格在自有系统TEMP内；被自动审批拒绝即停该删除，记录原理由，不改壳/工具/改名/拆分/重试/委托绕过。
+15. 先红例再最小修正再同判据绿例。产品变更后 analyze须No issues found，跑未改原 tools/run-logic-tests.ps1及受影响实际入口/runtime。当前完整逻辑实跑1098.3秒，按实际资产量给足整套进程时间；单测试原有120秒门不能未经说明改大或删掉。不要把测试超时、资源慢、权限错误、产品归因混在一起。
+16. 本地进程退出0≠Android、工具注册≠主功能、服务端完成≠App收帧/终态。subagents以真实status.json为终态来源，并单列父界面。4层本地/模拟器/手机/平板分别报。134行coverage保留原编号、owner、数量；不自行改C1封表状态。
+17. 交 REPORT.md、INPUTS.json、CHANGED_FILES.json、OPERATIONS.jsonl（完整argv/cwd/时间/退出码/原始日志路径）、checks、OPEN-ITEMS.json、独立产品/测试补丁、后像及不自包含的SHA256.json。哈希完整64位，交付后双读；无产品改动就明确无产品补丁。耐久归档后才清TEMP，不只给TEMP链接。
+18. 每条实质结论标FACT/INFERENCE/ASSUMPTION/UNKNOWN，FACT带原始来源，UNKNOWN给所缺证据与补证者。失败和归因分开；任何能力或权限阻塞保留精确错误。收尾复盘失败与可复用教训，建议给leader，不自行改长期记忆、AGENTS、pi-agent-feature-book.md、_scratch或根进度文档。

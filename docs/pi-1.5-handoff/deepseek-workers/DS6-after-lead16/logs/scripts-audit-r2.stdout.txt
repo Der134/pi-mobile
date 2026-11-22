@@ -1,0 +1,277 @@
+{
+  "inventory": {
+    "packageFiles": 51,
+    "packageListedInOwnSha256Json": 42,
+    "sealedFTestsFiles": 13,
+    "scriptIdentitiesEntries": 51
+  },
+  "summary": {
+    "packageExactMatches": 51,
+    "packageLfNormalizedMatches": 47,
+    "packageCrlfNormalizedMatches": 10,
+    "sealedFExactMatches": 0,
+    "sealedFLfNormalizedMatches": 0,
+    "packageMissing": [],
+    "sealedFMissing": [
+      "SHA256.json",
+      "device-config-r2.sample.json",
+      "device-config.sample.json",
+      "fixtures/CONTRACT-DISCONNECT.json",
+      "fixtures/FIXTURE-TYPES.json",
+      "fixtures/FIXTURES.json",
+      "fixtures/archived-abort-cards-a-b.json",
+      "fixtures/archived-initial-focus.txt",
+      "fixtures/archived-sequence-engine-before-stop.json",
+      "fixtures/archived-sequence-engine-tab.json",
+      "fixtures/archived-sequence-error-final.json",
+      "fixtures/archived-sequence-success-final.json",
+      "fixtures/archived-session-interrupt.jsonl",
+      "fixtures/faux-server-r2.mjs",
+      "fixtures/faux-server-r2.patch",
+      "tools/append-ops.py",
+      "tools/build-evidence.py",
+      "tools/check-cli-entry.py",
+      "tools/check-focus-parser.py",
+      "tools/check-pre-patch-reds.py",
+      "tools/check-static-safety.py",
+      "tools/check-timestamp-binding.py",
+      "tools/cleanup-temp.py",
+      "tools/copy-fixtures.py",
+      "tools/ds3r1/__init__.py",
+      "tools/ds3r1/archived_probe.py",
+      "tools/ds3r1/cases.py",
+      "tools/ds3r1/cli.py",
+      "tools/ds3r1/cli_lifecycle.py",
+      "tools/ds3r1/device.py",
+      "tools/ds3r1/expectations.py",
+      "tools/ds3r1/fakeworld.py",
+      "tools/ds3r1/identity.py",
+      "tools/ds3r1/layout.py",
+      "tools/ds3r1/lifecycle_extra.py",
+      "tools/ds3r1/negatives.py",
+      "tools/ds3r1/process_identity.py",
+      "tools/ds3r1/session_probe.py",
+      "tools/ds3r1/state.py",
+      "tools/ds3r1/transport.py",
+      "tools/ds3r1/world_file.py",
+      "tools/final-verify.py",
+      "tools/finalize-delivery.py",
+      "tools/finalize.py",
+      "tools/run-ds3r1-cases.ps1",
+      "tools/run-ds3r2-checks.ps1",
+      "tools/run.py",
+      "tools/verify-delivery.py",
+      "tools/verify-old-delivery.py",
+      "tools/verify-source.py"
+    ]
+  },
+  "ownManifestSummary": {
+    "rows": 42,
+    "actualMatchesOwnManifestRaw": 36,
+    "actualMatchesOwnManifestLfNormalized": 33,
+    "rowsDisagreeingWithScriptIdentities": [
+      "tools/ds3r1/cases.py",
+      "tools/ds3r1/device.py",
+      "tools/ds3r1/expectations.py",
+      "tools/ds3r1/fakeworld.py",
+      "tools/ds3r1/layout.py",
+      "tools/ds3r1/session_probe.py"
+    ]
+  },
+  "treeHashAttempts": [
+    {
+      "variant": "packageRaw",
+      "matches": []
+    },
+    {
+      "variant": "packageLf",
+      "matches": []
+    },
+    {
+      "variant": "sealedFRaw",
+      "matches": []
+    },
+    {
+      "variant": "sealedFLf",
+      "matches": []
+    }
+  ],
+  "authorTestsTree": {
+    "variant": "sealedFRaw",
+    "matchesAuthorTestsTree": []
+  },
+  "fixtures": {
+    "fixtures/faux-server-r2.mjs": {
+      "package": "931d38f6a5061f7d…",
+      "packageRootAcceptFixture": "931d38f6a5061f7d…"
+    },
+    "fixtures/CONTRACT-DISCONNECT.json": {
+      "package": "dad699917cc98554…"
+    },
+    "fixtures/faux-server-r2.patch": {
+      "package": "873788ee99aa2d21…"
+    },
+    "fixtures/FIXTURES.json": {
+      "package": "43c0f2a5d0f0c045…"
+    },
+    "fixtures/FIXTURE-TYPES.json": {
+      "package": "d65e0773e3b55c22…"
+    }
+  },
+  "fixtureMatches": {
+    "package": true,
+    "packageRootAcceptFixture": true
+  },
+  "staticAuditCounts": {
+    "systemBack": 3,
+    "uninstall": 0,
+    "removeAll": 0,
+    "wildcardDelete": 1,
+    "credential": 0,
+    "externalNetwork": 0,
+    "hardSerial": 3,
+    "fDriveWrite": 14,
+    "cTemp": 6
+  },
+  "staticAuditHot": {
+    "systemBack": [
+      {
+        "file": "tools/check-static-safety.py",
+        "line": 4,
+        "match": "keyevent 4"
+      },
+      {
+        "file": "tools/check-static-safety.py",
+        "line": 4,
+        "match": "KEYCODE_BACK"
+      },
+      {
+        "file": "tools/check-static-safety.py",
+        "line": 24,
+        "match": "KEYCODE_BACK"
+      }
+    ],
+    "wildcardDelete": [
+      {
+        "file": "tools/cleanup-temp.py",
+        "line": 27,
+        "match": "shutil.rmtree"
+      }
+    ],
+    "hardSerial": [
+      {
+        "file": "device-config.sample.json",
+        "line": 4,
+        "match": "3B1647011PA00000"
+      },
+      {
+        "file": "tools/check-cli-entry.py",
+        "line": 35,
+        "match": "3B1647011PA00000"
+      },
+      {
+        "file": "tools/ds3r1/negatives.py",
+        "line": 42,
+        "match": "3B1647011PA00000"
+      }
+    ],
+    "fDriveWrite": [
+      {
+        "file": "tools/append-ops.py",
+        "line": 3,
+        "match": "F:/workspace"
+      },
+      {
+        "file": "tools/build-evidence.py",
+        "line": 5,
+        "match": "F:/workspace"
+      },
+      {
+        "file": "tools/check-pre-patch-reds.py",
+        "line": 19,
+        "match": "F:/workspace"
+      },
+      {
+        "file": "tools/check-timestamp-binding.py",
+        "line": 20,
+        "match": "F:/workspace"
+      },
+      {
+        "file": "tools/check-timestamp-binding.py",
+        "line": 72,
+        "match": "F:/workspace"
+      },
+      {
+        "file": "tools/cleanup-temp.py",
+        "line": 9,
+        "match": "F:/workspace"
+      }
+    ],
+    "cTemp": [
+      {
+        "file": "tools/append-ops.py",
+        "line": 5,
+        "match": "C:\\Users\\12648\\AppData\\Local\\Temp"
+      },
+      {
+        "file": "tools/append-ops.py",
+        "line": 19,
+        "match": "%TEMP%"
+      },
+      {
+        "file": "tools/append-ops.py",
+        "line": 21,
+        "match": "C:\\Users\\12648\\AppData\\Local\\Temp"
+      },
+      {
+        "file": "tools/build-evidence.py",
+        "line": 9,
+        "match": "C:\\\\Users"
+      },
+      {
+        "file": "tools/cleanup-temp.py",
+        "line": 3,
+        "match": "%TEMP%"
+      },
+      {
+        "file": "tools/run-ds3r2-checks.ps1",
+        "line": 3,
+        "match": "C:\\Users\\me\\AppData\\Local\\Temp"
+      }
+    ]
+  },
+  "onlyInPackage": [],
+  "onlyInSealedF": [
+    "build_fixtures.py",
+    "build_patches_r3.py",
+    "faux-equivalence-check.mjs",
+    "faux-metadata-check.mjs",
+    "phase_crash_driver.py",
+    "real_request_contract.py",
+    "rebuild_r1b.py",
+    "repro_r2.py",
+    "run_all_r3.py",
+    "run_cli_suite_r2.py"
+  ],
+  "ownCopy": {
+    "destination": "D:\\PiAndroidTemp\\workspaces\\DS6-20261106-151803-0lyh5e\\input\\accepted-scripts",
+    "files": 51,
+    "byteIdenticalToPackage": 51
+  },
+  "findings": [
+    {
+      "id": "SHA256-JSON-VS-SCRIPT-IDENTITIES",
+      "classification": "FACT",
+      "detail": "The package copy's own SHA256.json disagrees with SCRIPT-IDENTITIES.json on 6 paths",
+      "paths": [
+        "tools/ds3r1/cases.py",
+        "tools/ds3r1/device.py",
+        "tools/ds3r1/expectations.py",
+        "tools/ds3r1/fakeworld.py",
+        "tools/ds3r1/layout.py",
+        "tools/ds3r1/session_probe.py"
+      ]
+    }
+  ],
+  "problems": []
+}

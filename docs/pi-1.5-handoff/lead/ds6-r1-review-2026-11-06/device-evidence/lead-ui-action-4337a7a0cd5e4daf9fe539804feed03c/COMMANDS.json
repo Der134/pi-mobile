@@ -1,0 +1,69 @@
+[
+  {
+    "name": "focus-before",
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "shell",
+      "dumpsys",
+      "window"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "layout",
+    "argv": [
+      "C:/Users/12648/AppData/AndroidCLI/android.exe",
+      "--sdk",
+      "D:/Android/sdk",
+      "layout",
+      "--device",
+      "02888C1205441540",
+      "--full",
+      "--flat",
+      "--no-idle",
+      "--output",
+      "D:\\PiAndroidTemp\\workspaces\\lead-ui-action-4337a7a0cd5e4daf9fe539804feed03c\\layout.json"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "focus-before-tap",
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "shell",
+      "dumpsys",
+      "window"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "tap",
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "shell",
+      "input",
+      "tap",
+      "1732",
+      "734"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "screenshot",
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "exec-out",
+      "screencap",
+      "-p"
+    ],
+    "exit": 0
+  }
+]

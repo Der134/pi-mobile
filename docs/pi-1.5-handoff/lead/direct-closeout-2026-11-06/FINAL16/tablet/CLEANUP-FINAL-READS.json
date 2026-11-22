@@ -1,0 +1,84 @@
+[
+  {
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "shell",
+      "pm",
+      "list",
+      "packages",
+      "com.pipocket.pipoc.lead.debug"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "shell",
+      "ls",
+      "/data/local/tmp/probe-engine16-33ccbee76ee043328cf53c0aac0dbdf5"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "ls: /data/local/tmp/probe-engine16-33ccbee76ee043328cf53c0aac0dbdf5: No such file or directory\r\n"
+  },
+  {
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "reverse",
+      "--list"
+    ],
+    "exit": 0,
+    "stdout": "\r\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "forward",
+      "--list"
+    ],
+    "exit": 0,
+    "stdout": "\r\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "shell",
+      "pm",
+      "list",
+      "packages",
+      "com.pipocket.pipoc"
+    ],
+    "exit": 0,
+    "stdout": "package:com.pipocket.pipoc.debug\r\npackage:com.pipocket.pipoc\r\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "D:/Android/sdk/platform-tools/adb.exe",
+      "-s",
+      "02888C1205441540",
+      "shell",
+      "am",
+      "start",
+      "-n",
+      "io.github.ccch1mneyyy.dsh_app/io.github.ccch1mneyyy.dsh_app.LauncherMist"
+    ],
+    "exit": 0,
+    "stdout": "Starting: Intent { cmp=io.github.ccch1mneyyy.dsh_app/.LauncherMist }\r\n",
+    "stderr": "Warning: Activity not started, its current task has been brought to the front\r\n"
+  }
+]

@@ -1,0 +1,189 @@
+
+3183
+  return globalThis[RESOLUTION_SLOT];
+}
+function getProbeHomeRedirectEvent() {
+  return getProbeHomeResolution()?.event;
+}
+function getGlobalPiLensLogDir() {
+  const override = process.env.PI_LENS_HOME?.trim();
+  if (override)
+    return path3.resolve(override);
+  return resolveProbeHomeDir() ?? path3.join(os2.homedir(), ".pi-lens");
+}
+function machineStateDir() {
+  const override = process.env.PI_LENS_HOME?.trim();
+  if (override)
+    return path3.resolve(override);
+  return path3.join(os2.homedir(), ".pi-lens");
+}
+function isTestProcessTargetingRealHome(file) {
+  if (!process.env.VITEST)
+    return false;
+  return isUnderRealDir(path3.dirname(path3.resolve(file)), path3.join(os2.homedir(), ".pi-lens"));
+}
+function resolveProbeHomeDir() {
+  const slot = globalThis;
+  const cached = slot[RESOLUTION_SLOT];
+
+19200
+  if (relative27 !== absolutePosix) {
+    return relative27;
+  }
+  return homeRelativePath(absolutePosix);
+}
+function getGlobalPiLensDir() {
+  return machineStateDir();
+}
+function isPiLensInternalPath(filePath, projectRoot) {
+  const absolute = path27.resolve(filePath);
+  const home = path27.resolve(os9.homedir());
+  const candidates = [
+    getGlobalPiLensDir(),
+    getProjectDataDir(projectRoot),
+    path27.join(home, ".pi"),
+    path27.join(home, ".pi-lens")
+  ];
+  if (candidates.some((dir) => isUnderDir(absolute, dir)))
+    return true;
+  if (isPiOwnedTempPath(absolute))
+    return true;
+  return false;
+}
+function resolveGitIgnoreRoot(startDir) {
+  for (const current of walkUpDirs(startDir)) {
+
+31293
+    "use strict";
+    init_env_utils();
+    init_probe_home_state();
+    init_log_cleanup();
+    init_ndjson_logger();
+    SESSIONSTART_LOG_FILE = path44.join(getGlobalPiLensLogDir(), "sessionstart.log");
+    writer5 = createNdjsonLogger({
+      filePath: SESSIONSTART_LOG_FILE,
+      maxBytes: getMaxLogSizeMB() * 1024 * 1024,
+      backupPath: `${SESSIONSTART_LOG_FILE}.1`
+    });
+  }
+});
+
+// dist/clients/background-write-drains.js
+function registry3() {
+  const existing = host[REGISTRY_KEY];
+  if (existing instanceof Set)
+    return existing;
+  const fresh = /* @__PURE__ */ new Set();
+  host[REGISTRY_KEY] = fresh;
+  return fresh;
+}
+function registerBackgroundWriteDrain(drain2) {
+  registry3().add(drain2);
+
+37525
+    activeInstallLocks = /* @__PURE__ */ new Set();
+    installLockExitCleanupRegistered = false;
+    GLOBAL_HOME_DIR = getGlobalPiLensDir();
+    GITHUB_BIN_DIR = path53.join(GLOBAL_HOME_DIR, "bin");
+    GITHUB_BIN_DIR_PINNED = Boolean(process.env.PI_LENS_HOME?.trim());
+    DEBUG = process.env.PI_LENS_DEBUG === "1" || process.argv.includes("--debug");
+    OS_ARCH_ZIP_ASSETS = {
+      linux: { x64: "linux_amd64.zip", arm64: "linux_arm64.zip" },
+      darwin: { x64: "darwin_amd64.zip", arm64: "darwin_arm64.zip" },
+      win32: { x64: "windows_amd64.zip", arm64: "windows_arm64.zip" }
+    };
+    MANAGED_PACKAGE_FORMATTERS = [
+      { id: "black", name: "Black", installStrategy: "pip", packageName: "black" },
+      {
+        id: "cmake-format",
+        name: "cmake-format",
+        installStrategy: "pip",
+        // The `yaml` EXTRA, never the bare distribution (#3312). cmakelang reads a
+        // `.cmake-format.yaml` project config through `import yaml`, and upstream
+        // puts PyYAML behind an extra: cmakelang 0.6.13's PyPI metadata declares
+        // `pyyaml (>=5.3) ; extra == 'yaml'`. A bare install still answers
+        // `cmake-format --version` with status 0 and then dies with
+        // `ModuleNotFoundError: No module named 'yaml'` on the first YAML config —
+        // the nightly's red cmake row. Every rung of the pip ladder passes this
+        // string verbatim to pip/pipx, which both accept the `pkg[extra]` spec.
+
+39543
+    isWindows2 = process.platform === "win32";
+    OWNER_TAG_READ_MS = 5e3;
+    DEFAULT_STARTUP_FAILURE_WINDOW_MS = 50;
+    WINDOWS_NAV_STARTUP_FAILURE_WINDOW_MS = 500;
+    SESSIONSTART_LOG_DIR = getGlobalPiLensLogDir();
+    SESSIONSTART_LOG = path54.join(SESSIONSTART_LOG_DIR, "sessionstart.log");
+    PI_LENS_BIN_DIR = path54.join(getGlobalPiLensDir(), "bin");
+    PI_LENS_TOOLS_BIN_DIR = path54.join(getGlobalPiLensDir(), "tools", "node_modules", ".bin");
+    _liveWindowsPath = null;
+    lspProjectCodePermission = new AsyncLocalStorage4();
+    unknownProjectLocalNoticeGeneration = -1;
+  }
+});
+
+// dist/clients/lsp/file-server-match.js
+import path55 from "node:path";
+function fileMatchKeys(filePath) {
+  return {
+    ext: path55.extname(filePath).toLowerCase(),
+    base: path55.basename(filePath).toLowerCase()
+  };
+}
+function fileMatchReason(server, filePath, ext2, base) {
+  let matched = false;
+  for (const value of server.extensions) {
+
+138617
+init_probe_home_state();
+init_log_cleanup();
+init_ndjson_logger();
+import * as asyncHooks from "node:async_hooks";
+import * as path180 from "node:path";
+var DEBUG_HANDLES_ENABLED = process.env.PI_LENS_DEBUG_HANDLES === "1";
+var DEBUG_HANDLES_LOG_FILE = path180.join(getGlobalPiLensLogDir(), "debug-handles.log");
+var TRACKER_MAX_ENTRIES = 500;
+var TRACKER_PROTECTED_COUNT = 100;
+var TRACKED_TYPE_RE = /^(Timeout|Immediate|TCPWRAP|TCPSOCKETWRAP|TCPCONNECTWRAP|PIPEWRAP|PIPECONNECTWRAP|UDPWRAP|UDPSENDWRAP|TTYWRAP|ProcessWrap|Signal)/;
+function trimStack(raw) {
+  if (!raw)
+    return "";
+  const lines = raw.split("\n").slice(1);
+  const callerLines = lines.filter((line) => !line.includes("debug-handles.js") && !line.includes("debug-handles.ts"));
+  return callerLines.slice(0, 8).join("\n").slice(0, 2e3);
+}
+var trackedEvictedCount = 0;
+function recordTrackedInit(map, asyncId, type) {
+  if (!TRACKED_TYPE_RE.test(type))
+    return;
+  if (map.size >= TRACKER_MAX_ENTRIES) {
+    let index = 0;
+    let evictKey;
+    for (const key4 of map.keys()) {
+
+138716
+init_log_cleanup();
+init_ndjson_logger();
+import * as fs125 from "node:fs";
+import * as path181 from "node:path";
+import * as v8 from "node:v8";
+var DEBUG_HEAP_ENABLED = process.env.PI_LENS_DEBUG_HEAP === "1";
+var SNAPSHOT_RETENTION = 3;
+var SNAPSHOT_PREFIX = "heap-";
+var SNAPSHOT_SUFFIX = ".heapsnapshot";
+var HEAP_SNAPSHOT_LOG_FILE = path181.join(getGlobalPiLensLogDir(), "heap-snapshots.log");
+var writer12 = DEBUG_HEAP_ENABLED ? createNdjsonLogger({
+  filePath: HEAP_SNAPSHOT_LOG_FILE,
+  maxBytes: getMaxLogSizeMB() * 1024 * 1024
+}) : null;
+function isDebugHeapEnabled() {
+  return DEBUG_HEAP_ENABLED;
+}
+function snapshotFileName(pid, isoTs) {
+  return `${SNAPSHOT_PREFIX}${pid}-${isoTs.replace(/[:.]/g, "-")}${SNAPSHOT_SUFFIX}`;
+}
+function pruneOldSnapshots(dir, keep = SNAPSHOT_RETENTION) {
+  let names;
+  try {
+    names = fs125.readdirSync(dir);
+  } catch {

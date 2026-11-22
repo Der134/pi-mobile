@@ -1,0 +1,96 @@
+--- a/DS4/REPORT.md
++++ b/DS4/REPORT.md
+@@ -8,7 +8,7 @@
+ ## 0. 一句话结论
+ 
+ **FACT**：在固定 pi 1.5.0 资产（W3 `pi.tgz`，SHA 65fb4a06…）与固定六包 npm 树（C3 `fixed-npm.tgz`，SHA 44fdbe62…）上，
+-六包全部加载/注册（34 tools / 44 commands，逐包归因）；powerline 0.22.0 的 RPC 后像经真实引擎红→绿（未打补丁：0 弹层/0 editorText/无状态组件，exit 1；
++六包全部加载；宿主合计注册34 tools / 44 commands，其中内建基线10 / 2，六包新增24 tools / 42 commands（逐包差集归因）；powerline 0.22.0 的 RPC 后像经真实引擎红→绿（未打补丁：0 弹层/0 editorText/无状态组件，exit 1；
+ 打完：5 弹层/2 editorText/queue sent/状态组件四行字段，exit 0）；web-access 三工具真实结果 + 一个无凭证公网站点；
+ ask/todo 真实往返与四类 RPC 弹层（select/confirm/input/editor，含并发与 timeout）。
+ **同时发现两处「静态文案与实际 RPC 能力不一致」**（web-activity 组件从不发出；subagents 前缀帧 App 不解析）——已列 OPEN-ITEMS 交 leader，不自行改产品。
+@@ -33,7 +33,7 @@
+ layer3_realCall / layer4_rpcFrames / layer5_appVisible / layer6_device / gaps / evidence（含证据文件 SHA）。
+ **FACT**：逐包单独加载（无扩展 baseline 差集法）得到精确归因：
+ web-access 5 tools + 4 commands；ask 1 tool；todo 1 tool + 1 command；lens 13 tools + 9 commands；
+-powerline 0 tools + 9 commands；subagents 4 tools + 19 commands。六包同时加载 34 tools / 44 commands，
++powerline 0 tools + 9 commands；subagents 4 tools + 19 commands。六包同时加载时宿主合计34 tools / 44 commands，扣除内建10 / 2后六包新增24 tools / 42 commands，
+ 且单包并集 == 全量集合（无串包、无丢失未知工具）。全部 8 次运行 exit 0、stderr 空。
+ **FACT**：第 7 实例 `magpie.ts` 不加载、不测量、不计入（见 `FEATURES.json.notIncluded`）。
+ 
+@@ -66,7 +66,7 @@
+ 的 `defaultProvider/defaultModel` 实际写回。
+ **INFERENCE**：控制器释放仍发生在实际 `ModalRoute.completed` 之后，写入仍走 `SettingsManager`（补丁未改写入路径）；
+ 两条红例（生命周期）在本轮未复现，是因为修复已在后像里——红例原始证据沿用 C4-R2 归档，不重造。
+-**FACT**：本轮未新增 App 产品补丁；交付的是"已接受候选后像 + 重放证据"。
++**FACT**：本轮未新增 App 产品补丁；交付的是"冻结待审核候选后像 + 重放证据"。
+ 
+ ## 5. 步骤5：44 路径与两行消费者
+ 
+@@ -157,7 +157,7 @@
+ - `FEATURES.json`、`FIELDS-44.json`、`REPORT.md`、`PLAN.md`、`LEDGER.tsv`
+ - `DS6-DEVICE-STEPS.md`、`MERGE-BOUNDARIES.md`
+ - `INPUTS.json`（输入绑定）、`CHANGED_FILES.json`（双仓未动 + 交付清单）、`OPERATIONS.jsonl`、`OPEN-ITEMS.json`（11 项）、`SHA256.json`（自排除、路径排序、双读）
+-- `patches/`：powerline-rpc.patch、aggregate-product.patch、aggregate-tests.patch（均与已接受输入哈希相同）
++- `patches/`：powerline-rpc.patch、aggregate-product.patch、aggregate-tests.patch（均与冻结待审核输入哈希相同）
+ - `after-images/`：powerline 后像 + 602 源的 6 个变动/新增文件
+ - `checks/`：P0–P9 脚本与结果 JSON、P5b 原输出、`raw/` 11 份真实 RPC 转录 + 6 份结果 JSON、`logic-full.txt`
+ - `checks/fixtures/`：DS4 自建夹具（`six-probe.ts`、`ds4-dialog-probe.ts`）与改编自 C4-R1 `main-task` 的 RPC 复放脚本
+@@ -171,7 +171,8 @@
+ 真实付费搜索供应商与 OAuth（需用户授权）；外部语言服务 71 位置未复跑、GUI 悬浮像素未测；真实长会话下 powerline context/cost 数值一致性。
+ **FACT（外部服务边界）**：本轮没有任何真实计费调用、没有读取用户凭证、没有设备操作。
+ **FACT（环境并发，影响解释首跑失败）**：本轮执行期间本机同时存在 DS1/DS2/DS3 三个 worker 的 Dart/Flutter 进程（测得 4 个并发 Dart VM），
+-逻辑套件两个重量资产文件因此被 exit -1 杀死；同命令在无人竞争窗口 63/63。该现象只作环境事实记录（DS4-O11），不改变任何源码结论。
++逻辑套件两个重量资产文件出现exit -1；后续同命令重跑记录63/63。终止者及确切原因仍UNKNOWN。
++**INFERENCE**：并发资源竞争可能有关，但并发存在与重跑通过不能单独证明杀死原因（DS4-O11）。
+ 
+ ## 14. 清理与残留
+ 
+--- a/DS4/MERGE-BOUNDARIES.md
++++ b/DS4/MERGE-BOUNDARIES.md
+@@ -1,6 +1,6 @@
+ # DS4 合并边界与 DS5 资源登记方案（步骤 10）
+ 
+-> 结论先写：DS4 **没有新增 App 产品补丁**。本轮 DS4 复核并重建的是"已接受候选"的后像：
++> 结论先写：DS4 **没有新增 App 产品补丁**。本轮 DS4 复核并重建的是"冻结待审核候选"的后像：
+ > C4-R2 三产品+三测试补丁（602 文件）与 C4-R1 powerline RPC 包补丁（后像 006a9b6d…）。
+ > DS4 的证据是"这些后像在自有副本上可重放、可复算、可再验证"，不是新功能。
+ 
+@@ -8,7 +8,7 @@
+ 
+ **FACT**：DS4 未改任何 settings 写入口；`SettingsManager`/`ConfigStore` 字节未变（P5a 602 文件清单只含 3 产品文件 + 3 测试文件差异）。
+ **FACT**：powerline 包内 `writePowerlineOptionSetting`（index.ts:650 附近）会写 settings.json，这是 C4/R1 已知的并发写者；
+-DS1 的 `config-settings-common-lock.patch` 是本轮唯一的共同 writer 方案（未验证草稿，DS4 不合并）。
++DS1后续交付为 `product-app-settings-lock.patch` 与 `product-powerline-common-writer.patch`；leader已发现启动失败退路绕过共同锁和锁拒绝后helper不退出的反例，当前不批准合并。旧 `config-settings-common-lock.patch` 只作历史草稿，不作为最终实现。
+ **合并规则（给 DS5）**：
+ 1. 以 DS4 交付的 `powerline-index.after.ts`（SHA 006a9b6d…）为基线；
+ 2. DS1 只允许改**同一后像里的 writer 调用点**（把直接写文件改为提交给 App 的 SettingsManager 通道/共同锁）；不得重排 RPC 队列/stash/editorText/widgets/启用门禁/会话/草稿逻辑；
+@@ -21,7 +21,7 @@
+ 基线（C3-R4 v2）SHA = `df3efee254bb090ae51ec8bd9b5a470da52b325761f56b3fd95ef4d6b51ff095`。
+ **FACT**：该文件差异仅为模型选择器生命周期（等 `ModalRoute.completed` 后 dispose searchCtrl），不涉及流式终态。
+ **合并规则**：
+-1. DS5 先合 DS3 的 chat_page 改动，再 apply DS4 交付的 `aggregate-product.patch` 中 chat_page 段（或反向）；
++1. DS3本轮明确无产品补丁；先保留DS4/C4模型选择器修复。仅当后续DS3另有经leader接受的产品增量，才按其前置哈希逐块合并，不虚构当前存在的chat_page补丁；
+ 2. 冲突时以"两者意图都保留"为准：模型 picker 的 completed-wait 与 DS3 的终态/取消路径不得互相删除；
+ 3. 合并后的 chat_page 必须重跑：`test/runtime/model_picker_lifecycle_test.dart`（DS4 已在 602 源上 exit 0）+ DS3 自己的终态测试；
+ 4. 若 DS3 的改动使 `_pickModel` 结构变化，必须由 DS4 返工项确认而不是静默丢弃 completed-wait。
+@@ -31,7 +31,7 @@
+ **FACT**：DS4 未改 `engine_service.dart`（602 文件清单中它未变化）；lens 的原生/ABI 缺口归 DS2。
+ **合并规则**：
+ 1. DS2 的引擎 package-manager 改动与 powerline 包补丁在合并时需要确认：包安装路径/资产解包不覆盖 `pi-powerline-footer/index.ts` 的后像；
+-2. DS5 重打 pi.tgz 时，powerline 后像必须来自 DS4 的 patch+after-image（或 DS1 合并后的新后像），不能只改 manifest；
++2. powerline属于独立npm扩展资源，不在W3 pi.tgz内。DS5从DS4后像加经leader接受的DS1 writer增量生成实际扩展消费资源，交该资源摘要与运行入口；引擎pi.tgz另以真实schema14为基础合route等增量，两类资产不能混同；
+ 3. lens 工具矩阵证据由 DS2/DS6 补；DS4 只保留注册/加载事实。
+ 
+ ## 4. 与 DS5（唯一集成、真实 asset15）
+@@ -49,8 +49,8 @@
+ 1. 资产内六包版本保持上述固定值；powerline 条目用 DS4 后像替换原 0.22.0 index.ts；
+ 2. 资产的 `engine_manifest.json` 只声明 pi 版本/assetVersion，不声明扩展清单；扩展可见性仍由用户 settings `packages` 决定 —— 本轮**不**改用户选择；
+ 3. 若 DS1 合并了 writer 增量，powerline 后像 SHA 会变：DS5 必须用新的合并后像重打，并重跑 P4 六场景 + 本报告 P5b 闸门；
+-4. 真实 pi.tgz 打包：DS4 的验证引擎是 W3 candidate `pi.tgz`（SHA 65fb4a06…c8），DS5 重打时以该输入为基线，不换引擎版本；
+-5. DS5 交付前必须提供：包内 powerline index SHA（=DS4 后像或 DS1 合并后像）、pi.tgz SHA、assetVersion，三者与 DS6 设备读回一致。
++4. 引擎pi.tgz必须以已核真实schema14资产（SHA256 `b1d98f425c34cae3787c32bfb82c9cf57b3c1071971771949512e9b8661c6801`）为基，合经接受的局部route等补丁后真实重打新assetVersion。DS4原W3输入只绑定其历史实验，不能覆盖schema九反例修复；
++5. DS5 交付前必须提供：引擎pi.tgz/manifest/assetVersion与schema provenance；独立扩展资源SHA和实际powerline入口SHA；资源选择/安装路径与设备运行时读回。原C3/fixed-npm.tgz只读，不能整包覆盖用户npm目录或误换提供npm CLI的app/assets/engine/npm.tgz。三组来源分别验证，改文档不等于已完成部署。
+ 
+ ## 5. 与 DS6（唯一设备）
+ 

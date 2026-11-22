@@ -1,0 +1,27 @@
+SOURCE-BEFORE.json                       entries=252   sha256=7892b2b6699d6ae7a2949d1c6a3454fa7a3fc4151b4bb15328988fc133bec172 bytes=39723
+SOURCE-CHECK-after-deletion.json         entries=255   sha256=45960ecd54748ca964353bb9af27bfa1b77a39d860ad24ac16ebc4ac598023cb bytes=40211
+SOURCE-CHECK-final.json                  entries=252   sha256=7892b2b6699d6ae7a2949d1c6a3454fa7a3fc4151b4bb15328988fc133bec172 bytes=39723
+
+BEFORE vs after-deletion:
+  only in BEFORE : [] count 0
+  only in after  : ['app/test/probe/ds1_budget_probe_test.dart', 'app/test/probe/ds1_guard_probe_test.dart', 'app/test/probe/ds1_orphan_probe_test.dart'] count 3
+  same path, different content: [] count 0
+
+BEFORE vs final:
+  only in BEFORE : [] count 0
+  only in final  : [] count 0
+  same path, different content: [] count 0
+
+after-deletion vs final:
+  only in after : ['app/test/probe/ds1_budget_probe_test.dart', 'app/test/probe/ds1_guard_probe_test.dart', 'app/test/probe/ds1_orphan_probe_test.dart'] count 3
+  only in final : [] count 0
+  same path, different content: [] count 0
+
+== paths added in after-deletion ==
+   + app/test/probe/ds1_budget_probe_test.dart {'path': 'app/test/probe/ds1_budget_probe_test.dart', 'bytes': 7780, 'sha256': '38900645b32f9777b796a2d0704cf0c0c4a7cc302c7424250ace7661ad5058dc'}
+   + app/test/probe/ds1_guard_probe_test.dart {'path': 'app/test/probe/ds1_guard_probe_test.dart', 'bytes': 8064, 'sha256': '31ef545707f0c3c4b7ee19404e18a71ed14650e43c49fb00f1c8876089e7a8b6'}
+   + app/test/probe/ds1_orphan_probe_test.dart {'path': 'app/test/probe/ds1_orphan_probe_test.dart', 'bytes': 6696, 'sha256': 'fa80499f4f7c033bc3cd1579ebaf9515e0fa5b43ea1b3750ec7123fc5b82ee5f'}
+
+== ops mentioning delete/remove/ensure/prep (prior OPERATIONS.jsonl) ==
+total ops = 23
+  ? | ['python', '-X', 'utf8', 'prep-fixtures.py'] | 

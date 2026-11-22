@@ -1,0 +1,40 @@
+--- a/scripts/run-gates-fault-r4.ps1
++++ b/scripts/run-gates-fault-r4.ps1
+@@ -1,6 +1,9 @@
+ # DS1-R4: injected fault gates, no-job policy and unique-nonce adversarial suite on the final entry bytes.
+-param([string]$Root = 'D:/PiAndroidTemp/workspaces/DS1-20261106R4-a7f3')
++param([Parameter(Mandatory)][string]$Root)
+ $ErrorActionPreference = 'Stop'
++. (Join-Path $PSScriptRoot 'Get-DS1ResidualCandidates.ps1')
++$suiteStartedAt = [DateTimeOffset]::Now
++$suiteClock = [Diagnostics.Stopwatch]::StartNew()
+ $entry = Join-Path $Root 'entry/Run-IsolatedHostCase-R4.ps1'
+ $appDir = Join-Path $Root 'repo/app'
+ $probes = Join-Path $Root 'probes'
+@@ -203,22 +206,16 @@
+ # ---- 14. all run dirs unique across the whole suite; no own stub process leaked ----
+ $allRunDirs = @($script:rows | Where-Object { $_.runDir } | ForEach-Object { $_.runDir })
+ $uniqueRunDirs = @($allRunDirs | Select-Object -Unique)
+-$residual = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($Root) -and $_.ProcessId -ne $PID })
++$residual = @(Get-DS1ResidualCandidates -Rows @(Get-CimInstance Win32_Process -ErrorAction Stop) -Root $Root -ObserverPid $PID)
+ $residualKills = @()
+-foreach ($rp in $residual) {
+-  $ko = Join-Path $resDir ('residual-taskkill-' + $rp.ProcessId + '.stdout.txt'); $ke = Join-Path $resDir ('residual-taskkill-' + $rp.ProcessId + '.stderr.txt')
+-  $kp = Start-Process -FilePath 'taskkill.exe' -ArgumentList '/PID', $rp.ProcessId, '/T', '/F' -NoNewWindow -Wait -PassThru -RedirectStandardOutput $ko -RedirectStandardError $ke
+-  $residualKills += [ordered]@{ pid = $rp.ProcessId; name = $rp.Name; taskkillExit = $kp.ExitCode; commandLine = ($rp.CommandLine -replace '\s+', ' ') }
+-}
+-Start-Sleep -Milliseconds 500
+-$residualAfter = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($Root) -and $_.ProcessId -ne $PID })
++$residualAfter = $residual
+ Chk 'suite' 'every run has a unique nonce run dir' ($allRunDirs.Count -eq $uniqueRunDirs.Count -and $allRunDirs.Count -ge 15) ('runDirs=' + $allRunDirs.Count + ' unique=' + $uniqueRunDirs.Count)
+ Chk 'suite' 'no own stub process leaked (D-path command lines) after the suite' ($residualAfter.Count -eq 0) ('before=' + $residual.Count + ' killed=' + $residualKills.Count + ' after=' + $residualAfter.Count)
+ $out = [ordered]@{
+-  entry = $entry; entrySha256 = (Get-FileHash -LiteralPath $entry -Algorithm SHA256).Hash.ToLower(); finishedAt = (Get-Date).ToString('o')
++  entry = $entry; entrySha256 = (Get-FileHash -LiteralPath $entry -Algorithm SHA256).Hash.ToLower(); startedAt = $suiteStartedAt.ToString('o'); finishedAt = [DateTimeOffset]::Now.ToString('o'); elapsedSeconds = $suiteClock.Elapsed.TotalSeconds
+   cases = $script:rows; checks = $script:checks; failures = $script:failures; ok = ($script:failures.Count -eq 0)
+   injectedFaultsUsed = @($script:rows | Where-Object { $_.injectedFault } | ForEach-Object { $_.injectedFault } | Select-Object -Unique)
+-  residualOwnProcesses = [ordered]@{ beforeCleanup = $residual; kills = $residualKills; afterCleanup = $residualAfter }
++  residualOwnProcesses = [ordered]@{ beforeCleanup = $residual; kills = $residualKills; afterCleanup = $residualAfter; scope = 'observation-only candidates; no inferred ownership or scan-driven kill' }
+   scope = 'controlled injected faults and adversarial nonce runs with a stub runner; injections are labelled in each summary; real-process evidence is in RUN-GATES-REAL-R4.json and the kill-on-close test'
+ }
+ $outPath = Join-Path $Root 'checks/RUN-GATES-FAULT-R4.json'

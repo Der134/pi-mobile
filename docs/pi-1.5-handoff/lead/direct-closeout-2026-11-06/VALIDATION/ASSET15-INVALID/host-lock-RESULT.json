@@ -1,0 +1,163 @@
+{
+  "mode": "host-lock",
+  "argv": [
+    "F:/flutter-sdk/bin/flutter.bat",
+    "test",
+    "--no-pub",
+    "--machine",
+    "--concurrency=1",
+    "test/host/settings_lock_host.dart",
+    "test/host/ds1_r1_contract_host.dart"
+  ],
+  "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final-runtime-20261106-iib4o1i7\\repo\\app",
+  "startedAt": "2026-11-06T01:21:17.188388+08:00",
+  "seconds": 62.574674299990875,
+  "exit": 1,
+  "fileCount": 2,
+  "counts": {
+    "success": 13,
+    "failure": 0,
+    "error": 1,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/host/settings_lock_host.dart",
+      "suiteID": 0,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "startup writes use the common lock and preserve unrelated keys",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "custom shell/npm values are preserved byte-for-byte",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "bad settings JSON is rejected during startup and bytes kept",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "pre-install config save works when the installed bundle is absent",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "error",
+      "skipped": false
+    },
+    {
+      "name": "idle helper dependency failure must not fall back to bare write",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "running engine lock failure keeps bytes and reports before holder release",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "running engine write waits for the real cross-process lock",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "helper protocol success/truncation/timeout through runLockedSettingsTransaction",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "(tearDownAll)",
+      "suiteID": 0,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/host/ds1_r1_contract_host.dart",
+      "suiteID": 12,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "R1: startup never bare-writes while a real pi writer holds the lock",
+      "suiteID": 12,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "R2: startup lock wait is bounded and never bare-writes",
+      "suiteID": 12,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "R2: helper exits within its own lock budget without parent closing stdin",
+      "suiteID": 12,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "settings entry: lock budget fails before holder release and recovers",
+      "suiteID": 12,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "pre-install save prepares runtime boundary then uses the actual helper",
+      "suiteID": 12,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "idle helper dependency failure must not fall back to bare write",
+      "suiteID": 12,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "(tearDownAll)",
+      "suiteID": 12,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    }
+  ],
+  "errors": [
+    {
+      "testID": 6,
+      "error": "MissingPluginException(No implementation found for method getApplicationSupportDirectory on channel plugins.flutter.io/path_provider)",
+      "stackTrace": "package:flutter/src/services/platform_channel.dart 364:7  MethodChannel._invokeMethod\n",
+      "isFailure": false,
+      "type": "error",
+      "time": 7772
+    }
+  ],
+  "prints": [],
+  "scope": "actual frozen Flutter runtime/host application entries; declared fake platform/process/controlled fixture boundaries; no device/native Android execution, paid provider, OAuth, or user configuration"
+}

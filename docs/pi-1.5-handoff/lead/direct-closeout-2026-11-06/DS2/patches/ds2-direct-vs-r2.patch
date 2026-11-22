@@ -1,0 +1,594 @@
+--- a/ds6/APP-WORKFLOW.md
++++ b/ds6/APP-WORKFLOW.md
+@@ -3,6 +3,10 @@
+ > 本文只给 DS6/DS5 在**真机**上执行。DS2 未操作任何手机/平板；本目录脚本均未在设备上运行。
+ > 独立 Node CLI 探针（ds6_cli_probe.py）**不是** App/页面证据，单独列为 channel=standalone_cli_not_app，
+ > 永远不能填 App/页面通过行。App 页只由 ds6_app_runner.py 的 verify/verify-fresh 判定。
++
++**FACT｜leader 直接修订 2026-11-06**：公开路径允许 `/sdcard` 到真实存储根的系统别名；在任何创建前核 canonical 前缀，后续 owner/根/子路径复读仍须相符。已有 series 的 fresh prepare 也先核 owner 与扩展，matrix prepare 不重复覆盖。清理的 dump 路径只允许本轮 run 根的 `dump-N.xml`，本机证据文件不得越出当前证据目录。
++
++**FACT｜页面判据**：卡片必须出现实际 App 的 `工具 <工具名>，执行成功` 语义，普通文本中列出 13 个工具名不算卡。fresh 与 matrix 使用相同的进程身份、截图文件和实际目视确认侧车检查；A/B/C 的前一轮完成目视确认后才能准备下一轮。当前语义未暴露 toolCallId，运行归属还需同一专用会话/最终候选身份，不能靠工具名推定跨会话对应。
+ 
+ ## 0. 核心契约（R2 修复）
+ 
+@@ -63,7 +67,7 @@
+ 
+ ## 3. fresh-session（3 个真实新进程，同一 series/受控项目）
+ 
+-OUT=某个新的本机目录（如 C:/ds6/fresh-run1），A/B/C 必须按顺序；每步在 App 里「新建会话 + 启动引擎」。
++OUT=某个新的本机目录（如 C:/ds6/fresh-run1），A/B/C 必须按顺序；每步先在 App 内停止引擎，再 prepare，随后新建会话并启动引擎，确保三个真实独立进程。只新建会话而不重启引擎不算新进程。
+ 
+ 1. A：--stage prepare --series-fresh --fresh-label A --fresh-stage defer --out OUT ...
+    -> App 选 A prepare 输出的 workspace 子目录本身 -> 新会话 -> 等待 -> capture/confirm/capture（加 --fresh-label A）。
+@@ -110,6 +114,7 @@
+   leader 5 个拒收见证转绿、安全门（错 APK/前台/尺寸、预存扩展、符号链接、prefix sibling、伪扩展、错 owner/nonce/serial）、
+   offline verify 负例、fresh A/B/C 全流程 + 负例、受控 canary。
+ - 两者都是 fake transport（虚拟设备文件系统）与明确 mock 的 pi runtime/pi-ai；**不是设备能力证据**。
++- 新增 `python -B tests/test_safety_closeout.py --out <全新绝对TEMP目录>`：6 个直接修订对照、当前输出目录及 4 个非法 identity/3 个外部证据路径门；输出不得放回交付树。完整旧套件应先复制交付到自己的新 TEMP 再运行，避免改写封存的结果 JSON。
+ 
+ ## 7. 已知限制 / 交给 DS5-DS6
+ 
+--- a/ds6/ds6_app_runner.py
++++ b/ds6/ds6_app_runner.py
+@@ -94,9 +94,9 @@
+     return out.split()[0] if out else None
+ 
+ 
+-def require_readlink_equal(dev, path, label):
++def require_readlink_equal(dev, path, label, expected=None):
+     real = readlink(dev, path)
+-    if real != path:
++    if real != (path if expected is None else expected):
+         raise common.Blocked(
+             "%s resolves elsewhere (symlink/escape): %r -> %r" % (label, path, real)
+         )
+@@ -142,8 +142,12 @@
+ def prepare_public_workspace(dev, series, bundle_dir):
+     """Create this series' public run root/workspace and verify the real path."""
+     prefix = USER_WS_PREFIX
++    storage_real = readlink(dev, "/sdcard")
++    if not storage_real.startswith("/") or posixpath.normpath(storage_real) != storage_real:
++        raise common.Blocked("public storage has no normalized canonical path")
++    prefix_real = require_readlink_equal(dev, prefix, "public probe prefix", storage_real + "/Download/ds6-app-r1")
+     dev.shell("mkdir -p " + shlex.quote(prefix))
+-    prefix_real = require_readlink_equal(dev, prefix, "public probe prefix")
++    require_readlink_equal(dev, prefix, "public probe prefix", prefix_real)
+     run_root = public_run_root(series)
+     ws = public_workspace(series)
+     if _norm_public(run_root) != run_root or _norm_public(ws) != ws:
+@@ -154,8 +158,8 @@
+             "public run root already exists (%s); refusing to reuse/overwrite another series" % run_root
+         )
+     dev.shell("mkdir -p " + shlex.quote(ws))
+-    run_root_real = require_readlink_equal(dev, run_root, "public run root")
+-    ws_real = require_readlink_equal(dev, ws, "public workspace")
++    run_root_real = require_readlink_equal(dev, run_root, "public run root", prefix_real + "/" + series["run_id"])
++    ws_real = require_readlink_equal(dev, ws, "public workspace", run_root_real + "/workspace")
+     if run_root_real != prefix_real + "/" + series["run_id"]:
+         raise common.Blocked(
+             "public run root real path is not under the probe prefix: %r vs %r"
+@@ -191,14 +195,13 @@
+     expected_root = public_run_root(series)
+     if ws != expected_ws or run_root != expected_root:
+         raise common.InputRejected("app bundle workspace/run root are not this series' probe paths")
+-    ws_real = require_readlink_equal(dev, ws, "public workspace")
+-    root_real = require_readlink_equal(dev, run_root, "public run root")
+-    prefix_real = require_readlink_equal(dev, USER_WS_PREFIX, "public probe prefix")
+-    if ws_real != expected_ws or root_real != expected_root:
+-        raise common.Blocked(
+-            "workspace real path drifted from the prepare-time value (%r/%r)" % (ws_real, root_real)
+-        )
+-    if bundle.get("workspaceReal") not in (None, ws_real) or bundle.get("runRootReal") not in (None, root_real):
++    storage_real = readlink(dev, "/sdcard")
++    if not storage_real.startswith("/") or posixpath.normpath(storage_real) != storage_real:
++        raise common.Blocked("public storage has no normalized canonical path")
++    prefix_real = require_readlink_equal(dev, USER_WS_PREFIX, "public probe prefix", storage_real + "/Download/ds6-app-r1")
++    root_real = require_readlink_equal(dev, run_root, "public run root", prefix_real + "/" + series["run_id"])
++    ws_real = require_readlink_equal(dev, ws, "public workspace", root_real + "/workspace")
++    if bundle.get("prefixReal") != prefix_real or bundle.get("workspaceReal") != ws_real or bundle.get("runRootReal") != root_real:
+         raise common.Blocked("workspace realpath changed since prepare")
+     expected_owner = dict(bundle.get("owner") or {})
+     required_owner = {
+@@ -333,6 +336,11 @@
+     return rows
+ 
+ 
++def is_app_parent(command, package):
++    parts = (command or "").split()
++    return bool(parts) and (parts[0] == package or parts[0].startswith(package + ":"))
++
++
+ def find_engine_processes(dev, app_uid, package):
+     accepted = []
+     rejected = []
+@@ -354,7 +362,7 @@
+         parent_cmdline = run_as_text(
+             dev, "cat /proc/%d/cmdline 2>/dev/null || true" % parent_pid
+         ).replace("\x00", " ").strip()
+-        if "app_process" not in parent_cmdline and package not in parent_cmdline:
++        if not is_app_parent(parent_cmdline, package):
+             rejected.append(
+                 {"pid": pid, "reason": "parent-not-app", "parentCmdline": parent_cmdline[:200]}
+             )
+@@ -485,8 +493,9 @@
+             text = _node_text(node)
+             if "执行失败" in text:
+                 failure_texts.append({"dump": xml_index, "text": text[:200]})
+-            text_lower = text.lower()
+-            hits = [name for name, names in aliases.items() if any(alias in text_lower for alias in names)]
++            semantic = node.get("content-desc") or ""
++            label = re.match(r"^工具 (.+?)，执行成功(?:，|$)", semantic)
++            hits = [name for name, names in aliases.items() if label and label.group(1).lower() in names]
+             bounds = _bounds(node)
+             if not hits:
+                 continue
+@@ -520,11 +529,21 @@
+     return checks
+ 
+ 
++def saved_artifact(out_dir, name):
++    if not isinstance(name, str) or not name or "/" in name or "\\" in name or name in (".", ".."):
++        raise common.InputRejected("capture artifact must be a local filename")
++    root = os.path.realpath(out_dir)
++    path = os.path.realpath(os.path.join(root, name))
++    if os.path.dirname(path) != root:
++        raise common.InputRejected("capture artifact escapes the evidence directory")
++    return path
++
++
+ def verify_saved_png(out_dir, entry, display):
+     name = entry.get("file")
+     if not name:
+         raise common.InputRejected("capture screenshot record has no file")
+-    path = os.path.join(out_dir, name)
++    path = saved_artifact(out_dir, name)
+     if not os.path.isfile(path):
+         raise common.InputRejected("captured screenshot file is missing: %s" % name)
+     with open(path, "rb") as f:
+@@ -550,7 +569,7 @@
+     name = entry.get("file")
+     if not name:
+         raise common.InputRejected("capture dump record has no local file")
+-    path = os.path.join(out_dir, name)
++    path = saved_artifact(out_dir, name)
+     if not os.path.isfile(path):
+         raise common.InputRejected("captured dump file is missing on host: %s" % name)
+     with open(path, "rb") as f:
+@@ -581,8 +600,8 @@
+     if fresh:
+         if label not in ("A", "B", "C"):
+             raise common.InputRejected("--fresh-label must be A, B or C")
+-        if args.fresh_stage not in ALLOWED_FRESH_STAGES:
+-            raise common.InputRejected("--fresh-stage must be one of %r" % (ALLOWED_FRESH_STAGES,))
++        if args.fresh_stage != {"A": "defer", "B": "observe", "C": "verify"}[label]:
++            raise common.InputRejected("fresh stage does not match A/B/C sequence")
+     bundle_path = os.path.join(out, "app-bundle.json")
+     bundle = None
+     if os.path.isfile(bundle_path):
+@@ -590,11 +609,18 @@
+             bundle = json.load(f)
+         if bundle.get("seriesId") != series["seriesId"]:
+             raise common.InputRejected("existing bundle belongs to another series")
++        verify_public_workspace(dev, series, bundle, "prepare")
++        verify_extension_state(dev, bundle)
++        if not fresh:
++            raise common.InputRejected("matrix series was already prepared; use a new output directory")
+     if bundle is None:
+         if fresh and label != "A":
+             raise common.InputRejected("fresh label %r needs label A to prepare the workspace first" % label)
+         if not fresh and os.path.isfile(bundle_path):
+             raise common.InputRejected("bundle exists but is unreadable")
++        _, _, fixed_extension = extension_paths(dev)
++        if run_as_text(dev, "test -e %s && echo yes || echo no" % shlex.quote(fixed_extension)).strip() == "yes":
++            raise common.Blocked("pre-existing fixed-name extension must not be overwritten")
+         prepared = prepare_public_workspace(dev, series, out)
+         events_path = prepared["workspace"] + "/device-events.jsonl"
+         dev.shell("rm -f " + shlex.quote(events_path))
+@@ -728,6 +754,9 @@
+         pending["visualConfirmed"] = True
+         pending["visualConfirmation"] = confirm
+         common.save_json(os.path.join(stage_dir, "app-capture.json"), pending)
++        if label:
++            series["labels"][label]["captured"] = True
++            common.save_series(series)
+         return {
+             "verdict": "PASS",
+             "capture": os.path.join(stage_dir, "app-capture.json"),
+@@ -752,7 +781,7 @@
+     events_boundary = int(identity.get("boundary") or bundle.get("eventsBoundary") or 0)
+     while time.time() < deadline:
+         time.sleep(interval)
+-        foreground = shell_text(dev, "dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4")
++        foreground = common.require_foreground(dev, exp["packageName"])
+         foreground_checks.append({"at": time.time(), "ok": exp["packageName"] in foreground,
+                                   "raw": foreground[:300]})
+         if exp["packageName"] not in foreground:
+@@ -764,11 +793,14 @@
+             f.write(shot)
+         screenshots.append({"file": shot_name, **meta})
+         wm = shell_text(dev, "wm size").strip()
++        match = re.search(r"(\d+)x(\d+)", wm)
++        if match is None or {meta["width"], meta["height"]} != {int(match[1]), int(match[2])}:
++            raise common.Blocked("capture screenshot size does not match the current display")
+         display = {"wmSize": wm, "screenshot": [meta["width"], meta["height"]]}
+         dump_index += 1
+         remote = bundle["runRoot"] + "/dump-%02d.xml" % dump_index
+         dev.shell("rm -f " + shlex.quote(remote))
+-        dump_proc = dev.shell("uiautomator dump " + shlex.quote(remote) + " >/dev/null 2>&1 || true")
++        dump_proc = dev.shell("uiautomator dump " + shlex.quote(remote) + " >/dev/null 2>&1")
+         local_name = "dump-%02d.xml" % dump_index
+         local_path = os.path.join(stage_dir, local_name)
+         if os.path.exists(local_path):
+@@ -858,7 +890,6 @@
+     }
+     common.save_json(os.path.join(stage_dir, "app-capture.json"), evidence)
+     if series.get("fixture") == "fresh":
+-        series["labels"][label]["captured"] = True
+         series["labels"][label]["captureId"] = capture_id
+         series["labels"][label]["eventsBytesAtCapture"] = current_size
+         common.save_series(series)
+@@ -878,6 +909,9 @@
+     evidence["visualConfirmed"] = True
+     evidence["visualConfirmation"] = confirm
+     common.save_json(os.path.join(stage_dir, "app-capture.json"), evidence)
++    if label:
++        series["labels"][label]["captured"] = True
++        common.save_series(series)
+     return {
+         "verdict": "PASS",
+         "capture": os.path.join(stage_dir, "app-capture.json"),
+@@ -962,7 +996,7 @@
+         raise common.InputRejected("--visual-note must describe what was actually seen")
+     actual = []
+     for shot in request.get("screenshots", []):
+-        path = os.path.join(stage_dir, shot["file"])
++        path = saved_artifact(stage_dir, shot["file"])
+         if not os.path.isfile(path):
+             raise common.InputRejected("screenshot %s is missing; cannot confirm" % shot["file"])
+         with open(path, "rb") as f:
+@@ -1013,9 +1047,8 @@
+         "engineCmdlineIsRpc": "--mode rpc" in (engine.get("cmdline") or "")
+         and "pi-apk/dist/bundle/cli.js" in (engine.get("cmdline") or ""),
+         "eventCmdlineMatchesProc": (data.get("cmdline") or "").strip() == (engine.get("cmdline") or "").strip(),
+-        "engineUidMatchesEvent": data.get("uid") == engine.get("uid"),
+-        "engineIsChildOfAppProcess": "app_process" in (engine.get("parentCmdline") or "")
+-        or package in (engine.get("parentCmdline") or ""),
++        "engineUidMatchesEvent": str(data.get("uid", "")).isdigit() and data.get("uid") == engine.get("uid"),
++        "engineIsChildOfAppProcess": is_app_parent(engine.get("parentCmdline"), package),
+         "engineParentIsNotShellOnly": (engine.get("parentCmdline") or "").strip() not in ("", "/system/bin/sh", "sh"),
+     }
+     checks["all"] = all(checks.values())
+@@ -1050,7 +1083,7 @@
+     identity = {"run_id": series["run_id"], "nonce": series["nonce"]}
+     raw = (capture.get("events") or "").encode("utf-8")
+     if capture.get("eventsFile"):
+-        host_events = os.path.join(out, capture["eventsFile"].get("path", ""))
++        host_events = saved_artifact(out, capture["eventsFile"].get("path", ""))
+         if not os.path.isfile(host_events):
+             raise common.InputRejected("captured events host file missing")
+         with open(host_events, "rb") as f:
+@@ -1106,9 +1139,9 @@
+     checks["allToolCardsInUi"] = card_checks["allToolCardsInUi"]
+     checks["noFailureBadge"] = card_checks["noFailureBadge"]
+     checks["visualConfirmed"] = capture.get("visualConfirmed") is True
+-    confirm = capture.get("visualConfirmation") or {}
++    confirm = load_visual_confirm(out, capture) or {}
+     checks["visualConfirmationBound"] = (
+-        bool(confirm)
++        bool(confirm) and confirm == capture.get("visualConfirmation")
+         and confirm.get("viewed") is True
+         and sorted(confirm.get("screenshotShas") or []) == sorted(shot["sha256"] for shot in screenshots)
+     )
+@@ -1165,7 +1198,7 @@
+             raise common.InputRejected("capture %s does not belong to this series" % label)
+         raw = (capture.get("events") or "").encode("utf-8")
+         if capture.get("eventsFile"):
+-            host_events = os.path.join(stage_dir, capture["eventsFile"].get("path", ""))
++            host_events = saved_artifact(stage_dir, capture["eventsFile"].get("path", ""))
+             with open(host_events, "rb") as f:
+                 raw = f.read()
+             if common.sha256_bytes(raw) != capture["eventsFile"].get("sha256"):
+@@ -1175,24 +1208,20 @@
+             raw, identity_for_parse, series, int(identity.get("boundary") or 0)
+         )
+         display = capture.get("display") or {}
+-        for shot in capture.get("screenshots") or []:
++        shots = capture.get("screenshots") or []
++        checks["run" + label + ":screenshots"] = bool(shots)
++        for shot in shots:
+             verify_saved_png(stage_dir, shot, display)
+         dump_xmls = [verify_dump_files(stage_dir, entry) for entry in capture.get("dumps") or []]
+         cards = ui_card_checks(dump_xmls, FRESH_TOOLS, display)
+         checks["run" + label + ":cards"] = cards["allToolCardsInUi"]
+-        checks["run" + label + ":visualConfirmed"] = capture.get("visualConfirmed") is True
+-        engine = capture.get("engineProcess") or {}
++        confirm = load_visual_confirm(stage_dir, capture)
++        checks["run" + label + ":visualConfirmed"] = bool(confirm) and capture.get("visualConfirmed") is True and confirm == capture.get("visualConfirmation")
+         first = events[0]
+-        data = first.get("data") or {}
+-        parent = engine.get("parentCmdline") or ""
+-        checks["run" + label + ":engineBound"] = (
+-            data.get("pid") == engine.get("pid")
+-            and str(data.get("starttime")) == str(engine.get("starttime"))
+-            and ("app_process" in parent or exp["packageName"] in parent)
+-        )
++        checks["run" + label + ":engineBound"] = check_engine_binding(capture, events, exp["packageName"], exp)["all"]
+         if not all(
+             checks.get("run" + label + ":" + key, True)
+-            for key in ("cards", "visualConfirmed", "engineBound")
++            for key in ("cards", "screenshots", "visualConfirmed", "engineBound")
+         ):
+             problems.append("capture evidence failed for %s" % label)
+         session = next((e for e in events if e.get("type") == "session_start"), None)
+@@ -1246,7 +1275,8 @@
+     ownership = verify_public_workspace(dev, series, bundle, "cleanup")
+     ws = bundle["workspace"]
+     run_root = bundle["runRoot"]
+-    checks = {"ownershipReread": True, "workspaceRealpath": ownership["workspaceReal"] == ws}
++    checks = {"ownershipReread": True, "workspaceRealpath": ownership["workspaceReal"] == bundle.get("workspaceReal")}
++    dump_paths = removed_dump_paths(out, run_root)
+     symlinks = shell_text(dev, "find %s -type l 2>/dev/null | head -20" % shlex.quote(ws)).strip()
+     checks["noSymlinksInWorkspace"] = not symlinks
+     checks["workspaceUnownedFree"] = shell_text(
+@@ -1282,13 +1312,11 @@
+         == bundle.get("pihomeSettingsSha256Before")
+     )
+     # Workspace: delete only this runner-created tree, after the re-read above.
+-    for dump in removed_dump_paths(out):
++    for dump in dump_paths:
+         dev.shell("rm -f " + shlex.quote(dump))
+     dev.shell("rm -rf " + shlex.quote(ws))
+     checks["workspaceGone"] = shell_text(dev, "test ! -e %s && echo gone || echo present" % shlex.quote(ws)).strip() == "gone"
+     dev.shell("rm -f " + shlex.quote(run_root + "/.ds6-owner.json"))
+-    for dump in removed_dump_paths(out):
+-        dev.shell("rm -f " + shlex.quote(dump))
+     listing_root = shell_text(dev, "ls -1A %s 2>/dev/null || true" % shlex.quote(run_root)).strip()
+     if not listing_root:
+         dev.shell("rmdir " + shlex.quote(run_root))
+@@ -1307,7 +1335,7 @@
+     return result
+ 
+ 
+-def removed_dump_paths(out):
++def removed_dump_paths(out, run_root):
+     path = os.path.join(out, "app-capture.json")
+     paths = []
+     if os.path.isfile(path):
+@@ -1318,7 +1346,10 @@
+         if os.path.isfile(path):
+             capture = load_json(path)
+             paths.extend(dump.get("remote") for dump in capture.get("dumps") or [] if dump.get("remote"))
+-    return paths
++    pattern = re.compile(re.escape(run_root) + r"/dump-[0-9]+\.xml")
++    if any(not isinstance(path, str) or not pattern.fullmatch(path) for path in paths):
++        raise common.InputRejected("capture cleanup path is not this run's own UI dump")
++    return sorted(set(paths))
+ 
+ 
+ # ------------------------------------------------------------------ CLI
+--- a/ds6/ds6_common.py
++++ b/ds6/ds6_common.py
+@@ -216,7 +216,9 @@
+ def require_foreground(dev, package):
+     raw = dev.shell("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4")
+     text = raw.stdout.decode("utf-8", "replace")
+-    if package not in text:
++    lines = [line.strip() for line in text.splitlines() if re.match(r"mCurrentFocus\s*=", line.strip())]
++    match = re.search(r"\bmCurrentFocus\s*=\s*Window\{[^{}\r\n]*\bu\d+\s+([A-Za-z0-9_.]+)/[^\s{}]+\s*\}$", lines[0]) if len(lines) == 1 else None
++    if raw.returncode != 0 or match is None or match.group(1) != package:
+         raise Blocked(
+             "foreground is not the target package %r (refusing to input): %s"
+             % (package, text[:300])
+@@ -444,6 +446,16 @@
+             series = json.load(f)
+     except Exception as exc:
+         raise InputRejected("app series unreadable: %r" % (exc,))
++    if not isinstance(series, dict):
++        raise InputRejected("app series must be an object")
++    for key in ("seriesId", "run_id", "nonce"):
++        if not isinstance(series.get(key), str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", series[key]):
++            raise InputRejected("app series has an unsafe identity field: " + key)
++    if series.get("fixture") not in ("matrix", "fresh") or series.get("fresh") is not (series["fixture"] == "fresh"):
++        raise InputRejected("app series fixture/fresh identity is inconsistent")
++    # Artifact copies can move; later saves must target the path actually supplied by
++    # this invocation, never a stale or edited host path from the input JSON.
++    series["outDir"] = os.path.abspath(out_dir)
+     expected = {
+         "serial": exp["serial"],
+         "packageName": exp["packageName"],
+--- a/ds6/ds6_events.py
++++ b/ds6/ds6_events.py
+@@ -444,7 +444,8 @@
+     checks["distinctPids"] = len(set(pids)) == 3 and all(isinstance(p, int) and p > 1 for p in pids)
+     checks["distinctRunIds"] = len(set(run_ids)) == 3 and all(run_ids)
+     checks["sameProject"] = (
+-        len({r.get("workspace") for r in runs}) == 1
++        all(isinstance(r.get(key), str) and r[key].strip() for r in runs for key in ("workspace", "piLensHome"))
++        and len({r.get("workspace") for r in runs}) == 1
+         and len({r.get("piLensHome") for r in runs}) == 1
+     )
+     counts_ok = True
+--- a/ds6/fixture/matrix-faux.ts
++++ b/ds6/fixture/matrix-faux.ts
+@@ -4,6 +4,8 @@
+ // and mark dispositions joined by the same callId. Never runs without a bound run identity.
+ import fs from 'node:fs';
+ import crypto from 'node:crypto';
++import os from 'node:os';
++import path from 'node:path';
+ import { createFauxCore, fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
+ 
+ const root = process.env.DS6_PROJECT_ROOT || process.cwd();
+@@ -183,7 +185,7 @@
+     }
+   });
+   pi.on('session_start', async (_event, ctx) => {
+-    log('session_start', { pid: process.pid, cwd: ctx.cwd, trusted: ctx.isProjectTrusted(), piLensHome: process.env.PI_LENS_HOME ?? null, workspace: root });
++    log('session_start', { pid: process.pid, cwd: ctx.cwd, trusted: ctx.isProjectTrusted(), piLensHome: process.env.PI_LENS_HOME?.trim() ? path.resolve(process.env.PI_LENS_HOME.trim()) : path.join(os.homedir(), '.pi-lens'), workspace: root });
+     if (fs.realpathSync(ctx.cwd) !== fs.realpathSync(root) || !ctx.isProjectTrusted()) {
+       log('blocked', { reason: 'wrong cwd or untrusted project', cwd: ctx.cwd });
+       return;
+--- a/ds6/fixture/fresh-faux.ts
++++ b/ds6/fixture/fresh-faux.ts
+@@ -4,6 +4,8 @@
+ // from DS6_FRESH_STAGE or <workspace>/fresh-stage.txt (the App cannot set engine env vars).
+ import fs from 'node:fs';
+ import crypto from 'node:crypto';
++import os from 'node:os';
++import path from 'node:path';
+ import { createFauxCore, fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
+ 
+ const root = process.env.DS6_PROJECT_ROOT || process.cwd();
+@@ -154,7 +156,7 @@
+     }
+   });
+   pi.on('session_start', async (_event, ctx) => {
+-    log('session_start', { pid: process.pid, cwd: ctx.cwd, trusted: ctx.isProjectTrusted(), piLensHome: process.env.PI_LENS_HOME ?? null, workspace: root, stage });
++    log('session_start', { pid: process.pid, cwd: ctx.cwd, trusted: ctx.isProjectTrusted(), piLensHome: process.env.PI_LENS_HOME?.trim() ? path.resolve(process.env.PI_LENS_HOME.trim()) : path.join(os.homedir(), '.pi-lens'), workspace: root, stage });
+     if (fs.realpathSync(ctx.cwd) !== fs.realpathSync(root) || !ctx.isProjectTrusted()) {
+       log('blocked', { reason: 'wrong cwd or untrusted project', cwd: ctx.cwd });
+       return;
+--- a/tests/support/app_e2e.py
++++ b/tests/support/app_e2e.py
+@@ -67,9 +67,9 @@
+         for index, name in enumerate(tools):
+             y = 200 + index * 150
+             nodes.append(
+-                '<node index="%d" text="%s" resource-id="com.pipocket.pipoc.debug:id/card%d" '
+-                'class="android.view.View" content-desc="" bounds="[40,%d][1040,%d]" />'
+-                % (index, name, index, y, y + 120)
++                '<node index="%d" text="" resource-id="com.pipocket.pipoc.debug:id/card%d" '
++                'class="android.view.View" content-desc="工具 %s，执行成功，耗时 0.1" bounds="[40,%d][1040,%d]" />'
++                % (index, index, name, y, y + 120)
+             )
+         return ('<hierarchy rotation="0">' + "".join(nodes) + "</hierarchy>").encode()
+     if mode == "blob":
+--- a/tests/test_safety_closeout.py
++++ b/tests/test_safety_closeout.py
+@@ -0,0 +1,126 @@
++from pathlib import Path
++import json, os, subprocess, sys, tempfile
++
++import argparse
++parser=argparse.ArgumentParser(description='No-device direct-closeout safety checks; actual runner plus fake transport')
++parser.add_argument('--out',required=True)
++args=parser.parse_args()
++candidate=Path(__file__).resolve().parents[1]
++out=Path(args.out).resolve()
++if not Path(args.out).is_absolute() or out.exists() or out.is_relative_to(candidate):
++    parser.error('--out must be a new absolute directory outside the delivery tree')
++out.mkdir(parents=True)
++work=out
++(work/'test-temp').mkdir()
++os.environ['TEMP']=os.environ['TMP']=str(work/'test-temp')
++tempfile.tempdir=str(work/'test-temp')
++sys.dont_write_bytecode=True
++sys.path.insert(0,str(candidate/'tests/support'))
++sys.path.insert(0,str(candidate/'ds6'))
++import app_e2e as E
++import ds6_app_runner as app
++import ds6_common as common
++
++tag='green'
++results={'scope':'SIMULATED transport rejection witnesses; actual unchanged/patched script entrypoints; no real ADB or device', 'tag':tag}
++
++class AliasDev:
++    def __init__(self):self.data={};self.dirs=set();self.calls=[]
++    def shell(self,command,stdin=None,**kw):
++        self.calls.append(command)
++        cmd=command.replace("'",'')
++        stdout=b''
++        if cmd.startswith('mkdir -p '): self.dirs.add(cmd[9:])
++        elif cmd.startswith('readlink -f '): stdout=(cmd[12:].replace('/sdcard','/storage/emulated/0',1)+'\n').encode()
++        elif cmd.startswith('test -e '):stdout=b'no\n'
++        elif cmd.startswith('cat > '):self.data[cmd[6:]]=stdin
++        elif cmd.startswith('cat '):stdout=self.data.get(cmd[4:],b'')
++        else: raise AssertionError(command)
++        return subprocess.CompletedProcess(['FAKE'],0,stdout,b'')
++series={'run_id':'owned-run','seriesId':'owned-series','nonce':'nonce','packageName':E.PACKAGE,'serial':'FAKE','apkSha256':'a'*64}
++dev=AliasDev()
++try:
++    canonical=app.prepare_public_workspace(dev,series,str(work))
++    results['canonicalPublicStorage']={'accepted':True,'workspaceReal':canonical['workspaceReal']}
++except common.Blocked as error:results['canonicalPublicStorage']={'accepted':False,'error':str(error)}
++
++sim=E.Sim('fresh-owner-redgreen')
++try:
++    prep=sim.run_stage('prepare',extra=['--series-fresh','--fresh-label','A','--fresh-stage','defer'])
++    assert prep['verdict']=='PASS',prep
++    bundle=sim.bundle();ws=bundle['workspace']
++    prepared=sim.series();prepared['labels']['A']['captured']=True
++    sim.write_json(os.path.join(sim.out,'app-series.json'),prepared)
++    old_identity=sim.vm_read(ws+'/run-id.txt')
++    owner=json.loads(sim.vm_read(ws+'/.ds6-owner.json'));owner['nonce']='someone-else'
++    sim.vm_write(ws+'/.ds6-owner.json',json.dumps(owner).encode())
++    report=sim.run_stage('prepare',extra=['--series-fresh','--fresh-label','B','--fresh-stage','observe'])
++    results['freshPrepareOwnerDrift']={'verdict':report['verdict'],'identityUnchanged':sim.vm_read(ws+'/run-id.txt')==old_identity}
++finally:sim.close()
++
++sim=E.Sim('cleanup-remote-redgreen')
++try:
++    assert sim.run_stage('prepare')['verdict']=='PASS'
++    victim=app.USER_WS_PREFIX+'/other-owned-series-not-ours.txt'
++    sim.vm_write(victim,b'OTHER SERIES DO NOT DELETE')
++    sim.write_json(os.path.join(sim.out,'app-capture.json'),{'dumps':[{'remote':victim}]})
++    before=len(sim.destructive_calls())
++    report=sim.run_stage('cleanup')
++    results['cleanupForeignRemote']={'verdict':report['verdict'],'victimStillExists':sim.vm_exists(victim),'newDestructiveCalls':len(sim.destructive_calls())-before}
++finally:sim.close()
++
++sim=E.Sim('foreground-prefix-redgreen',foreground='mCurrentFocus=Window{1 u0 '+E.PACKAGE+'.foreign/.Main}')
++try:
++    report=sim.run_stage('prepare')
++    results['foregroundPackageCollision']={'verdict':report['verdict'],'newDestructiveCalls':len(sim.destructive_calls())}
++finally:sim.close()
++
++sim=E.Sim('parent-prefix-redgreen')
++try:
++    assert sim.run_stage('prepare')['verdict']=='PASS'
++    summary=sim.run_harness('matrix-faux.ts',sim.bundle()['workspace'])
++    sim.set_engine(summary['pid'],parent_cmdline=E.PACKAGE+'.foreign')
++    report=sim.run_stage('capture')
++    results['parentPackageCollision']={'verdict':report['verdict']}
++finally:sim.close()
++
++plain='<hierarchy>'+''.join('<node class="android.view.View" text="'+name+'" content-desc="" bounds="[40,'+str(100+i*100)+'][1040,'+str(180+i*100)+']" />' for i,name in enumerate(app.TOOL_NAMES))+'</hierarchy>'
++# Construct the exact product semantic label shape from C3 ui/chat.dart.
++semantic='<hierarchy>'+''.join('<node class="android.view.View" text="" content-desc="工具 '+name+'，执行成功，耗时 0.1" bounds="[40,'+str(100+i*100)+'][1040,'+str(180+i*100)+']" />' for i,name in enumerate(app.TOOL_NAMES))+'</hierarchy>'
++display={'screenshot':[1080,2400]}
++results['thirteenPlainTextNodes']={'accepted':app.ui_card_checks([plain],app.TOOL_NAMES,display)['allToolCardsInUi']}
++results['actualSemanticShape']={'accepted':app.ui_card_checks([semantic],app.TOOL_NAMES,display)['allToolCardsInUi']}
++
++(out/('SCRIPT-PROBES-'+tag+'.json')).write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf8')
++print(json.dumps(results,ensure_ascii=False))
++if tag=='green':
++    assert results['canonicalPublicStorage']['accepted']
++    assert results['freshPrepareOwnerDrift']['verdict'] in ['BLOCKED','REJECTED_INPUT'] and results['freshPrepareOwnerDrift']['identityUnchanged']
++    assert results['cleanupForeignRemote']['verdict'] in ['BLOCKED','REJECTED_INPUT'] and results['cleanupForeignRemote']['victimStillExists'] and results['cleanupForeignRemote']['newDestructiveCalls']==0
++    assert results['foregroundPackageCollision']['verdict']=='BLOCKED'
++    assert results['parentPackageCollision']['verdict']=='BLOCKED'
++    assert not results['thirteenPlainTextNodes']['accepted'] and results['actualSemanticShape']['accepted']
++
++# A persisted host output path must not redirect later save_series calls.
++guard_root=Path(tempfile.mkdtemp(prefix='input-guards-',dir=work/'test-temp'))
++exp={'serial':'FAKE','packageName':E.PACKAGE,'candidateApkKind':'debug','candidateApkSha256':'a'*64}
++current=common.make_series(exp,str(guard_root))
++current['outDir']=str(guard_root/'must-not-be-created')
++common.save_json(str(guard_root/common.SERIES_FILE),current)
++loaded=common.load_series(str(guard_root),exp)
++assert loaded['outDir']==str(guard_root)
++common.save_series(loaded)
++assert not (guard_root/'must-not-be-created').exists()
++for value in ['../foreign','/absolute','..','\\foreign']:
++    broken=dict(loaded,run_id=value)
++    common.save_json(str(guard_root/common.SERIES_FILE),broken)
++    try:
++        common.load_series(str(guard_root),exp)
++        raise AssertionError('unsafe series accepted: '+value)
++    except common.InputRejected:pass
++for value in ['../foreign.png','/absolute.png','..\\foreign.png']:
++    try:
++        app.saved_artifact(str(guard_root),value)
++        raise AssertionError('foreign artifact accepted: '+value)
++    except common.InputRejected:pass
++print('input/host-artifact guards passed; zero device actions')

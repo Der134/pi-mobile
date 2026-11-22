@@ -1,0 +1,200 @@
+{
+  "classification": "FACT",
+  "environment": {
+    "TEMP": "D:\\PiAndroidTemp\\temp",
+    "TMP": "D:\\PiAndroidTemp\\temp",
+    "TMPDIR": "D:\\PiAndroidTemp\\temp",
+    "PI_ANDROID_WORKSPACE_ROOT": "D:\\PiAndroidTemp\\workspaces"
+  },
+  "notRun": [
+    "build",
+    "host CLI/runtime suites",
+    "devices",
+    "recovery installation"
+  ],
+  "ds5Delivery": {
+    "manifestSha256": "aa875c83e739c35a00baaaf701955b1df32d8358739eb5bd31e50deaa4c7c4f2",
+    "manifestBytes": 33795,
+    "listedCount": 191,
+    "actualCount": 193,
+    "unlisted": [
+      "DELIVERY-VALIDATION.json",
+      "SHA256.json"
+    ],
+    "listedBytes": 213414786,
+    "reads": [
+      {
+        "matched": 191,
+        "mismatches": []
+      },
+      {
+        "matched": 191,
+        "mismatches": []
+      }
+    ]
+  },
+  "dsrDelivery": {
+    "manifestSha256": "d047bb0a6b9564b86fddc77156633bbbe576e2be7fd20b0c364c98904cb060a2",
+    "manifestBytes": 4525,
+    "listedCount": 32,
+    "actualCount": 33,
+    "unlisted": [
+      "SHA256.json"
+    ],
+    "listedBytes": 252113,
+    "reads": [
+      {
+        "matched": 32,
+        "mismatches": []
+      },
+      {
+        "matched": 32,
+        "mismatches": []
+      }
+    ]
+  },
+  "source": {
+    "sha256": "7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659",
+    "bytes": 427334154,
+    "members": 622,
+    "zipTest": null
+  },
+  "sourceManifest": {
+    "rows": 622,
+    "perFileMismatches": [],
+    "manifestBytesSha256": "ba95f09f4ae5747cdc476ed95f6ed9fd5c1ecc9e30cab3b4783ce79e149a289e",
+    "lfNormalizedSha256": "e9d63fc9b508f0d763c89a6e22c1d65c919d999b1c7ffa84bad8cf25acd9a51c",
+    "containsCRLF": true,
+    "recordedModes": {
+      "0666": 622
+    },
+    "recipeFromSource": "st.S_IMODE(p.stat().st_mode), formatted :04o, sorted text lines, LF separators and final LF; hash UTF-8 LF bytes before write_text Windows newline conversion"
+  },
+  "apk": {
+    "sha256": "11a781eade3e504d7453637524f7800eebc9040b595de0ae2d4363cabdc5307f",
+    "bytes": 192886441,
+    "memberCount": 644,
+    "zipTest": null,
+    "duplicateNames": [],
+    "abiDirs": [
+      "arm64-v8a"
+    ],
+    "assets": {
+      "pi.tgz": {
+        "sha256": "74b423ee11749049bf69b7cfd92d21929557286077f16f4ac5010b2b1b48b749",
+        "bytes": 15064769,
+        "source16Sha256": "0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505",
+        "equalsSource16": false,
+        "equalsDeliveryAfterImage": true
+      },
+      "npm.tgz": {
+        "sha256": "cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866",
+        "bytes": 51181628,
+        "source16Sha256": "cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866",
+        "equalsSource16": true
+      },
+      "engine_manifest.json": {
+        "sha256": "9e9e4916673cf995227eb972a7b3e86bfd51819b1b586f59a07dc0b638d20e65",
+        "bytes": 43,
+        "source16Sha256": "31dfc95e5fae222818249f2de6f5b644784d276b7eb6c8a85b0d1bd7d79752a2",
+        "equalsSource16": false
+      },
+      "lens-assets.tgz": {
+        "sha256": "de3ce94678b18f97894de14c14681f32f2df848175ce8134c47344e46349a563",
+        "bytes": 13596385,
+        "source16Sha256": "de3ce94678b18f97894de14c14681f32f2df848175ce8134c47344e46349a563",
+        "equalsSource16": true
+      }
+    }
+  },
+  "lensAdditionalBindings": {
+    "lib/arm64-v8a/libast_grep.so": {
+      "apkSha256": "ea4964fa237d3048fc8797c39d531de927ed4098ebb1d3a9f4183aac62235def",
+      "sourceSha256": "ea4964fa237d3048fc8797c39d531de927ed4098ebb1d3a9f4183aac62235def",
+      "bytes": 51954736,
+      "equal": true
+    },
+    "assets/flutter_assets/assets/engine/lens-assets-manifest.json": {
+      "apkSha256": "7ce8cf6a28937bf234072e6aa60285c737a1416c9f650311189100afd11d485c",
+      "sourceSha256": "7ce8cf6a28937bf234072e6aa60285c737a1416c9f650311189100afd11d485c",
+      "bytes": 240481,
+      "equal": true
+    }
+  },
+  "piSafety": {
+    "directories": [],
+    "unsafe": [],
+    "duplicates": [],
+    "other": [],
+    "fileCount": 6422
+  },
+  "piDiff": {
+    "changed": [
+      "pi-apk/pipocket-local-modifications.json",
+      "pi-apk/node_modules/@earendil-works/pi-ai/dist/utils/validation.js",
+      "pi-apk/dist/bundle/cli-runtime.js",
+      "pi-apk/dist/bundle/index.js",
+      "pi-apk/dist/bundle/rpc-entry.js",
+      "pi-apk/dist/core/tools/tool-definition-wrapper.js"
+    ],
+    "added": [
+      "pi-apk/dist/bundle/chunks/chunk-4XFXH5BV.js",
+      "pi-apk/dist/bundle/chunks/chunk-O5CCM2IZ.js",
+      "pi-apk/dist/bundle/chunks/chunk-YFTZOAZN.js",
+      "pi-apk/dist/bundle/chunks/execute-YSMM3KQ2.js",
+      "pi-apk/dist/bundle/chunks/virtual-modules-KUS5ZGMT.js"
+    ],
+    "removed": [
+      "pi-apk/dist/bundle/chunks/chunk-E33XPFWN.js",
+      "pi-apk/dist/bundle/chunks/chunk-G23KJOTN.js",
+      "pi-apk/dist/bundle/chunks/chunk-NLM6QUWZ.js",
+      "pi-apk/dist/bundle/chunks/execute-XREECSN4.js",
+      "pi-apk/dist/bundle/chunks/virtual-modules-WPLKW6OW.js"
+    ],
+    "same": 6411
+  },
+  "ds4Bundle": {
+    "zipSha256": "ddbd6a225e4132d478063864795819375137982d55d8a7449a7a23d453aacf87",
+    "zipFiles": 82,
+    "piFiles": 82,
+    "match": true,
+    "missing": [],
+    "extra": [],
+    "mismatches": []
+  },
+  "npm": {
+    "fileCount": 15529,
+    "directoryCount": 1757,
+    "unsafe": [],
+    "duplicates": [],
+    "other": [],
+    "topPrefixes": {
+      "npm": 17286
+    }
+  },
+  "sourceFileMapSha256": "16b2cc09de5928dc6323f3afe41ff1207e2773e7cb3757b323a1ad418515c01d",
+  "aapt": {
+    "argv": [
+      "D:/Android/sdk/build-tools/36.0.0/aapt.exe",
+      "dump",
+      "badging",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS5-after-lead16\\artifacts\\pipocket-engine17-ds5precheck-debug.apk"
+    ],
+    "exit": 0,
+    "stdoutSha256": "b9be1dbf07ddd857b860696fdb5371ef9bbc4d11a1436471c1dce21d37fab8e2",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "apksigner": {
+    "argv": [
+      "D:/Android/sdk/build-tools/36.0.0/apksigner.bat",
+      "verify",
+      "--verbose",
+      "--print-certs",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS5-after-lead16\\artifacts\\pipocket-engine17-ds5precheck-debug.apk"
+    ],
+    "exit": 0,
+    "stdoutSha256": "38e9b82d3cf52ef1ab92a065fd5a210ed57138e81051037ca76b5913fb68d30e",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "pass": true
+}

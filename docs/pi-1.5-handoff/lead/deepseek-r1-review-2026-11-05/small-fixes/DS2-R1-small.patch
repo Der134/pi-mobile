@@ -1,0 +1,16 @@
+--- a/app/lib/engine_setup.dart
++++ b/app/lib/engine_setup.dart
+@@ -58,10 +58,11 @@
+       final manifest = await rootBundle.loadString('assets/engine/lens-assets-manifest.json');
+       return await LensAssets(_installer)
+           .ensure(support, data.buffer.asUint8List(), manifest, nativeDir);
+-    } catch (e) {
++    } catch (e, stack) {
+       // 资产损坏/崩溃残留时唯一可行的恢复路径是重置重装；错误文案必须指向它，
+       // 否则用户只会看到一条无法自助解决的启动失败。
+-      throw StateError('lens 资产准备失败（$e）；可在引擎页点「重置引擎资产」重新安装');
++      Error.throwWithStackTrace(
++          StateError('lens 资产准备失败（$e）；可在引擎页点「重置引擎资产」重新安装'), stack);
+     }
+   }
+   static const _piRequired = [

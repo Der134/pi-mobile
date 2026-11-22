@@ -1,0 +1,1790 @@
+diff --git a/tests/run-ds2r2-cases.ps1 b/tests/run-ds2r2-cases.ps1
+new file mode 100644
+index 0000000..b91028b
+--- /dev/null
++++ b/tests/run-ds2r2-cases.ps1
+@@ -0,0 +1,12 @@
++# Public DS2-R2 no-device entry (PowerShell wrapper).
++# Exit code is propagated from run-ds2r2-cases.py; set DS2R2_PYTHON to override the interpreter.
++$ErrorActionPreference = 'Continue'
++$python = $env:DS2R2_PYTHON
++if (-not $python) { $python = 'F:\Program Files\Python314\python.exe' }
++if (-not (Test-Path -LiteralPath $python)) {
++    Write-Output "python not found: $python"
++    exit 1
++}
++$runner = Join-Path $PSScriptRoot 'run-ds2r2-cases.py'
++& $python -B -X utf8 $runner
++exit $LASTEXITCODE
+diff --git a/tests/run-ds2r2-cases.py b/tests/run-ds2r2-cases.py
+new file mode 100644
+index 0000000..875c2ed
+--- /dev/null
++++ b/tests/run-ds2r2-cases.py
+@@ -0,0 +1,33 @@
++#!/usr/bin/env python3
++"""Public DS2-R2 no-device test entry (Python).
++
++Runs the preserved 21-case suite and the new App-runner lifecycle/safety suite with the
++same interpreter, propagates a non-zero exit code on any failure, and writes nothing
++outside this tests/ directory (each suite writes its own results JSON next to itself).
++"""
++import os
++import subprocess
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++CASES = [
++    "test_no_device_negatives.py",
++    "test_app_runner_no_device.py",
++]
++
++
++def main():
++    results = []
++    for case in CASES:
++        path = os.path.join(HERE, case)
++        print("== %s ==" % case, flush=True)
++        proc = subprocess.run([sys.executable, "-B", "-X", "utf8", path], cwd=HERE)
++        results.append({"case": case, "exit": proc.returncode})
++        print("== %s exit=%d ==" % (case, proc.returncode), flush=True)
++    failed = [row["case"] for row in results if row["exit"] != 0]
++    print({"cases": len(results), "failed": failed}, flush=True)
++    return 0 if not failed else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tests/support/app_e2e.py b/tests/support/app_e2e.py
+new file mode 100644
+index 0000000..2ce9937
+--- /dev/null
++++ b/tests/support/app_e2e.py
+@@ -0,0 +1,286 @@
++#!/usr/bin/env python3
++"""Shared fake-adb end-to-end harness for ds6_app_runner tests (test-only, no device).
++
++Drives the *actual* ds6_app_runner.py main() through prepare/capture/confirm-visual/verify/
++cleanup against a private virtual device filesystem. The real fixture is executed by the
++Node harness against the virtual workspace; only the pi runtime/pi-ai API is mocked.
++
++No real adb, phone or host path outside the test's own temp directory is touched.
++"""
++import hashlib
++import json
++import os
++import shutil
++import struct
++import subprocess
++import sys
++import tempfile
++import zlib
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++R2 = os.path.dirname(os.path.dirname(HERE))
++DS6 = os.path.join(R2, "ds6")
++sys.path.insert(0, DS6)
++sys.dont_write_bytecode = True
++
++import ds6_common as common  # noqa: E402
++import ds6_events as events_mod  # noqa: E402
++import ds6_canary as canary_mod  # noqa: E402
++
++NODE = os.environ.get("DS6_TEST_NODE", r"D:\Programs\nodejs\node.exe")
++PYTHON = sys.executable
++TOOL_NAMES = list(events_mod.EXPECTED_TOOLS)
++PACKAGE = "com.pipocket.pipoc.debug"
++SERIAL = "R2-FAKE-SERIAL"
++ENGINE_CMDLINE = (
++    "libnode.so /data/user/0/%s/files/pi-apk/dist/bundle/cli.js --mode rpc --no-session" % PACKAGE
++)
++APP_CMDLINE = PACKAGE
++STARTTIME = "424242"
++
++
++def sha_bytes(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def sha_file(path):
++    with open(path, "rb") as f:
++        return sha_bytes(f.read())
++
++
++def png(width, height, color=0):
++    def chunk(kind, data):
++        payload = kind + data
++        return struct.pack(">I", len(data)) + payload + struct.pack(">I", zlib.crc32(payload) & 0xFFFFFFFF)
++    pixel = bytes([color & 0xFF, 0, 0, 0xFF])
++    raw = b"\x00" + pixel * width
++    body = b"".join(raw for _ in range(height))
++    return (b"\x89PNG\r\n\x1a\n"
++            + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
++            + chunk(b"IDAT", zlib.compress(body)) + chunk(b"IEND", b""))
++
++
++def dump_xml(mode="cards", tools=None):
++    tools = list(tools or TOOL_NAMES)
++    if mode == "cards":
++        nodes = []
++        for index, name in enumerate(tools):
++            y = 200 + index * 150
++            nodes.append(
++                '<node index="%d" text="%s" resource-id="com.pipocket.pipoc.debug:id/card%d" '
++                'class="android.view.View" content-desc="" bounds="[40,%d][1040,%d]" />'
++                % (index, name, index, y, y + 120)
++            )
++        return ('<hierarchy rotation="0">' + "".join(nodes) + "</hierarchy>").encode()
++    if mode == "blob":
++        # leader counterexample: one plain text node listing every tool name
++        return (
++            '<hierarchy rotation="0"><node index="0" text="%s" class="android.widget.TextView" '
++            'bounds="[0,0][1080,2400]" /></hierarchy>' % " ".join(tools)
++        ).encode()
++    raise ValueError(mode)
++
++
++class Sim:
++    """One isolated fake-device scenario."""
++
++    def __init__(self, name, apk_bytes=b"fake-candidate-apk-bytes", installed_bytes=None,
++                 foreground=None, screenshot_size=(1080, 2400), wm_size="Physical size: 1080x2400",
++                 dump_mode="cards"):
++        self.name = name
++        self.root = tempfile.mkdtemp(prefix="ds2r2-sim-%s-" % name)
++        self.vroot = os.path.join(self.root, "device")
++        os.makedirs(self.vroot)
++        self.log = os.path.join(self.root, "adb-calls.jsonl")
++        self.state_path = os.path.join(self.root, "fake-state.json")
++        self.apk = os.path.join(self.root, "candidate.apk")
++        with open(self.apk, "wb") as f:
++            f.write(apk_bytes)
++        self.installed_remote = "/data/app/~~x/%s/base.apk" % PACKAGE
++        self.vm_write(self.installed_remote, installed_bytes if installed_bytes is not None else apk_bytes)
++        self.screenshot = os.path.join(self.root, "screen.png")
++        with open(self.screenshot, "wb") as f:
++            f.write(png(*screenshot_size))
++        self.dump_path = os.path.join(self.root, "dump.xml")
++        self.set_dump(mode=dump_mode)
++        self.foreground = foreground or "mCurrentFocus=Window{1 u0 %s/.MainActivity}" % PACKAGE
++        self.wm_size = wm_size
++        self.state = {
++            "vroot": self.vroot,
++            "log": self.log,
++            "serial": SERIAL,
++            "package": PACKAGE,
++            "uid": "10123",
++            "installed_remote": self.installed_remote,
++            "foreground": self.foreground,
++            "wm_size": wm_size,
++            "screenshot_host": self.screenshot,
++            "dump_template_host": self.dump_path,
++            "proctable": [
++                {"pid": 700, "ppid": 1, "uid": "10123", "starttime": "111",
++                 "cmdline": APP_CMDLINE, "name": PACKAGE},
++            ],
++            "links": {},
++        }
++        self.save_state()
++        self.wrapper = os.path.join(self.root, "adb.cmd")
++        with open(self.wrapper, "w", encoding="utf-8") as f:
++            f.write('@echo off\r\n"%s" -B "%s" %%*\r\n' % (PYTHON, os.path.join(HERE, "fake_adb.py")))
++        self.env = dict(os.environ)
++        self.env["FAKE_ADB_STATE"] = self.state_path
++        self.out = os.path.join(self.root, "out")
++        os.makedirs(self.out, exist_ok=True)
++        self.expect_path = os.path.join(self.root, "EXPECTED.json")
++        self.write_expect()
++
++    # ---- device/filesystem helpers
++    def save_state(self):
++        with open(self.state_path, "w", encoding="utf-8") as f:
++            json.dump(self.state, f)
++
++    def host(self, device_path):
++        return os.path.join(self.vroot, "dev", *[p for p in device_path.split("/") if p])
++
++    def vm_write(self, device_path, data):
++        target = self.host(device_path)
++        os.makedirs(os.path.dirname(target), exist_ok=True)
++        with open(target, "wb") as f:
++            f.write(data)
++
++    def vm_read(self, device_path):
++        with open(self.host(device_path), "rb") as f:
++            return f.read()
++
++    def vm_exists(self, device_path):
++        return os.path.exists(self.host(device_path))
++
++    def set_dump(self, mode="cards", tools=None):
++        with open(self.dump_path, "wb") as f:
++            f.write(dump_xml(mode, tools))
++
++    def set_screenshot(self, width, height):
++        with open(self.screenshot, "wb") as f:
++            f.write(png(width, height))
++
++    def write_expect(self, **overrides):
++        exp = {
++            "candidateApkPath": self.apk,
++            "candidateApkSha256": sha_file(self.apk),
++            "candidateApkKind": "debug",
++            "candidateVersionName": "1.5.0",
++            "candidateVersionCode": 15,
++            "packageName": PACKAGE,
++            "serial": SERIAL,
++            "engineCliSha256": "1" * 63 + "a",
++            "libnodeSha256": "2" * 63 + "b",
++            "assetTgzSha256": "de3ce94678b18f97894de14c14681f32f2df848175ce8134c47344e46349a563",
++            "assetManifestSha256": "7ce8cf6a28937bf234072e6aa60285c737a1416c9f650311189100afd11d485c",
++            "nativeLibSha256": "ea4964fa237d3048fc8797c39d531de927ed4098ebb1d3a9f4183aac62235def",
++            "lensBundleFiles": 1678,
++            "lensManifestVersion": 2,
++            "piLensVersion": "4.4.8",
++            "lensToolCount": 13,
++        }
++        exp.update(overrides)
++        with open(self.expect_path, "w", encoding="utf-8") as f:
++            json.dump(exp, f)
++        return exp
++
++    def set_engine(self, pid, starttime=STARTTIME, parent_cmdline=APP_CMDLINE):
++        self.state["proctable"] = [
++            {"pid": 700, "ppid": 1, "uid": "10123", "starttime": "111",
++             "cmdline": parent_cmdline, "name": PACKAGE},
++            {"pid": int(pid), "ppid": 700, "uid": "10123", "starttime": str(starttime),
++             "cmdline": ENGINE_CMDLINE, "name": "libnode.so"},
++        ]
++        self.save_state()
++
++    # ---- stage drivers
++    def run_stage(self, stage, extra=None, out=None, expect=None):
++        out = out or self.out
++        report = os.path.join(self.root, "report-%s-%s.json" % (stage, os.path.basename(out)))
++        argv = [
++            PYTHON, "-B", os.path.join(DS6, "ds6_app_runner.py"),
++            "--adb", self.wrapper, "--expect", expect or self.expect_path,
++            "--out", out, "--report", report, "--stage", stage,
++            "--interval", "0.02", "--timeout", "60",
++        ] + list(extra or [])
++        proc = subprocess.run(argv, env=self.env, capture_output=True, text=True,
++                              encoding="utf-8", errors="replace", timeout=180)
++        try:
++            with open(report, encoding="utf-8") as f:
++                payload = json.load(f)
++        except Exception:  # noqa: BLE001
++            payload = {"_stdout": proc.stdout[-3000:], "_stderr": proc.stderr[-3000:]}
++        payload["_exit"] = proc.returncode
++        payload["_stdout"] = proc.stdout[-4000:]
++        payload["_stderr"] = proc.stderr[-4000:]
++        return payload
++
++    def run_harness(self, fixture, root_device_path, stage=None):
++        host_root = self.host(root_device_path)
++        os.makedirs(host_root, exist_ok=True)
++        work = os.path.join(self.root, "harness-%s-%s" % (fixture, stage or "matrix"))
++        out = os.path.join(self.root, "harness-%s-%s.json" % (fixture, stage or "matrix"))
++        env = dict(self.env)
++        env["DS6_PROC_IDENTITY"] = json.dumps({
++            "ppid": 700,
++            "starttime": STARTTIME,
++            "cmdline": ENGINE_CMDLINE,
++            "uid": "10123",
++        })
++        argv = [
++            NODE, os.path.join(HERE, "fixture_harness.mjs"),
++            "--fixture", os.path.join(DS6, "fixture", fixture),
++            "--root", host_root, "--work", work, "--out", out,
++        ]
++        if stage:
++            argv += ["--stage", stage]
++        proc = subprocess.run(argv, env=env, capture_output=True, text=True,
++                              encoding="utf-8", errors="replace", timeout=120)
++        if not os.path.isfile(out):
++            raise AssertionError("fixture harness failed: %s %s" % (proc.stdout[-800:], proc.stderr[-800:]))
++        with open(out, encoding="utf-8") as f:
++            summary = json.load(f)
++        summary["_exit"] = proc.returncode
++        if proc.returncode != 0:
++            raise AssertionError("fixture harness exit %d: %s" % (proc.returncode, proc.stderr[-800:]))
++        self.set_engine(summary["pid"])
++        return summary
++
++    def read_json(self, path):
++        with open(path, encoding="utf-8") as f:
++            return json.load(f)
++
++    def write_json(self, path, payload):
++        os.makedirs(os.path.dirname(path), exist_ok=True)
++        with open(path, "w", encoding="utf-8") as f:
++            json.dump(payload, f, ensure_ascii=False, indent=1)
++
++    def calls(self):
++        if not os.path.isfile(self.log):
++            return []
++        rows = []
++        with open(self.log, encoding="utf-8") as f:
++            for line in f:
++                line = line.strip()
++                if line:
++                    rows.append(json.loads(line))
++        return rows
++
++    def destructive_calls(self):
++        rows = []
++        for row in self.calls():
++            text = json.dumps(row)
++            if any(token in text for token in ("rm -rf", "rm -f ", "rmdir", "kill -9")):
++                rows.append(row)
++        return rows
++
++    def bundle(self):
++        return self.read_json(os.path.join(self.out, "app-bundle.json"))
++
++    def series(self):
++        return self.read_json(os.path.join(self.out, "app-series.json"))
++
++    def close(self):
++        shutil.rmtree(self.root, ignore_errors=True)
+diff --git a/tests/support/fake_adb.py b/tests/support/fake_adb.py
+new file mode 100644
+index 0000000..6c62ca4
+--- /dev/null
++++ b/tests/support/fake_adb.py
+@@ -0,0 +1,460 @@
++#!/usr/bin/env python3
++"""DS6-R2 fake adb transport (test-only).
++
++Implements just enough of the adb/shell surface used by ds6_app_runner.py against a
++private virtual filesystem under FAKE_ADB_STATE["vroot"]. No real device, adb server or
++host file outside the test's own temp tree is touched. Every invocation is appended to a
++JSONL audit log; destructive commands (rm/kill) are executed only inside the virtual root.
++
++This is NOT device capability evidence: it exists to prove the runner's main() lifecycle
++and rejection paths without a phone.
++"""
++import hashlib
++import json
++import os
++import posixpath
++import re
++import shutil
++import struct
++import sys
++import zlib
++
++STATE = {}
++LOG = []
++
++
++def load_state():
++    global STATE
++    path = os.environ.get("FAKE_ADB_STATE")
++    if not path or not os.path.isfile(path):
++        sys.stderr.write("FAKE_ADB_STATE missing\n")
++        sys.exit(90)
++    with open(path, encoding="utf-8") as f:
++        STATE = json.load(f)
++    log_path = STATE.get("log")
++    if log_path:
++        globals()["LOG_PATH"] = log_path
++
++
++def log_call(argv, exit_code, extra=None):
++    path = STATE.get("log")
++    if not path:
++        return
++    row = {"argv": list(argv), "exit": exit_code}
++    if extra:
++        row.update(extra)
++    with open(path, "a", encoding="utf-8") as f:
++        f.write(json.dumps(row, ensure_ascii=False) + "\n")
++
++
++def vroot():
++    return STATE["vroot"]
++
++
++def host(devpath):
++    if not isinstance(devpath, str) or not devpath.startswith("/"):
++        raise ValueError("device path must be absolute: %r" % (devpath,))
++    parts = devpath.split("/")
++    if any(part in ("..",) for part in parts):
++        raise ValueError("unsafe device path: %r" % (devpath,))
++    return os.path.join(vroot(), "dev", *[part for part in parts if part])
++
++
++def exists(devpath):
++    if devpath in STATE.get("links", {}):
++        return True
++    return os.path.exists(host(devpath))
++
++
++def isdir(devpath):
++    return os.path.isdir(host(devpath))
++
++
++def isfile(devpath):
++    return os.path.isfile(host(devpath))
++
++
++def islink(devpath):
++    return devpath in STATE.get("links", {})
++
++
++def readlink_f(devpath):
++    links = STATE.get("links", {})
++    seen = set()
++    current = devpath
++    while current in links and current not in seen:
++        seen.add(current)
++        current = links[current]
++    return posixpath.normpath(current)
++
++
++def read_bytes(devpath):
++    with open(host(devpath), "rb") as f:
++        return f.read()
++
++
++def write_bytes(devpath, data):
++    target = host(devpath)
++    os.makedirs(os.path.dirname(target), exist_ok=True)
++    with open(target, "wb") as f:
++        f.write(data)
++
++
++def listdir(devpath):
++    target = host(devpath)
++    if not os.path.isdir(target):
++        raise FileNotFoundError(devpath)
++    return sorted(os.listdir(target))
++
++
++def sha_bytes(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def png_bytes(width, height):
++    def chunk(kind, data):
++        payload = kind + data
++        return struct.pack(">I", len(data)) + payload + struct.pack(">I", zlib.crc32(payload) & 0xFFFFFFFF)
++    raw = b"\x00" + b"\x00\x00\x00\xff" * width
++    body = b"".join(raw for _ in range(height))
++    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
++            + chunk(b"IDAT", zlib.compress(body)) + chunk(b"IEND", b""))
++
++
++def screenshot_bytes():
++    path = STATE.get("screenshot_host")
++    if path and os.path.isfile(path):
++        with open(path, "rb") as f:
++            return f.read()
++    width, height = STATE.get("screenshot_size") or [1080, 2400]
++    return png_bytes(int(width), int(height))
++
++
++def dump_template():
++    path = STATE.get("dump_template_host")
++    if not path or not os.path.isfile(path):
++        raise FileNotFoundError("dump template")
++    with open(path, "rb") as f:
++        return f.read()
++
++
++def proc_entry(pid):
++    for row in STATE.get("proctable", []):
++        if int(row.get("pid", -1)) == int(pid):
++            return row
++    return None
++
++
++def proc_cmdline(pid):
++    row = proc_entry(pid)
++    if row is None:
++        return None
++    return (row.get("cmdline") or "").encode("utf-8").replace(b" ", b"\x00") + b"\x00"
++
++
++def proc_status(pid):
++    row = proc_entry(pid)
++    if row is None:
++        return None
++    uid = row.get("uid") or "0"
++    return ("Name:\tnode\nUid:\t%s\t%s\t%s\t%s\n" % ((uid,) * 4)).encode()
++
++
++def proc_stat(pid):
++    row = proc_entry(pid)
++    if row is None:
++        return None
++    fields = ["S", str(row.get("ppid") or 0)] + ["0"] * 17 + [str(row.get("starttime") or 0)] + ["0"]
++    return ("%d (node) %s\n" % (int(pid), " ".join(fields))).encode()
++
++
++def destructive_guard(devpath):
++    allowed = ("/sdcard/", "/storage/emulated/0/", "/data/user/0/", "/data/data/")
++    return any(devpath.startswith(prefix) for prefix in allowed)
++
++
++def rm_path(devpath, recursive):
++    if not destructive_guard(devpath):
++        return 1
++    if islink(devpath):
++        STATE.setdefault("links", {}).pop(devpath, None)
++        return 0
++    target = host(devpath)
++    if not os.path.exists(target):
++        return 0
++    if os.path.isdir(target):
++        if not recursive:
++            return 1
++        shutil.rmtree(target)
++    else:
++        os.remove(target)
++    return 0
++
++
++def rm_rf_under(devpath):
++    if not destructive_guard(devpath):
++        return 1
++    root = host(devpath)
++    if os.path.isdir(root):
++        shutil.rmtree(root)
++    elif os.path.isfile(root):
++        os.remove(root)
++    return 0
++
++
++def cmd_test(expr):
++    match = re.match(r"^(!\s*)?-(e|d|f|l)\s+(.+)$", expr.strip())
++    if not match:
++        raise ValueError("unsupported test expr: %r" % expr)
++    negate = bool(match.group(1))
++    op = match.group(2)
++    path = match.group(3).strip()
++    if op == "e":
++        value = exists(path)
++    elif op == "d":
++        value = isdir(path) and not islink(path)
++    elif op == "f":
++        value = isfile(path)
++    else:
++        value = islink(path)
++    return (not value) if negate else value
++
++
++def split_pipeline(command):
++    return [part.strip() for part in command.split("|")]
++
++
++def run_grep_head(parts, text):
++    for part in parts[1:]:
++        if part.startswith("grep"):
++            match = re.search(r"'([^']*)'", part) or re.search(r'"([^"]*)"', part)
++            patterns = []
++            if match:
++                patterns = [p for p in match.group(1).split("|") if p]
++            if patterns:
++                text = "\n".join(line for line in text.splitlines() if any(p in line for p in patterns)) + ("\n" if text else "")
++        elif part.startswith("head"):
++            match = re.search(r"-(\d+)", part)
++            count = int(match.group(1)) if match else 10
++            text = "\n".join(text.splitlines()[:count])
++            if text and not text.endswith("\n"):
++                text += "\n"
++        elif part.startswith("wc -l"):
++            text = "%d\n" % len(text.splitlines())
++        else:
++            raise ValueError("unsupported pipe: %r" % part)
++    return text
++
++
++def run_shell(command, run_as=False, stdin=b""):
++    stripped = command.strip().replace("'", "")
++    # redirections handled only where they are part of the command grammar
++    if stripped.startswith("cat > "):
++        path = stripped[len("cat > "):].strip()
++        write_bytes(path, stdin)
++        return 0, b""
++    if stripped.startswith("printf "):
++        match = re.match(r"printf '([^']*)' > (.+)$", stripped)
++        if match:
++            write_bytes(match.group(2).strip(), match.group(1).encode())
++            return 0, b""
++    if stripped.startswith("cat "):
++        rest = stripped[len("cat "):]
++        rest = rest.split(" 2>/dev/null")[0].split(" || true")[0].strip()
++        if rest.startswith("/proc/"):
++            match = re.match(r"/proc/(\d+)/(cmdline|status|stat)$", rest)
++            if not match:
++                return 1, b""
++            pid = int(match.group(1))
++            data = {"cmdline": proc_cmdline, "status": proc_status, "stat": proc_stat}[match.group(2)](pid)
++            return (0, data) if data is not None else (1, b"")
++        if not exists(rest) or isdir(rest):
++            return 1, b""
++        return 0, read_bytes(rest)
++    if stripped.startswith("stat -c "):
++        match = re.match(r"stat -c (\S+) (.+?)( 2>/dev/null)?( \|\| true)?$", stripped)
++        if not match:
++            return 1, b""
++        fmt, path = match.group(1), match.group(2).strip()
++        if not exists(path):
++            return 0, b""
++        target = host(path)
++        size = os.path.getsize(target)
++        mtime = int(os.path.getmtime(target))
++        return 0, ("%s|%s|%s\n" % (path, size, mtime)).encode()
++    if stripped.startswith("sha256sum "):
++        rest = stripped[len("sha256sum "):].split(" 2>/dev/null")[0].split(" || true")[0].strip()
++        if not exists(rest) or isdir(rest):
++            return 1, b""
++        return 0, (sha_bytes(read_bytes(rest)) + "  " + rest + "\n").encode()
++    if stripped.startswith("wc -c "):
++        rest = stripped[len("wc -c "):].split(" 2>/dev/null")[0].split(" || echo 0")[0].strip()
++        if not exists(rest) or isdir(rest):
++            return 1, b""
++        return 0, ("%d %s\n" % (len(read_bytes(rest)), rest)).encode()
++    if stripped.startswith("ls -1A "):
++        path = stripped[len("ls -1A "):].split(" 2>/dev/null")[0].split(" || true")[0].strip()
++        if not isdir(path):
++            return 1, b""
++        return 0, ("\n".join(listdir(path)) + ("\n" if listdir(path) else "")).encode()
++    if stripped.startswith("ls -1 "):
++        path = stripped[len("ls -1 "):].split(" 2>/dev/null")[0].split(" || true")[0].strip()
++        if not isdir(path):
++            return 1, b""
++        names = listdir(path)
++        return 0, ("\n".join(names) + ("\n" if names else "")).encode()
++    if stripped.startswith("mkdir -p "):
++        path = stripped[len("mkdir -p "):].split(" && ")[0].strip()
++        os.makedirs(host(path), exist_ok=True)
++        return 0, b""
++    if stripped.startswith("chmod "):
++        return 0, b""
++    if stripped.startswith("readlink -f "):
++        path = stripped[len("readlink -f "):].strip()
++        return 0, (readlink_f(path) + "\n").encode()
++    if stripped.startswith("rm -rf "):
++        path = stripped[len("rm -rf "):].strip()
++        return rm_path(path, True), b""
++    if stripped.startswith("rm -f "):
++        path = stripped[len("rm -f "):].strip()
++        return rm_path(path, False), b""
++    if stripped.startswith("rmdir "):
++        path = stripped[len("rmdir "):].strip()
++        target = host(path)
++        if isdir(path) and not os.listdir(target):
++            os.rmdir(target)
++            return 0, b""
++        return 1, b""
++    if stripped.startswith("test "):
++        match = re.match(r"^test\s+(.+?)\s+&&\s+echo\s+(\S+)\s*\|\|\s*echo\s+(\S+)$", stripped)
++        if match:
++            value = cmd_test(match.group(1))
++            return 0, ((match.group(2) if value else match.group(3)) + "\n").encode()
++        return (0 if cmd_test(stripped[len("test "):]) else 1), b""
++    if stripped.startswith("find "):
++        parts = split_pipeline(stripped)
++        rest = parts[0][len("find "):].split(" -type l")[0].split(" -type f")[0].strip()
++        links = [path for path in STATE.get("links", {}) if path.startswith(rest.rstrip("/") + "/")]
++        if " -type l" in parts[0]:
++            text = "".join(path + "\n" for path in sorted(links))
++        elif " -type f" in parts[0]:
++            target = host(rest)
++            files = []
++            for dirpath, _dirs, names in os.walk(target):
++                for name in names:
++                    full = os.path.join(dirpath, name)
++                    rel = "/" + os.path.relpath(full, vroot() + "/dev").replace(os.sep, "/")
++                    files.append(rel)
++            text = "".join(path + "\n" for path in sorted(files))
++        else:
++            return 1, b""
++        return 0, run_grep_head(parts, text).encode()
++    if stripped.startswith("uiautomator dump "):
++        path = stripped[len("uiautomator dump "):].split(" >")[0].strip()
++        write_bytes(path, dump_template())
++        return 0, ("UI hierchary dumped to: " + path).encode()
++    if stripped.startswith("screencap"):
++        return 0, screenshot_bytes()
++    if stripped.startswith("wm size"):
++        return 0, (STATE.get("wm_size", "Physical size: 1080x2400") + "\n").encode()
++    if stripped.startswith("dumpsys window"):
++        return 0, (STATE.get("foreground", "") + "\n").encode()
++    if stripped.startswith("dumpsys package "):
++        return 0, ("versionName=%s\nversionCode=%s\nfirstInstallTime=0\nlastUpdateTime=0\n"
++                   % (STATE.get("version_name", "1.5.0"), STATE.get("version_code", 15))).encode()
++    if stripped.startswith("pm path "):
++        return 0, ("package:%s\n" % STATE.get("installed_remote", "/data/app/~~x/base.apk")).encode()
++    if stripped.startswith("getprop "):
++        return 0, ("fake-value\n").encode()
++    if stripped.startswith("ps -A"):
++        lines = ["  PID  PPID NAME"]
++        for row in STATE.get("proctable", []):
++            lines.append("%5d %5d %s" % (int(row["pid"]), int(row.get("ppid") or 0), row.get("name") or "node"))
++        return 0, ("\n".join(lines) + "\n").encode()
++    if stripped.startswith("id -u"):
++        return 0, (str(STATE.get("uid", "10123")) + "\n").encode()
++    if stripped.startswith("pwd"):
++        return 0, ("/data/user/0/%s\n" % STATE.get("package", "com.pipocket.pipoc.debug")).encode()
++    if stripped.startswith("kill -9 "):
++        pid = stripped[len("kill -9 "):].strip()
++        entries = STATE.get("proctable", [])
++        STATE["proctable"] = [row for row in entries if str(row.get("pid")) != pid]
++        return 0, b""
++    if stripped.startswith("tail -c "):
++        match = re.match(r"tail -c (\d+) (.+?)( 2>/dev/null)?( \|\| true)?$", stripped)
++        if not match:
++            return 1, b""
++        path = match.group(2).strip()
++        if not exists(path):
++            return 0, b""
++        return 0, read_bytes(path)[-int(match.group(1)):]
++    return 127, ("fake-adb: unsupported shell command: %r\n" % command).encode()
++
++
++def main(argv):
++    load_state()
++    args = list(argv[1:])
++    serial = None
++    if args[:1] == ["-s"]:
++        serial = args[1]
++        args = args[2:]
++    try:
++        if args == ["devices"]:
++            out = ("List of devices attached\n%s\tdevice\n" % STATE.get("serial")).encode()
++            sys.stdout.buffer.write(out)
++            log_call(argv, 0)
++            return 0
++        if args[:2] == ["emu", "avd"]:
++            log_call(argv, 1)
++            return 1
++        if args[:1] == ["shell"]:
++            rest = args[1:]
++            run_as = False
++            if rest[:3] == ["run-as", STATE.get("package"), "sh"] and rest[3:4] == ["-c"]:
++                run_as = True
++                command = rest[4]
++            else:
++                command = rest[0] if rest else ""
++            needs_stdin = command.strip().startswith("cat > ") or command.strip().startswith("printf ")
++            stdin = sys.stdin.buffer.read() if needs_stdin else b""
++            code, out = run_shell(command, run_as=run_as, stdin=stdin)
++            sys.stdout.buffer.write(out)
++            log_call(argv, code, {"shell": command, "runAs": run_as})
++            return 0 if code == 0 else 1
++        if args[:1] == ["push"]:
++            local, remote = args[1], args[2]
++            with open(local, "rb") as f:
++                write_bytes(remote, f.read())
++            sys.stdout.buffer.write(("1 file pushed.\n").encode())
++            log_call(argv, 0)
++            return 0
++        if args[:1] == ["pull"]:
++            remote, local = args[1], args[2]
++            if not exists(remote) or isdir(remote):
++                log_call(argv, 1)
++                return 1
++            os.makedirs(os.path.dirname(os.path.abspath(local)), exist_ok=True)
++            with open(local, "wb") as f:
++                f.write(read_bytes(remote))
++            sys.stdout.buffer.write(("1 file pulled. 0 files skipped.\n").encode())
++            log_call(argv, 0)
++            return 0
++        if args[:2] == ["exec-out", "cat"]:
++            remote = args[2]
++            if not exists(remote):
++                log_call(argv, 1)
++                return 1
++            sys.stdout.buffer.write(read_bytes(remote))
++            log_call(argv, 0)
++            return 0
++        sys.stderr.write("fake-adb: unsupported argv %r\n" % (args,))
++        log_call(argv, 2)
++        return 2
++    except Exception as exc:  # noqa: BLE001
++        sys.stderr.write("fake-adb error: %r\n" % (exc,))
++        log_call(argv, 91, {"error": repr(exc)})
++        return 91
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv))
+diff --git a/tests/support/fixture_harness.mjs b/tests/support/fixture_harness.mjs
+new file mode 100644
+index 0000000..b3d701b
+--- /dev/null
++++ b/tests/support/fixture_harness.mjs
+@@ -0,0 +1,245 @@
++#!/usr/bin/env node
++// DS6-R2 fixture execution harness.
++//
++// Executes the *actual delivered fixture* (byte-copied and sha256-checked) against a
++// deliberately synthetic pi runtime + pi-ai API mock. Only the external API is mocked; the
++// fixture code that emits device-events.jsonl is the real one. No provider, network, tool or
++// device call is made. The /proc identity is read from the real /proc when present; on hosts
++// without /proc the harness supplies DS6_PROC_IDENTITY from the caller's fake process table
++// (labelled source=harness-fallback in the event).
++import fs from 'node:fs';
++import path from 'node:path';
++import crypto from 'node:crypto';
++import { pathToFileURL } from 'node:url';
++
++function parseArgs(argv) {
++  const out = {};
++  for (let i = 0; i < argv.length; i += 2) out[argv[i].replace(/^--/, '')] = argv[i + 1];
++  return out;
++}
++
++const args = parseArgs(process.argv.slice(2));
++for (const required of ['fixture', 'root', 'work', 'out']) {
++  if (!args[required]) {
++    console.error('missing --' + required);
++    process.exit(2);
++  }
++}
++const root = path.resolve(args.root);
++const work = path.resolve(args.work);
++const outPath = path.resolve(args.out);
++const stage = args.stage || null;
++fs.mkdirSync(root, { recursive: true });
++fs.mkdirSync(work, { recursive: true });
++
++const fixtureBytes = fs.readFileSync(args.fixture);
++const fixtureSha = crypto.createHash('sha256').update(fixtureBytes).digest('hex');
++const fixtureCopy = path.join(work, 'fixture.ts');
++fs.writeFileSync(fixtureCopy, fixtureBytes);
++const mockDir = path.join(work, 'node_modules', '@earendil-works', 'pi-ai');
++fs.mkdirSync(mockDir, { recursive: true });
++fs.writeFileSync(
++  path.join(mockDir, 'package.json'),
++  JSON.stringify({ name: '@earendil-works/pi-ai', type: 'module', exports: './index.js' }),
++);
++fs.writeFileSync(
++  path.join(mockDir, 'index.js'),
++  [
++    'const state = (globalThis.__DS6_FAUX_STATE ??= { lastResponses: [], setCount: 0 });',
++    'export const createFauxCore = () => ({',
++    "  api: 'ds6faux',",
++    "  models: [{ id: 'ds6-model', name: 'DS6 Faux', reasoning: false, input: ['text'],",
++    '    cost: { input: 0, output: 0 }, contextWindow: 128000, maxTokens: 4096 }],',
++    '  setResponses(list) { state.lastResponses = list || []; state.setCount += 1; },',
++    '  streamSimple() {},',
++    '});',
++    'export const fauxAssistantMessage = (value, opts) => ({ __kind: "assistant", value, opts });',
++    'export const fauxToolCall = (name, args) => ({ __kind: "call", name, args });',
++    '',
++  ].join('\n'),
++);
++
++if (!process.env.DS6_PROJECT_ROOT) process.env.DS6_PROJECT_ROOT = root;
++if (stage) process.env.DS6_FRESH_STAGE = stage;
++const state = (globalThis.__DS6_FAUX_STATE ??= { lastResponses: [], setCount: 0 });
++const timers = [];
++const pendingMessages = [];
++const originalSetTimeout = globalThis.setTimeout;
++globalThis.setTimeout = (fn) => { timers.push(fn); return timers.length; };
++
++const samplePath = path.join(root, 'sample.ts');
++const readSample = () => fs.readFileSync(samplePath, 'utf8');
++const shaSample = () => crypto.createHash('sha256').update(fs.readFileSync(samplePath)).digest('hex');
++
++const TOOL_NAMES = [
++  'pi_lens_activate_tools', 'read_symbol', 'read_enclosing', 'module_report', 'lsp_navigation',
++  'lens_diagnostics', 'effective_config', 'ast_grep_search', 'ast_grep_replace', 'ast_grep_outline',
++  'symbol_search', 'project_report', 'lens_diagnostic_mark',
++];
++
++function diagnosticText() {
++  const text = readSample();
++  const suppressed = text.includes('pi-lens-ignore');
++  const lines = ['sample.ts  cwd=' + root];
++  const part = text.split('\n');
++  for (let index = 0; index < part.length; index += 1) {
++    const line = part[index];
++    if (!suppressed && line.includes('unused')) {
++      lines.push('L' + (index + 1) + ": 'unused' is declared but its value is never read. [typescript:6133]");
++    }
++    if (line.includes("'not-a-number'")) {
++      lines.push('L' + (index + 1) + ": Type 'string' is not assignable to type 'number'. [typescript:2322]");
++    }
++  }
++  return lines.join('\n');
++}
++
++function applyTool(name, toolArgs) {
++  switch (name) {
++    case 'pi_lens_activate_tools':
++      return { text: TOOL_NAMES.join('\n') + '\n', details: {} };
++    case 'read_symbol':
++      return { text: 'alpha function sample.ts:2 (synthetic tool output)', details: {} };
++    case 'read_enclosing':
++      return { text: 'alpha enclosing sample.ts:2 (synthetic tool output)', details: {} };
++    case 'module_report':
++      return { text: 'module sample.ts exports alpha (synthetic tool output)', details: {} };
++    case 'lsp_navigation':
++      return { text: 'definition sample.ts L2:C9 (synthetic tool output)', details: {} };
++    case 'lens_diagnostics':
++      return { text: diagnosticText(), details: { lspFilesConfirmed: 1 } };
++    case 'effective_config':
++      return { text: '{"pi-lens":{"mode":"synthetic"}}', details: {} };
++    case 'ast_grep_search':
++      return { text: 'alpha(41) sample.ts L6:13 (synthetic tool output)', details: {} };
++    case 'ast_grep_replace':
++      if (toolArgs && toolArgs.apply === true) {
++        const text = readSample().replace('alpha(41)', 'alphaRenamed(41)');
++        fs.writeFileSync(samplePath, text);
++        return { text: 'applied alphaRenamed (synthetic tool output)', details: {} };
++      }
++      return { text: 'preview alphaRenamed (synthetic tool output)', details: {} };
++    case 'ast_grep_outline':
++      return { text: 'function alpha sample.ts:2 (synthetic tool output)', details: {} };
++    case 'symbol_search':
++      return { text: 'alpha sample.ts:2 (synthetic tool output)', details: {} };
++    case 'project_report':
++      return { text: 'project sample.ts files=1 (synthetic tool output)', details: {} };
++    case 'lens_diagnostic_mark': {
++      const disposition = toolArgs && toolArgs.disposition;
++      if (disposition === 'suppress') {
++        const lines = readSample().split('\n');
++        const index = lines.findIndex((line) => line.includes('unused'));
++        if (index >= 0 && !lines[index].includes('pi-lens-ignore')) {
++          lines[index] += ' // pi-lens-ignore';
++        }
++        fs.writeFileSync(samplePath, lines.join('\n'));
++        return { text: 'suppressed inline comment (synthetic tool output)', details: {} };
++      }
++      return { text: 'deferred for this session (synthetic tool output)', details: {} };
++    }
++    default:
++      throw new Error('unexpected synthetic tool ' + name);
++  }
++}
++
++const handlers = new Map();
++const pi = {
++  registerProvider() {},
++  on(type, fn) {
++    if (!handlers.has(type)) handlers.set(type, []);
++    handlers.get(type).push(fn);
++  },
++  async setModel() { return true; },
++  sendUserMessage(message) { pendingMessages.push(message); },
++};
++async function emit(type, ...payload) {
++  if (process.env.DS6_HARNESS_DEBUG) {
++    console.error('DEBUG emit ' + type + ' handlers=' + (handlers.get(type) || []).length);
++  }
++  for (const fn of handlers.get(type) || []) await fn(...payload);
++}
++const ctx = {
++  cwd: root,
++  isProjectTrusted: () => true,
++  modelRegistry: { find: () => ({ id: 'ds6-model' }) },
++};
++
++let executedSet = 0;
++let callsProcessed = 0;
++async function runTurn() {
++  if (process.env.DS6_HARNESS_DEBUG) {
++    console.error('DEBUG runTurn setCount=' + state.setCount + ' executedSet=' + executedSet +
++      ' responses=' + (state.lastResponses || []).length);
++  }
++  if (state.setCount === executedSet) return 0;
++  if (process.env.DS6_HARNESS_DEBUG) console.error('DEBUG executing set ' + state.setCount);
++  executedSet = state.setCount;
++  let count = 0;
++  for (const item of state.lastResponses || []) {
++    const nested = item && item.__kind === 'assistant' && Array.isArray(item.value)
++      ? item.value
++      : [item];
++    for (const toolCall of nested) {
++      if (!toolCall || toolCall.__kind !== 'call') continue;
++      const output = applyTool(toolCall.name, toolCall.args);
++      count += 1;
++      callsProcessed += 1;
++      await emit('tool_result', {
++        toolName: toolCall.name,
++        content: [{ type: 'text', text: output.text }],
++        isError: false,
++        details: output.details || {},
++        input: toolCall.args,
++      });
++    }
++  }
++  return count;
++}
++
++const fixtureModule = await import(pathToFileURL(fixtureCopy).href);
++const fixture = fixtureModule.default;
++await fixture(pi);
++await emit('session_start', {}, ctx);
++let guard = 0;
++while (guard < 500) {
++  guard += 1;
++  if (timers.length) {
++    const fn = timers.shift();
++    await fn();
++    continue;
++  }
++  if (pendingMessages.length) {
++    pendingMessages.shift();
++    await runTurn();
++    await emit('agent_end', {});
++    continue;
++  }
++  break;
++}
++globalThis.setTimeout = originalSetTimeout;
++
++const eventsPath = path.join(root, 'device-events.jsonl');
++const eventBytes = fs.existsSync(eventsPath) ? fs.readFileSync(eventsPath) : Buffer.alloc(0);
++const events = eventBytes.toString('utf8').split('\n').filter((line) => line.trim()).map((line) => {
++  try { return JSON.parse(line); } catch { return { malformed: line.slice(0, 120) }; }
++});
++const finalSeen = events.some((event) => event.type === 'fixture_final');
++const summary = {
++  classification: 'FACT',
++  harness: 'synthetic pi runtime + pi-ai API mock; fixture bytes are the delivered fixture',
++  fixturePath: args.fixture,
++  fixtureSha256: fixtureSha,
++  root,
++  pid: process.pid,
++  stage,
++  eventCount: events.length,
++  eventTypes: events.map((event) => event.type),
++  callsProcessed,
++  finalSeen,
++  deviceActions: 0,
++  providerCalls: 0,
++};
++fs.writeFileSync(outPath, JSON.stringify(summary, null, 1));
++console.log(JSON.stringify({ ok: finalSeen, eventCount: events.length, fixtureSha256: fixtureSha, pid: process.pid, stage }));
++process.exit(finalSeen ? 0 : 5);
+diff --git a/tests/test_app_runner_no_device.py b/tests/test_app_runner_no_device.py
+new file mode 100644
+index 0000000..8184165
+--- /dev/null
++++ b/tests/test_app_runner_no_device.py
+@@ -0,0 +1,538 @@
++#!/usr/bin/env python3
++"""DS6-R2 no-device App runner tests.
++
++Covers:
++* the real ds6_app_runner.py main() lifecycle prepare -> capture(AWAITING confirm) ->
++  confirm-visual -> capture -> verify -> cleanup against the fake device transport;
++* the leader's five R1 rejection witnesses turned into green assertions (no stage identity
++  mismatch, wrong parent/plain text/missing PNG cannot PASS, cleanup without ownership is
++  blocked with zero destructive commands, real fixture events pass while injected test-only
++  fields cannot, fresh fixture stage is defined and A/B/C have independent run identities);
++* safety negatives (wrong APK/foreground/size, pre-existing extension, symlink escape,
++  prefix sibling, fake extension path, wrong owner/nonce/serial, stale events);
++* offline verify negatives (missing/old/wrong-size PNG, plain-text dump, stale bundle);
++* controlled-canary byte digests and metadata-only user snapshot.
++
++Everything runs against a virtual device filesystem; no real adb/phone action happens.
++"""
++import json
++import os
++import shutil
++import sys
++import traceback
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++sys.path.insert(0, os.path.join(HERE, "support"))
++sys.dont_write_bytecode = True
++
++import app_e2e as E  # noqa: E402
++import ds6_canary as canary_mod  # noqa: E402
++import ds6_common as common  # noqa: E402
++import ds6_events as events_mod  # noqa: E402
++
++RESULTS = []
++
++
++def case(name):
++    def wrap(fn):
++        try:
++            detail = fn()
++            RESULTS.append({"case": name, "ok": True, "detail": detail})
++            print("PASS", name)
++        except Exception as exc:  # noqa: BLE001
++            RESULTS.append({"case": name, "ok": False, "error": repr(exc),
++                            "tb": traceback.format_exc()[-1600:]})
++            print("FAIL", name, "->", repr(exc))
++            print(traceback.format_exc()[-1800:])
++        return fn
++
++    return wrap
++
++
++def not_pass(report):
++    return report.get("verdict") != "PASS"
++
++
++def prepare_matrix(sim):
++    prep = sim.run_stage("prepare")
++    assert prep["verdict"] == "PASS", prep
++    bundle = sim.bundle()
++    summary = sim.run_harness("matrix-faux.ts", bundle["workspace"])
++    return prep, bundle, summary
++
++
++def capture_with_visual_confirm(sim, extra=None, stage_dir=None):
++    stage_dir = stage_dir or sim.out
++    cap = sim.run_stage("capture", extra=extra)
++    assert cap["verdict"] == "AWAITING_VISUAL_CONFIRM", cap
++    assert cap["_exit"] == 4, cap
++    req_path = os.path.join(stage_dir, "visual-confirm-request.json")
++    request = sim.read_json(req_path)
++    seens = []
++    for shot in request["screenshots"]:
++        seens += ["--seen-sha", shot["sha256"]]
++    conf = sim.run_stage("confirm-visual", extra=(extra or []) + seens + [
++        "--visual-note",
++        "viewed all saved screenshots: 13 distinct tool cards, no failure badge, portrait 1080x2400",
++    ])
++    assert conf["verdict"] == "PASS", conf
++    cap2 = sim.run_stage("capture", extra=extra)
++    assert cap2["verdict"] == "PASS", cap2
++    return cap, request, conf, cap2
++
++
++def full_matrix(sim):
++    prep, bundle, summary = prepare_matrix(sim)
++    cap, request, conf, cap2 = capture_with_visual_confirm(sim)
++    verify = sim.run_stage("verify")
++    assert verify["verdict"] == "PASS", verify
++    return prep, bundle, summary, cap, request, conf, cap2, verify
++
++
++def copy_out(sim, name):
++    target = os.path.join(sim.root, name)
++    shutil.copytree(sim.out, target)
++    return target
++
++
++@case("witness1: one series identity carries prepare->capture; full App main lifecycle PASS")
++def _():
++    sim = E.Sim("witness1")
++    try:
++        prep, bundle, summary, cap, request, conf, cap2, verify = full_matrix(sim)
++        series = sim.series()
++        # prepare/capture/verify all belong to the same prepared series+run identity
++        assert prep["runId"] == series["run_id"] == bundle["runId"], (
++            prep["runId"], series["run_id"], bundle["runId"])
++        assert bundle["seriesId"] == series["seriesId"]
++        capture_json = sim.read_json(os.path.join(sim.out, "app-capture.json"))
++        assert capture_json["runId"] == series["run_id"]
++        assert capture_json["seriesId"] == series["seriesId"]
++        assert capture_json["captureId"] and capture_json["captureId"] != capture_json["runId"]
++        assert capture_json["engineProcess"]["pid"] == summary["pid"]
++        assert verify["runId"] == series["run_id"]
++        cleanup = sim.run_stage("cleanup")
++        assert cleanup["verdict"] == "PASS", cleanup
++        assert cleanup["checks"]["workspaceGone"] is True
++        assert cleanup["checks"]["fixtureExtensionGone"] is True
++        assert not sim.vm_exists(bundle["workspace"])
++        # lead witness "normal prepare->capture must not reject the run id mismatch"
++        assert cap2["verdict"] == "PASS"
++        return {"prepareRunId": prep["runId"], "seriesId": series["seriesId"],
++                "captureId": capture_json["captureId"], "enginePid": summary["pid"],
++                "adbCalls": len(sim.calls())}
++    finally:
++        sim.close()
++
++
++@case("witness2: wrong parent + plain text blob + missing screenshot cannot PASS")
++def _():
++    sim = E.Sim("witness2")
++    try:
++        full_matrix(sim)
++        bad = copy_out(sim, "out-wrong-parent")
++        capture_path = os.path.join(bad, "app-capture.json")
++        capture = sim.read_json(capture_path)
++        capture["engineProcess"]["parentCmdline"] = "/system/bin/sh NOT_THE_APP"
++        capture["engineProcess"]["cmdline"] = "not-the-engine --mode rpc"
++        sim.write_json(capture_path, capture)
++        report = sim.run_stage("verify", out=bad)
++        assert not_pass(report), report
++        checks = report.get("checks") or {}
++        assert checks.get("engineIsChildOfAppProcess") is False or checks.get("engine:eventCmdlineMatchesProc") is False
++        # plain-text blob posing as cards
++        bad2 = copy_out(sim, "out-blob")
++        blob = E.dump_xml("blob")
++        with open(os.path.join(bad2, "dump-01.xml"), "wb") as f:
++            f.write(blob)
++        capture2 = sim.read_json(os.path.join(bad2, "app-capture.json"))
++        for dump in capture2["dumps"]:
++            if dump["file"] == "dump-01.xml":
++                dump["sha256"] = E.sha_bytes(blob)
++                dump["bytes"] = len(blob)
++        capture2["visualConfirmation"]["screenshotShas"] = [s["sha256"] for s in capture2["screenshots"]]
++        sim.write_json(os.path.join(bad2, "app-capture.json"), capture2)
++        report2 = sim.run_stage("verify", out=bad2)
++        assert not_pass(report2), report2
++        assert report2.get("ui", {}).get("allToolCardsInUi") is False
++        # missing screenshot file, but the capture record still claims it
++        bad3 = copy_out(sim, "out-missing-png")
++        os.remove(os.path.join(bad3, "shot-01.png"))
++        report3 = sim.run_stage("verify", out=bad3)
++        assert not_pass(report3), report3
++        return {"wrongParent": report["verdict"], "blob": report2["verdict"],
++                "missingPng": report3["verdict"], "screenshotRecords": len(capture["screenshots"])}
++    finally:
++        sim.close()
++
++
++@case("witness3: cleanup without ownership issues zero destructive commands")
++def _():
++    sim = E.Sim("witness3")
++    try:
++        prep = sim.run_stage("prepare")
++        assert prep["verdict"] == "PASS", prep
++        bundle = sim.bundle()
++        ws = bundle["workspace"]
++        os.remove(sim.host(ws + "/.ds6-owner.json"))
++        before = len(sim.destructive_calls())
++        cleanup = sim.run_stage("cleanup")
++        after = sim.destructive_calls()
++        assert not_pass(cleanup), cleanup
++        assert len(after) == before, (before, after)
++        assert sim.vm_exists(ws), "workspace must survive a failed ownership check"
++        assert cleanup["verdict"] in ("REJECTED_INPUT", "BLOCKED")
++        return {"verdict": cleanup["verdict"], "destructiveCommands": after}
++    finally:
++        sim.close()
++
++
++@case("witness4: real fixture events PASS; injected test-only mark fields cannot")
++def _():
++    sim = E.Sim("witness4")
++    try:
++        scratch = os.path.join(sim.root, "fixture-ws")
++        for name in ("sample.ts", "sample.initial.ts", "package.json", "tsconfig.json"):
++            shutil.copyfile(os.path.join(E.DS6, "fixture", name), os.path.join(os.makedirs(scratch, exist_ok=True) or scratch, name))
++        with open(os.path.join(scratch, "run-id.txt"), "w") as f:
++            f.write("real-shape-run\n")
++        with open(os.path.join(scratch, "run-nonce.txt"), "w") as f:
++            f.write("real-shape-nonce\n")
++        with open(os.path.join(scratch, "series-id.txt"), "w") as f:
++            f.write("real-shape-series\n")
++        # run harness directly on the host scratch dir (not a device path)
++        work = os.path.join(sim.root, "harness-real")
++        out_json = os.path.join(sim.root, "harness-real.json")
++        import subprocess
++        env = dict(sim.env)
++        env["DS6_PROC_IDENTITY"] = json.dumps({"ppid": 700, "starttime": E.STARTTIME,
++                                               "cmdline": E.ENGINE_CMDLINE, "uid": "10123"})
++        proc = subprocess.run([E.NODE, os.path.join(HERE, "support", "fixture_harness.mjs"),
++                               "--fixture", os.path.join(E.DS6, "fixture", "matrix-faux.ts"),
++                               "--root", scratch, "--work", work, "--out", out_json],
++                              env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
++        assert proc.returncode == 0, proc.stderr[-1200:]
++        with open(os.path.join(scratch, "device-events.jsonl"), "rb") as f:
++            raw = f.read()
++        events = [json.loads(line) for line in raw.decode("utf-8").splitlines() if line.strip()]
++        initial = E.sha_file(os.path.join(E.DS6, "fixture", "sample.initial.ts"))
++        real = events_mod.verify_matrix(events, initial)
++        assert real["verdict"] == "PASS", real
++        # Leader's R1 "positive control" shape: kind/commentInserted copied onto tool_result
++        injected = [dict(e) for e in events]
++        injected = [e for e in injected if e.get("type") != "disposition"]
++        for event in injected:
++            if event.get("type") == "tool_result" and (event.get("data") or {}).get("toolName") == "lens_diagnostic_mark":
++                event["data"]["kind"] = "defer" if event["data"].get("input", {}).get("disposition") == "defer" else "suppress"
++                event["data"]["commentInserted"] = True
++        injected_result = events_mod.verify_matrix(injected, initial)
++        assert injected_result["verdict"] == "FAILED", injected_result
++        assert injected_result["checks"]["mark:joinedByCallId"] is False
++        return {"realFixtureEvents": len(events), "realVerdict": real["verdict"],
++                "injectedOnlyVerdict": injected_result["verdict"]}
++    finally:
++        sim.close()
++
++
++def load_fresh_runs(sim, series):
++    runs = []
++    initial = None
++    for label in "ABC":
++        identity = series["labels"][label]
++        stage_dir = os.path.join(sim.out, label)
++        capture = sim.read_json(os.path.join(stage_dir, "app-capture.json"))
++        raw = sim.read_json(os.path.join(stage_dir, "app-capture.json"))
++        events_path = os.path.join(stage_dir, capture["eventsFile"]["path"])
++        with open(events_path, "rb") as f:
++            data = f.read()
++        boundary = int(identity.get("boundary") or 0)
++        sliced = data[boundary:].decode("utf-8", "replace")
++        events = [json.loads(line) for line in sliced.splitlines() if line.strip()]
++        session = next(e for e in events if e.get("type") == "session_start")
++        first = events[0]
++        runs.append({"label": label, "pid": first["data"]["pid"], "events": events,
++                     "workspace": session["data"].get("cwd"),
++                     "piLensHome": session["data"].get("piLensHome")})
++    return runs
++
++
++@case("witness5: fresh fixture stage defined; A/B/C independent runs in one series; verify-fresh PASS")
++def _():
++    sim = E.Sim("witness5")
++    try:
++        prep = sim.run_stage("prepare", extra=["--series-fresh", "--fresh-label", "A", "--fresh-stage", "defer"])
++        assert prep["verdict"] == "PASS", prep
++        bundle = sim.bundle()
++        series = sim.series()
++        assert series["fresh"] is True
++        labels = [prep["runId"]]
++        for label, stage in (("A", "defer"), ("B", "observe"), ("C", "verify")):
++            if label != "A":
++                nxt = sim.run_stage("prepare", extra=["--series-fresh", "--fresh-label", label, "--fresh-stage", stage])
++                assert nxt["verdict"] == "PASS", nxt
++                labels.append(nxt["runId"])
++            sim.run_harness("fresh-faux.ts", bundle["workspace"], stage=stage)
++            capture_with_visual_confirm(sim, extra=["--fresh-label", label],
++                                        stage_dir=os.path.join(sim.out, label))
++            series = sim.series()
++        assert len(set(labels)) == 3, labels
++        assert len({series["labels"][label]["run_id"] for label in "ABC"}) == 3
++        assert {series["labels"][label]["seriesId"] for label in "ABC"} == {series["seriesId"]}
++        verified = sim.run_stage("verify-fresh")
++        assert verified["verdict"] == "PASS", verified
++        # fresh negative: same pid as A must fail
++        runs = load_fresh_runs(sim, series)
++        bad = [dict(r) for r in runs]
++        bad[2] = dict(bad[2], pid=bad[0]["pid"])
++        assert events_mod.verify_fresh(bad, E.sha_file(os.path.join(E.DS6, "fixture", "sample.initial.ts")))["verdict"] == "FAILED"
++        # fresh negative: state deleted between B and C
++        bad2 = load_fresh_runs(sim, series)
++        for event in bad2[2]["events"]:
++            if event.get("type") == "file_state":
++                event["data"]["sampleSha256"] = "0" * 64
++                break
++        assert events_mod.verify_fresh(bad2, E.sha_file(os.path.join(E.DS6, "fixture", "sample.initial.ts")))["verdict"] == "FAILED"
++        cleanup = sim.run_stage("cleanup")
++        assert cleanup["verdict"] == "PASS", cleanup
++        return {"seriesId": series["seriesId"], "runIds": labels,
++                "verifyFresh": verified["verdict"], "cleanup": cleanup["verdict"]}
++    finally:
++        sim.close()
++
++
++@case("safety gates: wrong APK/foreground/size, pre-existing extension, symlink escape, siblings")
++def _():
++    results = {}
++    sim = E.Sim("gate-apk", installed_bytes=b"a-different-installed-apk")
++    try:
++        results["wrongApk"] = sim.run_stage("prepare")["verdict"]
++        assert results["wrongApk"] == "BLOCKED"
++    finally:
++        sim.close()
++    sim = E.Sim("gate-foreground", foreground="mCurrentFocus=Window{1 u0 com.other.app/.Main}")
++    try:
++        results["wrongForeground"] = sim.run_stage("prepare")["verdict"]
++        assert results["wrongForeground"] == "BLOCKED"
++    finally:
++        sim.close()
++    sim = E.Sim("gate-size", screenshot_size=(1000, 2000))
++    try:
++        results["wrongScreenshot"] = sim.run_stage("prepare")["verdict"]
++        assert results["wrongScreenshot"] == "BLOCKED"
++    finally:
++        sim.close()
++    sim = E.Sim("gate-extension")
++    try:
++        ext = "/data/user/0/%s/files/pihome/extensions/ds6-r1-faux.ts" % E.PACKAGE
++        sim.vm_write(ext, b"user-owned fixed-name extension")
++        report = sim.run_stage("prepare")
++        assert report["verdict"] == "BLOCKED", report
++        assert sim.vm_read(ext) == b"user-owned fixed-name extension"
++        for call in sim.destructive_calls():
++            text = json.dumps(call)
++            assert "/sdcard/Download/ds6-app-r1/" in text, text
++        results["preExistingExtension"] = report["verdict"]
++    finally:
++        sim.close()
++    sim = E.Sim("gate-symlink")
++    try:
++        sim.state["links"]["/sdcard/Download/ds6-app-r1"] = "/data/local/evil"
++        sim.save_state()
++        report = sim.run_stage("prepare")
++        assert report["verdict"] == "BLOCKED", report
++        results["symlinkEscape"] = report["verdict"]
++    finally:
++        sim.close()
++    sim = E.Sim("gate-sibling")
++    try:
++        prep = sim.run_stage("prepare")
++        assert prep["verdict"] == "PASS"
++        bundle = sim.bundle()
++        bundle["workspace"] = "/sdcard/Download/ds6-app-r1-other/run/workspace"
++        sim.write_json(os.path.join(sim.out, "app-bundle.json"), bundle)
++        report = sim.run_stage("capture")
++        assert report["verdict"] == "REJECTED_INPUT", report
++        results["prefixSibling"] = report["verdict"]
++        # fake extension path must not be deleted by cleanup
++        bundle = sim.bundle()
++        real_ext = bundle["extensionPath"]
++        bundle["extensionPath"] = "/sdcard/evil.ts"
++        sim.write_json(os.path.join(sim.out, "app-bundle.json"), bundle)
++        before = len(sim.destructive_calls())
++        cleanup = sim.run_stage("cleanup")
++        assert cleanup["verdict"] in ("BLOCKED", "REJECTED_INPUT"), cleanup
++        assert len(sim.destructive_calls()) == before
++        assert sim.vm_exists(real_ext)
++        results["fakeExtensionPath"] = cleanup["verdict"]
++    finally:
++        sim.close()
++    return results
++
++
++@case("ownership/nonce/serial negatives reject before any destructive action")
++def _():
++    results = {}
++    sim = E.Sim("gate-owner")
++    try:
++        assert sim.run_stage("prepare")["verdict"] == "PASS"
++        ws = sim.bundle()["workspace"]
++        owner = json.loads(sim.vm_read(ws + "/.ds6-owner.json"))
++        owner["nonce"] = "f" * 32
++        sim.vm_write(ws + "/.ds6-owner.json", json.dumps(owner, sort_keys=True).encode())
++        before = len(sim.destructive_calls())
++        report = sim.run_stage("capture")
++        assert report["verdict"] in ("REJECTED_INPUT", "BLOCKED"), report
++        assert len(sim.destructive_calls()) == before
++        results["wrongOwner"] = report["verdict"]
++    finally:
++        sim.close()
++    sim = E.Sim("gate-nonce")
++    try:
++        assert sim.run_stage("prepare")["verdict"] == "PASS"
++        bundle = sim.bundle()
++        bundle["nonce"] = "a" * 32
++        sim.write_json(os.path.join(sim.out, "app-bundle.json"), bundle)
++        before = len(sim.destructive_calls())
++        report = sim.run_stage("capture")
++        assert report["verdict"] in ("REJECTED_INPUT", "BLOCKED"), report
++        assert len(sim.destructive_calls()) == before
++        results["wrongNonce"] = report["verdict"]
++    finally:
++        sim.close()
++    sim = E.Sim("gate-serial")
++    try:
++        assert sim.run_stage("prepare")["verdict"] == "PASS"
++        sim.write_expect(serial="OTHER-SERIAL")
++        before = len(sim.destructive_calls())
++        report = sim.run_stage("capture")
++        assert report["verdict"] == "REJECTED_INPUT", report
++        assert len(sim.destructive_calls()) == before
++        results["wrongSerial"] = report["verdict"]
++    finally:
++        sim.close()
++    return results
++
++
++@case("offline verify negatives: old/wrong-size PNG, tampered dump, stale events, no visual confirm")
++def _():
++    sim = E.Sim("verify-neg")
++    try:
++        full_matrix(sim)
++        results = {}
++
++        def mutate(name, fn):
++            target = copy_out(sim, name)
++            fn(target)
++            report = sim.run_stage("verify", out=target)
++            assert not_pass(report), (name, report)
++            results[name] = report["verdict"]
++            return report
++
++        def old_png(target):
++            capture = sim.read_json(os.path.join(target, "app-capture.json"))
++            with open(os.path.join(target, "shot-old.png"), "wb") as f:
++                f.write(E.png(1080, 2400, color=7))
++            os.replace(os.path.join(target, "shot-old.png"), os.path.join(target, "shot-01.png"))
++
++        mutate("oldPng", old_png)
++
++        def wrong_size_png(target):
++            capture = sim.read_json(os.path.join(target, "app-capture.json"))
++            data = E.png(500, 800)
++            with open(os.path.join(target, "shot-01.png"), "wb") as f:
++                f.write(data)
++            capture["screenshots"][0].update({"sha256": E.sha_bytes(data), "bytes": len(data),
++                                              "width": 500, "height": 800})
++            sim.write_json(os.path.join(target, "app-capture.json"), capture)
++
++        mutate("wrongSizePng", wrong_size_png)
++
++        def tampered_dump(target):
++            with open(os.path.join(target, "dump-01.xml"), "ab") as f:
++                f.write(b"<tampered/>")
++
++        mutate("tamperedDump", tampered_dump)
++
++        def stale_events(target):
++            capture = sim.read_json(os.path.join(target, "app-capture.json"))
++            path = os.path.join(target, capture["eventsFile"]["path"])
++            with open(path, encoding="utf-8") as f:
++                lines = [json.loads(line) for line in f if line.strip()]
++            for event in lines:
++                event["run_id"] = "old-run-id"
++            with open(path, "w", encoding="utf-8") as f:
++                for event in lines:
++                    f.write(json.dumps(event) + "\n")
++
++        mutate("staleEvents", stale_events)
++
++        def no_visual(target):
++            capture = sim.read_json(os.path.join(target, "app-capture.json"))
++            capture["visualConfirmed"] = False
++            capture.pop("visualConfirmation", None)
++            sim.write_json(os.path.join(target, "app-capture.json"), capture)
++
++        report = mutate("noVisualConfirm", no_visual)
++        assert report.get("checks", {}).get("visualConfirmed") is False
++        return results
++    finally:
++        sim.close()
++
++
++@case("controlled canary byte digests detect content change; user areas metadata-only")
++def _():
++    sim = E.Sim("canary")
++    try:
++        old_state_env = os.environ.get("FAKE_ADB_STATE")
++        os.environ["FAKE_ADB_STATE"] = sim.state_path
++        dev = common.Device(sim.wrapper, E.SERIAL, E.PACKAGE, os.path.join(sim.root, "devlog"))
++        files_root = "/data/user/0/%s/files" % E.PACKAGE
++        record = canary_mod.create(dev, files_root, "canary-run-1")
++        healthy = canary_mod.verify(dev, record, "canary-run-1")
++        assert healthy["verdict"] == "PASS", healthy
++        # same path, changed content -> must be detected
++        sim.vm_write(record["dir"] + "/canary-a.bin", b"changed bytes at the same path\n")
++        broken = canary_mod.verify(dev, record, "canary-run-1")
++        assert broken["verdict"] == "FAILED" and broken["diffs"], broken
++        # wrong run binding rejected
++        try:
++            canary_mod.verify(dev, record, "other-run")
++            raise AssertionError("cross-run canary record accepted")
++        except common.InputRejected:
++            pass
++        # user-visible areas: metadata only, no content read
++        pihome = files_root + "/pihome"
++        sim.vm_write(pihome + "/settings.json", b'{"probe":"metadata-only"}')
++        sim.vm_write(pihome + "/sessions/s1.jsonl", b"session line\n")
++        paths = {"piHome": pihome}
++        meta_before = canary_mod.user_metadata(dev, paths)
++        assert meta_before["contentRead"] is False
++        sim.vm_write(pihome + "/sessions/s1.jsonl", b"session line changed\n")
++        meta_after = canary_mod.user_metadata(dev, paths)
++        diffs = canary_mod.diff_user_metadata(meta_before, meta_after)
++        assert diffs, "metadata change not detected"
++        return {"healthy": healthy["verdict"], "changedContent": broken["verdict"],
++                "userContentRead": meta_before["contentRead"], "metadataDiffs": len(diffs)}
++    finally:
++        if old_state_env is None:
++            os.environ.pop("FAKE_ADB_STATE", None)
++        else:
++            os.environ["FAKE_ADB_STATE"] = old_state_env
++        sim.close()
++
++
++def main():
++    print(json.dumps({"cases": len(RESULTS),
++                      "failed": [r["case"] for r in RESULTS if not r["ok"]]}, ensure_ascii=False))
++    out = os.path.join(HERE, "app-runner-results.json")
++    with open(out, "w", encoding="utf-8") as f:
++        json.dump({"classification": "FACT",
++                   "scope": "no-device App runner lifecycle + safety + real fixture shape; fake transport only",
++                   "results": RESULTS}, f, ensure_ascii=False, indent=1)
++    failed = [r for r in RESULTS if not r["ok"]]
++    return 0 if not failed else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tests/test_no_device_negatives.py b/tests/test_no_device_negatives.py
+index 1c5bbd2..e4a2e81 100644
+--- a/tests/test_no_device_negatives.py
++++ b/tests/test_no_device_negatives.py
+@@ -212,6 +212,10 @@ def build_matrix_events(run_id="review-run-0001"):
+             "details": {"lspFilesConfirmed": 1} if name == "lens_diagnostics" else {},
+             "input": extra or {},
+             "confirmed": 1 if name == "lens_diagnostics" else 0,
++            "blockingCount": 1 if name == "lens_diagnostics" else 0,
++            "advisoryCount": (0 if "6133" not in text else 1) if name == "lens_diagnostics" else 0,
++            "blockingRules": ["typescript:2322"] if name == "lens_diagnostics" else [],
++            "advisoryRules": ([] if "6133" not in text else ["typescript:6133"]) if name == "lens_diagnostics" else [],
+             "shaBefore": INITIAL,
+             "shaAfter": INITIAL,
+             "sampleSha256": INITIAL,
+@@ -224,7 +228,7 @@ def build_matrix_events(run_id="review-run-0001"):
+     result("read_enclosing", "alpha enclosing sample.ts:2")
+     result("module_report", "module sample.ts exports 1")
+     result("lsp_navigation", "definition sample.ts L2:C9")
+-    result("lens_diagnostics", "sample.ts L3: unused is declared but never read [typescript:6133]")
++    result("lens_diagnostics", "sample.ts  cwd=/review/ws\nL3: unused is declared but never read [typescript:6133]\nL8: type mismatch [typescript:2322]")
+     result("effective_config", "{\"pi-lens\":{}}")
+     result("ast_grep_search", "alpha(41) sample.ts L6")
+     result("ast_grep_replace", "preview alphaRenamed", {"apply": False})
+@@ -242,25 +246,22 @@ def build_matrix_events(run_id="review-run-0001"):
+     seq += 1
+     result("symbol_search", "alpha sample.ts:2")
+     result("project_report", "project sample.ts")
+-    result("lens_diagnostics", "sample.ts L3: unused [typescript:6133]")
++    result("lens_diagnostics", "sample.ts  cwd=/review/ws\nL3: unused [typescript:6133]\nL8: type mismatch [typescript:2322]")
+     events.append(ev(seq + 1, "phase_end", {"phase": 1}, run_id)); seq += 1
+-    events.append(ev(seq + 1, "identity", {"confirmed": 1, "identity": {"rule": "typescript:6133", "line": 3, "path": "sample.ts"}, "text": "[typescript:6133]"}, run_id)); seq += 1
+-    result("lens_diagnostic_mark", "deferred for this session", {"kind": "defer"})
+-    events[-1]["data"]["kind"] = "defer"
++    events.append(ev(seq + 1, "identity", {"callId": 16, "confirmed": 1, "identity": {"rule": "typescript:6133", "line": 3, "path": "sample.ts"}, "text": "[typescript:6133]"}, run_id)); seq += 1
++    result("lens_diagnostic_mark", "deferred for this session", {"disposition": "defer"})
+     events[-1]["data"]["shaBefore"] = CHANGED
+     events[-1]["data"]["shaAfter"] = CHANGED
+-    events.append(ev(seq + 1, "disposition", {"kind": "defer", "isError": False, "shaBefore": CHANGED, "shaAfter": CHANGED, "commentInserted": False}, run_id)); seq += 1
++    events.append(ev(seq + 1, "disposition", {"callId": 17, "kind": "defer", "isError": False, "shaBefore": CHANGED, "shaAfter": CHANGED, "commentInserted": False}, run_id)); seq += 1
+     events.append(ev(seq + 1, "phase_end", {"phase": 2}, run_id)); seq += 1
+-    result("lens_diagnostics", "sample.ts L3 [typescript:6133]")
++    result("lens_diagnostics", "sample.ts  cwd=/review/ws\nL3: unused [typescript:6133]\nL8: type mismatch [typescript:2322]")
+     events.append(ev(seq + 1, "phase_end", {"phase": 3}, run_id)); seq += 1
+-    result("lens_diagnostic_mark", "suppressed inline comment", {"kind": "suppress"})
+-    events[-1]["data"]["kind"] = "suppress"
++    result("lens_diagnostic_mark", "suppressed inline comment", {"disposition": "suppress"})
+     events[-1]["data"]["shaBefore"] = CHANGED
+     events[-1]["data"]["shaAfter"] = "c" * 64
+-    events[-1]["data"]["commentInserted"] = True
+-    events.append(ev(seq + 1, "disposition", {"kind": "suppress", "isError": False, "shaBefore": CHANGED, "shaAfter": "c" * 64, "commentInserted": True}, run_id)); seq += 1
++    events.append(ev(seq + 1, "disposition", {"callId": 19, "kind": "suppress", "isError": False, "shaBefore": CHANGED, "shaAfter": "c" * 64, "commentInserted": True}, run_id)); seq += 1
+     events.append(ev(seq + 1, "phase_end", {"phase": 4}, run_id)); seq += 1
+-    result("lens_diagnostics", "sample.ts L3 [typescript:6133]")
++    result("lens_diagnostics", "sample.ts  cwd=/review/ws\nL8: type mismatch [typescript:2322]")
+     events.append(ev(seq + 1, "phase_end", {"phase": 5}, run_id)); seq += 1
+     events.append(ev(seq + 1, "restored", {"sha256": INITIAL, "expectedSha256": INITIAL}, run_id)); seq += 1
+     events.append(ev(seq + 1, "file_state", {"sampleSha256": INITIAL, "commentPresent": False}, run_id)); seq += 1
+@@ -271,36 +272,74 @@ def build_matrix_events(run_id="review-run-0001"):
+ def build_fresh_runs():
+     runs = []
+ 
+-    def run(label, pid, extra):
++    def diag(events, seq, run_id, call_id, suppressed):
++        text = "sample.ts  cwd=/review/ws\nL8: type mismatch [typescript:2322]"
++        if not suppressed:
++            text += "\nL3: unused [typescript:6133]"
++        events.append(ev(seq, "tool_result", {
++            "toolName": "lens_diagnostics", "callId": call_id, "isError": False,
++            "contentText": text, "details": {"lspFilesConfirmed": 1}, "input": {},
++            "confirmed": 1, "blockingCount": 1,
++            "advisoryCount": 0 if suppressed else 1,
++            "blockingRules": ["typescript:2322"],
++            "advisoryRules": [] if suppressed else ["typescript:6133"],
++            "shaBefore": INITIAL, "shaAfter": INITIAL, "sampleSha256": INITIAL,
++        }, run_id))
++        return seq + 1
++
++    def mark(events, seq, run_id, call_id, kind, before, after, comment):
++        events.append(ev(seq, "tool_result", {
++            "toolName": "lens_diagnostic_mark", "callId": call_id, "isError": False,
++            "contentText": kind + " ok", "details": {}, "input": {"disposition": kind},
++            "confirmed": 0, "blockingCount": 0, "advisoryCount": 0,
++            "blockingRules": [], "advisoryRules": [],
++            "shaBefore": before, "shaAfter": after, "sampleSha256": after,
++        }, run_id))
++        seq += 1
++        events.append(ev(seq, "disposition", {"callId": call_id, "kind": kind,
++            "isError": False, "shaBefore": before, "shaAfter": after,
++            "commentInserted": comment}, run_id))
++        return seq + 1
++
++    def base(label, pid):
++        run_id = "run-" + label
+         events = [
+-            ev(1, "fixture_start", {"pid": pid, "mode": "fresh-" + label, "initialSha256": INITIAL}, "run-" + label),
+-            ev(2, "session_start", {"pid": pid, "cwd": "/review/ws", "trusted": True}, "run-" + label),
+-            ev(3, "model_selected", {"ok": True}, "run-" + label),
++            ev(1, "fixture_start", {"pid": pid, "mode": "fresh-" + label, "initialSha256": INITIAL}, run_id),
++            ev(2, "session_start", {"pid": pid, "cwd": "/review/ws", "trusted": True,
++                                    "piLensHome": "/review/pi-lens-state"}, run_id),
++            ev(3, "model_selected", {"ok": True}, run_id),
+         ]
+-        seq = 3
+-        if label == "A":
+-            seq += 1
+-            events.append(ev(seq, "identity", {"confirmed": 1, "identity": {"rule": "typescript:6133"}, "text": "[typescript:6133]"}, "run-A"))
+-            seq += 1
+-            events.append(ev(seq, "disposition", {"kind": "defer", "isError": False, "shaBefore": INITIAL, "shaAfter": INITIAL, "commentInserted": False}, "run-A"))
+-        if label == "B":
+-            seq += 1
+-            events.append(ev(seq, "identity", {"confirmed": 1, "identity": {"rule": "typescript:6133"}, "text": "[typescript:6133]"}, "run-B"))
+-            seq += 1
+-            events.append(ev(seq, "disposition", {"kind": "suppress", "isError": False, "shaBefore": INITIAL, "shaAfter": "c" * 64, "commentInserted": True}, "run-B"))
+-        if label == "C":
+-            seq += 1
+-            events.append(ev(seq, "file_state", {"sampleSha256": extra["startSha"], "commentPresent": True}, "run-C"))
+-            seq += 1
+-            events.append(ev(seq, "restored", {"sha256": INITIAL}, "run-C"))
+-        seq += 1
+-        events.append(ev(seq, "file_state", {"sampleSha256": extra["endSha"], "commentPresent": label == "B"}, "run-" + label))
+-        seq += 1
+-        events.append(ev(seq, "fixture_final", {"stage": label, "sampleSha256": extra["endSha"]}, "run-" + label))
+-        runs.append({"label": label, "pid": pid, "events": events, "piLensHome": "/review/pi-lens-state", "workspace": "/review/ws"})
+-    run("A", 1001, {"endSha": INITIAL})
+-    run("B", 1002, {"endSha": "c" * 64})
+-    run("C", 1003, {"startSha": "c" * 64, "endSha": INITIAL})
++        return run_id, events, 3
++
++    changed = CHANGED
++    run_id, events, seq = base("A", 1001)
++    seq = diag(events, seq + 1, run_id, 10, False)
++    events.append(ev(seq, "identity", {"callId": 10, "confirmed": 1,
++        "identity": {"rule": "typescript:6133"}, "text": "[typescript:6133]"}, run_id)); seq += 1
++    seq = mark(events, seq, run_id, 11, "defer", INITIAL, INITIAL, False)
++    events.append(ev(seq, "file_state", {"sampleSha256": INITIAL, "commentPresent": False}, run_id)); seq += 1
++    events.append(ev(seq, "fixture_final", {"stage": "defer", "sampleSha256": INITIAL}, run_id)); seq += 1
++    runs.append({"label": "A", "pid": 1001, "events": events,
++                 "piLensHome": "/review/pi-lens-state", "workspace": "/review/ws"})
++
++    run_id, events, seq = base("B", 1002)
++    seq = diag(events, seq + 1, run_id, 20, False)
++    events.append(ev(seq, "identity", {"callId": 20, "confirmed": 1,
++        "identity": {"rule": "typescript:6133"}, "text": "[typescript:6133]"}, run_id)); seq += 1
++    seq = mark(events, seq, run_id, 21, "suppress", INITIAL, changed, True)
++    events.append(ev(seq, "file_state", {"sampleSha256": changed, "commentPresent": True}, run_id)); seq += 1
++    events.append(ev(seq, "fixture_final", {"stage": "observe", "sampleSha256": changed}, run_id)); seq += 1
++    runs.append({"label": "B", "pid": 1002, "events": events,
++                 "piLensHome": "/review/pi-lens-state", "workspace": "/review/ws"})
++
++    run_id, events, seq = base("C", 1003)
++    events.append(ev(seq + 1, "file_state", {"sampleSha256": changed, "commentPresent": True}, run_id)); seq += 1
++    seq = diag(events, seq + 1, run_id, 30, True)
++    events.append(ev(seq, "restored", {"sha256": INITIAL}, run_id)); seq += 1
++    events.append(ev(seq, "file_state", {"sampleSha256": INITIAL, "commentPresent": False}, run_id)); seq += 1
++    events.append(ev(seq, "fixture_final", {"stage": "verify", "sampleSha256": INITIAL}, run_id)); seq += 1
++    runs.append({"label": "C", "pid": 1003, "events": events,
++                 "piLensHome": "/review/pi-lens-state", "workspace": "/review/ws"})
+     return runs
+ 
+ 
+@@ -588,7 +627,8 @@ def _():
+     no_restore = [e for e in build_matrix_events() if e["type"] != "restored"]
+     assert events_mod.verify_matrix(no_restore, INITIAL)["verdict"] == "FAILED"
+     only_final = [ev(1, "fixture_start", {"pid": 1}), ev(2, "session_start", {"pid": 1}), ev(3, "fixture_final", {"sampleSha256": INITIAL})]
+-    assert events_mod.verify_matrix(only_final, INITIAL)["verdict"] == "FAILED"
++    # DS2-R2: missing blocking/advisory data is UNKNOWN (never PASS); either way not PASS.
++    assert events_mod.verify_matrix(only_final, INITIAL)["verdict"] in ("FAILED", "UNKNOWN")
+     no_end = [e for e in build_matrix_events() if e["type"] != "phase_end"]
+     assert events_mod.verify_matrix(no_end, INITIAL)["verdict"] == "FAILED"
+     return "missing tool / duplicate id / no restore / final-only / no phase-ends rejected"
+@@ -603,7 +643,7 @@ def _():
+     assert events_mod.verify_matrix(events, INITIAL)["verdict"] == "FAILED"
+     events2 = build_matrix_events()
+     for e in events2:
+-        if e["type"] == "tool_result" and e["data"].get("kind") == "defer":
++        if e["type"] == "disposition" and e["data"].get("kind") == "defer":
+             e["data"]["shaAfter"] = "d" * 64
+     assert events_mod.verify_matrix(events2, INITIAL)["verdict"] == "FAILED"
+     events3 = build_matrix_events()

@@ -1,0 +1,25 @@
+{
+  "scope": "Review tooling failures, not product results",
+  "attempts": [
+    {
+      "issue": "First patch check failed against LF source because write_text emitted CRLF",
+      "correction": "write raw LF patch bytes; subsequent five patches check/apply and hash MATCH",
+      "rawLog": "Initial error present in tool transcript; no standalone stderr archived for that first preparation attempt"
+    },
+    {
+      "issue": "Residual selector prefix array expression lacked parentheses",
+      "correction": "Parenthesized four elements; controlled and live tests passed",
+      "rawLog": "logs/small-fixes.stderr.txt"
+    },
+    {
+      "issue": "IO test driver returned zero without forwarding nested script exit",
+      "correction": "exit LASTEXITCODE; entry summary was already 8; rerun actual process exit8",
+      "rawLog": "logs/io-failure.stdout.txt"
+    },
+    {
+      "issue": "Original pre-kill Get-FileHash collided with live leaf writer sharing lock",
+      "correction": "Pre-kill snapshot records metadata only; stable byte equality remains strictly post-death and plus8s. New six-assertion experiment passed; original failure retained",
+      "rawLog": "logs/kill-on-close.stderr.txt"
+    }
+  ]
+}

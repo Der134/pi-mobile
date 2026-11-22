@@ -1,0 +1,58 @@
+{
+ "at": "2026-11-06T14:51:04.842+08:00",
+ "package": "com.pipocket.pipoc.debug",
+ "method": "ps+/proc",
+ "known": true,
+ "reason": null,
+ "app": {
+  "pid": 4100,
+  "ppid": 1,
+  "startTime": 100000,
+  "name": "com.pipocket.pipoc.debug"
+ },
+ "engine": null,
+ "decoyRejected": [],
+ "ps": {
+  "argv": [
+   "shell",
+   "ps",
+   "-A",
+   "-o",
+   "PID,PPID,NAME,ARGS"
+  ],
+  "exit": 0,
+  "bytes": 76,
+  "sha256": "145a62cae9ee6f85f6465e249312ea04d3bd94ab781e756e0701343c87d80786",
+  "rows": 1,
+  "table": [
+   {
+    "pid": 4100,
+    "ppid": 1,
+    "name": "com.pipocket.pipoc.debug",
+    "args": "com.pipocket.pipoc.debug"
+   }
+  ]
+ },
+ "proc": {
+  "app": {
+   "pid": 4100,
+   "ppid": 1,
+   "startTime": 100000,
+   "argv0": "com.pipocket.pipoc.debug"
+  }
+ },
+ "watched": {
+  "4401": {
+   "pid": 4401,
+   "alive": false,
+   "inPs": false,
+   "ppid": null,
+   "startTime": null,
+   "argv0": null,
+   "name": null,
+   "reparented": false,
+   "statError": "exit=1 empty=True",
+   "cmdlineError": "exit=1 empty=True"
+  }
+ }
+}

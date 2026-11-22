@@ -1,0 +1,341 @@
+{
+  "status": "PASS",
+  "error": null,
+  "archived_events": "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/device-events.completed-000164e4ca434739aa5447e5e30c4c13.jsonl",
+  "identity": {
+    "run-id.txt": "7c16880a9e694915bbe1ef8effbdacb7",
+    "run-nonce.txt": "64afdfc56fd4492cba3655476949c762db1f6cd6b02343d8a6ce59203be5de7e",
+    "series-id.txt": "6ee70e05c83e4a459fc275c4b6235dc0"
+  },
+  "at_unix": 1793976598.0035565,
+  "steps": [
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "getprop",
+        "ro.kernel.qemu"
+      ],
+      "exit": 0,
+      "stdout": "1\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "dumpsys",
+        "package",
+        "com.pipocket.pipoc.codexlensv6.debug"
+      ],
+      "exit": 0,
+      "stdout": "Activity Resolver Table:\r\n  Non-Data Actions:\r\n      android.intent.action.MAIN:\r\n        9a9fe59 com.pipocket.pipoc.codexlensv6.debug/com.pipocket.pipocket.MainActivity filter ab69a1e\r\n          Action: \"android.intent.action.MAIN\"\r\n          Category: \"android.intent.category.LAUNCHER\"\r\n\r\nReceiver Resolver Table:\r\n  Non-Data Actions:\r\n      androidx.profileinstaller.action.SAVE_PROFILE:\r\n        3e8f2ff com.pipocket.pipoc.codexlensv6.debug/androidx.profileinstaller.ProfileInstallReceiver filter 3ae3a2a\r\n          Action: \"androidx.profileinstaller.action.SAVE_PROFILE\"\r\n      androidx.profileinstaller.action.INSTALL_PROFILE:\r\n        3e8f2ff com.pipocket.pipoc.codexlensv6.debug/androidx.profileinstaller.ProfileInstallReceiver filter 47358cc\r\n          Action: \"androidx.profileinstaller.action.INSTALL_PROFILE\"\r\n      androidx.profileinstaller.action.SKIP_FILE:\r\n        3e8f2ff com.pipocket.pipoc.codexlensv6.debug/androidx.profileinstaller.ProfileInstallReceiver filter 3f32715\r\n          Action: \"androidx.profileinstaller.action.SKIP_FILE\"\r\n      androidx.profileinstaller.action.BENCHMARK_OPERATION:\r\n        3e8f2ff com.pipocket.pipoc.codexlensv6.debug/androidx.profileinstaller.ProfileInstallReceiver filter d63c01b\r\n          Action: \"androidx.profileinstaller.action.BENCHMARK_OPERATION\"\r\n\r\nDomain verification status:\r\n\r\nPermissions:\r\n  Permission [com.pipocket.pipoc.codexlensv6.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (1550e33):\r\n    sourcePackage=com.pipocket.pipoc.codexlensv6.debug\r\n    uid=10219 gids=[] type=0 prot=signature\r\n    perm=PermissionInfo{9fcc5f0 com.pipocket.pipoc.codexlensv6.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}\r\n    flags=0x0\r\n\r\nRegistered ContentProviders:\r\n  com.pipocket.pipoc.codexlensv6.debug/androidx.startup.InitializationProvider:\r\n    Provider{c8f9769 com.pipocket.pipoc.codexlensv6.debug/androidx.startup.InitializationProvider}\r\n\r\nContentProvider Authorities:\r\n  [com.pipocket.pipoc.codexlensv6.debug.androidx-startup]:\r\n    Provider{c8f9769 com.pipocket.pipoc.codexlensv6.debug/androidx.startup.InitializationProvider}\r\n      applicationInfo=ApplicationInfo{d7ba5ee com.pipocket.pipoc.codexlensv6.debug}\r\n\r\nKey Set Manager:\r\n  [com.pipocket.pipoc.codexlensv6.debug]\r\n      Signing KeySets: 64\r\n\r\nPackages:\r\n  Package [com.pipocket.pipoc.codexlensv6.debug] (a70ef43):\r\n    appId=10219\r\n    pkg=Package{e485a8f com.pipocket.pipoc.codexlensv6.debug}\r\n    codePath=/data/app/~~4F5auxcyvcDYjb9RBJbvFA==/com.pipocket.pipoc.codexlensv6.debug-yGGi_fZYohujphF03QZAVw==\r\n    resourcePath=/data/app/~~4F5auxcyvcDYjb9RBJbvFA==/com.pipocket.pipoc.codexlensv6.debug-yGGi_fZYohujphF03QZAVw==\r\n    legacyNativeLibraryDir=/data/app/~~4F5auxcyvcDYjb9RBJbvFA==/com.pipocket.pipoc.codexlensv6.debug-yGGi_fZYohujphF03QZAVw==/lib\r\n    extractNativeLibs=true\r\n    primaryCpuAbi=arm64-v8a\r\n    secondaryCpuAbi=null\r\n    cpuAbiOverride=null\r\n    versionCode=253 minSdk=24 targetSdk=36\r\n    minExtensionVersions=[]\r\n    versionName=1.4.4-debug\r\n    hiddenApiEnforcementPolicy=2\r\n    usesNonSdkApi=false\r\n    splits=[base]\r\n    apkSigningVersion=2\r\n    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]\r\n    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]\r\n    forceQueryable=false\r\n    pageSizeCompat=0\r\n    queriesIntents=[Intent { act=android.intent.action.PROCESS_TEXT dat=content://*/... typ=text/plain }]\r\n    scannedAsStoppedSystemApp=false\r\n    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]\r\n    usesOptionalLibraries:\r\n      androidx.window.extensions\r\n      androidx.window.sidecar\r\n    usesLibraryFiles:\r\n      /system_ext/framework/androidx.window.extensions.jar\r\n      /system_ext/framework/androidx.window.sidecar.jar\r\n    timeStamp=2026-11-06 14:40:22\r\n    lastUpdateTime=2026-11-06 14:40:24\r\n    installerPackageName=null\r\n    installerPackageUid=-1\r\n    initiatingPackageName=com.android.shell\r\n    originatingPackageName=null\r\n    packageSource=1\r\n    appMetadataFilePath=null\r\n    appMetadataSource=0\r\n    signatures=PackageSignatures{65f8b77 version:2, signatures:[b73a9e0f], past signatures:[]}\r\n    installPermissionsFixed=false\r\n    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]\r\n    privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]\r\n    apexModuleName=null\r\n    declared permissions:\r\n      com.pipocket.pipoc.codexlensv6.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature\r\n    requested permissions:\r\n      android.permission.POST_NOTIFICATIONS\r\n      android.permission.FOREGROUND_SERVICE\r\n      android.permission.FOREGROUND_SERVICE_SPECIAL_USE\r\n      android.permission.INTERNET\r\n      com.pipocket.pipoc.codexlensv6.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION\r\n    install permissions:\r\n      android.permission.FOREGROUND_SERVICE: granted=true\r\n      android.permission.FOREGROUND_SERVICE_SPECIAL_USE: granted=true\r\n      android.permission.INTERNET: granted=true\r\n      com.pipocket.pipoc.codexlensv6.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true\r\n    User 0: ceDataInode=207605 deDataInode=279153 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false\r\n      installReason=0\r\n      dataDir=/data/user/0/com.pipocket.pipoc.codexlensv6.debug\r\n      firstInstallTime=2026-11-06 14:16:05\r\n      uninstallReason=0\r\n      overlay paths:\r\n        /product/overlay/EmulationPixel5/EmulationPixel5Overlay.apk\r\n        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk\r\n      legacy overlay paths:\r\n        /product/overlay/EmulationPixel5/EmulationPixel5Overlay.apk\r\n        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk\r\n      gids=[3003]\r\n      runtime permissions:\r\n        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]\r\n\r\nQueries:\r\n  system apps queryable: false\r\n  queries via forceQueryable:\r\n  queries via package name:\r\n  queries via component:\r\n    com.google.android.settings.intelligence:\r\n      com.pipocket.pipoc.codexlensv6.debug\r\n    com.google.android.as:\r\n      com.pipocket.pipoc.codexlensv6.debug\r\n    com.google.android.apps.accessibility.voiceaccess:\r\n      com.pipocket.pipoc.codexlensv6.debug\r\n    com.pipocket.pipoc.codexlensv6.debug:\r\n      com.google.android.googlequicksearchbox\r\n  queryable via interaction:\r\n    User 0:\r\n      [android,com.android.providers.settings,com.android.server.telecom,com.android.settings,com.android.DeviceAsWebcam,com.android.inputdevices,com.android.emulator.multidisplay,com.android.keychain,com.android.localtransport,com.android.location.fused,com.android.dynsystem]:\r\n        com.pipocket.pipoc.codexlensv6.debug\r\n      com.google.android.as:\r\n        com.pipocket.pipoc.codexlensv6.debug\r\n      com.google.android.inputmethod.latin:\r\n        com.pipocket.pipoc.codexlensv6.debug\r\n      com.google.android.apps.nexuslauncher:\r\n        com.pipocket.pipoc.codexlensv6.debug\r\n      com.android.systemui:\r\n        com.pipocket.pipoc.codexlensv6.debug\r\n  queryable via uses-library:\r\n\r\nDexopt state:\r\n  [com.pipocket.pipoc.codexlensv6.debug]\r\n    path: /data/app/~~4F5auxcyvcDYjb9RBJbvFA==/com.pipocket.pipoc.codexlensv6.debug-yGGi_fZYohujphF03QZAVw==/base.apk\r\n      x86_64: [status=run-from-apk] [reason=unknown] [primary-abi]\r\n        [location is error]\r\n\r\nCompiler stats:\r\n  [com.pipocket.pipoc.codexlensv6.debug]\r\n    (No recorded stats)\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "sha256sum",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/sample.ts"
+      ],
+      "exit": 0,
+      "stdout": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6  /storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/sample.ts\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "sha256sum",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/device-events.jsonl"
+      ],
+      "exit": 0,
+      "stdout": "729ed94fbc418bf0747eaf853fff19b33bf4d0aca6b203696cb77c1c1ac1c50f  /storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/device-events.jsonl\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "am",
+        "force-stop",
+        "com.pipocket.pipoc.codexlensv6.debug"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "ps",
+        "-A",
+        "-o",
+        "USER,PID,PPID,STAT,NAME"
+      ],
+      "exit": 0,
+      "stdout": "USER           PID  PPID STAT  NAME                       \r\nroot             1     0 S     init\r\nroot             2     0 S     [kthreadd]\r\nroot             3     2 S     [pool_workqueue_release]\r\nroot             4     2 I<    [kworker/R-rcu_g]\r\nroot             5     2 I<    [kworker/R-slub_]\r\nroot             6     2 I<    [kworker/R-netns]\r\nroot            10     2 I     [kworker/u8:0-ext4-rsv-conversion]\r\nroot            12     2 I<    [kworker/R-mm_pe]\r\nroot            13     2 I     [rcu_tasks_kthread]\r\nroot            14     2 I     [rcu_tasks_trace_kthread]\r\nroot            15     2 S     [ksoftirqd/0]\r\nroot            16     2 I     [rcu_preempt]\r\nroot            17     2 S     [rcub/0]\r\nroot            18     2 S     [rcu_exp_gp_kthread_worker]\r\nroot            19     2 S     [rcu_exp_par_gp_kthread_worker]\r\nroot            20     2 S     [migration/0]\r\nroot            21     2 S     [idle_inject/0]\r\nroot            22     2 S     [cpuhp/0]\r\nroot            23     2 S     [cpuhp/1]\r\nroot            24     2 S     [idle_inject/1]\r\nroot            25     2 S     [migration/1]\r\nroot            26     2 S     [ksoftirqd/1]\r\nroot            29     2 S     [cpuhp/2]\r\nroot            30     2 S     [idle_inject/2]\r\nroot            31     2 S     [migration/2]\r\nroot            32     2 S     [ksoftirqd/2]\r\nroot            35     2 S     [cpuhp/3]\r\nroot            36     2 S     [idle_inject/3]\r\nroot            37     2 S     [migration/3]\r\nroot            38     2 S     [ksoftirqd/3]\r\nroot            45     2 I<    [kworker/R-inet_]\r\nroot            47     2 S     [kauditd]\r\nroot            48     2 S     [khungtaskd]\r\nroot            49     2 S     [oom_reaper]\r\nroot            50     2 I<    [kworker/R-write]\r\nroot            51     2 R     [kcompactd0]\r\nroot            52     2 SN    [khugepaged]\r\nroot            53     2 I<    [kworker/R-crypt]\r\nroot            54     2 I<    [kworker/R-kbloc]\r\nroot            56     2 I<    [kworker/R-edac-]\r\nroot            57     2 I<    [kworker/R-devfr]\r\nroot            58     2 S     [watchdogd]\r\nroot            62     2 S     [kswapd0]\r\nroot            63     2 I<    [kworker/u13:0-hci0]\r\nroot            68     2 S     [erofs_worker/0]\r\nroot            69     2 S     [erofs_worker/1]\r\nroot            70     2 S     [erofs_worker/2]\r\nroot            71     2 S     [erofs_worker/3]\r\nroot            72     2 I<    [kworker/R-kthro]\r\nroot            73     2 SN    [dmabuf-deferred-free-worker]\r\nroot            74     2 I<    [kworker/R-nvme-]\r\nroot            75     2 I<    [kworker/R-nvme-]\r\nroot            76     2 I<    [kworker/R-nvme-]\r\nroot            77     2 I<    [kworker/R-uas]\r\nroot            79     2 I<    [kworker/R-dm_bu]\r\nroot            81     2 I<    [kworker/R-mld]\r\nroot            82     2 I<    [kworker/R-ipv6_]\r\nroot            83     2 I<    [kworker/R-kstrp]\r\nroot            85     2 S     [khvcd]\r\nroot            87     2 S     [hwrng]\r\nroot            88     2 I     [kworker/3:1-cgroup_destroy]\r\nroot            90     2 S     [jbd2/vdd1-8]\r\nroot            91     2 I<    [kworker/R-ext4-]\r\nroot            93     2 I<    [kworker/R-kdmfl]\r\nroot            94     2 I<    [kworker/R-kdmfl]\r\nroot            95     2 I<    [kworker/R-kdmfl]\r\nroot            96     2 I<    [kworker/R-kdmfl]\r\nroot            97     2 I<    [kworker/R-kdmfl]\r\nroot            99     2 I<    [kworker/R-kdmfl]\r\nroot           100     2 I<    [kworker/R-kveri]\r\nroot           101     2 I<    [kworker/R-ext4-]\r\nroot           104     2 I<    [kworker/R-ext4-]\r\nroot           105     2 I<    [kworker/R-ext4-]\r\nroot           106     2 I<    [kworker/R-ext4-]\r\nroot           113     1 S     init\r\nroot           115     1 S     ueventd\r\nroot           172     2 I<    [kworker/R-kdmfl]\r\nroot           174     2 I<    [kworker/R-kdmfl]\r\nroot           175     2 I<    [kworker/R-kdmfl]\r\nroot           176     2 I<    [kworker/R-kdmfl]\r\nroot           177     2 I<    [kworker/R-kdmfl]\r\nroot           178     2 I<    [kworker/R-kdmfl]\r\nroot           179     2 I<    [kworker/R-kdmfl]\r\nroot           180     2 I<    [kworker/R-kdmfl]\r\nroot           181     2 I<    [kworker/R-kdmfl]\r\nroot           182     2 I<    [kworker/R-kdmfl]\r\nroot           183     2 I<    [kworker/R-kdmfl]\r\nroot           185     2 I<    [kworker/R-kdmfl]\r\nroot           187     2 I<    [kworker/R-kdmfl]\r\nroot           189     2 I<    [kworker/R-kdmfl]\r\nroot           190     2 I<    [kworker/R-kdmfl]\r\nroot           191     2 I<    [kworker/R-kdmfl]\r\nroot           193     2 I<    [kworker/R-kdmfl]\r\nroot           194     2 I<    [kworker/R-kdmfl]\r\nroot           196     2 I<    [kworker/R-kdmfl]\r\nroot           197     2 I<    [kworker/R-kdmfl]\r\nroot           202     2 I<    [kworker/R-kdmfl]\r\nroot           204     2 I<    [kworker/R-kdmfl]\r\nroot           205     2 I<    [kworker/R-kdmfl]\r\nroot           208     2 I<    [kworker/R-kdmfl]\r\nroot           210     2 I<    [kworker/R-kdmfl]\r\nroot           213     2 I<    [kworker/R-kdmfl]\r\nroot           214     2 I<    [kworker/R-kdmfl]\r\nroot           216     2 I<    [kworker/R-kdmfl]\r\nroot           219     2 I<    [kworker/R-kdmfl]\r\nroot           226     2 I<    [kworker/R-ext4-]\r\nroot           227     2 I<    [kworker/R-ext4-]\r\nroot           228     2 I<    [kworker/R-ext4-]\r\nroot           229     2 I<    [kworker/R-ext4-]\r\nroot           230     2 I<    [kworker/R-ext4-]\r\nprng_seeder    236     1 S     prng_seeder\r\nlogd           238     1 SN    logd\r\nroot           239     2 I<    [kworker/R-cfg80]\r\nroot           240     2 S     [sugov:0]\r\nroot           241     2 S     [sugov:1]\r\nroot           242     2 S     [sugov:2]\r\nlmkd           243     1 SL    lmkd\r\nroot           244     2 S     [sugov:3]\r\nsystem         245     1 S     servicemanager\r\nsystem         247     1 S     hwservicemanager\r\nroot           248     2 S     [psimon]\r\nshell          253     1 Ss+   sh\r\nroot           257     2 S     [irq/18-goldfish_pipe_dprctd]\r\nroot           260     1 S     qemu-props\r\nroot           262     1 S     vold\r\nroot           264     2 I<    [kworker/R-kdmfl]\r\nroot           269     2 I<    [kworker/R-usbip]\r\nsystem         271     1 S     android.system.suspend-service\r\nkeystore       272     1 SL    keystore2\r\nnobody         273     1 S     android.hardware.security.keymint-service\r\nsystem         276     1 S     android.hardware.gatekeeper-service.nonsecure\r\nroot           298     2 I<    [kworker/R-blk_c]\r\nroot           307     2 S     [jbd2/dm-55-8]\r\nroot           308     2 I<    [kworker/R-ext4-]\r\ntombstoned     314     1 S     tombstoned\r\nroot           350     2 I<    [kworker/R-ext4-]\r\nroot           357     2 I<    [kworker/R-ext4-]\r\nroot           364     2 I<    [kworker/R-ext4-]\r\nroot           371     2 I<    [kworker/R-kveri]\r\nroot           377     2 I<    [kworker/R-ext4-]\r\nroot           379     2 I<    [kworker/R-kveri]\r\nroot           380     2 I<    [kworker/R-kveri]\r\nroot           381     2 I<    [kworker/R-ext4-]\r\nroot           382     2 I<    [kworker/R-ext4-]\r\nroot           383     2 I<    [kworker/R-ext4-]\r\nroot           384     2 I<    [kworker/R-ext4-]\r\nroot           385     2 I<    [kworker/R-ext4-]\r\nroot           386     2 I<    [kworker/R-ext4-]\r\nroot           387     2 I<    [kworker/R-ext4-]\r\nroot           388     2 I<    [kworker/R-ext4-]\r\nroot           389     2 I<    [kworker/R-ext4-]\r\nroot           390     2 I<    [kworker/R-ext4-]\r\nroot           391     2 I<    [kworker/R-ext4-]\r\nroot           392     2 I<    [kworker/R-ext4-]\r\nroot           393     2 I<    [kworker/R-ext4-]\r\nroot           394     2 I<    [kworker/R-ext4-]\r\nroot           395     2 I<    [kworker/R-ext4-]\r\nroot           396     2 I<    [kworker/R-ext4-]\r\nroot           397     2 I<    [kworker/R-kveri]\r\nroot           398     2 I<    [kworker/R-kveri]\r\nroot           399     2 I<    [kworker/R-kveri]\r\nroot           400     2 I<    [kworker/R-ext4-]\r\nroot           401     2 I<    [kworker/R-ext4-]\r\nroot           402     2 I<    [kworker/R-kveri]\r\nroot           404     2 I<    [kworker/R-ext4-]\r\nroot           405     2 I<    [kworker/R-ext4-]\r\nroot           406     2 I<    [kworker/R-ext4-]\r\nroot           407     2 I<    [kworker/R-kveri]\r\nroot           408     2 I<    [kworker/R-kveri]\r\nroot           409     2 I<    [kworker/R-ext4-]\r\nroot           410     2 I<    [kworker/R-kveri]\r\nroot           411     2 I<    [kworker/R-kveri]\r\nroot           412     2 I<    [kworker/R-kveri]\r\nroot           413     2 I<    [kworker/R-ext4-]\r\nroot           414     2 I<    [kworker/R-ext4-]\r\nroot           415     2 I<    [kworker/R-ext4-]\r\nroot           416     2 I<    [kworker/R-ext4-]\r\nroot           417     2 I<    [kworker/R-kveri]\r\nroot           418     2 I<    [kworker/R-kveri]\r\nroot           419     2 I<    [kworker/R-kveri]\r\nroot           420     2 I<    [kworker/R-ext4-]\r\nroot           421     2 I<    [kworker/R-ext4-]\r\nroot           422     2 I<    [kworker/R-kveri]\r\nroot           423     2 I<    [kworker/R-kveri]\r\nroot           424     2 I<    [kworker/R-ext4-]\r\nroot           425     2 I<    [kworker/R-ext4-]\r\nroot           426     2 I<    [kworker/R-ext4-]\r\nroot           427     2 I<    [kworker/R-ext4-]\r\nroot           428     2 I<    [kworker/R-kveri]\r\nroot           429     2 I<    [kworker/R-kveri]\r\nroot           430     2 I<    [kworker/R-ext4-]\r\nroot           431     2 I<    [kworker/R-ext4-]\r\nroot           432     2 I<    [kworker/R-kveri]\r\nroot           433     2 I<    [kworker/R-kveri]\r\nroot           434     2 I<    [kworker/R-kveri]\r\nroot           435     2 I<    [kworker/R-ext4-]\r\nroot           436     2 I<    [kworker/R-ext4-]\r\nroot           437     2 I<    [kworker/R-ext4-]\r\nroot           438     2 I<    [kworker/R-kveri]\r\nroot           439     2 I<    [kworker/R-kveri]\r\nroot           440     2 I<    [kworker/R-kveri]\r\nroot           441     2 I<    [kworker/R-kveri]\r\nroot           442     2 I<    [kworker/R-ext4-]\r\nroot           443     2 I<    [kworker/R-ext4-]\r\nroot           444     2 I<    [kworker/R-ext4-]\r\nroot           445     2 I<    [kworker/R-ext4-]\r\nroot           446     2 I<    [kworker/R-kveri]\r\nroot           447     2 I<    [kworker/R-kveri]\r\nroot           448     2 I<    [kworker/R-ext4-]\r\nroot           449     2 I<    [kworker/R-ext4-]\r\nroot           450     2 I<    [kworker/R-kveri]\r\nroot           451     2 I<    [kworker/R-ext4-]\r\nroot           452     2 I<    [kworker/R-ext4-]\r\nroot           491     1 S     netd\r\nstatsd         494     1 S     statsd\r\nroot           495     1 S     zygote64\r\nroot           502   491 S     iptables-restore\r\nroot           503   491 S     ip6tables-restore\r\nsystem         505     1 S     android.hidl.allocator@1.0-service\r\naudioserver    506     1 S     android.hardware.audio.service\r\nsystem         507     1 S     android.hardware.camera.provider.ranchu\r\nsystem         508     1 S     android.hardware.camera.provider@2.7-service-google\r\nsystem         509     1 S     android.hardware.graphics.allocator-service.ranchu\r\nsystem         513     1 S     android.hardware.health-service.example\r\nmedia          518     1 S     android.hardware.media.c2@1.0-service-goldfish\r\nradio          519     1 S     android.hardware.radio-service.ranchu\r\nsystem         526     1 S     android.hardware.sensors-service.multihal\r\nsystem         527     1 S     android.hardware.usb-service.example\r\nwifi           528     1 S     android.hardware.wifi-service\r\nbluetooth      529     1 S     android.hardware.bluetooth-service.default\r\nsystem         530     1 S<    android.hardware.graphics.composer3-service.ranchu\r\nnobody         531     1 S     android.hardware.identity-service.example\r\nnobody         532     1 S     android.hardware.lights-service.example\r\nhsm            533     1 S     android.hardware.authsecret-service.example\r\nmedia          536     1 S     android.hardware.cas-service.example\r\ncontext_hub    537     1 S     android.hardware.contexthub-service.example\r\nsystem         542     1 S     android.hardware.neuralnetworks-service-sample-all\r\nsystem         544     1 S     android.hardware.neuralnetworks-service-sample-limited\r\nsystem         545     1 S     android.hardware.neuralnetworks-shim-service-sample\r\nnobody         548     1 S     android.hardware.power-service.example\r\nsystem         550     1 S     android.hardware.power.stats-service.example\r\nsystem         551     1 S     android.hardware.rebootescrow-service.default\r\nnobody         553     1 S     android.hardware.thermal-service.example\r\nthread_network 558     1 S     android.hardware.threadnetwork-service\r\nnobody         559     1 S     android.hardware.vibrator-service.example\r\nmedia          562     1 S     android.hardware.drm-service.widevine\r\naudioserver    563     1 S     audioserver\r\ncredstore      564     1 S     credstore\r\ngpu_service    565     1 S     gpuservice\r\nsystem         567     1 S<    surfaceflinger\r\nshell          576     1 S     adbd\r\nuwb            577     1 S     android.hardware.uwb-service\r\nmdnsr          586     1 S     mdnsd\r\ndrm            621     1 S     drmserver\r\nnobody         622     1 S     traced_probes\r\nnobody         625     1 S     traced\r\nlogd           627     1 SN    logcat\r\nbluetooth      629     1 S     bt_vhci_forwarder\r\ncameraserver   630     1 S     cameraserver\r\nincidentd      633     1 S     incidentd\r\nroot           634     1 S     installd\r\nmediaex        635     1 S     media.extractor\r\nmedia          637     1 S     media.metrics\r\nmedia          639     1 S     mediaserver\r\nroot           642     1 SN    storaged\r\nwifi           643     1 S     wificond\r\nmediacodec     644     1 S     media.swcodec\r\nsystem         645     1 S     gatekeeperd\r\nroot           696     2 I<    [kworker/u13:2-hci0]\r\nsystem         708   495 S<L   system_server\r\nsystem        1121     1 S     android.hardware.biometrics.fingerprint-service.ranchu\r\nthread_network 1142    1 S     ot-daemon\r\nthread_network 1145  558 Ss+   ot-rcp\r\nu0_a186       1166   495 S     com.android.systemui\r\nu0_a212       1179   495 S     com.google.android.permissioncontroller\r\ngps           1236     1 S     android.hardware.gnss-service.ranchu\r\nwebview_zygote 1245  495 S     webview_zygote\r\nnetwork_stack 1275   495 S     com.android.networkstack.process\r\nbluetooth     1316   495 S     com.google.android.bluetooth\r\nsecure_element 1348  495 S     com.android.se\r\nradio         1362   495 S     com.android.phone\r\nsystem        1396   495 S     com.android.settings\r\nwifi          1413     1 S     wpa_supplicant\r\nu0_a182       1422   495 R<    com.google.android.apps.nexuslauncher\r\nu0_a145       1515   495 S     com.google.android.gms.persistent\r\nu0_a154       1636   495 S<    com.google.android.inputmethod.latin\r\nu0_a145       1660   495 S     com.google.android.gms\r\nu0_a141       1692   495 S     com.google.android.apps.wellbeing\r\nu0_a144       1772   495 S     com.google.android.as\r\nu0_a191       1782   495 S     com.google.android.providers.media.module\r\nu0_a147       1799   495 SL    com.google.android.googlequicksearchbox:interactor\r\nsystem        1862   495 S     com.android.emulator.multidisplay\r\nu0_a200       1873   495 S     com.google.android.cellbroadcastreceiver\r\nu0_a95        1951   495 S     android.process.acore\r\nu0_a142       2328   495 S     com.google.android.as.oss\r\nu0_a190       2474   495 S     com.google.android.photopicker\r\nu0_a145       2499   495 S     com.google.android.gms.unstable\r\nu0_a145       2684   495 S     com.google.android.gms.ui\r\nu0_a210       2793   495 S     com.google.android.rkpdapp\r\nu0_a130       2920   495 S     com.android.traceur\r\nshell         3003   576 Ss    abb\r\nu0_a137       3349   495 S     com.google.android.dialer\r\nu0_a104       3382   495 S     com.google.android.packageinstaller\r\nu0_a202       3568   495 S     com.google.android.ext.services\r\nu0_a206       3660   495 S     com.google.android.adservices.api\r\nu0_a147       4346   495 SL    com.google.android.googlequicksearchbox:search\r\nu0_a135       4493   495 S     com.google.android.settings.intelligence\r\nu0_a166       4551   495 S     com.google.android.accessibility.switchaccess\r\nu0_a146       4556   495 S     com.google.android.apps.messaging\r\nu0_a136       4578   495 S     com.google.android.apps.safetyhub\r\nu0_a208       4587   495 S     com.google.android.healthconnect.controller\r\nu0_a168       4598   495 S     com.google.android.marvin.talkback\r\nu0_a146       4920   495 S     com.google.android.apps.messaging:rcs\r\nu0_a159       5169   495 S     com.google.android.apps.photos\r\nroot          5641     2 I     [kworker/u12:3-events_unbound]\r\nroot          5840     2 I     [kworker/u8:1-ext4-rsv-conversion]\r\nroot          6668     2 I     [kworker/2:0-events]\r\nu0_a140       7028   495 S     com.google.android.configupdater\r\nroot          7584     2 I     [kworker/u9:0-events_unbound]\r\nroot          7601     2 I     [kworker/3:2-events]\r\nroot          7838     2 I     [kworker/2:1-mm_percpu_wq]\r\nroot          8153     2 I     [kworker/u10:2-events_unbound]\r\nroot          8450     2 I<    [kworker/u15:4-fscrypt_read_queue]\r\nroot          8459     2 I<    [kworker/u17:2-fscrypt_read_queue]\r\nroot          8541     2 I     [kworker/u11:1-events_unbound]\r\nroot          8543     2 I     [kworker/u12:2-events_unbound]\r\nroot          8655     2 I<    [kworker/2:0H-kblockd]\r\nu0_a139       8929   495 S     com.google.android.partnersetup\r\nu0_a160       8954   495 S     com.android.chrome\r\nroot          9061     2 I     [kworker/u10:1-loop30]\r\nroot          9063     2 I     [kworker/u9:2-loop37]\r\nroot          9291     2 I<    [kworker/u15:2-blk_crypto_wq]\r\nroot          9336     2 I<    [kworker/1:1H-kverityd]\r\nroot          9646     2 I<    [kworker/u17:0-fscrypt_read_queue]\r\nroot          9926     2 I     [kworker/u11:2-events_unbound]\r\nroot          9928     2 I     [kworker/1:2-virtio_vsock]\r\nroot          9935     2 I<    [kworker/u14:3-blk_crypto_wq]\r\nroot         10001     2 I     [kworker/u12:0]\r\nroot         10010     2 I     [kworker/u10:3-events_unbound]\r\nroot         10366     2 I<    [kworker/3:7H-kverityd]\r\nroot         10499     2 I     [kworker/0:2-events]\r\nroot         10501     2 I<    [kworker/u16:3-blk_crypto_wq]\r\nroot         10507     2 I<    [kworker/1:0H-kblockd]\r\nroot         10538     2 I<    [kworker/2:1H-kverityd]\r\nroot         10542     2 I     [kworker/u9:1-events_unbound]\r\nroot         10565     2 I<    [kworker/3:2H-kblockd]\r\nsystem       10604   495 S     com.android.keychain\r\nroot         10620     2 I     [kworker/u11:0-events_unbound]\r\nroot         10658     2 I<    [kworker/0:2H-kverityd]\r\nroot         10671     2 I<    [kworker/u14:2-fscrypt_read_queue]\r\nroot         10672     2 I<    [kworker/0:3H-kverityd]\r\nu0_a219      10706   495 Z<    [dexlensv6.debug]\r\nroot         10805     2 I<    [kworker/u16:1-fscrypt_read_queue]\r\nu0_a219      10872     1 Z<    [pi]\r\nroot         10940     2 I     [kworker/0:0-virtio_vsock]\r\nroot         10967     2 I     [kworker/1:1-virtio_vsock]\r\nroot         11034     2 I     [kworker/0:1]\r\nartd         11055     1 S     artd\r\nshell        11069   576 Rs    ps\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "ps",
+        "-A",
+        "-o",
+        "USER,PID,PPID,STAT,NAME"
+      ],
+      "exit": 0,
+      "stdout": "USER           PID  PPID STAT  NAME                       \r\nroot             1     0 S     init\r\nroot             2     0 S     [kthreadd]\r\nroot             3     2 S     [pool_workqueue_release]\r\nroot             4     2 I<    [kworker/R-rcu_g]\r\nroot             5     2 I<    [kworker/R-slub_]\r\nroot             6     2 I<    [kworker/R-netns]\r\nroot            10     2 I     [kworker/u8:0-ext4-rsv-conversion]\r\nroot            12     2 I<    [kworker/R-mm_pe]\r\nroot            13     2 I     [rcu_tasks_kthread]\r\nroot            14     2 I     [rcu_tasks_trace_kthread]\r\nroot            15     2 S     [ksoftirqd/0]\r\nroot            16     2 I     [rcu_preempt]\r\nroot            17     2 S     [rcub/0]\r\nroot            18     2 S     [rcu_exp_gp_kthread_worker]\r\nroot            19     2 S     [rcu_exp_par_gp_kthread_worker]\r\nroot            20     2 S     [migration/0]\r\nroot            21     2 S     [idle_inject/0]\r\nroot            22     2 S     [cpuhp/0]\r\nroot            23     2 S     [cpuhp/1]\r\nroot            24     2 S     [idle_inject/1]\r\nroot            25     2 S     [migration/1]\r\nroot            26     2 S     [ksoftirqd/1]\r\nroot            29     2 S     [cpuhp/2]\r\nroot            30     2 S     [idle_inject/2]\r\nroot            31     2 S     [migration/2]\r\nroot            32     2 S     [ksoftirqd/2]\r\nroot            35     2 S     [cpuhp/3]\r\nroot            36     2 S     [idle_inject/3]\r\nroot            37     2 S     [migration/3]\r\nroot            38     2 S     [ksoftirqd/3]\r\nroot            45     2 I<    [kworker/R-inet_]\r\nroot            47     2 S     [kauditd]\r\nroot            48     2 S     [khungtaskd]\r\nroot            49     2 S     [oom_reaper]\r\nroot            50     2 I<    [kworker/R-write]\r\nroot            51     2 R     [kcompactd0]\r\nroot            52     2 SN    [khugepaged]\r\nroot            53     2 I<    [kworker/R-crypt]\r\nroot            54     2 I<    [kworker/R-kbloc]\r\nroot            56     2 I<    [kworker/R-edac-]\r\nroot            57     2 I<    [kworker/R-devfr]\r\nroot            58     2 S     [watchdogd]\r\nroot            62     2 S     [kswapd0]\r\nroot            63     2 I<    [kworker/u13:0-hci0]\r\nroot            68     2 S     [erofs_worker/0]\r\nroot            69     2 S     [erofs_worker/1]\r\nroot            70     2 S     [erofs_worker/2]\r\nroot            71     2 S     [erofs_worker/3]\r\nroot            72     2 I<    [kworker/R-kthro]\r\nroot            73     2 SN    [dmabuf-deferred-free-worker]\r\nroot            74     2 I<    [kworker/R-nvme-]\r\nroot            75     2 I<    [kworker/R-nvme-]\r\nroot            76     2 I<    [kworker/R-nvme-]\r\nroot            77     2 I<    [kworker/R-uas]\r\nroot            79     2 I<    [kworker/R-dm_bu]\r\nroot            81     2 I<    [kworker/R-mld]\r\nroot            82     2 I<    [kworker/R-ipv6_]\r\nroot            83     2 I<    [kworker/R-kstrp]\r\nroot            85     2 S     [khvcd]\r\nroot            87     2 S     [hwrng]\r\nroot            88     2 I     [kworker/3:1-cgroup_destroy]\r\nroot            90     2 S     [jbd2/vdd1-8]\r\nroot            91     2 I<    [kworker/R-ext4-]\r\nroot            93     2 I<    [kworker/R-kdmfl]\r\nroot            94     2 I<    [kworker/R-kdmfl]\r\nroot            95     2 I<    [kworker/R-kdmfl]\r\nroot            96     2 I<    [kworker/R-kdmfl]\r\nroot            97     2 I<    [kworker/R-kdmfl]\r\nroot            99     2 I<    [kworker/R-kdmfl]\r\nroot           100     2 I<    [kworker/R-kveri]\r\nroot           101     2 I<    [kworker/R-ext4-]\r\nroot           104     2 I<    [kworker/R-ext4-]\r\nroot           105     2 I<    [kworker/R-ext4-]\r\nroot           106     2 I<    [kworker/R-ext4-]\r\nroot           113     1 S     init\r\nroot           115     1 S     ueventd\r\nroot           172     2 I<    [kworker/R-kdmfl]\r\nroot           174     2 I<    [kworker/R-kdmfl]\r\nroot           175     2 I<    [kworker/R-kdmfl]\r\nroot           176     2 I<    [kworker/R-kdmfl]\r\nroot           177     2 I<    [kworker/R-kdmfl]\r\nroot           178     2 I<    [kworker/R-kdmfl]\r\nroot           179     2 I<    [kworker/R-kdmfl]\r\nroot           180     2 I<    [kworker/R-kdmfl]\r\nroot           181     2 I<    [kworker/R-kdmfl]\r\nroot           182     2 I<    [kworker/R-kdmfl]\r\nroot           183     2 I<    [kworker/R-kdmfl]\r\nroot           185     2 I<    [kworker/R-kdmfl]\r\nroot           187     2 I<    [kworker/R-kdmfl]\r\nroot           189     2 I<    [kworker/R-kdmfl]\r\nroot           190     2 I<    [kworker/R-kdmfl]\r\nroot           191     2 I<    [kworker/R-kdmfl]\r\nroot           193     2 I<    [kworker/R-kdmfl]\r\nroot           194     2 I<    [kworker/R-kdmfl]\r\nroot           196     2 I<    [kworker/R-kdmfl]\r\nroot           197     2 I<    [kworker/R-kdmfl]\r\nroot           202     2 I<    [kworker/R-kdmfl]\r\nroot           204     2 I<    [kworker/R-kdmfl]\r\nroot           205     2 I<    [kworker/R-kdmfl]\r\nroot           208     2 I<    [kworker/R-kdmfl]\r\nroot           210     2 I<    [kworker/R-kdmfl]\r\nroot           213     2 I<    [kworker/R-kdmfl]\r\nroot           214     2 I<    [kworker/R-kdmfl]\r\nroot           216     2 I<    [kworker/R-kdmfl]\r\nroot           219     2 I<    [kworker/R-kdmfl]\r\nroot           226     2 I<    [kworker/R-ext4-]\r\nroot           227     2 I<    [kworker/R-ext4-]\r\nroot           228     2 I<    [kworker/R-ext4-]\r\nroot           229     2 I<    [kworker/R-ext4-]\r\nroot           230     2 I<    [kworker/R-ext4-]\r\nprng_seeder    236     1 S     prng_seeder\r\nlogd           238     1 SN    logd\r\nroot           239     2 I<    [kworker/R-cfg80]\r\nroot           240     2 S     [sugov:0]\r\nroot           241     2 S     [sugov:1]\r\nroot           242     2 S     [sugov:2]\r\nlmkd           243     1 SL    lmkd\r\nroot           244     2 S     [sugov:3]\r\nsystem         245     1 S     servicemanager\r\nsystem         247     1 S     hwservicemanager\r\nroot           248     2 S     [psimon]\r\nshell          253     1 Ss+   sh\r\nroot           257     2 S     [irq/18-goldfish_pipe_dprctd]\r\nroot           260     1 S     qemu-props\r\nroot           262     1 S     vold\r\nroot           264     2 I<    [kworker/R-kdmfl]\r\nroot           269     2 I<    [kworker/R-usbip]\r\nsystem         271     1 S     android.system.suspend-service\r\nkeystore       272     1 SL    keystore2\r\nnobody         273     1 S     android.hardware.security.keymint-service\r\nsystem         276     1 S     android.hardware.gatekeeper-service.nonsecure\r\nroot           298     2 I<    [kworker/R-blk_c]\r\nroot           307     2 S     [jbd2/dm-55-8]\r\nroot           308     2 I<    [kworker/R-ext4-]\r\ntombstoned     314     1 S     tombstoned\r\nroot           350     2 I<    [kworker/R-ext4-]\r\nroot           357     2 I<    [kworker/R-ext4-]\r\nroot           364     2 I<    [kworker/R-ext4-]\r\nroot           371     2 I<    [kworker/R-kveri]\r\nroot           377     2 I<    [kworker/R-ext4-]\r\nroot           379     2 I<    [kworker/R-kveri]\r\nroot           380     2 I<    [kworker/R-kveri]\r\nroot           381     2 I<    [kworker/R-ext4-]\r\nroot           382     2 I<    [kworker/R-ext4-]\r\nroot           383     2 I<    [kworker/R-ext4-]\r\nroot           384     2 I<    [kworker/R-ext4-]\r\nroot           385     2 I<    [kworker/R-ext4-]\r\nroot           386     2 I<    [kworker/R-ext4-]\r\nroot           387     2 I<    [kworker/R-ext4-]\r\nroot           388     2 I<    [kworker/R-ext4-]\r\nroot           389     2 I<    [kworker/R-ext4-]\r\nroot           390     2 I<    [kworker/R-ext4-]\r\nroot           391     2 I<    [kworker/R-ext4-]\r\nroot           392     2 I<    [kworker/R-ext4-]\r\nroot           393     2 I<    [kworker/R-ext4-]\r\nroot           394     2 I<    [kworker/R-ext4-]\r\nroot           395     2 I<    [kworker/R-ext4-]\r\nroot           396     2 I<    [kworker/R-ext4-]\r\nroot           397     2 I<    [kworker/R-kveri]\r\nroot           398     2 I<    [kworker/R-kveri]\r\nroot           399     2 I<    [kworker/R-kveri]\r\nroot           400     2 I<    [kworker/R-ext4-]\r\nroot           401     2 I<    [kworker/R-ext4-]\r\nroot           402     2 I<    [kworker/R-kveri]\r\nroot           404     2 I<    [kworker/R-ext4-]\r\nroot           405     2 I<    [kworker/R-ext4-]\r\nroot           406     2 I<    [kworker/R-ext4-]\r\nroot           407     2 I<    [kworker/R-kveri]\r\nroot           408     2 I<    [kworker/R-kveri]\r\nroot           409     2 I<    [kworker/R-ext4-]\r\nroot           410     2 I<    [kworker/R-kveri]\r\nroot           411     2 I<    [kworker/R-kveri]\r\nroot           412     2 I<    [kworker/R-kveri]\r\nroot           413     2 I<    [kworker/R-ext4-]\r\nroot           414     2 I<    [kworker/R-ext4-]\r\nroot           415     2 I<    [kworker/R-ext4-]\r\nroot           416     2 I<    [kworker/R-ext4-]\r\nroot           417     2 I<    [kworker/R-kveri]\r\nroot           418     2 I<    [kworker/R-kveri]\r\nroot           419     2 I<    [kworker/R-kveri]\r\nroot           420     2 I<    [kworker/R-ext4-]\r\nroot           421     2 I<    [kworker/R-ext4-]\r\nroot           422     2 I<    [kworker/R-kveri]\r\nroot           423     2 I<    [kworker/R-kveri]\r\nroot           424     2 I<    [kworker/R-ext4-]\r\nroot           425     2 I<    [kworker/R-ext4-]\r\nroot           426     2 I<    [kworker/R-ext4-]\r\nroot           427     2 I<    [kworker/R-ext4-]\r\nroot           428     2 I<    [kworker/R-kveri]\r\nroot           429     2 I<    [kworker/R-kveri]\r\nroot           430     2 I<    [kworker/R-ext4-]\r\nroot           431     2 I<    [kworker/R-ext4-]\r\nroot           432     2 I<    [kworker/R-kveri]\r\nroot           433     2 I<    [kworker/R-kveri]\r\nroot           434     2 I<    [kworker/R-kveri]\r\nroot           435     2 I<    [kworker/R-ext4-]\r\nroot           436     2 I<    [kworker/R-ext4-]\r\nroot           437     2 I<    [kworker/R-ext4-]\r\nroot           438     2 I<    [kworker/R-kveri]\r\nroot           439     2 I<    [kworker/R-kveri]\r\nroot           440     2 I<    [kworker/R-kveri]\r\nroot           441     2 I<    [kworker/R-kveri]\r\nroot           442     2 I<    [kworker/R-ext4-]\r\nroot           443     2 I<    [kworker/R-ext4-]\r\nroot           444     2 I<    [kworker/R-ext4-]\r\nroot           445     2 I<    [kworker/R-ext4-]\r\nroot           446     2 I<    [kworker/R-kveri]\r\nroot           447     2 I<    [kworker/R-kveri]\r\nroot           448     2 I<    [kworker/R-ext4-]\r\nroot           449     2 I<    [kworker/R-ext4-]\r\nroot           450     2 I<    [kworker/R-kveri]\r\nroot           451     2 I<    [kworker/R-ext4-]\r\nroot           452     2 I<    [kworker/R-ext4-]\r\nroot           491     1 S     netd\r\nstatsd         494     1 S     statsd\r\nroot           495     1 S     zygote64\r\nroot           502   491 S     iptables-restore\r\nroot           503   491 S     ip6tables-restore\r\nsystem         505     1 S     android.hidl.allocator@1.0-service\r\naudioserver    506     1 S     android.hardware.audio.service\r\nsystem         507     1 S     android.hardware.camera.provider.ranchu\r\nsystem         508     1 S     android.hardware.camera.provider@2.7-service-google\r\nsystem         509     1 S     android.hardware.graphics.allocator-service.ranchu\r\nsystem         513     1 S     android.hardware.health-service.example\r\nmedia          518     1 S     android.hardware.media.c2@1.0-service-goldfish\r\nradio          519     1 S     android.hardware.radio-service.ranchu\r\nsystem         526     1 S     android.hardware.sensors-service.multihal\r\nsystem         527     1 S     android.hardware.usb-service.example\r\nwifi           528     1 S     android.hardware.wifi-service\r\nbluetooth      529     1 S     android.hardware.bluetooth-service.default\r\nsystem         530     1 S<    android.hardware.graphics.composer3-service.ranchu\r\nnobody         531     1 S     android.hardware.identity-service.example\r\nnobody         532     1 S     android.hardware.lights-service.example\r\nhsm            533     1 S     android.hardware.authsecret-service.example\r\nmedia          536     1 S     android.hardware.cas-service.example\r\ncontext_hub    537     1 S     android.hardware.contexthub-service.example\r\nsystem         542     1 S     android.hardware.neuralnetworks-service-sample-all\r\nsystem         544     1 S     android.hardware.neuralnetworks-service-sample-limited\r\nsystem         545     1 S     android.hardware.neuralnetworks-shim-service-sample\r\nnobody         548     1 S     android.hardware.power-service.example\r\nsystem         550     1 S     android.hardware.power.stats-service.example\r\nsystem         551     1 S     android.hardware.rebootescrow-service.default\r\nnobody         553     1 S     android.hardware.thermal-service.example\r\nthread_network 558     1 S     android.hardware.threadnetwork-service\r\nnobody         559     1 S     android.hardware.vibrator-service.example\r\nmedia          562     1 S     android.hardware.drm-service.widevine\r\naudioserver    563     1 S     audioserver\r\ncredstore      564     1 S     credstore\r\ngpu_service    565     1 S     gpuservice\r\nsystem         567     1 S<    surfaceflinger\r\nshell          576     1 S     adbd\r\nuwb            577     1 S     android.hardware.uwb-service\r\nmdnsr          586     1 S     mdnsd\r\ndrm            621     1 S     drmserver\r\nnobody         622     1 S     traced_probes\r\nnobody         625     1 S     traced\r\nlogd           627     1 SN    logcat\r\nbluetooth      629     1 S     bt_vhci_forwarder\r\ncameraserver   630     1 S     cameraserver\r\nincidentd      633     1 S     incidentd\r\nroot           634     1 S     installd\r\nmediaex        635     1 S     media.extractor\r\nmedia          637     1 S     media.metrics\r\nmedia          639     1 S     mediaserver\r\nroot           642     1 SN    storaged\r\nwifi           643     1 S     wificond\r\nmediacodec     644     1 S     media.swcodec\r\nsystem         645     1 S     gatekeeperd\r\nroot           696     2 I<    [kworker/u13:2-hci0]\r\nsystem         708   495 S<L   system_server\r\nsystem        1121     1 S     android.hardware.biometrics.fingerprint-service.ranchu\r\nthread_network 1142    1 S     ot-daemon\r\nthread_network 1145  558 Ss+   ot-rcp\r\nu0_a186       1166   495 S     com.android.systemui\r\nu0_a212       1179   495 S     com.google.android.permissioncontroller\r\ngps           1236     1 S     android.hardware.gnss-service.ranchu\r\nwebview_zygote 1245  495 S     webview_zygote\r\nnetwork_stack 1275   495 S     com.android.networkstack.process\r\nbluetooth     1316   495 S     com.google.android.bluetooth\r\nsecure_element 1348  495 S     com.android.se\r\nradio         1362   495 S     com.android.phone\r\nsystem        1396   495 S     com.android.settings\r\nwifi          1413     1 S     wpa_supplicant\r\nu0_a182       1422   495 S<    com.google.android.apps.nexuslauncher\r\nu0_a145       1515   495 S     com.google.android.gms.persistent\r\nu0_a154       1636   495 S<    com.google.android.inputmethod.latin\r\nu0_a145       1660   495 S     com.google.android.gms\r\nu0_a141       1692   495 S     com.google.android.apps.wellbeing\r\nu0_a144       1772   495 S     com.google.android.as\r\nu0_a191       1782   495 S     com.google.android.providers.media.module\r\nu0_a147       1799   495 SL    com.google.android.googlequicksearchbox:interactor\r\nsystem        1862   495 S     com.android.emulator.multidisplay\r\nu0_a200       1873   495 S     com.google.android.cellbroadcastreceiver\r\nu0_a95        1951   495 S     android.process.acore\r\nu0_a142       2328   495 S     com.google.android.as.oss\r\nu0_a190       2474   495 S     com.google.android.photopicker\r\nu0_a145       2499   495 S     com.google.android.gms.unstable\r\nu0_a145       2684   495 S     com.google.android.gms.ui\r\nu0_a210       2793   495 S     com.google.android.rkpdapp\r\nu0_a130       2920   495 S     com.android.traceur\r\nshell         3003   576 Ss    abb\r\nu0_a137       3349   495 S     com.google.android.dialer\r\nu0_a104       3382   495 S     com.google.android.packageinstaller\r\nu0_a202       3568   495 S     com.google.android.ext.services\r\nu0_a206       3660   495 S     com.google.android.adservices.api\r\nu0_a147       4346   495 SL    com.google.android.googlequicksearchbox:search\r\nu0_a135       4493   495 S     com.google.android.settings.intelligence\r\nu0_a166       4551   495 S     com.google.android.accessibility.switchaccess\r\nu0_a146       4556   495 S     com.google.android.apps.messaging\r\nu0_a136       4578   495 S     com.google.android.apps.safetyhub\r\nu0_a208       4587   495 S     com.google.android.healthconnect.controller\r\nu0_a168       4598   495 S     com.google.android.marvin.talkback\r\nu0_a146       4920   495 S     com.google.android.apps.messaging:rcs\r\nu0_a159       5169   495 S     com.google.android.apps.photos\r\nroot          5641     2 I     [kworker/u12:3-events_unbound]\r\nroot          5840     2 I     [kworker/u8:1-ext4-rsv-conversion]\r\nroot          6668     2 I     [kworker/2:0-mm_percpu_wq]\r\nu0_a140       7028   495 S     com.google.android.configupdater\r\nroot          7584     2 I     [kworker/u9:0-events_unbound]\r\nroot          7601     2 I     [kworker/3:2-virtio_vsock]\r\nroot          7838     2 I     [kworker/2:1-mm_percpu_wq]\r\nroot          8153     2 I     [kworker/u10:2-events_unbound]\r\nroot          8450     2 I<    [kworker/u15:4-fscrypt_read_queue]\r\nroot          8459     2 I<    [kworker/u17:2-fscrypt_read_queue]\r\nroot          8541     2 I     [kworker/u11:1-events_unbound]\r\nroot          8543     2 I     [kworker/u12:2-events_unbound]\r\nroot          8655     2 I<    [kworker/2:0H-kblockd]\r\nu0_a139       8929   495 S     com.google.android.partnersetup\r\nu0_a160       8954   495 S     com.android.chrome\r\nroot          9061     2 I     [kworker/u10:1-loop30]\r\nroot          9063     2 I     [kworker/u9:2-loop37]\r\nroot          9291     2 I<    [kworker/u15:2-fscrypt_read_queue]\r\nroot          9336     2 I<    [kworker/1:1H-kverityd]\r\nroot          9646     2 I<    [kworker/u17:0-fscrypt_read_queue]\r\nroot          9926     2 I     [kworker/u11:2-events_unbound]\r\nroot          9928     2 R     [kworker/1:2-virtio_vsock]\r\nroot          9935     2 I<    [kworker/u14:3-blk_crypto_wq]\r\nroot         10001     2 I     [kworker/u12:0]\r\nroot         10010     2 I     [kworker/u10:3-writeback]\r\nroot         10366     2 I<    [kworker/3:7H-kverityd]\r\nroot         10499     2 I     [kworker/0:2-events]\r\nroot         10501     2 I<    [kworker/u16:3-blk_crypto_wq]\r\nroot         10507     2 I<    [kworker/1:0H-kblockd]\r\nroot         10538     2 I<    [kworker/2:1H-kverityd]\r\nroot         10542     2 I     [kworker/u9:1-events_unbound]\r\nroot         10565     2 I<    [kworker/3:2H-kblockd]\r\nsystem       10604   495 S     com.android.keychain\r\nroot         10620     2 I     [kworker/u11:0-events_unbound]\r\nroot         10658     2 I<    [kworker/0:2H-kverityd]\r\nroot         10671     2 I<    [kworker/u14:2-fscrypt_read_queue]\r\nroot         10672     2 I<    [kworker/0:3H-kverityd]\r\nroot         10805     2 I<    [kworker/u16:1-fscrypt_read_queue]\r\nroot         10940     2 I     [kworker/0:0-events]\r\nroot         10967     2 I     [kworker/1:1-virtio_vsock]\r\nroot         11034     2 I     [kworker/0:1]\r\nartd         11055     1 S     artd\r\nshell        11071   576 Rs    ps\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "stat",
+        "-c",
+        "%u:%F",
+        "files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81"
+      ],
+      "exit": 0,
+      "stdout": "10219:directory\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "sha256sum",
+        "files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core.cjs"
+      ],
+      "exit": 0,
+      "stdout": "0a86068e21bb2f136bc35b4b36b10bb89753763f4d5b5e6341e2c56435060911  files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core.cjs\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "cp",
+        "files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core.cjs",
+        "files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core-v1-preserved.cjs"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "sha256sum",
+        "files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core-v1-preserved.cjs"
+      ],
+      "exit": 0,
+      "stdout": "0a86068e21bb2f136bc35b4b36b10bb89753763f4d5b5e6341e2c56435060911  files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core-v1-preserved.cjs\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "exec-in",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "sh",
+        "-c",
+        "umask 077; cat > files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core-v2-new.cjs"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "sha256sum",
+        "files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core-v2-new.cjs"
+      ],
+      "exit": 0,
+      "stdout": "6fd5b7d19ee9e37be0982d63575c1c3c93c461e37e2064a1a210705cfc78e3db  files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core-v2-new.cjs\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "mv",
+        "files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core-v2-new.cjs",
+        "files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core.cjs"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "run-as",
+        "com.pipocket.pipoc.codexlensv6.debug",
+        "sha256sum",
+        "files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core.cjs"
+      ],
+      "exit": 0,
+      "stdout": "6fd5b7d19ee9e37be0982d63575c1c3c93c461e37e2064a1a210705cfc78e3db  files/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81/trace-core.cjs\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "mv",
+        "-n",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/device-events.jsonl",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/device-events.completed-000164e4ca434739aa5447e5e30c4c13.jsonl"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "sha256sum",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/device-events.completed-000164e4ca434739aa5447e5e30c4c13.jsonl"
+      ],
+      "exit": 0,
+      "stdout": "729ed94fbc418bf0747eaf853fff19b33bf4d0aca6b203696cb77c1c1ac1c50f  /storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/device-events.completed-000164e4ca434739aa5447e5e30c4c13.jsonl\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "push",
+        "D:\\PiAndroidTemp\\workspaces\\lead-ds2-device-da71847042d94ba1\\spawn-v2-ids-000164e4ca434739aa5447e5e30c4c13\\run-id.txt",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/run-id.txt"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "D:\\PiAndroidTemp\\workspaces\\lead-ds2-device-da71847042d94ba1\\spawn-v2-ids-000164e4ca434739aa5447e5e30c4c13\\run-id.txt: 1 file pushed, 0 skipped. 0.0 MB/s (33 bytes in 0.006s)\r\n"
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "sha256sum",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/run-id.txt"
+      ],
+      "exit": 0,
+      "stdout": "ab19006fc17838d447fa66c62722aaed89100861d0c7ebbd1c5658e5a7c726c1  /storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/run-id.txt\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "push",
+        "D:\\PiAndroidTemp\\workspaces\\lead-ds2-device-da71847042d94ba1\\spawn-v2-ids-000164e4ca434739aa5447e5e30c4c13\\run-nonce.txt",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/run-nonce.txt"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "D:\\PiAndroidTemp\\workspaces\\lead-ds2-device-da71847042d94ba1\\spawn-v2-ids-000164e4ca434739aa5447e5e30c4c13\\run-nonce.txt: 1 file pushed, 0 skipped. 0.0 MB/s (65 bytes in 0.008s)\r\n"
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "sha256sum",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/run-nonce.txt"
+      ],
+      "exit": 0,
+      "stdout": "c0fad005ee92b4bda7d131a4b771ef38c9d24b8580fadd617eb8ca29eed3079d  /storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/run-nonce.txt\r\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "push",
+        "D:\\PiAndroidTemp\\workspaces\\lead-ds2-device-da71847042d94ba1\\spawn-v2-ids-000164e4ca434739aa5447e5e30c4c13\\series-id.txt",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/series-id.txt"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "D:\\PiAndroidTemp\\workspaces\\lead-ds2-device-da71847042d94ba1\\spawn-v2-ids-000164e4ca434739aa5447e5e30c4c13\\series-id.txt: 1 file pushed, 0 skipped. 0.0 MB/s (33 bytes in 0.005s)\r\n"
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "sha256sum",
+        "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/series-id.txt"
+      ],
+      "exit": 0,
+      "stdout": "4049abd0fc4d78ce232aa5d8c1dfe6a8ddc46306ce7e10e46c3121c52e57fa74  /storage/emulated/0/Android/data/com.pipocket.pipoc.codexlensv6.debug/files/ds2-probe-7e0f19abc8a94a22b497eb60fc97ad83/series-id.txt\r\n",
+      "stderr": ""
+    }
+  ]
+}

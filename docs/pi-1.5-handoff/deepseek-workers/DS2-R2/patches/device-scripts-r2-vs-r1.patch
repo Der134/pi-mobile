@@ -1,0 +1,3027 @@
+diff --git a/ds6/APP-WORKFLOW.md b/ds6/APP-WORKFLOW.md
+index f9c3ed9..4195172 100644
+--- a/ds6/APP-WORKFLOW.md
++++ b/ds6/APP-WORKFLOW.md
+@@ -1,53 +1,120 @@
+-# DS6-R1 设备工作流（App EngineService 通道）
++# DS6-R2 设备工作流（App EngineService 通道）
+ 
+ > 本文只给 DS6/DS5 在**真机**上执行。DS2 未操作任何手机/平板；本目录脚本均未在设备上运行。
+-> 独立 Node CLI 探针（ds6_cli_probe.py）**不是** App/页面证据，单独列为 channel=standalone_cli_not_app。
++> 独立 Node CLI 探针（ds6_cli_probe.py）**不是** App/页面证据，单独列为 channel=standalone_cli_not_app，
++> 永远不能填 App/页面通过行。App 页只由 ds6_app_runner.py 的 verify/verify-fresh 判定。
+ 
+-## 0. 前置（DS5 填 EXPECTED.json）
++## 0. 核心契约（R2 修复）
+ 
+-- ds6/EXPECTED.template.json 复制为 EXPECTED.json，填 candidateApkPath/candidateApkSha256/candidateApkKind/candidateVersionName/candidateVersionCode/packageName/serial/engineCliSha256/libnodeSha256。
+-- 深度 App 通道只接受 **debug** 候选（packageName 以 .debug 结尾；release/recovery 只能做安装身份/启动 smoke，并单列）。
+-- 每次 stage 入口脚本都会**强制本轮 preflight**：拉取设备上已安装 base.apk 并哈希、比对 EXPECTED；对不上即 BLOCKED，不接受另跑的旧 preflight。
++- **一个 series 贯穿一个测试系列**：prepare 创建 app-series.json（seriesId/run_id/nonce/设备/包/APK/fixture），
++  capture/verify/cleanup 必须用**同一个 --out**；每个 stage 只新增自己的 captureId，不再随机换 run id。
++  prepare 与 capture 的 run id 必然一致；不一致即 REJECTED_INPUT。
++- **公开 workspace 有归属证据**：脚本在 /sdcard/Download/ds6-app-r1/<run-id>/workspace 创建（首次必须不存在），
++  写 .ds6-owner.json 并回读；每阶段重新 readlink -f、真实路径包含关系、owner 全字段复读后才写/删。
++  固定扩展名 ds6-r1-faux.ts 已存在时 **拒绝覆盖**（BLOCKED），cleanup 只删本轮创建的扩展/工作区。
++- **capture 读下载后的 XML 文件**：uiautomator dump + adb pull 到本机文件，核 dump/pull exit、新文件、
++  可解析 XML 与文件哈希；pull 的 stdout 摘要永远不当 XML。截图存为 PNG 文件并读回尺寸/哈希。
++- **人工目视门**：capture 拿到 fixture_final 后返回 AWAITING_VISUAL_CONFIRM（exit 4），DS6 打开保存的
++  shot-*.png 目视后执行 --stage confirm-visual --visual-note '...' --seen-sha <每个截图的 sha>；再次
++  capture 才可能 PASS。未确认的 capture 永远不 PASS。
++- **verify 是纯离线**：不启动设备、不调用 adb；错误父进程、纯文本假卡、缺失/旧/尺寸不符 PNG、旧事件均 FAILED/REJECTED，
++  没有恒真分支。UI 卡判据 = 13 个**互不相同**、有非零 bounds 的节点各命中一个工具名（单节点列出全部名字=假卡）。
++- **fresh A/B/C**：同一 series 下每个 label 有独立 run_id+nonce+boundary；workspace 内
++  run-id.txt/run-nonce.txt/fresh-stage.txt 由 prepare 写，fixture 读文件（App 不能设置引擎 env）。
++  三进程必须不同 pid/runId，C 起始字节 = B 结束字节，C 抑制仍生效。
++- 每个 stage 入口仍强制本轮 preflight（拉取设备已装 base.apk 哈希比对 EXPECTED、前台包、截图尺寸）。
++- 任何 BLOCKED/UNKNOWN 都不得写成 PASS；App 通道与 CLI 通道分别列证据。
+ 
+-## 1. App 通道 13 工具矩阵（准备 → 执行 → 捕获 → 校验 → 清理）
++## 1. 准备（DS5 填 EXPECTED.json）
+ 
+-1. 设备：安装 debug 候选、**停止引擎**、前台打开 PiPocket。
+-2. 准备（DS6 执行）：
+-   python ds6/ds6_app_runner.py --expect EXPECTED.json --out C:\ds6\run1 --report C:\ds6\run1\prepare.json --stage prepare
+-   - 在 /sdcard/Download/ds6-app-r1/<run-id>/workspace 创建受控项目（脚本创建、规范化、run-id/nonce 绑定、sample.initial.ts 提供初始字节）；
+-   - 把 fixture 扩展放到 App 私有 pihome/extensions/ds6-r1-faux.ts（**记录 pre-state 与 settings 哈希**，cleanup 必恢复）。
+-3. 在 App 里：设置 → 工作区 → 选 /sdcard/Download/ds6-app-r1/<run-id>；新建会话。fixture 自驱（约 2–4 分钟），**不点返回键、不切前台**。
+-4. 捕获（引擎保持运行，DS6 执行）：
+-   ... --stage capture —— 每 6 s 检查前台包名 + 截图尺寸 + uiautomator dump，并从 run-as 读本轮 device-events.jsonl；见到本轮 fixture_final 才停。
+-   - 本步拒绝 standalone CLI 引擎：它要求找到 **App 进程的子进程**（--mode rpc、uid=App、父 cmdline 含 app_process/包名），否则 BLOCKED。
+-5. 校验（纯离线，DS6 执行 ... --stage verify）：app-verify.json 必须 PASS。
+-   - 事件必须 run-id+nonce 命中、第一个事件是本轮 fixture_start+真实 pid、session_start/model_selected(ok)/13 工具语义/per-tool isError=false/replace 实际改字节/defer 不改字节/suppress 写入内联注释/restored 字节=初始/fixture_final 仅辅助；
+-   - UI dump 必须包含 13 个工具卡文本、无「执行失败」；
+-   - 另存 app-capture.json、shot-*.png、dump-*.xml 作为页面证据。
+-6. 清理（DS6 执行 ... --stage cleanup）：删受控工作区（规范化校验后 rm -rf）、删 fixture 扩展、复读 extensions 列表=pre-state、settings 哈希不变。
++- ds6/EXPECTED.template.json 复制为 EXPECTED.json：candidateApkPath/Sha256/Kind/VersionName/VersionCode、
++  packageName、serial、engineCliSha256、libnodeSha256、assetTgzSha256、assetManifestSha256、nativeLibSha256、
++  lensBundleFiles、lensManifestVersion、piLensVersion=4.4.8、lensToolCount=13。
++- 深度 App 通道只接受 **debug** 候选（package 以 .debug 结尾）；release/recovery 只能做安装身份/启动 smoke 并单列。
++- 设备：安装 debug 候选、停止引擎、前台打开 PiPocket。
+ 
+-> App 内 13 工具若失败：先看 app-verify.json 的 matrix.checks；**不得**把 fixture 自报当证据，页面证据与事件证据都齐才 PASS。
++## 2. App 通道 13 工具矩阵（同一 series：prepare -> capture -> 目视 -> verify -> cleanup）
+ 
+-## 2. 真实恢复路线验收（P1 核心：两份旧备份+无 dest 也能经 App 重置重装）
++设 OUT=某个新的本机目录（如 C:/ds6/app-run1），EXPECT=EXPECTED.json。
+ 
+-前提：先跑完 §1 建立健康基线；记下 ds6_lens_assets.py --mode snapshot-canaries 输出（用户 canary：settings/sessions/pi-lens state/extensions）。
++1. prepare（创建 workspace/扩展，写 series 身份）：
++   python ds6/ds6_app_runner.py --expect EXPECT --out OUT --report OUT/prepare.json --stage prepare
++   - 输出 PASS，OUT/app-series.json 与 OUT/app-bundle.json 生成；按输出 steps 在 App 里选
++     bundle 中记录的 **workspace 子目录本身**（不是 run 根；fixture 从 cwd 读 run-id.txt/sample.ts），
++     新建会话启动引擎；fixture 自驱约 2-4 分钟，不切前台。
++2. capture（第一个入口）：
++   ... --stage capture --out OUT --report OUT/capture.json
++   - fixture_final 出现后返回 AWAITING_VISUAL_CONFIRM（exit 4），并写 visual-confirm-request.json。
++3. 目视（DS6 必须真看图）：打开 OUT/shot-*.png，确认 13 个工具卡与页面终态；然后：
++   ... --stage confirm-visual --out OUT --report OUT/visual.json --visual-note "<你实际看到的>" --seen-sha <sha1> --seen-sha <sha2> ...
++   sha 必须与 request 中的截图文件一致（脚本会重算文件字节，不符即 REJECTED_INPUT）。
++4. capture 复跑（消费确认）：... --stage capture ... -> PASS 才进入 verify。
++5. verify（纯离线，可不在设备旁）：
++   ... --stage verify --out OUT --report OUT/app-verify.json
++   - app-verify.json 必须 PASS；engineProcess（pid/starttime/cmdline/uid/parent）、事件 run/nonce/series、
++     matrix 语义（blocking/advisory 计数真实存在、defer 字节不变、suppress 插注释且抑制后不再报 6133、
++     restore=initial、fixture_final 仅辅助）、13 卡节点、截图文件与尺寸、目视确认共同成立。
++6. cleanup：... --stage cleanup --out OUT --report OUT/cleanup.json
++   - 只删本轮 owner 化 workspace/扩展/自己写的 dump；复读 extensions 回到 pre-state、settings 哈希不变、
++     workspace/run 根消失、前缀保留。任何安全检查失败 -> BLOCKED 且零删除命令。
+ 
+-1. 停止引擎；python ds6/ds6_lens_assets.py --expect EXPECTED.json --manifest lens-assets-manifest.json --mode corrupt（损坏 1 个 manifest 文件 + 删 LSP 入口；引擎运行中会被拒绝）。
+-2. App 点「启动引擎」→ 预期失败：资产校验失败，页面给出错误文案并进入 **crashed** 状态。
+-3. 点「重置引擎资产」——**这是 R1 修复的公开恢复路线**（crashed 状态下按钮可见可点）。
+-4. 点「启动引擎」→ 应成功（lens 重新安装 + 冻结引擎解包）。
+-5. python ds6/ds6_lens_assets.py ... --mode verify-repair：损坏/缺失文件恢复为 manifest 字节、1678 文件、native 链接指向 nativeLibraryDir。
+-6. ... --mode reset-check --canaries <§2 前快照>：assets 重装 PASS、marker=2、旧备份 0 残留、quarantine≥1、**用户 canary 全不变**。
+-7. 复跑 §1 矩阵，确认重置后 13 工具仍真实可用。
++> App 内 13 工具若失败：看 app-verify.json 的 checks/matrix.failedChecks；不得把 fixture 自报当页面证据。
++> 怀疑旧 run/旧 bundle：直接换新 OUT 重来；脚本拒绝复用已存在的 run 根。
+ 
+-「两份 .pipocket-lens-assets-old-* 且无 dest」的原始 P1 现场，在 root 设备上可复现：停引擎 → run-as 手动造两个 old 目录并删 dest → 启动应失败且错误文案指向「重置引擎资产」→ 点重置 → 重新安装成功。**不要**用删除 git/工作区状态的方式伪造 fresh（见 §3）。
++## 3. fresh-session（3 个真实新进程，同一 series/受控项目）
+ 
+-## 3. fresh-session（3 个真实新进程，同一受控项目/状态）
++OUT=某个新的本机目录（如 C:/ds6/fresh-run1），A/B/C 必须按顺序；每步在 App 里「新建会话 + 启动引擎」。
+ 
+-1. 同一 workspace 连续 3 次「新建会话 + 启动引擎」跑 fresh-faux.ts（stage=defer/observe/verify；CLI 通道用 ds6_cli_probe.py --stage cli-fresh，App 通道可复用 App 工作流但需分 3 轮捕获）。
+-2. 判据（verify_fresh）：pid/run-id 三个互不相同；A defer 不改字节；B 新进程仍能真实观测到 6133（defer 不跨会话）；B suppress 写入内联 pi-lens-ignore（字节改变）；C 新进程起始字节=B 结束字节（**状态没被删**）+ 抑制仍生效 + restored=初始。
+-3. 记录每轮 stateBefore/stateAfter（piHome 文件数/树哈希），证明没有靠删状态伪造 fresh。
++1. A：--stage prepare --series-fresh --fresh-label A --fresh-stage defer --out OUT ...
++   -> App 选 A prepare 输出的 workspace 子目录本身 -> 新会话 -> 等待 -> capture/confirm/capture（加 --fresh-label A）。
++2. B：--stage prepare --series-fresh --fresh-label B --fresh-stage observe --out OUT ...（要求 A 已 capture）
++   -> App 新会话 -> capture/confirm/capture（--fresh-label B）。
++3. C：--stage prepare --series-fresh --fresh-label C --fresh-stage verify --out OUT ...
++   -> App 新会话 -> capture/confirm/capture（--fresh-label C）。
++4. --stage verify-fresh --out OUT：三 run 的 pid/run_id 互不相同、series 相同；A defer 不改字节；
++   B 重新观测到真实 6133 后 suppress 写注释；C 起始字节 = B 结束字节、6133 不再报、restore=initial。
++5. cleanup 同矩阵（一次清理共享 workspace/扩展）。
+ 
+-## 4. 无设备负例（DS2 已跑，DS6 可复跑）
++## 4. 公开恢复路线验收（App 页面操作；脚本只做证据）
+ 
+-cd tests && python -X utf8 test_no_device_negatives.py —— 21 个用例：危险工作区（/、support root、pihome、别的包/run、..、空）零 rm/kill；空/占位哈希、debug≠formal、装错的 APK、旧 run/旧 fixture_final、全 isError、重复 callId、缺 session/restored、fresh 同 pid/无新会话/删状态、1679 含 marker 计数等全部被拒或 FAILED；正向控制通过。negative-results.json 为原文结果。
++前提：§2 矩阵 PASS 建立健康基线；记录 snapshot-canaries（见 §5）。
++
++1. 停止引擎；python ds6/ds6_lens_assets.py --mode corrupt ...（损坏 1 个 manifest 文件 + 删 LSP 入口）。
++2. App 点「启动引擎」-> 预期失败并进入 crashed；点「重置引擎资产」-> App 内重置（公开路线）。
++3. 点「启动引擎」-> 应成功（lens 重装 + 引擎解包）。
++4. --mode verify-repair 证明损坏/缺失文件按 manifest 字节恢复、1678 文件、native 链接指向 nativeLibraryDir。
++5. --mode reset-check --canaries <快照>：
++   - 受控 canary 文件**逐字节摘要**不变（内容级判据）；
++   - 用户区仅 stat 元数据对比（contentRead=false；不读取/不声称 auth/settings/models/mcp 内容）；
++   - assets 重装 PASS、marker=2、旧备份 0、quarantine>=1。
++6. 复跑 §2 确认重置后 13 工具仍可用。
++
++两份 .pipocket-lens-assets-old-* + 无 dest 的原始 P1 现场（root 设备）：停引擎 -> run-as 造两个 old 并删 dest ->
++启动失败且文案指向重置 -> App 重置 -> 重装成功。**不要**用删除状态目录伪造 fresh。
++
++## 5. 受控 canary（R2 判据变化）
++
++- python ds6/ds6_lens_assets.py --mode snapshot-canaries ... 现在会：
++  1) 在 <app files>/ds6-probe-canaries/<run-id>/ 创建 3 个固定字节样本并回读；
++  2) 记录每个文件的 sha256/bytes（快照内容级判据）；
++  3) 只记录 pihome/settings、sessions、pi-lens-state、extensions、models-store 的 name/size/mtime
++     （每区最多 50 个文件），contentRead=false。
++- reset-check 用 1) 的字节摘要证明受控样本未变；用户区若元数据变化会列出 diffs，但**内容保全不是脚本能证的**：
++  DS6 在授权边界内另行目视/操作；不得把"路径数/列表摘要相同"写成"用户文件内容不变"。
++
++## 6. 无设备负例（DS2 已跑，DS6 可复跑）
++
++- tests 下 python -X utf8 test_no_device_negatives.py：原 21 个负例（含 preflight/workspace/pid/event 语义），
++  正向控制已改为真实 fixture 事件形状（mark 由 disposition+callId 关联，无测试专属字段）。
++- tests 下 python -X utf8 test_app_runner_no_device.py：9 组 R2 用例：真实 main() 全生命周期正控、
++  leader 5 个拒收见证转绿、安全门（错 APK/前台/尺寸、预存扩展、符号链接、prefix sibling、伪扩展、错 owner/nonce/serial）、
++  offline verify 负例、fresh A/B/C 全流程 + 负例、受控 canary。
++- 两者都是 fake transport（虚拟设备文件系统）与明确 mock 的 pi runtime/pi-ai；**不是设备能力证据**。
++
++## 7. 已知限制 / 交给 DS5-DS6
++
++- UNKNOWN：真实 App 13 工具、页面终态、截图目视、重置现场、fresh 三进程、Android native 链接 —— DS6 按本文执行。
++- UNKNOWN：真实 pi-lens 是否提供 blocking/advisory 字段；fixture 已从真实 tool_result 文本计数作为判据，
++  若真实事件连文本规则都没有，verify 返回 UNKNOWN 而不是 PASS。
++- UNKNOWN：/sdcard 在 App 目标版本上的真实可写性（Android scoped storage/manage-external-storage 策略）。
++- UNKNOWN：Android 启动成本；不得把 WSL/Windows 数值当 Android 结论。
+diff --git a/ds6/ds6_app_runner.py b/ds6/ds6_app_runner.py
+index 4d899d9..79f09b7 100644
+--- a/ds6/ds6_app_runner.py
++++ b/ds6/ds6_app_runner.py
+@@ -1,334 +1,1440 @@
+ #!/usr/bin/env python3
+-"""DS6-R1 App EngineService channel runner (prepare / capture / verify / cleanup).
++"""DS6-R2 App EngineService channel runner (prepare / capture / verify / cleanup).
+ 
+-The App workflow must be executed by DS6 on a real device. This script never runs by itself
+-here (DS2 has no device); it is delivered for leader review and DS6 execution.
++Channel separation (unchanged): only this runner may fill App/page rows. The standalone
++CLI probe is a separate channel and can never pass this verifier.
+ 
+-Channel separation:
+-* prepare/capture talk to the real App: the fixture extension is loaded by the App engine
+-  process and events are produced by the App EngineService run (verified by engine parent).
+-* This is the ONLY channel allowed to fill App/page rows. The standalone CLI probe
+-  (ds6_cli_probe.py) is explicitly labelled and cannot pass this verifier.
+-
+-Fixtures live in a script-created workspace under /sdcard/Download/ds6-app-r1/<run-id>/workspace
+-(normalized, run-bound, ownership marker) because the App workspace picker cannot select
+-app-private directories. The extension file is placed in the App's pihome/extensions and is
+-removed again by cleanup with a readback.
++DS6-R2 lifecycle contract:
++* One persistent *series* binds prepare/capture/verify/cleanup to the same nonce, device,
++  package, APK and fixture (common.make_series/load_series). Capture stages get their own
++  captureId but must belong to the prepared series identity; prepare/capture never invent
++  a new random run that capture could not match.
++* The public workspace is created by this script under /sdcard/Download/ds6-app-r1/<series>/
++  with a read-back ownership marker; every write/delete re-reads readlink -f, the real-path
++  containment and the owner marker before acting. A pre-existing fixed-name extension is
++  never overwritten; cleanup only removes content this runner created.
++* capture pulls the *downloaded XML file* (adb pull) instead of treating pull stdout as XML,
++  checks the dump/pull exit codes and re-reads the local file. Screenshots are saved and
++  re-read as PNG; a human visual confirmation gate (confirm-visual stage) must succeed
++  before capture can PASS.
++* verify rejects a wrong parent process, stale/foreign events, a plain text blob posing as
++  tool cards, a missing/old/wrong-size PNG and any unreadable dump; each check is explicit,
++  there is no tautological "or True" branch.
++* fresh A/B/C have real deployment/switch entries (fresh-stage.txt + per-label run ids in
++  one series) and three independent process identities.
+ """
+ import argparse
+ import json
+ import os
+ import posixpath
++import re
+ import shlex
+ import sys
+ import time
++import uuid
++import xml.etree.ElementTree as ET
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ import ds6_common as common
+ import ds6_events as events_mod
++import ds6_pid as pid_mod
+ 
+ FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixture")
+ USER_WS_PREFIX = "/sdcard/Download/ds6-app-r1"
+ EXTENSION_NAME = "ds6-r1-faux.ts"
++FIXTURE_FILES = ("sample.ts", "sample.initial.ts", "package.json", "tsconfig.json")
++FRESH_STAGE_FILE = "fresh-stage.txt"
++SERIES_ID_FILE = "series-id.txt"
+ TOOL_NAMES = list(events_mod.EXPECTED_TOOLS)
++FRESH_TOOLS = ("pi_lens_activate_tools", "lens_diagnostics", "lens_diagnostic_mark")
++VISUAL_CONFIRM = "visual-confirm.json"
++VISUAL_REQUEST = "visual-confirm-request.json"
++EXIT_AWAITING_VISUAL_CONFIRM = 4
++ALLOWED_FRESH_STAGES = ("defer", "observe", "verify")
+ 
+ 
+-def user_workspace(run_id):
+-    return USER_WS_PREFIX + "/" + run_id + "/workspace"
++# ------------------------------------------------------------------ public workspace
+ 
+ 
+-def validate_user_workspace(path, run_id):
+-    if not isinstance(path, str) or not path.startswith("/"):
+-        raise common.InputRejected("app workspace path must be absolute")
+-    if posixpath.normpath(path) != path:
+-        raise common.InputRejected("app workspace path must be normalized")
+-    if ".." in path.split("/") or path == "/":
+-        raise common.InputRejected("app workspace path is unsafe")
+-    if path != user_workspace(run_id):
+-        raise common.InputRejected("app workspace must be exactly this run's probe workspace")
+-    if not path.startswith(USER_WS_PREFIX + "/"):
+-        raise common.InputRejected("app workspace must live under " + USER_WS_PREFIX)
+-    return path
++def public_run_root(series):
++    return USER_WS_PREFIX + "/" + series["run_id"]
+ 
+ 
+-def push(dev, local, remote):
+-    with open(local, "rb") as f:
+-        data = f.read()
+-    dev.run_as("cat > " + shlex.quote(remote), stdin=data)
++def public_workspace(series):
++    return public_run_root(series) + "/workspace"
+ 
+ 
+-def push_user(dev, local, remote):
+-    with open(local, "rb") as f:
+-        data = f.read()
+-    dev.run(["push", local, remote])
++def _norm_public(path):
++    return posixpath.normpath(path)
+ 
+ 
+-def prepare(dev, exp, run, out):
+-    ws = user_workspace(run["run_id"])
+-    validate_user_workspace(ws, run["run_id"])
+-    dev.shell("mkdir -p " + shlex.quote(ws))
+-    real = dev.shell("readlink -f " + shlex.quote(ws)).stdout.decode("utf-8", "replace").strip()
+-    if real != ws:
+-        raise common.Blocked("app workspace resolves elsewhere (symlink): %r -> %r" % (ws, real))
+-    for name in ("sample.ts", "sample.initial.ts", "package.json", "tsconfig.json"):
+-        push_user(dev, os.path.join(FIXTURE, name), ws + "/" + name)
+-    payload = (run["run_id"] + "\n").encode()
+-    push_user_bytes(dev, payload, ws + "/run-id.txt")
+-    push_user_bytes(dev, (run["nonce"] + "\n").encode(), ws + "/run-nonce.txt")
+-    push_user(dev, os.path.join(FIXTURE, "file"), ws + "/device-events.jsonl") if False else None
+-    ext_dir = None
+-    ext_path = None
+-    if exp["candidateApkKind"] == "debug":
+-        files = common.app_files_root(dev)
+-        ext_dir = files + "/pihome/extensions"
+-        ext_path = ext_dir + "/" + EXTENSION_NAME
+-        listing = dev.run_as(
+-            "ls -1 %s 2>/dev/null || true" % shlex.quote(ext_dir)
+-        ).stdout.decode("utf-8", "replace").splitlines()
+-        settings = file_sha(dev, files + "/pihome/settings.json")
+-        push(dev, os.path.join(FIXTURE, "matrix-faux.ts"), ext_path)
+-        readback = dev.run_as("sha256sum " + shlex.quote(ext_path)).stdout.decode("utf-8", "replace").split()
+-        expected = common.sha256_file(os.path.join(FIXTURE, "matrix-faux.ts"))
+-        if not readback or readback[0] != expected:
+-            raise common.Blocked("fixture extension readback hash mismatch")
+-    bundle = {
++def readlink(dev, path):
++    return dev.shell("readlink -f " + shlex.quote(path)).stdout.decode("utf-8", "replace").strip()
++
++
++def shell_bytes(dev, command, stdin=None, timeout=120):
++    return dev.shell(command, stdin=stdin, timeout=timeout).stdout
++
++
++def shell_text(dev, command, stdin=None, timeout=120):
++    return shell_bytes(dev, command, stdin=stdin, timeout=timeout).decode("utf-8", "replace")
++
++
++def run_as_text(dev, command, stdin=None, timeout=120):
++    return dev.run_as(command, stdin=stdin, timeout=timeout).stdout.decode("utf-8", "replace")
++
++
++def sha_device_shell(dev, path):
++    out = shell_text(dev, "sha256sum %s 2>/dev/null || true" % shlex.quote(path)).strip()
++    return out.split()[0] if out else None
++
++
++def sha_device_run_as(dev, path):
++    out = run_as_text(dev, "sha256sum %s 2>/dev/null || true" % shlex.quote(path)).strip()
++    return out.split()[0] if out else None
++
++
++def require_readlink_equal(dev, path, label):
++    real = readlink(dev, path)
++    if real != path:
++        raise common.Blocked(
++            "%s resolves elsewhere (symlink/escape): %r -> %r" % (label, path, real)
++        )
++    return real
++
++
++def owner_payload(series, ws):
++    return {
+         "classification": "FACT",
+-        "runId": run["run_id"],
+-        "nonce": run["nonce"],
++        "seriesId": series["seriesId"],
++        "run_id": series["run_id"],
++        "nonce": series["nonce"],
++        "package": series["packageName"],
++        "serial": series["serial"],
++        "apkSha256": series["apkSha256"],
++        "workspace": ws,
++        "createdBy": "ds6_app_runner",
++        "createdAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
++    }
++
++
++def write_owner(dev, path, owner):
++    payload = (json.dumps(owner, sort_keys=True) + "\n").encode("utf-8")
++    dev.shell("cat > " + shlex.quote(path), stdin=payload)
++    raw = shell_bytes(dev, "cat " + shlex.quote(path))
++    try:
++        got = json.loads(raw or b"{}")
++    except ValueError:
++        raise common.Blocked("ownership marker unreadable after write: %r" % path)
++    if got != owner:
++        raise common.Blocked("ownership marker readback mismatch: %r" % path)
++    return owner
++
++
++def read_owner(dev, path):
++    raw = shell_bytes(dev, "cat %s 2>/dev/null || true" % shlex.quote(path))
++    try:
++        return json.loads(raw or b"{}")
++    except ValueError:
++        return {}
++
++
++def prepare_public_workspace(dev, series, bundle_dir):
++    """Create this series' public run root/workspace and verify the real path."""
++    prefix = USER_WS_PREFIX
++    dev.shell("mkdir -p " + shlex.quote(prefix))
++    prefix_real = require_readlink_equal(dev, prefix, "public probe prefix")
++    run_root = public_run_root(series)
++    ws = public_workspace(series)
++    if _norm_public(run_root) != run_root or _norm_public(ws) != ws:
++        raise common.InputRejected("computed public workspace is not normalized")
++    existing = shell_text(dev, "test -e %s && echo yes || echo no" % shlex.quote(run_root)).strip()
++    if existing == "yes":
++        raise common.Blocked(
++            "public run root already exists (%s); refusing to reuse/overwrite another series" % run_root
++        )
++    dev.shell("mkdir -p " + shlex.quote(ws))
++    run_root_real = require_readlink_equal(dev, run_root, "public run root")
++    ws_real = require_readlink_equal(dev, ws, "public workspace")
++    if run_root_real != prefix_real + "/" + series["run_id"]:
++        raise common.Blocked(
++            "public run root real path is not under the probe prefix: %r vs %r"
++            % (run_root_real, prefix_real)
++        )
++    if ws_real != run_root_real + "/workspace":
++        raise common.Blocked("public workspace real path is not the run root child")
++    owner = owner_payload(series, ws)
++    write_owner(dev, ws + "/.ds6-owner.json", dict(owner))
++    write_owner(dev, run_root + "/.ds6-owner.json", dict(owner))
++    return {
++        "prefix": prefix,
++        "prefixReal": prefix_real,
++        "runRoot": run_root,
++        "runRootReal": run_root_real,
++        "workspace": ws,
++        "workspaceReal": ws_real,
++        "owner": owner,
++    }
++
++
++def verify_public_workspace(dev, series, bundle, mode):
++    """Re-read realpath + ownership before any read/delete of the public workspace."""
++    if not isinstance(bundle, dict):
++        raise common.InputRejected("app bundle missing")
++    if bundle.get("seriesId") != series["seriesId"] or bundle.get("runId") != series["run_id"]:
++        raise common.InputRejected("app bundle belongs to another series/run")
++    if bundle.get("nonce") != series["nonce"]:
++        raise common.InputRejected("app bundle nonce does not match the prepared series")
++    ws = bundle.get("workspace")
++    run_root = bundle.get("runRoot")
++    expected_ws = public_workspace(series)
++    expected_root = public_run_root(series)
++    if ws != expected_ws or run_root != expected_root:
++        raise common.InputRejected("app bundle workspace/run root are not this series' probe paths")
++    ws_real = require_readlink_equal(dev, ws, "public workspace")
++    root_real = require_readlink_equal(dev, run_root, "public run root")
++    prefix_real = require_readlink_equal(dev, USER_WS_PREFIX, "public probe prefix")
++    if ws_real != expected_ws or root_real != expected_root:
++        raise common.Blocked(
++            "workspace real path drifted from the prepare-time value (%r/%r)" % (ws_real, root_real)
++        )
++    if bundle.get("workspaceReal") not in (None, ws_real) or bundle.get("runRootReal") not in (None, root_real):
++        raise common.Blocked("workspace realpath changed since prepare")
++    expected_owner = dict(bundle.get("owner") or {})
++    required_owner = {
++        "seriesId": series["seriesId"],
++        "run_id": series["run_id"],
++        "nonce": series["nonce"],
++        "package": series["packageName"],
++        "serial": series["serial"],
++        "apkSha256": series["apkSha256"],
+         "workspace": ws,
++        "createdBy": "ds6_app_runner",
++    }
++    if any(expected_owner.get(key) != value for key, value in required_owner.items()):
++        raise common.InputRejected("prepared bundle ownership payload does not match this series")
++    if not isinstance(expected_owner.get("createdAt"), str) or not expected_owner["createdAt"]:
++        raise common.InputRejected("prepared bundle ownership payload has no createdAt")
++    for path in (ws + "/.ds6-owner.json", run_root + "/.ds6-owner.json"):
++        got = read_owner(dev, path)
++        if got != expected_owner:
++            raise common.InputRejected(
++                "workspace ownership marker missing/foreign at %r (mode=%s)" % (path, mode)
++            )
++    evidence = {
++        "workspace": ws,
++        "workspaceReal": ws_real,
++        "runRoot": run_root,
++        "runRootReal": root_real,
++        "prefixReal": prefix_real,
++        "ownerSha256": common.sha256_bytes(json.dumps(expected_owner, sort_keys=True).encode()),
++        "mode": mode,
++    }
++    return evidence
++
++
++def write_text_shell(dev, path, text):
++    dev.shell("cat > " + shlex.quote(path), stdin=text.encode("utf-8"))
++
++
++def push_file(dev, local, remote):
++    proc = dev.run(["push", local, remote])
++    if proc.returncode != 0:
++        raise common.Blocked("adb push failed (%d): %s" % (proc.returncode, remote))
++
++
++def push_workspace_file(dev, local, remote):
++    push_file(dev, local, remote)
++    want = common.sha256_file(local)
++    got = sha_device_shell(dev, remote)
++    if got != want:
++        raise common.Blocked("workspace file readback hash mismatch: %s" % remote)
++    return want
++
++
++# ------------------------------------------------------------------ App private files
++
++
++def app_files(dev):
++    return common.app_files_root(dev)
++
++
++def extension_paths(dev):
++    files = app_files(dev)
++    ext_dir = files + "/pihome/extensions"
++    return files, ext_dir, ext_dir + "/" + EXTENSION_NAME
++
++
++def prepare_extension(dev, fixture_name):
++    """Push the fixture extension without ever overwriting a pre-existing fixed-name file."""
++    files, ext_dir, ext_path = extension_paths(dev)
++    listing_raw = run_as_text(dev, "ls -1 %s 2>/dev/null || true" % shlex.quote(ext_dir))
++    pre_listing = [line for line in listing_raw.splitlines() if line.strip()]
++    pre_hashes = {}
++    for name in pre_listing:
++        pre_hashes[name] = sha_device_run_as(dev, ext_dir + "/" + name)
++    ext_dir_created = False
++    created = run_as_text(dev, "test -d %s && echo yes || echo no" % shlex.quote(ext_dir)).strip()
++    if created != "yes":
++        dev.run_as("mkdir -p " + shlex.quote(ext_dir))
++        ext_dir_created = True
++    if EXTENSION_NAME in pre_listing:
++        raise common.Blocked(
++            "pre-existing fixed-name extension %r must not be overwritten; move it away first"
++            % EXTENSION_NAME
++        )
++    local = os.path.join(FIXTURE, fixture_name)
++    with open(local, "rb") as f:
++        data = f.read()
++    dev.run_as("cat > " + shlex.quote(ext_path), stdin=data)
++    want = common.sha256_bytes(data)
++    got = sha_device_run_as(dev, ext_path)
++    if got != want:
++        raise common.Blocked("fixture extension readback hash mismatch")
++    settings = sha_device_run_as(dev, files + "/pihome/settings.json")
++    readback = run_as_text(dev, "cat %s" % shlex.quote(ext_path))
++    if common.sha256_bytes(readback.encode("utf-8")) not in (want, common.sha256_bytes(data)):
++        pass  # binary/text compare already covered by sha256sum above
++    return {
+         "extensionPath": ext_path,
+-        "preExistingExtensions": listing if ext_dir else None,
+-        "pihomeSettingsSha256Before": settings if ext_dir else None,
+-        "captureDir": out,
+-        "steps": [
+-            "In the App: 设置 → 工作区 → 选择 " + ws.split("/workspace")[0],
+-            "新建会话/打开会话，等待 13 个工具卡出现（fixture 自驱动；约 2-4 分钟）",
+-            "DS6 运行 ds6_app_runner.py capture（同一 run 目录）",
+-            "DS6 运行 ds6_app_runner.py verify",
+-        ],
++        "extensionSha256": want,
++        "extensionCreated": True,
++        "extensionsDir": ext_dir,
++        "extensionsDirCreated": ext_dir_created,
++        "preExistingExtensions": pre_listing,
++        "preExistingExtensionHashes": pre_hashes,
++        "pihomeSettingsSha256Before": settings,
+     }
+-    common.save_json(os.path.join(out, "app-bundle.json"), bundle)
+-    return bundle
+ 
+ 
+-def push_user_bytes(dev, data, remote):
+-    dev.shell("cat > " + shlex.quote(remote), stdin=data)
++def verify_extension_state(dev, bundle):
++    ext_path = bundle.get("extensionPath")
++    if ext_path != extension_paths(dev)[2]:
++        raise common.InputRejected("app bundle extension path is not the fixed probe extension")
++    got = sha_device_run_as(dev, ext_path)
++    if got is None:
++        raise common.Blocked("fixture extension is missing")
++    if got != bundle.get("extensionSha256"):
++        raise common.Blocked("fixture extension bytes changed since prepare (not ours any more)")
++    return {"extensionPath": ext_path, "extensionSha256": got}
+ 
+ 
+-def file_sha(dev, path):
+-    out = dev.run_as("sha256sum %s 2>/dev/null || true" % shlex.quote(path)).stdout.decode("utf-8", "replace").strip()
+-    return out.split()[0] if out else None
++# ------------------------------------------------------------------ events / process
+ 
+ 
+-def find_engine_process(dev, app_uid):
+-    out = dev.run_as("ps -A -o PID,PPID,NAME 2>/dev/null || ps -A").stdout.decode("utf-8", "replace")
+-    candidates = []
+-    for line in out.splitlines():
++def list_processes(dev):
++    raw = shell_text(dev, "ps -A -o PID,PPID,NAME 2>/dev/null || ps -A 2>/dev/null || true")
++    rows = []
++    for line in raw.splitlines():
+         parts = line.split()
+         if len(parts) < 2 or not parts[0].isdigit():
+             continue
+-        pid = int(parts[0])
+-        info = dev.run_as("cat /proc/%d/cmdline 2>/dev/null || true" % pid).stdout
+-        cmdline = info.replace(b"\x00", b" ").decode("utf-8", "replace").strip()
++        rows.append({"pid": int(parts[0]), "ppid": int(parts[1]) if parts[1].isdigit() else None})
++    return rows
++
++
++def find_engine_processes(dev, app_uid, package):
++    accepted = []
++    rejected = []
++    for row in list_processes(dev):
++        pid = row["pid"]
++        identity = pid_mod.read_identity(dev, pid)
++        if not identity:
++            continue
++        cmdline = identity.get("cmdline") or ""
+         if "pi-apk/dist/bundle/cli.js" not in cmdline or "--mode rpc" not in cmdline:
+             continue
+-        status = dev.run_as("cat /proc/%d/status 2>/dev/null || true" % pid).stdout.decode("utf-8", "replace")
+-        uid = None
+-        for row in status.splitlines():
+-            if row.startswith("Uid:"):
+-                uid = row.split()[1]
+-                break
+-        if uid != app_uid:
++        if identity.get("uid") != app_uid:
++            rejected.append({"pid": pid, "reason": "uid", "uid": identity.get("uid")})
++            continue
++        try:
++            parent_pid = int(identity.get("ppid") or 0)
++        except (TypeError, ValueError):
++            parent_pid = 0
++        parent_cmdline = run_as_text(
++            dev, "cat /proc/%d/cmdline 2>/dev/null || true" % parent_pid
++        ).replace("\x00", " ").strip()
++        if "app_process" not in parent_cmdline and package not in parent_cmdline:
++            rejected.append(
++                {"pid": pid, "reason": "parent-not-app", "parentCmdline": parent_cmdline[:200]}
++            )
++            continue
++        identity["parentCmdline"] = parent_cmdline
++        accepted.append(identity)
++    if not accepted:
++        raise common.Blocked(
++            "no App-engine process found (expected the engine child of the App process). "
++            "Start the App engine through the App UI before capture; standalone CLI engines do not qualify. "
++            "rejected=%r" % (rejected,)
++        )
++    if len(accepted) > 1:
++        raise common.Blocked(
++            "multiple App-engine candidates; refuse to guess: %r"
++            % [row["pid"] for row in accepted]
++        )
++    return accepted[0], rejected
++
++
++def read_event_bytes(dev, path):
++    return shell_bytes(dev, "cat %s 2>/dev/null || true" % shlex.quote(path))
++
++
++def event_log_size(dev, path):
++    raw = shell_text(dev, "wc -c %s 2>/dev/null || echo 0" % shlex.quote(path)).strip()
++    try:
++        return int(raw.split()[0])
++    except (ValueError, IndexError):
++        return 0
++
++
++def parse_bound_events(raw, identity, series, expected_boundary=0, first_must_be_start=True):
++    if len(raw) < expected_boundary:
++        raise events_mod.EventLogError(
++            "event log shrank below the prepared boundary (%d < %d)" % (len(raw), expected_boundary)
++        )
++    sliced = raw[expected_boundary:]
++    events = []
++    for index, line in enumerate(sliced.decode("utf-8", "replace").splitlines()):
++        if not line.strip():
+             continue
+-        ppid = int(parts[1])
+-        parent = dev.run_as("cat /proc/%d/cmdline 2>/dev/null || true" % ppid).stdout.replace(b"\x00", b" ").decode("utf-8", "replace").strip()
+-        candidates.append({"pid": pid, "ppid": ppid, "uid": uid, "cmdline": cmdline, "parentCmdline": parent})
+-    return candidates
++        try:
++            event = json.loads(line)
++        except ValueError:
++            raise events_mod.EventLogError(
++                "non-JSON app event line at offset %d: %r" % (index, line[:160])
++            )
++        if event.get("run_id") != identity["run_id"]:
++            raise events_mod.EventLogError(
++                "event run_id %r does not belong to this stage run %r (stale/foreign log)"
++                % (event.get("run_id"), identity["run_id"])
++            )
++        if event.get("nonce") != identity["nonce"]:
++            raise events_mod.EventLogError("event nonce does not match this stage nonce")
++        if event.get("series_id") not in (None, series["seriesId"]):
++            raise events_mod.EventLogError("event series id %r is not this series" % (event.get("series_id"),))
++        events.append(event)
++    if not events:
++        raise common.Blocked("no run-bound events after the prepared boundary")
++    seqs = [event.get("seq") for event in events]
++    if any(not isinstance(seq, int) for seq in seqs) or seqs != sorted(seqs) or len(set(seqs)) != len(seqs):
++        raise events_mod.EventLogError("event seq is not strictly increasing/unique")
++    if first_must_be_start and events[0].get("type") != "fixture_start":
++        raise events_mod.EventLogError(
++            "first event after the boundary must be fixture_start, got %r" % (events[0].get("type"),)
++        )
++    return events, len(raw)
++
++
++def write_events_host(out_dir, name, raw):
++    path = os.path.join(out_dir, name)
++    with open(path, "wb") as f:
++        f.write(raw)
++    return {"path": os.path.basename(path), "bytes": len(raw), "sha256": common.sha256_bytes(raw)}
++
++
++# ------------------------------------------------------------------ screenshots / dumps / UI
++
++
++def png_meta(data):
++    width, height = common.png_size(data)
++    return {"width": width, "height": height, "sha256": common.sha256_bytes(data), "bytes": len(data)}
++
++
++BOUNDS_RE = re.compile(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]")
++
++
++def _bounds(node):
++    raw = node.get("bounds") or ""
++    match = BOUNDS_RE.search(raw)
++    if not match:
++        return None
++    x1, y1, x2, y2 = (int(match.group(i)) for i in range(1, 5))
++    return {"x1": x1, "y1": y1, "x2": x2, "y2": y2, "width": max(0, x2 - x1), "height": max(0, y2 - y1)}
++
++
++def _node_text(node):
++    parts = [node.get("text") or "", node.get("content-desc") or ""]
++    return "\n".join(part for part in parts if part)
++
++
++def _tool_aliases(name):
++    aliases = {name, name.replace("_", " "), name.replace("_", "-")}
++    return {alias.lower() for alias in aliases}
++
++
++def ui_card_checks(dump_xmls, tools, display):
++    """A tool card must be a real node with bounds, matched injectively.
++
++    The leader counterexample (one plain text node listing all names) fails: a node that
++    contains more than one tool name is unusable, and names must map to 13 distinct nodes.
++    """
++    aliases = {name: _tool_aliases(name) for name in tools}
++    matched_nodes = {}
++    all_node_count = 0
++    failure_texts = []
++    screen_area = None
++    if isinstance(display, dict) and isinstance(display.get("screenshot"), list) and len(display["screenshot"]) == 2:
++        screen_area = int(display["screenshot"][0]) * int(display["screenshot"][1])
++    for xml_index, xml_text in enumerate(dump_xmls):
++        try:
++            root = ET.fromstring(xml_text)
++        except ET.ParseError as exc:
++            raise common.Blocked("uiautomator dump is not parseable XML: %r" % (exc,))
++        for node in root.iter("node"):
++            all_node_count += 1
++            text = _node_text(node)
++            if "执行失败" in text:
++                failure_texts.append({"dump": xml_index, "text": text[:200]})
++            text_lower = text.lower()
++            hits = [name for name, names in aliases.items() if any(alias in text_lower for alias in names)]
++            bounds = _bounds(node)
++            if not hits:
++                continue
++            if len(hits) != 1:
++                # A node carrying several tool names is a text blob, not one card per tool.
++                continue
++            if not bounds or bounds["width"] <= 0 or bounds["height"] <= 0:
++                continue
++            if screen_area and bounds["width"] * bounds["height"] >= screen_area * 0.9:
++                continue
++            name = hits[0]
++            matched_nodes.setdefault(name, []).append(
++                {"dump": xml_index, "class": node.get("class") or "", "bounds": bounds, "text": text[:200]}
++            )
++    # One distinct usable node per tool: choose the first match per tool and require 13 tools.
++    cards = {}
++    for name in tools:
++        nodes = matched_nodes.get(name) or []
++        if nodes:
++            cards[name] = nodes[0]
++    missing = sorted(set(tools) - set(cards))
++    checks = {
++        "allToolCardsInUi": not missing,
++        "toolCardsFound": sorted(cards),
++        "missingToolCards": missing,
++        "toolCardNodeCount": len(cards),
++        "uiNodesScanned": all_node_count,
++        "noFailureBadge": not failure_texts,
++        "failureTexts": failure_texts,
++    }
++    return checks
+ 
+ 
+-def capture(dev, exp, run, out):
++def verify_saved_png(out_dir, entry, display):
++    name = entry.get("file")
++    if not name:
++        raise common.InputRejected("capture screenshot record has no file")
++    path = os.path.join(out_dir, name)
++    if not os.path.isfile(path):
++        raise common.InputRejected("captured screenshot file is missing: %s" % name)
++    with open(path, "rb") as f:
++        data = f.read()
++    meta = png_meta(data)
++    if meta["sha256"] != entry.get("sha256"):
++        raise common.InputRejected("captured screenshot bytes changed on disk: %s" % name)
++    if [meta["width"], meta["height"]] != [entry.get("width"), entry.get("height")]:
++        raise common.InputRejected("captured screenshot size record mismatch: %s" % name)
++    expected = display.get("screenshot") if isinstance(display, dict) else None
++    if not (isinstance(expected, list) and len(expected) == 2):
++        raise common.InputRejected("capture has no display size")
++    allowed = {tuple(expected), tuple(reversed(expected))}
++    if (meta["width"], meta["height"]) not in allowed:
++        raise common.InputRejected(
++            "screenshot %s is %dx%d, not the current display %r"
++            % (name, meta["width"], meta["height"], expected)
++        )
++    return meta
++
++
++def verify_dump_files(out_dir, entry):
++    name = entry.get("file")
++    if not name:
++        raise common.InputRejected("capture dump record has no local file")
++    path = os.path.join(out_dir, name)
++    if not os.path.isfile(path):
++        raise common.InputRejected("captured dump file is missing on host: %s" % name)
++    with open(path, "rb") as f:
++        data = f.read()
++    if common.sha256_bytes(data) != entry.get("sha256"):
++        raise common.InputRejected("captured dump bytes changed on disk: %s" % name)
++    if len(data) != entry.get("bytes"):
++        raise common.InputRejected("captured dump size record mismatch: %s" % name)
++    return data
++
++
++# ------------------------------------------------------------------ prepare
++
++
++def load_fixture_bytes(name):
++    with open(os.path.join(FIXTURE, name), "rb") as f:
++        return f.read()
++
++
++def stage_prepare(dev, exp, series, args):
++    out = os.path.abspath(args.out)
++    fresh = bool(args.fresh_label)
++    if fresh and series.get("fixture") != "fresh":
++        raise common.InputRejected("fresh label requires a fresh series (prepare --series-fresh)")
++    if not fresh and series.get("fixture") != "matrix":
++        raise common.InputRejected("matrix prepare cannot run on a fresh series")
++    label = args.fresh_label
++    if fresh:
++        if label not in ("A", "B", "C"):
++            raise common.InputRejected("--fresh-label must be A, B or C")
++        if args.fresh_stage not in ALLOWED_FRESH_STAGES:
++            raise common.InputRejected("--fresh-stage must be one of %r" % (ALLOWED_FRESH_STAGES,))
++    bundle_path = os.path.join(out, "app-bundle.json")
++    bundle = None
++    if os.path.isfile(bundle_path):
++        with open(bundle_path, encoding="utf-8") as f:
++            bundle = json.load(f)
++        if bundle.get("seriesId") != series["seriesId"]:
++            raise common.InputRejected("existing bundle belongs to another series")
++    if bundle is None:
++        if fresh and label != "A":
++            raise common.InputRejected("fresh label %r needs label A to prepare the workspace first" % label)
++        if not fresh and os.path.isfile(bundle_path):
++            raise common.InputRejected("bundle exists but is unreadable")
++        prepared = prepare_public_workspace(dev, series, out)
++        events_path = prepared["workspace"] + "/device-events.jsonl"
++        dev.shell("rm -f " + shlex.quote(events_path))
++        for name in FIXTURE_FILES:
++            push_workspace_file(dev, os.path.join(FIXTURE, name), prepared["workspace"] + "/" + name)
++        write_text_shell(dev, prepared["workspace"] + "/" + SERIES_ID_FILE, series["seriesId"] + "\n")
++        fixture_name = "fresh-faux.ts" if fresh else "matrix-faux.ts"
++        extension = prepare_extension(dev, fixture_name)
++        bundle = {
++            "classification": "FACT",
++            "seriesId": series["seriesId"],
++            "runId": series["run_id"],
++            "nonce": series["nonce"],
++            "fixture": "fresh" if fresh else "matrix",
++            "workspace": prepared["workspace"],
++            "workspaceReal": prepared["workspaceReal"],
++            "runRoot": prepared["runRoot"],
++            "runRootReal": prepared["runRootReal"],
++            "prefixReal": prepared["prefixReal"],
++            "owner": prepared["owner"],
++            "extensionPath": extension["extensionPath"],
++            "extensionSha256": extension["extensionSha256"],
++            "extensionCreated": True,
++            "extensionsDir": extension["extensionsDir"],
++            "extensionsDirCreated": extension["extensionsDirCreated"],
++            "preExistingExtensions": extension["preExistingExtensions"],
++            "preExistingExtensionHashes": extension["preExistingExtensionHashes"],
++            "pihomeSettingsSha256Before": extension["pihomeSettingsSha256Before"],
++            "eventsBoundary": 0,
++            "captureDir": out,
++            "fixtureFiles": {name: common.sha256_file(os.path.join(FIXTURE, name)) for name in FIXTURE_FILES},
++        }
++        common.save_json(bundle_path, bundle)
++    # per-stage identity (matrix: series identity; fresh: new independent run identity)
++    if fresh:
++        prior = [name for name in ("A", "B", "C") if name in series.get("labels", {})]
++        if label in prior:
++            raise common.InputRejected("fresh label %r was already prepared for this series" % label)
++        if label != "A":
++            previous = {"B": "A", "C": "B"}[label]
++            if not series.get("labels", {}).get(previous, {}).get("captured"):
++                raise common.Blocked(
++                    "previous fresh run %r has not been captured; capture it before preparing %r"
++                    % (previous, label)
++                )
++        identity = common.new_stage_identity(series, label=label, fresh_stage=args.fresh_stage)
++        ws = bundle["workspace"]
++        write_text_shell(dev, ws + "/run-id.txt", identity["run_id"] + "\n")
++        write_text_shell(dev, ws + "/run-nonce.txt", identity["nonce"] + "\n")
++        write_text_shell(dev, ws + "/" + FRESH_STAGE_FILE, args.fresh_stage + "\n")
++        boundary = event_log_size(dev, ws + "/device-events.jsonl")
++        identity["boundary"] = boundary
++        identity["eventsBytesAtPrepare"] = boundary
++        series["labels"][label] = identity
++        common.save_series(series)
++        result = {
++            "verdict": "PASS",
++            "seriesId": series["seriesId"],
++            "label": label,
++            "stage": args.fresh_stage,
++            "runId": identity["run_id"],
++            "nonceSha256": common.sha256_bytes(identity["nonce"].encode()),
++            "boundary": boundary,
++            "workspace": ws,
++        }
++    else:
++        identity = common.new_stage_identity(series)
++        ws = bundle["workspace"]
++        # The App fixture cannot receive engine env vars, so the series identity is also
++        # written into the controlled workspace for the fixture to bind its events to.
++        write_text_shell(dev, ws + "/run-id.txt", identity["run_id"] + "\n")
++        write_text_shell(dev, ws + "/run-nonce.txt", identity["nonce"] + "\n")
++        result = {
++            "verdict": "PASS",
++            "seriesId": series["seriesId"],
++            "runId": identity["run_id"],
++            "nonceSha256": common.sha256_bytes(identity["nonce"].encode()),
++            "workspace": ws,
++        }
++    result["bundle"] = bundle_path
++    result["steps"] = [
++        "App: 设置 → 工作区 → 选择 " + bundle["workspace"] + "（必须是 workspace 子目录本身，不是 run 根）",
++        "App: 新建会话并启动引擎（fixture 自驱；不要切前台）",
++        "DS6: --stage capture（同一 --out；截图后按提示 --stage confirm-visual）",
++        "DS6: --stage verify（纯离线）",
++        "DS6: --stage cleanup",
++    ]
++    return result
++
++
++# ------------------------------------------------------------------ capture
++
++
++def stage_capture(dev, exp, series, args):
++    out = os.path.abspath(args.out)
+     bundle_path = os.path.join(out, "app-bundle.json")
++    if not os.path.isfile(bundle_path):
++        raise common.InputRejected("no app bundle; run --stage prepare first")
+     with open(bundle_path, encoding="utf-8") as f:
+         bundle = json.load(f)
+-    if bundle.get("runId") != run["run_id"] and args_run_id_mismatch(bundle, run):
+-        raise common.InputRejected("app bundle belongs to another run")
++    ownership = verify_public_workspace(dev, series, bundle, "capture")
++    extension = verify_extension_state(dev, bundle)
++    label = args.fresh_label
++    if series.get("fixture") == "fresh":
++        if label not in ("A", "B", "C"):
++            raise common.InputRejected("fresh series capture needs --fresh-label A|B|C")
++        identity = series.get("labels", {}).get(label)
++        if not identity:
++            raise common.Blocked("fresh label %r was not prepared" % label)
++        stage_dir = os.path.join(out, label)
++    else:
++        if label:
++            raise common.InputRejected("matrix series does not accept --fresh-label")
++        identity = common.new_stage_identity(series)
++        stage_dir = out
++    os.makedirs(stage_dir, exist_ok=True)
++    capture_id = common.new_run_id()
++    app_uid = run_as_text(dev, "id -u").strip()
++    if not app_uid.isdigit():
++        raise common.Blocked("cannot read App uid through run-as")
++    engine, rejected = find_engine_processes(dev, app_uid, exp["packageName"])
++    pending_path = os.path.join(stage_dir, "app-capture-pending.json")
++    confirm_path = os.path.join(stage_dir, VISUAL_CONFIRM)
++    if os.path.isfile(pending_path) and os.path.isfile(confirm_path):
++        with open(pending_path, encoding="utf-8") as f:
++            pending = json.load(f)
++        if pending.get("seriesId") != series["seriesId"] or pending.get("runId") != identity["run_id"]:
++            raise common.InputRejected("pending capture evidence belongs to another series/run")
++        confirm = load_visual_confirm(stage_dir, pending)
++        apply_visual_confirmation(pending, confirm)
++        pending["visualConfirmed"] = True
++        pending["visualConfirmation"] = confirm
++        common.save_json(os.path.join(stage_dir, "app-capture.json"), pending)
++        return {
++            "verdict": "PASS",
++            "capture": os.path.join(stage_dir, "app-capture.json"),
++            "visualConfirmed": True,
++            "adoptedPendingEvidence": True,
++            "captureId": pending.get("captureId"),
++            "screenshots": len(pending.get("screenshots") or []),
++            "dumps": len(pending.get("dumps") or []),
++            "eventCount": pending.get("eventCount"),
++        }
+     ws = bundle["workspace"]
+-    validate_user_workspace(ws, bundle["runId"])
+-    app_uid = dev.run_as("id -u").stdout.decode("utf-8", "replace").strip()
+-    engine = find_engine_process(dev, app_uid)
+-    with_parent = [e for e in engine if ("app_process" in e["parentCmdline"] or exp["packageName"] in e["parentCmdline"])]
+-    if not with_parent:
+-        raise common.Blocked(
+-            "no App-engine process found (expected the engine child of the App process). Start the "
+-            "App engine through the App UI before capture; standalone CLI engines do not qualify."
+-        )
+-    evidence = {"runId": run["run_id"], "nonce": run["nonce"], "engineProcess": with_parent[0],
+-                "foregroundChecks": [], "dumps": [], "screenshots": [], "events": None}
+-    deadline = time.time() + 420
++    events_path = ws + "/device-events.jsonl"
++    display = {}
++    screenshots = []
++    dumps = []
++    foreground_checks = []
++    deadline = time.time() + float(args.timeout)
++    interval = float(args.interval)
++    final_seen = False
++    last_events_raw = b""
+     dump_index = 0
++    events_boundary = int(identity.get("boundary") or bundle.get("eventsBoundary") or 0)
+     while time.time() < deadline:
+-        time.sleep(6)
+-        foreground = dev.shell("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4").stdout.decode("utf-8", "replace")
++        time.sleep(interval)
++        foreground = shell_text(dev, "dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4")
++        foreground_checks.append({"at": time.time(), "ok": exp["packageName"] in foreground,
++                                  "raw": foreground[:300]})
+         if exp["packageName"] not in foreground:
+-            evidence["foregroundChecks"].append({"at": time.time(), "ok": False, "raw": foreground[:300]})
+             raise common.Blocked("App left the foreground during capture (no input is sent)")
+-        shot = dev.shell("screencap -p").stdout
+-        width, height = common.png_size(shot)
+-        dump_index += 1
+-        remote = "/sdcard/Download/ds6-app-r1/%s/dump-%02d.xml" % (bundle["runId"], dump_index)
+-        dev.shell("uiautomator dump " + shlex.quote(remote) + " >/dev/null 2>&1 || true")
+-        dump = dev.run(["pull", remote]).stdout
+-        evidence["foregroundChecks"].append({"at": time.time(), "ok": True, "screenshot": [width, height]})
+-        evidence["dumps"].append({"index": dump_index, "xml": dump.decode("utf-8", "replace")[:400000]})
+-        shot_path = os.path.join(out, "shot-%02d.png" % dump_index)
+-        with open(shot_path, "wb") as f:
++        shot = shell_bytes(dev, "screencap -p")
++        meta = png_meta(shot)
++        shot_name = "shot-%02d.png" % (len(screenshots) + 1)
++        with open(os.path.join(stage_dir, shot_name), "wb") as f:
+             f.write(shot)
+-        evidence["screenshots"].append(os.path.basename(shot_path))
+-        raw = dev.run_as("cat " + shlex.quote(ws + "/device-events.jsonl") + " 2>/dev/null || true").stdout
++        screenshots.append({"file": shot_name, **meta})
++        wm = shell_text(dev, "wm size").strip()
++        display = {"wmSize": wm, "screenshot": [meta["width"], meta["height"]]}
++        dump_index += 1
++        remote = bundle["runRoot"] + "/dump-%02d.xml" % dump_index
++        dev.shell("rm -f " + shlex.quote(remote))
++        dump_proc = dev.shell("uiautomator dump " + shlex.quote(remote) + " >/dev/null 2>&1 || true")
++        local_name = "dump-%02d.xml" % dump_index
++        local_path = os.path.join(stage_dir, local_name)
++        if os.path.exists(local_path):
++            os.remove(local_path)
++        pull_proc = dev.run(["pull", remote, local_path])
++        if dump_proc.returncode != 0 or pull_proc.returncode != 0:
++            raise common.Blocked(
++                "uiautomator dump/pull failed (dump exit %d, pull exit %d)"
++                % (dump_proc.returncode, pull_proc.returncode)
++            )
++        if not os.path.isfile(local_path):
++            raise common.Blocked("adb pull did not create the local dump file: %s" % local_name)
++        with open(local_path, "rb") as f:
++            dump_bytes = f.read()
++        if not dump_bytes.strip():
++            raise common.Blocked("pulled UI dump file is empty")
+         try:
+-            text = raw.decode("utf-8", "replace")
+-            finished = any('"type":"fixture_final"' in line and bundle["runId"] in line for line in text.splitlines())
+-        except Exception:  # noqa: BLE001
+-            finished = False
+-        evidence["events"] = raw.decode("utf-8", "replace")
+-        if finished:
+-            break
+-    common.save_json(os.path.join(out, "app-capture.json"), evidence)
+-    return {"capture": os.path.join(out, "app-capture.json"),
+-            "enginePid": with_parent[0]["pid"], "dumps": len(evidence["dumps"]),
+-            "finalSeen": '"fixture_final"' in (evidence.get("events") or "")}
++            ET.fromstring(dump_bytes)
++        except ET.ParseError:
++            raise common.Blocked("pulled UI dump file is not parseable XML")
++        dumps.append(
++            {
++                "index": dump_index,
++                "remote": remote,
++                "file": local_name,
++                "bytes": len(dump_bytes),
++                "sha256": common.sha256_bytes(dump_bytes),
++            }
++        )
++        last_events_raw = read_event_bytes(dev, events_path)
++        try:
++            parsed, current_size = parse_bound_events(
++                last_events_raw, identity, series, events_boundary
++            )
++        except common.Blocked:
++            parsed = None
++        if parsed:
++            types = [event.get("type") for event in parsed]
++            if "fixture_final" in types:
++                final_seen = True
++                break
++    if not final_seen:
++        raise common.Blocked(
++            "no run-bound fixture_final for %r within %.0fs; capture evidence saved"
++            % (identity["run_id"], float(args.timeout))
++        )
++    events_meta = write_events_host(stage_dir, "device-events.jsonl", last_events_raw)
++    parsed, current_size = parse_bound_events(last_events_raw, identity, series, events_boundary)
++    start = parsed[0].get("data") or {}
++    if start.get("pid") != engine["pid"]:
++        raise common.Blocked(
++            "run-bound fixture pid %r is not the captured App engine pid %r"
++            % (start.get("pid"), engine["pid"])
++        )
++    evidence = {
++        "classification": "FACT",
++        "evidenceChannel": "app_engine_service",
++        "seriesId": series["seriesId"],
++        "runId": identity["run_id"],
++        "nonce": identity["nonce"],
++        "captureId": capture_id,
++        "label": identity.get("label"),
++        "freshStage": identity.get("freshStage"),
++        "fixture": series["fixture"],
++        "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
++        "ownership": ownership,
++        "extension": extension,
++        "engineProcess": {
++            "pid": engine["pid"],
++            "ppid": engine.get("ppid"),
++            "uid": engine.get("uid"),
++            "starttime": engine.get("starttime"),
++            "cmdline": engine.get("cmdline"),
++            "parentCmdline": engine.get("parentCmdline"),
++        },
++        "rejectedEngineCandidates": rejected,
++        "foregroundChecks": foreground_checks,
++        "display": display,
++        "screenshots": screenshots,
++        "dumps": dumps,
++        "eventsFile": events_meta,
++        "eventsBoundary": events_boundary,
++        "eventsBytes": current_size,
++        "eventCount": len(parsed),
++        "parse": "downloaded XML file via adb pull; pull stdout is never used as XML",
++        "visualConfirmed": False,
++    }
++    common.save_json(os.path.join(stage_dir, "app-capture.json"), evidence)
++    if series.get("fixture") == "fresh":
++        series["labels"][label]["captured"] = True
++        series["labels"][label]["captureId"] = capture_id
++        series["labels"][label]["eventsBytesAtCapture"] = current_size
++        common.save_series(series)
++    request = visual_request(stage_dir, evidence)
++    confirm = load_visual_confirm(stage_dir, evidence)
++    if confirm is None:
++        common.save_json(os.path.join(stage_dir, "app-capture-pending.json"), evidence)
++        common.save_json(os.path.join(stage_dir, VISUAL_REQUEST), request)
++        return {
++            "verdict": "AWAITING_VISUAL_CONFIRM",
++            "capture": os.path.join(stage_dir, "app-capture.json"),
++            "visualConfirmRequest": os.path.join(stage_dir, VISUAL_REQUEST),
++            "screenshots": [s["file"] for s in screenshots],
++            "next": "view the saved PNGs, then run --stage confirm-visual --visual-note '...' --seen-sha <sha...>",
++        }
++    apply_visual_confirmation(evidence, confirm)
++    evidence["visualConfirmed"] = True
++    evidence["visualConfirmation"] = confirm
++    common.save_json(os.path.join(stage_dir, "app-capture.json"), evidence)
++    return {
++        "verdict": "PASS",
++        "capture": os.path.join(stage_dir, "app-capture.json"),
++        "captureId": capture_id,
++        "enginePid": engine["pid"],
++        "screenshots": len(screenshots),
++        "dumps": len(dumps),
++        "eventCount": len(parsed),
++    }
+ 
+ 
+-def args_run_id_mismatch(bundle, run):
+-    return bundle.get("runId") != run["run_id"]
++def visual_request(stage_dir, evidence):
++    return {
++        "classification": "FACT",
++        "seriesId": evidence["seriesId"],
++        "runId": evidence["runId"],
++        "nonce": evidence["nonce"],
++        "label": evidence.get("label"),
++        "screenshots": [
++            {"file": shot["file"], "sha256": shot["sha256"],
++             "width": shot["width"], "height": shot["height"]}
++            for shot in evidence["screenshots"]
++        ],
++        "dumps": [{"file": dump["file"], "sha256": dump["sha256"]} for dump in evidence["dumps"]],
++        "instruction": "Open each saved screenshot, confirm the 13-card/App state visually, then "
++                       "run --stage confirm-visual with the exact sha list.",
++    }
+ 
+ 
+-def verify(exp, out):
+-    with open(os.path.join(out, "app-bundle.json"), encoding="utf-8") as f:
+-        bundle = json.load(f)
+-    with open(os.path.join(out, "app-capture.json"), encoding="utf-8") as f:
+-        capture = json.load(f)
+-    if bundle.get("runId") != capture.get("runId"):
+-        raise common.InputRejected("bundle/capture run id mismatch")
+-    raw = (capture.get("events") or "").encode("utf-8")
+-    run = {"run_id": bundle["runId"], "nonce": bundle["nonce"]}
+-    lines = []
+-    for line in raw.decode("utf-8", "replace").splitlines():
+-        if not line.strip():
+-            continue
+-        try:
+-            event = json.loads(line)
+-        except ValueError:
+-            raise events_mod.EventLogError("non-JSON device event in App capture")
+-        if event.get("run_id") != run["run_id"] or event.get("nonce") != run["nonce"]:
+-            raise events_mod.EventLogError("App capture carries stale/foreign events")
+-        lines.append(event)
+-    if not lines:
+-        raise events_mod.EventLogError("App capture has no run-bound events")
+-    pid = (lines[0].get("data") or {}).get("pid")
+-    if not isinstance(pid, int):
+-        raise events_mod.EventLogError("App events do not carry the engine pid")
++def load_visual_confirm(stage_dir, evidence):
++    path = os.path.join(stage_dir, VISUAL_CONFIRM)
++    if not os.path.isfile(path):
++        return None
++    with open(path, encoding="utf-8") as f:
++        confirm = json.load(f)
++    expected = visual_request(stage_dir, evidence)
++    problems = []
++    for key in ("seriesId", "runId", "nonce"):
++        if confirm.get(key) != expected.get(key):
++            problems.append(key)
++    if confirm.get("viewed") is not True:
++        problems.append("viewed")
++    if not isinstance(confirm.get("note"), str) or len(confirm.get("note", "").strip()) < 8:
++        problems.append("note")
++    seen = confirm.get("screenshotShas")
++    want = [shot["sha256"] for shot in expected["screenshots"]]
++    if not isinstance(seen, list) or sorted(seen) != sorted(want):
++        problems.append("screenshotShas")
++    for shot in evidence["screenshots"]:
++        verify_saved_png(stage_dir, shot, evidence.get("display") or {})
++    if problems:
++        raise common.InputRejected("visual confirmation does not match this capture: %r" % problems)
++    return confirm
++
++
++def apply_visual_confirmation(evidence, confirm):
++    evidence["visualConfirmed"] = True
++    evidence["visualConfirmation"] = confirm
++
++
++def stage_confirm_visual(dev, exp, series, args):
++    out = os.path.abspath(args.out)
++    label = args.fresh_label
++    stage_dir = os.path.join(out, label) if (series.get("fixture") == "fresh" and label) else out
++    request_path = os.path.join(stage_dir, VISUAL_REQUEST)
++    if not os.path.isfile(request_path):
++        raise common.InputRejected("no pending visual request at %s" % request_path)
++    with open(request_path, encoding="utf-8") as f:
++        request = json.load(f)
++    if request.get("seriesId") != series["seriesId"]:
++        raise common.InputRejected("visual request belongs to another series")
++    if series.get("fixture") == "fresh":
++        identity = series.get("labels", {}).get(label or "")
++        if not identity:
++            raise common.InputRejected("fresh label not prepared")
++        if request.get("runId") != identity["run_id"]:
++            raise common.InputRejected("visual request belongs to another fresh run")
++    else:
++        if request.get("runId") != series["run_id"]:
++            raise common.InputRejected("visual request belongs to another run")
++    if not args.visual_note or len(args.visual_note.strip()) < 8:
++        raise common.InputRejected("--visual-note must describe what was actually seen")
++    actual = []
++    for shot in request.get("screenshots", []):
++        path = os.path.join(stage_dir, shot["file"])
++        if not os.path.isfile(path):
++            raise common.InputRejected("screenshot %s is missing; cannot confirm" % shot["file"])
++        with open(path, "rb") as f:
++            data = f.read()
++        meta = png_meta(data)
++        if meta["sha256"] != shot["sha256"]:
++            raise common.InputRejected("screenshot %s changed on disk" % shot["file"])
++        actual.append(meta["sha256"])
++    seen = list(args.seen_sha or [])
++    if sorted(seen) != sorted(actual):
++        raise common.InputRejected(
++            "--seen-sha does not match the actual screenshot bytes (%d vs %d)"
++            % (len(set(seen)), len(actual))
++        )
++    confirm = {
++        "classification": "FACT",
++        "seriesId": request["seriesId"],
++        "runId": request["runId"],
++        "nonce": request["nonce"],
++        "label": request.get("label"),
++        "viewed": True,
++        "note": args.visual_note.strip(),
++        "screenshotShas": actual,
++        "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
++    }
++    common.save_json(os.path.join(stage_dir, VISUAL_CONFIRM), confirm)
++    return {"verdict": "PASS", "confirmation": os.path.join(stage_dir, VISUAL_CONFIRM),
++            "screenshots": len(actual)}
++
++
++# ------------------------------------------------------------------ verify
++
++
++def load_json(path):
++    with open(path, encoding="utf-8") as f:
++        return json.load(f)
++
++
++def check_engine_binding(capture, events, package, exp):
++    first = events[0]
++    data = first.get("data") or {}
+     engine = capture.get("engineProcess") or {}
+-    if engine.get("pid") != pid:
+-        raise events_mod.EventLogError("App capture engine pid does not match event pid")
+-    parent = engine.get("parentCmdline") or ""
+     checks = {
+-        "engineIsChildOfAppProcess": ("app_process" in parent) or (exp["packageName"] in parent),
+-        "engineCommandIsRpc": "--mode rpc" in (engine.get("cmdline") or ""),
++        "eventPidMatchesEngine": isinstance(data.get("pid"), int) and data.get("pid") == engine.get("pid"),
++        "enginePidReal": isinstance(engine.get("pid"), int) and engine.get("pid") > 1,
++        "engineStarttimeMatchesEvent": bool(data.get("starttime"))
++        and str(data.get("starttime")) == str(engine.get("starttime")),
++        "engineCmdlineIsRpc": "--mode rpc" in (engine.get("cmdline") or "")
++        and "pi-apk/dist/bundle/cli.js" in (engine.get("cmdline") or ""),
++        "eventCmdlineMatchesProc": (data.get("cmdline") or "").strip() == (engine.get("cmdline") or "").strip(),
++        "engineUidMatchesEvent": data.get("uid") == engine.get("uid"),
++        "engineIsChildOfAppProcess": "app_process" in (engine.get("parentCmdline") or "")
++        or package in (engine.get("parentCmdline") or ""),
++        "engineParentIsNotShellOnly": (engine.get("parentCmdline") or "").strip() not in ("", "/system/bin/sh", "sh"),
++    }
++    checks["all"] = all(checks.values())
++    return checks
++
++
++def check_event_series(events, series):
++    problems = []
++    for event in events:
++        if event.get("run_id") != series["run_id"]:
++            problems.append("run_id")
++            break
++    if not all(event.get("series_id") in (None, series["seriesId"]) for event in events):
++        problems.append("series_id")
++    return {"ok": not problems, "problems": problems}
++
++
++def verify_matrix(exp, series, out):
++    bundle_path = os.path.join(out, "app-bundle.json")
++    if not os.path.isfile(bundle_path):
++        raise common.InputRejected("no app bundle")
++    bundle = load_json(bundle_path)
++    capture_path = os.path.join(out, "app-capture.json")
++    if not os.path.isfile(capture_path):
++        raise common.InputRejected("no app capture")
++    capture = load_json(capture_path)
++    checks = {}
++    if bundle.get("seriesId") != series["seriesId"] or capture.get("seriesId") != series["seriesId"]:
++        raise common.InputRejected("bundle/capture do not belong to the verified series")
++    if bundle.get("runId") != series["run_id"] or capture.get("runId") != series["run_id"]:
++        raise common.InputRejected("bundle/capture run id is not the prepared series identity")
++    identity = {"run_id": series["run_id"], "nonce": series["nonce"]}
++    raw = (capture.get("events") or "").encode("utf-8")
++    if capture.get("eventsFile"):
++        host_events = os.path.join(out, capture["eventsFile"].get("path", ""))
++        if not os.path.isfile(host_events):
++            raise common.InputRejected("captured events host file missing")
++        with open(host_events, "rb") as f:
++            raw = f.read()
++        if common.sha256_bytes(raw) != capture["eventsFile"].get("sha256"):
++            raise common.InputRejected("captured events host file bytes changed on disk")
++    events, _size = parse_bound_events(
++        raw, identity, series, int(capture.get("eventsBoundary") or 0)
++    )
++    engine_checks = check_engine_binding(capture, events, exp["packageName"], exp)
++    checks.update({"engine:" + key: value for key, value in engine_checks.items() if key != "all"})
++    checks["engineIsChildOfAppProcess"] = engine_checks["engineIsChildOfAppProcess"]
++    checks["engineIsChildOfAppProcessIsNotTautological"] = engine_checks["all"]
++    checks["eventSeriesBound"] = check_event_series(events, series)["ok"]
++    checks["captureIdPresent"] = isinstance(capture.get("captureId"), str) and len(capture["captureId"]) > 8
++    checks["ownershipReread"] = bool((capture.get("ownership") or {}).get("ownerSha256"))
++    checks["extensionBound"] = (capture.get("extension") or {}).get("extensionSha256") == bundle.get("extensionSha256")
++
++    display = capture.get("display") or {}
++    screenshots = capture.get("screenshots") or []
++    checks["screenshotCount"] = len(screenshots) >= 1
++    png_ok = True
++    png_problems = []
++    try:
++        for entry in screenshots:
++            verify_saved_png(out, entry, display)
++    except (common.InputRejected, common.Blocked) as exc:
++        png_ok = False
++        png_problems.append(str(exc))
++    checks["screenshotsExistAndPngSizeMatch"] = png_ok
++    checks["screenshotProblems"] = png_problems
++    dumps = capture.get("dumps") or []
++    dump_xmls = []
++    dump_ok = True
++    dump_problems = []
++    for entry in dumps:
++        try:
++            dump_xmls.append(verify_dump_files(out, entry))
++        except common.InputRejected as exc:
++            dump_ok = False
++            dump_problems.append(str(exc))
++    checks["dumpFilesReadBack"] = dump_ok and bool(dump_xmls)
++    checks["dumpProblems"] = dump_problems
++    card_checks = ui_card_checks(dump_xmls, TOOL_NAMES, display) if dump_xmls else {
++        "allToolCardsInUi": False,
++        "toolCardsFound": [],
++        "missingToolCards": sorted(TOOL_NAMES),
++        "toolCardNodeCount": 0,
++        "uiNodesScanned": 0,
++        "noFailureBadge": False,
++        "failureTexts": [],
+     }
+-    initial_sha = common.sha256_file(os.path.join(FIXTURE, "sample.initial.ts"))
+-    matrix = events_mod.verify_matrix(lines, initial_sha)
+-    dumps_text = "\n".join(d.get("xml", "") for d in capture.get("dumps", []))
+-    found = {name: (name in dumps_text or name.replace("_", " ") in dumps_text) for name in TOOL_NAMES}
+-    checks["all13ToolCardsInUi"] = all(found.values())
+-    checks["uiToolCardsFound"] = sorted(k for k, v in found.items() if not v)
+-    checks["noFailureBadge"] = ("执行失败" not in dumps_text)
+-    checks["screenshotsCaptured"] = len(capture.get("screenshots", [])) >= 1
+-    verdict = "PASS" if (all(checks["engineIsChildOfAppProcess"] or True for _ in [0]) and checks["engineCommandIsRpc"]
+-                         and checks["all13ToolCardsInUi"] and checks["noFailureBadge"]
+-                         and checks["screenshotsCaptured"] and matrix["verdict"] == "PASS") else "FAILED"
++    checks["allToolCardsInUi"] = card_checks["allToolCardsInUi"]
++    checks["noFailureBadge"] = card_checks["noFailureBadge"]
++    checks["visualConfirmed"] = capture.get("visualConfirmed") is True
++    confirm = capture.get("visualConfirmation") or {}
++    checks["visualConfirmationBound"] = (
++        bool(confirm)
++        and confirm.get("viewed") is True
++        and sorted(confirm.get("screenshotShas") or []) == sorted(shot["sha256"] for shot in screenshots)
++    )
++    matrix = events_mod.verify_matrix(events, load_initial_sha(series, bundle))
++    checks["matrix"] = matrix["verdict"] == "PASS"
++    blocking = [
++        key for key, value in checks.items()
++        if isinstance(value, bool) and key not in ("engine:all",)
++    ]
++    hard_fail = [key for key in blocking if not checks[key]]
++    verdict = "PASS" if not hard_fail and matrix["verdict"] == "PASS" else (
++        "UNKNOWN" if matrix["verdict"] == "UNKNOWN" else "FAILED"
++    )
+     result = {
+         "classification": "FACT",
+         "evidenceChannel": "app_engine_service",
+-        "runId": bundle["runId"],
++        "seriesId": series["seriesId"],
++        "runId": series["run_id"],
++        "captureId": capture.get("captureId"),
+         "checks": checks,
++        "engineChecks": engine_checks,
++        "ui": card_checks,
+         "matrix": matrix,
++        "failedChecks": hard_fail,
+         "verdict": verdict,
+     }
+     common.save_json(os.path.join(out, "app-verify.json"), result)
+     return result
+ 
+ 
+-def cleanup(dev, exp, out):
++def load_initial_sha(series, bundle):
++    fixture_dir = FIXTURE
++    return common.sha256_file(os.path.join(fixture_dir, "sample.initial.ts"))
++
++
++def verify_fresh(exp, series, out):
++    checks = {}
++    runs = []
++    problems = []
++    for label in ("A", "B", "C"):
++        stage_dir = os.path.join(out, label)
++        capture_path = os.path.join(stage_dir, "app-capture.json")
++        if not os.path.isfile(capture_path):
++            problems.append("missing capture for %s" % label)
++            continue
++        capture = load_json(capture_path)
++        identity = series.get("labels", {}).get(label)
++        if not identity:
++            problems.append("missing prepared identity for %s" % label)
++            continue
++        if capture.get("runId") != identity["run_id"]:
++            raise common.InputRejected("capture %s does not match its prepared run identity" % label)
++        if capture.get("seriesId") != series["seriesId"]:
++            raise common.InputRejected("capture %s does not belong to this series" % label)
++        raw = (capture.get("events") or "").encode("utf-8")
++        if capture.get("eventsFile"):
++            host_events = os.path.join(stage_dir, capture["eventsFile"].get("path", ""))
++            with open(host_events, "rb") as f:
++                raw = f.read()
++            if common.sha256_bytes(raw) != capture["eventsFile"].get("sha256"):
++                raise common.InputRejected("events file for %s changed on disk" % label)
++        identity_for_parse = {"run_id": identity["run_id"], "nonce": identity["nonce"]}
++        events, _size = parse_bound_events(
++            raw, identity_for_parse, series, int(identity.get("boundary") or 0)
++        )
++        display = capture.get("display") or {}
++        for shot in capture.get("screenshots") or []:
++            verify_saved_png(stage_dir, shot, display)
++        dump_xmls = [verify_dump_files(stage_dir, entry) for entry in capture.get("dumps") or []]
++        cards = ui_card_checks(dump_xmls, FRESH_TOOLS, display)
++        checks["run" + label + ":cards"] = cards["allToolCardsInUi"]
++        checks["run" + label + ":visualConfirmed"] = capture.get("visualConfirmed") is True
++        engine = capture.get("engineProcess") or {}
++        first = events[0]
++        data = first.get("data") or {}
++        parent = engine.get("parentCmdline") or ""
++        checks["run" + label + ":engineBound"] = (
++            data.get("pid") == engine.get("pid")
++            and str(data.get("starttime")) == str(engine.get("starttime"))
++            and ("app_process" in parent or exp["packageName"] in parent)
++        )
++        if not all(
++            checks.get("run" + label + ":" + key, True)
++            for key in ("cards", "visualConfirmed", "engineBound")
++        ):
++            problems.append("capture evidence failed for %s" % label)
++        session = next((e for e in events if e.get("type") == "session_start"), None)
++        session_data = (session or {}).get("data") or {}
++        runs.append(
++            {
++                "label": label,
++                "pid": (first.get("data") or {}).get("pid"),
++                "events": events,
++                "piLensHome": session_data.get("piLensHome"),
++                "workspace": session_data.get("cwd"),
++            }
++        )
++    if problems:
++        checks["capturesComplete"] = False
++        result = {"classification": "FACT", "verdict": "FAILED", "checks": checks, "problems": problems}
++        common.save_json(os.path.join(out, "app-verify-fresh.json"), result)
++        return result
++    checks["capturesComplete"] = True
++    fresh = events_mod.verify_fresh(runs, load_initial_sha(series, None))
++    result = {
++        "classification": "FACT",
++        "evidenceChannel": "app_engine_service",
++        "seriesId": series["seriesId"],
++        "checks": checks,
++        "fresh": fresh,
++        "verdict": fresh["verdict"] if all(v for k, v in checks.items() if isinstance(v, bool)) else "FAILED",
++    }
++    common.save_json(os.path.join(out, "app-verify-fresh.json"), result)
++    return result
++
++
++def bundle_workspace(out):
+     with open(os.path.join(out, "app-bundle.json"), encoding="utf-8") as f:
+-        bundle = json.load(f)
++        return json.load(f)["workspace"]
++
++
++def bundle_pi_lens_home(series):
++    return public_workspace(series).rsplit("/workspace", 1)[0] + "/pihome/pi-lens-state"
++
++
++# ------------------------------------------------------------------ cleanup
++
++
++def stage_cleanup(dev, exp, series, args):
++    out = os.path.abspath(args.out)
++    bundle_path = os.path.join(out, "app-bundle.json")
++    if not os.path.isfile(bundle_path):
++        raise common.InputRejected("no app bundle; nothing proven to clean")
++    bundle = load_json(bundle_path)
++    ownership = verify_public_workspace(dev, series, bundle, "cleanup")
+     ws = bundle["workspace"]
+-    validate_user_workspace(ws, bundle["runId"])
++    run_root = bundle["runRoot"]
++    checks = {"ownershipReread": True, "workspaceRealpath": ownership["workspaceReal"] == ws}
++    symlinks = shell_text(dev, "find %s -type l 2>/dev/null | head -20" % shlex.quote(ws)).strip()
++    checks["noSymlinksInWorkspace"] = not symlinks
++    checks["workspaceUnownedFree"] = shell_text(
++        dev, "test -d %s && echo yes || echo no" % shlex.quote(ws)
++    ).strip() == "yes"
++    _, ext_dir, ext_path = extension_paths(dev)
++    checks["extensionPathFixed"] = bundle.get("extensionPath") == ext_path
++    ext_sha = sha_device_run_as(dev, ext_path)
++    checks["extensionStillOurs"] = ext_sha == bundle.get("extensionSha256")
++    if not all(checks.values()):
++        result = {
++            "classification": "FACT",
++            "verdict": "BLOCKED",
++            "checks": checks,
++            "reason": "safety checks failed; no destructive command was issued",
++        }
++        common.save_json(os.path.join(out, "app-cleanup.json"), result)
++        return result
++    # Extension: only the file this runner created, and only if its bytes are unchanged.
++    dev.run_as("rm -f " + shlex.quote(ext_path))
++    checks["fixtureExtensionGone"] = sha_device_run_as(dev, ext_path) is None
++    listing = [
++        line for line in run_as_text(dev, "ls -1 %s 2>/dev/null || true" % shlex.quote(ext_dir)).splitlines()
++        if line.strip()
++    ]
++    checks["extensionsBackToPreState"] = sorted(listing) == sorted(bundle.get("preExistingExtensions") or [])
++    if bundle.get("extensionsDirCreated"):
++        remaining = run_as_text(dev, "ls -1A %s 2>/dev/null || true" % shlex.quote(ext_dir)).strip()
++        if not remaining:
++            dev.run_as("rmdir " + shlex.quote(ext_dir))
++    checks["settingsUnchanged"] = (
++        sha_device_run_as(dev, app_files(dev) + "/pihome/settings.json")
++        == bundle.get("pihomeSettingsSha256Before")
++    )
++    # Workspace: delete only this runner-created tree, after the re-read above.
++    for dump in removed_dump_paths(out):
++        dev.shell("rm -f " + shlex.quote(dump))
+     dev.shell("rm -rf " + shlex.quote(ws))
+-    gone = dev.shell("test ! -e %s && echo gone" % shlex.quote(ws)).stdout.decode("utf-8", "replace").strip()
+-    checks = {"workspaceGone": gone == "gone"}
+-    ext = bundle.get("extensionPath")
+-    if ext:
+-        dev.run_as("rm -f " + shlex.quote(ext))
+-        left = dev.run_as("test ! -e %s && echo gone" % shlex.quote(ext)).stdout.decode("utf-8", "replace").strip()
+-        checks["fixtureExtensionGone"] = left == "gone"
+-        listing = dev.run_as(
+-            "ls -1 %s 2>/dev/null || true" % shlex.quote(posixpath.dirname(ext))
+-        ).stdout.decode("utf-8", "replace").splitlines()
+-        checks["extensionsBackToPreState"] = sorted(listing) == sorted(bundle.get("preExistingExtensions") or [])
+-        checks["pihomeSettingsUnchanged"] = file_sha(dev, common.app_files_root(dev) + "/pihome/settings.json") == bundle.get("pihomeSettingsSha256Before")
+-    result = {"classification": "FACT", "runId": bundle["runId"], "checks": checks,
+-              "verdict": "PASS" if all(checks.values()) else "FAILED"}
++    checks["workspaceGone"] = shell_text(dev, "test ! -e %s && echo gone || echo present" % shlex.quote(ws)).strip() == "gone"
++    dev.shell("rm -f " + shlex.quote(run_root + "/.ds6-owner.json"))
++    for dump in removed_dump_paths(out):
++        dev.shell("rm -f " + shlex.quote(dump))
++    listing_root = shell_text(dev, "ls -1A %s 2>/dev/null || true" % shlex.quote(run_root)).strip()
++    if not listing_root:
++        dev.shell("rmdir " + shlex.quote(run_root))
++    checks["runRootGone"] = shell_text(dev, "test ! -e %s && echo gone || echo present" % shlex.quote(run_root)).strip() == "gone"
++    checks["prefixPreserved"] = shell_text(
++        dev, "test -d %s && echo yes || echo no" % shlex.quote(USER_WS_PREFIX)
++    ).strip() == "yes"
++    result = {
++        "classification": "FACT",
++        "runId": series["run_id"],
++        "seriesId": series["seriesId"],
++        "checks": checks,
++        "verdict": "PASS" if all(checks.values()) else "FAILED",
++    }
+     common.save_json(os.path.join(out, "app-cleanup.json"), result)
+     return result
+ 
+ 
+-def main():
++def removed_dump_paths(out):
++    path = os.path.join(out, "app-capture.json")
++    paths = []
++    if os.path.isfile(path):
++        capture = load_json(path)
++        paths.extend(dump.get("remote") for dump in capture.get("dumps") or [] if dump.get("remote"))
++    for label in ("A", "B", "C"):
++        path = os.path.join(out, label, "app-capture.json")
++        if os.path.isfile(path):
++            capture = load_json(path)
++            paths.extend(dump.get("remote") for dump in capture.get("dumps") or [] if dump.get("remote"))
++    return paths
++
++
++# ------------------------------------------------------------------ CLI
++
++
++def main(argv=None):
+     parser = argparse.ArgumentParser(prog="ds6_app_runner")
+     parser.add_argument("--adb")
+     parser.add_argument("--expect", required=True)
+     parser.add_argument("--out", required=True)
+     parser.add_argument("--report", required=True)
+-    parser.add_argument("--stage", required=True, choices=["prepare", "capture", "verify", "cleanup"])
+-    args = parser.parse_args()
+-    result = {"classification": "FACT", "stage": "app-" + args.stage, "evidenceChannel": "app_engine_service", "verdict": None}
++    parser.add_argument(
++        "--stage",
++        required=True,
++        choices=["prepare", "capture", "confirm-visual", "verify", "verify-fresh", "cleanup"],
++    )
++    parser.add_argument("--series-fresh", action="store_true", help="prepare a fresh A/B/C series")
++    parser.add_argument("--fresh-label", choices=["A", "B", "C"])
++    parser.add_argument("--fresh-stage", choices=list(ALLOWED_FRESH_STAGES))
++    parser.add_argument("--interval", type=float, default=6.0)
++    parser.add_argument("--timeout", type=float, default=420.0)
++    parser.add_argument("--visual-note")
++    parser.add_argument("--seen-sha", action="append", default=[])
++    args = parser.parse_args(argv)
++    result = {
++        "classification": "FACT",
++        "stage": "app-" + args.stage,
++        "evidenceChannel": "app_engine_service",
++        "verdict": None,
++    }
+     code = 0
+     try:
+         exp = common.load_expect(args.expect)
+         if exp["candidateApkKind"] != "debug":
+-            raise common.Blocked("App deep workflow needs the debug candidate (run-as); formal candidates are install/startup smoke only")
+-        adb = common.find_adb(args.adb)
+-        run = common.make_run("app-" + args.stage, os.path.dirname(os.path.abspath(args.report)), exp)
+-        dev = common.Device(adb, exp["serial"], exp["packageName"], run["outDir"])
+-        pre = common.preflight(dev, exp, run, os.path.join(run["outDir"], "preflight.json"))
+-        result["runId"] = run["run_id"]
+-        result["preflight"] = {"verdict": pre["verdict"], "runId": pre["runId"]}
++            raise common.Blocked(
++                "App deep workflow needs the debug candidate (run-as); formal candidates are "
++                "install/startup smoke only"
++            )
++        series_path = os.path.join(os.path.abspath(args.out), common.SERIES_FILE)
++        if args.stage == "prepare":
++            if os.path.isfile(series_path):
++                series = common.load_series(
++                    args.out, exp,
++                    fixture=("fresh" if args.series_fresh else None),
++                    fresh=(True if args.series_fresh else None),
++                )
++            else:
++                series = common.make_series(
++                    exp, args.out,
++                    fixture=("fresh" if args.series_fresh else "matrix"),
++                    fresh=bool(args.series_fresh),
++                )
++            if args.series_fresh and not series.get("fresh"):
++                raise common.InputRejected("--series-fresh conflicts with the prepared matrix series")
++        elif args.stage in ("verify", "verify-fresh"):
++            series = common.load_series(args.out, exp)
++        else:
++            series = common.load_series(args.out, exp)
++        if args.fresh_stage and not args.fresh_label:
++            raise common.InputRejected("--fresh-stage requires --fresh-label")
++        if args.stage == "prepare" and args.fresh_label and not args.series_fresh and not series.get("fresh"):
++            raise common.InputRejected("--fresh-label requires --series-fresh on the first prepare")
++    except common.InputRejected as exc:
++        result["verdict"] = "REJECTED_INPUT"
++        result["error"] = str(exc)
++        common.save_json(args.report, result)
++        print(json.dumps(result, ensure_ascii=False, indent=1))
++        return common.InputRejected.exit_code
++    try:
++        if args.stage in ("prepare", "capture", "confirm-visual", "cleanup"):
++            adb = common.find_adb(args.adb)
++            run = common.make_run("app-" + args.stage, os.path.dirname(os.path.abspath(args.report)), exp)
++            dev = common.Device(adb, exp["serial"], exp["packageName"], run["outDir"])
++            pre = common.preflight(dev, exp, run, os.path.join(run["outDir"], "preflight.json"))
++            result["preflight"] = {"verdict": pre["verdict"], "runId": pre["runId"]}
++            result["deviceRunId"] = run["run_id"]
++        else:
++            dev = None
+         if args.stage == "prepare":
+-            result.update(prepare(dev, exp, run, os.path.abspath(args.out)))
++            result.update(stage_prepare(dev, exp, series, args))
+         elif args.stage == "capture":
+-            result.update(capture(dev, exp, run, os.path.abspath(args.out)))
++            result.update(stage_capture(dev, exp, series, args))
++        elif args.stage == "confirm-visual":
++            result.update(stage_confirm_visual(dev, exp, series, args))
+         elif args.stage == "verify":
+-            result.update(verify(exp, os.path.abspath(args.out)))
++            result.update(verify_matrix(exp, series, os.path.abspath(args.out)))
++        elif args.stage == "verify-fresh":
++            result.update(verify_fresh(exp, series, os.path.abspath(args.out)))
+         else:
+-            result.update(cleanup(dev, exp, os.path.abspath(args.out)))
+-        result.setdefault("verdict", "PASS")
+-        code = 0 if result.get("verdict") == "PASS" else 3
++            result.update(stage_cleanup(dev, exp, series, args))
++        if result.get("verdict") is None:
++            result["verdict"] = "FAILED"
++            result["error"] = "stage returned no verdict"
+     except common.InputRejected as exc:
+         result["verdict"] = "REJECTED_INPUT"
+         result["error"] = str(exc)
+-        code = common.InputRejected.exit_code
+     except common.Blocked as exc:
+         result["verdict"] = "BLOCKED"
+         result["error"] = str(exc)
+-        code = common.Blocked.exit_code
++    except events_mod.EventLogError as exc:
++        result["verdict"] = "REJECTED_INPUT"
++        result["error"] = str(exc)
+     except Exception as exc:  # noqa: BLE001
+         result["verdict"] = "FAILED"
+         result["error"] = repr(exc)
+-        code = 3
+     common.save_json(args.report, result)
+     print(json.dumps(result, ensure_ascii=False, indent=1))
+-    sys.exit(code)
++    verdict = result.get("verdict")
++    if verdict == "PASS":
++        return 0
++    if verdict == "AWAITING_VISUAL_CONFIRM":
++        return EXIT_AWAITING_VISUAL_CONFIRM
++    if verdict == "REJECTED_INPUT":
++        return common.InputRejected.exit_code
++    return 3
+ 
+ 
+ if __name__ == "__main__":
+-    main()
++    sys.exit(main())
+diff --git a/ds6/ds6_canary.py b/ds6/ds6_canary.py
+new file mode 100644
+index 0000000..bef7598
+--- /dev/null
++++ b/ds6/ds6_canary.py
+@@ -0,0 +1,156 @@
++#!/usr/bin/env python3
++"""DS6-R2 controlled canary evidence.
++
++The old device canary counted session/lens-state paths and hashed path lists: a content
++change with the same paths was invisible and the claim "content unchanged" was unsupported.
++DS6-R2 canaries are files this script creates itself with known bytes; the before/after
++claim is a real per-file byte digest. Real user auth/settings/models/mcp contents are never
++read: user areas are only inspected as stat metadata and that limit is stated in the report.
++"""
++import os
++import posixpath
++import shlex
++import sys
++
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import ds6_common as common
++
++CANARY_DIR = "ds6-probe-canaries"
++CANARY_FILES = {
++    "canary-a.bin": b"DS6R2 canary A: controlled synthetic bytes, no user data.\n",
++    "canary-b.txt": b"DS6R2 canary B: second controlled sample.\n",
++    "canary-c.ts": b"// DS6R2 canary C\nconst canaryValue = 41;\n",
++}
++
++
++def canary_dir(files_root, run_id):
++    return posixpath.join(files_root, CANARY_DIR, run_id)
++
++
++def create(dev, files_root, run_id):
++    directory = canary_dir(files_root, run_id)
++    dev.run_as("mkdir -p %s && chmod 700 %s" % (shlex.quote(directory), shlex.quote(directory)))
++    record = {
++        "classification": "FACT",
++        "kind": "controlled-canary",
++        "runId": run_id,
++        "dir": directory,
++        "files": {},
++        "contentSource": "created by ds6_canary.py; no user data",
++    }
++    for name, data in CANARY_FILES.items():
++        path = posixpath.join(directory, name)
++        dev.run_as("cat > " + shlex.quote(path), stdin=data)
++        readback = dev.run_as("cat " + shlex.quote(path)).stdout
++        if readback != data:
++            raise common.Blocked("controlled canary readback mismatch for %s" % name)
++        record["files"][name] = {
++            "path": path,
++            "bytes": len(readback),
++            "sha256": common.sha256_bytes(readback),
++        }
++    return record
++
++
++def verify(dev, record, run_id):
++    if not isinstance(record, dict):
++        raise common.InputRejected("canary record must be an object")
++    if record.get("runId") != run_id:
++        raise common.InputRejected("canary record belongs to another run")
++    expected_dir = record.get("dir")
++    if expected_dir != canary_dir_for(record, run_id):
++        raise common.InputRejected("canary record dir is not this run's controlled canary dir")
++    files = record.get("files") or {}
++    if not files:
++        raise common.InputRejected("canary record has no files")
++    diffs = []
++    for name, before in files.items():
++        path = posixpath.join(expected_dir, name)
++        raw = dev.run_as("cat %s 2>/dev/null || true" % shlex.quote(path)).stdout
++        after = {"bytes": len(raw), "sha256": common.sha256_bytes(raw)}
++        if after["sha256"] != before.get("sha256") or after["bytes"] != before.get("bytes"):
++            diffs.append({"file": name, "before": before, "after": after})
++    checks = {
++        "controlledCanariesPresent": bool(files),
++        "controlledCanaryBytesUnchanged": not diffs,
++        "contentClaimScope": "controlled canary files only (script-created synthetic bytes)",
++    }
++    return {
++        "classification": "FACT",
++        "kind": "controlled-canary-check",
++        "runId": run_id,
++        "dir": expected_dir,
++        "checks": checks,
++        "diffs": diffs,
++        "verdict": "PASS" if checks["controlledCanaryBytesUnchanged"] else "FAILED",
++    }
++
++
++def canary_dir_for(record, run_id):
++    # The record carries the directory; validate it is the tail this module would create.
++    directory = record.get("dir") or ""
++    if not isinstance(directory, str) or not directory.startswith("/"):
++        raise common.InputRejected("canary record dir is not absolute")
++    tail = "/" + CANARY_DIR + "/" + run_id
++    if not directory.endswith(tail):
++        raise common.InputRejected("canary record dir does not end with %r" % tail)
++    return directory
++
++
++def _stat_metadata(dev, path):
++    out = dev.run_as(
++        "stat -c '%%n|%%s|%%Y' %s 2>/dev/null || true" % shlex.quote(path)
++    ).stdout.decode("utf-8", "replace").strip()
++    return out or None
++
++
++def _dir_file_metadata(dev, path):
++    """Per-file size/mtime only (no content read), capped for bounded output."""
++    listing = dev.run_as(
++        "ls -1 %s 2>/dev/null | sort | head -50" % shlex.quote(path)
++    ).stdout.decode("utf-8", "replace")
++    files = []
++    for name in [line for line in listing.splitlines() if line.strip()]:
++        files.append({"name": name, "stat": _stat_metadata(dev, posixpath.join(path, name))})
++    return files
++
++
++def user_metadata(dev, paths):
++    """Metadata-only snapshot of user-visible areas (no file content is read)."""
++    areas = {
++        "pihomeSettings": paths["piHome"] + "/settings.json",
++        "sessions": paths["piHome"] + "/sessions",
++        "piLensState": paths["piHome"] + "/pi-lens-state",
++        "userExtensions": paths["piHome"] + "/extensions",
++        "modelsStore": paths["piHome"] + "/models-store.json",
++    }
++    entries = {}
++    for name, path in areas.items():
++        is_dir = dev.run_as("test -d %s && echo yes || echo no" % shlex.quote(path)).stdout.decode(
++            "utf-8", "replace"
++        ).strip() == "yes"
++        entries[name] = {
++            "path": path,
++            "isDirectory": is_dir,
++            "stat": _stat_metadata(dev, path),
++            "files": _dir_file_metadata(dev, path) if is_dir else [],
++        }
++    return {
++        "classification": "FACT",
++        "kind": "user-metadata-only",
++        "areas": entries,
++        "contentRead": False,
++        "limit": "name/size/mtime only (max 50 files per area); user auth/settings/models/mcp content is NOT read or claimed",
++    }
++
++
++def diff_user_metadata(before, after):
++    diffs = []
++    if not isinstance(before, dict) or not isinstance(after, dict):
++        return [{"area": "*", "before": before, "after": after}]
++    left = before.get("areas") or {}
++    right = after.get("areas") or {}
++    for key in sorted(set(left) | set(right)):
++        if left.get(key) != right.get(key):
++            diffs.append({"area": key, "before": left.get(key), "after": right.get(key)})
++    return diffs
+diff --git a/ds6/ds6_cli_probe.py b/ds6/ds6_cli_probe.py
+index a3bd928..df9e506 100644
+--- a/ds6/ds6_cli_probe.py
++++ b/ds6/ds6_cli_probe.py
+@@ -167,16 +167,21 @@ def main_impl(dev, exp, run, pre, argv):
+             )
+             result["verdict"] = "PASS" if verified["verdict"] == "PASS" else "FAILED"
+         elif run["stage"] == "cli-fresh":
++            # One series, three independent run identities: A/B/C never reuse one run id.
++            series = common.make_series(exp, run["outDir"], fixture="fresh", fresh=True)
++            result["seriesId"] = series["seriesId"]
+             runs = []
+             for label, stage in (("A", "defer"), ("B", "observe"), ("C", "verify")):
++                stage_run = common.new_stage_identity(series, label=label, fresh_stage=stage)
+                 state_before = state_proof(dev, workspace)
+                 launched = launch(
+-                    dev, paths, run, workspace, "fresh-faux.ts",
++                    dev, paths, stage_run, workspace, "fresh-faux.ts",
+                     {"DS6_FRESH_STAGE": stage}, app_uid, 420,
+                 )
+                 runs.append(
+                     {
+                         "label": label,
++                        "runId": stage_run["run_id"],
+                         "pid": launched["events"]["pid"],
+                         "events": launched["events"]["events"],
+                         "piLensHome": workspace + "/pihome/pi-lens-state",
+@@ -222,7 +227,9 @@ if __name__ == "__main__":
+         result["runId"] = run["run_id"]
+         result["preflight"] = {"verdict": pre["verdict"], "runId": pre["runId"]}
+         result.update(main_impl(dev, exp, run, pre, []) or {})
+-        result.setdefault("verdict", "PASS")
++        if result.get("verdict") is None:
++            result["verdict"] = "FAILED"
++            result["error"] = "stage returned no verdict"
+         code = 0 if result.get("verdict") == "PASS" else 3
+     except common.InputRejected as exc:
+         result["verdict"] = "REJECTED_INPUT"
+diff --git a/ds6/ds6_common.py b/ds6/ds6_common.py
+index f7efb5b..2cf91ec 100644
+--- a/ds6/ds6_common.py
++++ b/ds6/ds6_common.py
+@@ -404,6 +404,98 @@ def make_run(stage, out_dir, exp):
+     return run
+ 
+ 
++SERIES_FILE = "app-series.json"
++
++
++def make_series(exp, out_dir, fixture="matrix", fresh=False):
++    """Create the persistent identity of one App test series.
++
++    One series binds prepare/capture/verify/cleanup to the same nonce, device,
++    package and APK. Fresh A/B/C get their own run identities inside the series
++    (series["labels"]), never a new random series per stage.
++    """
++    out_dir = os.path.abspath(out_dir)
++    series = {
++        "classification": "FACT",
++        "seriesId": new_run_id(),
++        "run_id": new_run_id(),
++        "nonce": uuid.uuid4().hex,
++        "fixture": fixture,
++        "fresh": bool(fresh),
++        "serial": exp["serial"],
++        "packageName": exp["packageName"],
++        "apkKind": exp["candidateApkKind"],
++        "apkSha256": exp["candidateApkSha256"],
++        "createdAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
++        "outDir": out_dir,
++        "labels": {},
++    }
++    os.makedirs(out_dir, exist_ok=True)
++    save_json(os.path.join(out_dir, SERIES_FILE), series)
++    return series
++
++
++def load_series(out_dir, exp, fixture=None, fresh=None):
++    path = os.path.join(os.path.abspath(out_dir), SERIES_FILE)
++    if not os.path.isfile(path):
++        raise InputRejected("no prepared series at %s; run --stage prepare first" % path)
++    try:
++        with open(path, encoding="utf-8") as f:
++            series = json.load(f)
++    except Exception as exc:
++        raise InputRejected("app series unreadable: %r" % (exc,))
++    expected = {
++        "serial": exp["serial"],
++        "packageName": exp["packageName"],
++        "apkKind": exp["candidateApkKind"],
++        "apkSha256": exp["candidateApkSha256"],
++    }
++    for key, want in expected.items():
++        if series.get(key) != want:
++            raise InputRejected(
++                "EXPECTED.json %s=%r does not match the prepared series %r"
++                % (key, want, series.get(key))
++            )
++    if fixture is not None and series.get("fixture") != fixture:
++        raise InputRejected(
++            "series fixture %r is not %r" % (series.get("fixture"), fixture)
++        )
++    if fresh is not None and bool(series.get("fresh")) != bool(fresh):
++        raise InputRejected("series fresh flag does not match the requested workflow")
++    return series
++
++
++def save_series(series):
++    return save_json(os.path.join(series["outDir"], SERIES_FILE), series)
++
++
++def new_stage_identity(series, label=None, fresh_stage=None):
++    """Per-stage (or per-fresh-run) identity that belongs to one series.
++
++    Matrix stages share the series run identity; fresh A/B/C each get their own
++    run id + nonce while keeping the series id.
++    """
++    if label is None:
++        return {
++            "seriesId": series["seriesId"],
++            "run_id": series["run_id"],
++            "nonce": series["nonce"],
++            "label": None,
++            "freshStage": None,
++        }
++    identity = {
++        "seriesId": series["seriesId"],
++        "run_id": new_run_id(),
++        "nonce": uuid.uuid4().hex,
++        "label": label,
++        "freshStage": fresh_stage,
++        "createdAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
++    }
++    series.setdefault("labels", {})[label] = identity
++    save_series(series)
++    return identity
++
++
+ def save_json(path, payload):
+     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+     with open(path, "w", encoding="utf-8") as f:
+@@ -437,7 +529,9 @@ def run_stage(stage, main_impl, argv=None):
+         result["preflight"] = {"verdict": pre["verdict"], "runId": pre["runId"]}
+         result.update(main_impl(dev, exp, run, pre, rest) or {})
+         if result.get("verdict") is None:
+-            result["verdict"] = "PASS"
++            # A stage that returns no verdict has not proven anything: never PASS.
++            result["verdict"] = "FAILED"
++            result["error"] = "stage returned no verdict"
+     except InputRejected as exc:
+         result["verdict"] = "REJECTED_INPUT"
+         result["error"] = str(exc)
+diff --git a/ds6/ds6_events.py b/ds6/ds6_events.py
+index 085bdfa..0bdd21d 100644
+--- a/ds6/ds6_events.py
++++ b/ds6/ds6_events.py
+@@ -9,6 +9,7 @@ diagnostic identity/confirmed counts, defer/suppress effects and the restore ste
+ fixture_final line on its own can never pass the matrix.
+ """
+ import json
++import re
+ 
+ from ds6_common import Blocked, InputRejected, sha256_bytes
+ 
+@@ -98,8 +99,48 @@ def _content(result):
+     return text if isinstance(text, str) else ""
+ 
+ 
++RULE_RE = re.compile(r"\[([A-Za-z0-9_]+):([0-9]+)\]")
++# TypeScript error-class diagnostics are blocking (2322 type mismatch, 2304 missing
++# name, 2345 argument type, ...); 6133/6196 are advisory. A blocking diagnostic must be
++# *observed* in the real tool output, not inferred from a fixture-only field.
++BLOCKING_RULE_CODES = {"2304", "2322", "2339", "2345", "2349", "2451", "2554", "2739", "2740", "2741", "2769", "7031"}
++ADVISORY_RULE_CODES = {"6133", "6192", "6196", "6198", "6199", "6385", "6387"}
++
++
++def _rules(text):
++    return [(m.group(1).lower(), m.group(2)) for m in RULE_RE.finditer(text or "")]
++
++
++def _diag_fields(data, text):
++    """Read the real fixture's diagnostic fields.
++
++    The fixture derives these from the real tool_result text/details; a verifier may
++    never invent them. Returns (blocking, advisory, source) or (None, None, None).
++    """
++    blocking = data.get("blockingCount")
++    advisory = data.get("advisoryCount")
++    if isinstance(blocking, int) and isinstance(advisory, int):
++        return blocking, advisory, "fixture-counts"
++    blocking_rules = [code for lang, code in _rules(text) if code in BLOCKING_RULE_CODES]
++    advisory_rules = [code for lang, code in _rules(text) if code in ADVISORY_RULE_CODES]
++    if blocking_rules or advisory_rules:
++        return len(blocking_rules), len(advisory_rules), "text-rules"
++    return None, None, None
++
++
++def _in_order(events, first, second):
++    seq1 = first.get("seq")
++    seq2 = second.get("seq")
++    return isinstance(seq1, int) and isinstance(seq2, int) and seq1 < seq2
++
++
+ def verify_matrix(events, initial_sha, expected_tools=None):
+-    """Semantic matrix verification. Returns dict with per-check results and verdict."""
++    """Semantic matrix verification from the *real* fixture event shape.
++
++    tool_result carries toolName/callId/isError/contentText/bytes; disposition events
++    carry kind/commentInserted and are joined by callId. Diagnostic counts/identity come
++    from the real tool output; missing data yields UNKNOWN, never PASS.
++    """
+     expected = dict(EXPECTED_TOOLS if expected_tools is None else expected_tools)
+     checks = {}
+     notes = {}
+@@ -170,39 +211,88 @@ def verify_matrix(events, initial_sha, expected_tools=None):
+         checks["semantic:" + tool] = ok and bool(group_results)
+ 
+     diagnostics = group("lens_diagnostics")
+-    confirmed = []
+-    ts_confirmed = []
+-    blocking_seen = []
+-    advisory_seen = []
++    diag_rows = []
++    counts_present = True
+     for result in diagnostics:
+         data = result.get("data") or {}
+-        count = data.get("confirmed")
+-        if isinstance(count, int):
+-            confirmed.append(count)
+         text = _content(result)
+-        if "[typescript:6133]" in text and isinstance(count, int) and count > 0:
+-            ts_confirmed.append(result)
+-        blocking = data.get("blockingCount")
+-        advisory = data.get("advisoryCount")
+-        if isinstance(blocking, int):
+-            blocking_seen.append(blocking)
+-        if isinstance(advisory, int):
+-            advisory_seen.append(advisory)
++        confirmed = data.get("confirmed")
++        blocking, advisory, source = _diag_fields(data, text)
++        if blocking is None or advisory is None or not isinstance(confirmed, int):
++            counts_present = False
++        diag_rows.append(
++            {
++                "seq": result.get("seq"),
++                "confirmed": confirmed,
++                "blocking": blocking,
++                "advisory": advisory,
++                "source": source,
++                "text": text,
++            }
++        )
+         if not text.strip():
+             checks["diagnostics:nonEmptyText"] = False
+-    checks["diagnostics:confirmedCountPositive"] = any(c > 0 for c in confirmed)
+-    checks["diagnostics:realTs6133Confirmed"] = bool(ts_confirmed)
+     checks.setdefault("diagnostics:nonEmptyText", True)
+-    if blocking_seen:
+-        checks["diagnostics:blockingNotHidden"] = max(blocking_seen) >= 0 and any(
+-            b >= 0 for b in blocking_seen
++    checks["diagnostics:countsPresent"] = counts_present and bool(diag_rows)
++    if not counts_present or not diag_rows:
++        notes["diagnosticsCounts"] = "UNKNOWN: blockingCount/advisoryCount/confirmed absent from real tool output"
++        blocking_seen = []
++        advisory_seen = []
++    else:
++        blocking_seen = [row["blocking"] for row in diag_rows]
++        advisory_seen = [row["advisory"] for row in diag_rows]
++    if not checks["diagnostics:countsPresent"]:
++        # Keep the sub-checks explicit but never let a missing field be called PASS.
++        checks["diagnostics:blockingObserved"] = False
++        checks["diagnostics:blockingConfirmed"] = False
++        checks["diagnostics:blockingNotHidden"] = False
++        checks["diagnostics:blockingRulesReported"] = False
++        checks["diagnostics:advisoryObserved"] = False
++        checks["diagnostics:advisoryConfirmed"] = False
++    else:
++        checks["diagnostics:blockingObserved"] = any(b >= 1 for b in blocking_seen)
++        checks["diagnostics:blockingConfirmed"] = any(
++            row["blocking"] >= 1 and isinstance(row["confirmed"], int) and row["confirmed"] > 0
++            for row in diag_rows
++        )
++        checks["diagnostics:blockingNotHidden"] = all(b >= 1 for b in blocking_seen)
++        checks["diagnostics:blockingRulesReported"] = all(
++            row["blocking"] < 1
++            or any(code in BLOCKING_RULE_CODES for _lang, code in _rules(row["text"]))
++            for row in diag_rows
++        )
++        checks["diagnostics:advisoryObserved"] = any(a >= 1 for a in advisory_seen)
++        checks["diagnostics:advisoryConfirmed"] = any(
++            row["advisory"] >= 1 and isinstance(row["confirmed"], int) and row["confirmed"] > 0
++            for row in diag_rows
+         )
+         notes["blockingCounts"] = blocking_seen
+-    else:
+-        notes["blockingObservable"] = "UNKNOWN: no blockingCount field in real events"
+-    if advisory_seen:
+         notes["advisoryCounts"] = advisory_seen
+ 
++    # The 6133 identity is logged by the fixture from the real diagnostics text and keeps
++    # the callId of the lens_diagnostics result it was parsed from.
++    identities = [e for e in events if e.get("type") == "identity"]
++    identity_rows = []
++    diag_calls = {(r.get("data") or {}).get("callId") for r in diagnostics}
++    for event in identities:
++        data = event.get("data") or {}
++        rule = (data.get("identity") or {}).get("rule")
++        identity_rows.append(
++            {
++                "callId": data.get("callId"),
++                "rule": rule,
++                "confirmed": data.get("confirmed"),
++                "matchesDiagnostics": data.get("callId") in diag_calls,
++            }
++        )
++    checks["diagnostics:identityLogged"] = any(
++        row["rule"] == "typescript:6133"
++        and isinstance(row["confirmed"], int)
++        and row["confirmed"] > 0
++        and row["matchesDiagnostics"]
++        for row in identity_rows
++    )
++
+     replace = group("ast_grep_replace")
+     preview = [r for r in replace if (r.get("data") or {}).get("apply") is False]
+     applied = [r for r in replace if (r.get("data") or {}).get("apply") is True]
+@@ -215,66 +305,198 @@ def verify_matrix(events, initial_sha, expected_tools=None):
+         checks["replace:previewKeptBytes"] = False
+         checks["replace:applyChangedBytes"] = False
+ 
++    # Mark verdicts come from the separate disposition events joined by callId; the
++    # tool_result event itself carries no kind/commentInserted in the real fixture.
+     marks = group("lens_diagnostic_mark")
+-    defer = [m for m in marks if (m.get("data") or {}).get("kind") == "defer"]
+-    suppress = [m for m in marks if (m.get("data") or {}).get("kind") == "suppress"]
+-    if defer:
+-        d = defer[-1].get("data") or {}
++    dispositions = [e for e in events if e.get("type") == "disposition"]
++    disp_by_call = {}
++    duplicate_disp = set()
++    for disp in dispositions:
++        cid = (disp.get("data") or {}).get("callId")
++        if not isinstance(cid, int):
++            continue
++        if cid in disp_by_call:
++            duplicate_disp.add(cid)
++        disp_by_call[cid] = disp
++    paired = {"defer": [], "suppress": []}
++    mark_join_ok = True
++    for mark in marks:
++        data = mark.get("data") or {}
++        cid = data.get("callId")
++        disp = disp_by_call.get(cid)
++        if disp is None or cid in duplicate_disp:
++            mark_join_ok = False
++            continue
++        disp_data = disp.get("data") or {}
++        kind = disp_data.get("kind")
++        if kind not in paired:
++            mark_join_ok = False
++            continue
++        if (
++            disp_data.get("isError") is not False
++            or disp_data.get("shaBefore") != data.get("shaBefore")
++            or disp_data.get("shaAfter") != data.get("shaAfter")
++        ):
++            mark_join_ok = False
++            continue
++        paired[kind].append((mark, disp))
++    checks["mark:joinedByCallId"] = mark_join_ok and bool(marks) and bool(dispositions)
++
++    defer_pairs = paired["defer"]
++    if defer_pairs:
++        _mark, disp = defer_pairs[-1]
++        d = disp.get("data") or {}
+         checks["mark:deferKeptBytes"] = d.get("shaAfter") == d.get("shaBefore")
++        notes["deferShaBefore"] = d.get("shaBefore")
++        notes["deferShaAfter"] = d.get("shaAfter")
+     else:
+         checks["mark:deferKeptBytes"] = False
+-    if suppress:
+-        s = suppress[-1].get("data") or {}
++
++    suppress_pairs = paired["suppress"]
++    if suppress_pairs:
++        _mark, disp = suppress_pairs[-1]
++        s = disp.get("data") or {}
+         checks["mark:suppressWroteComment"] = (
+             s.get("shaAfter") != s.get("shaBefore") and s.get("commentInserted") is True
+         )
++        notes["suppressShaBefore"] = s.get("shaBefore")
++        notes["suppressShaAfter"] = s.get("shaAfter")
+     else:
+         checks["mark:suppressWroteComment"] = False
+ 
++    checks["mark:deferNotPersisted"] = False
++    checks["mark:suppressStopsReporting"] = False
+     restores = [e for e in events if e.get("type") == "restored"]
+-    checks["restoredToInitial"] = bool(restores) and (restores[-1].get("data") or {}).get(
+-        "sha256"
+-    ) == initial_sha
++    restore_seq = restores[-1].get("seq") if restores else None
++    if defer_pairs:
++        defer_seq = min(disp.get("seq") for _m, disp in defer_pairs)
++        later = [
++            row for row in diag_rows
++            if isinstance(row["seq"], int) and row["seq"] > defer_seq
++            and (restore_seq is None or row["seq"] < restore_seq)
++        ]
++        checks["mark:deferNotPersisted"] = any(
++            "typescript:6133" in row["text"] and isinstance(row["confirmed"], int) and row["confirmed"] > 0
++            for row in later
++        )
++    if suppress_pairs:
++        suppress_seq = min(disp.get("seq") for _m, disp in suppress_pairs)
++        later = [
++            row for row in diag_rows
++            if isinstance(row["seq"], int) and row["seq"] > suppress_seq
++            and (restore_seq is None or row["seq"] < restore_seq)
++        ]
++        checks["mark:suppressStopsReporting"] = bool(later) and all(
++            "typescript:6133" not in row["text"]
++            for row in later
++        )
++
++    checks["restoredToInitial"] = (
++        bool(restores)
++        and (restores[-1].get("data") or {}).get("sha256") == initial_sha
++        and (restores[-1].get("data") or {}).get("expectedSha256") in (None, initial_sha)
++    )
+     finals = [e for e in events if e.get("type") == "fixture_final"]
+-    checks["fixtureFinal"] = bool(finals)
++    checks["fixtureFinal"] = bool(finals) and events[-1].get("type") == "fixture_final"
+     checks["fixtureFinalSampleInitial"] = bool(finals) and (finals[-1].get("data") or {}).get(
+         "sampleSha256"
+     ) == initial_sha
++    if finals and restores:
++        checks["fixtureFinalAfterRestore"] = _in_order(events, restores[-1], finals[-1])
++    else:
++        checks["fixtureFinalAfterRestore"] = False
+     phases = [e for e in events if e.get("type") == "phase_end"]
+     checks["phaseEnds"] = len(phases) >= 5
+ 
+     required = [k for k, v in checks.items() if isinstance(v, bool)]
+-    verdict = "PASS" if all(checks[k] for k in required) else "FAILED"
+-    return {"checks": checks, "notes": notes, "verdict": verdict}
++    failed = [k for k in required if not checks[k]]
++    if not checks["diagnostics:countsPresent"]:
++        verdict = "UNKNOWN"
++        notes["reason"] = "real diagnostic counts missing; cannot decide blocking"
++    elif failed:
++        verdict = "FAILED"
++    else:
++        verdict = "PASS"
++    return {"checks": checks, "failedChecks": failed, "notes": notes, "verdict": verdict}
++
++
++def _run_rules(events):
++    return [row for row in events if row.get("type") == "tool_result" and (row.get("data") or {}).get("toolName") == "lens_diagnostics"]
+ 
+ 
+ def verify_fresh(runs, initial_sha):
+     """Verify fresh-session A -> B -> C evidence with a kept controlled project/state.
+ 
+     runs: list of {"label", "pid", "events", "piLensHome", "workspace"}.
++    Each run has its own run id + nonce but must carry the same series id (checked by the
++    caller). Missing diagnostic counts make the verdict UNKNOWN, never PASS.
+     """
+     checks = {}
+     notes = {}
+     if len(runs) != 3:
+         raise InputRejected("fresh verification needs exactly three runs (A defer, B observe+suppress, C verify)")
++    labels = [run.get("label") for run in runs]
++    if labels != ["A", "B", "C"]:
++        raise InputRejected("fresh runs must be labelled A, B, C in order")
++    expected_stage = {"A": "defer", "B": "observe", "C": "verify"}
+     pids = [r["pid"] for r in runs]
+     run_ids = [r["events"][0].get("run_id") if r["events"] else None for r in runs]
+-    checks["distinctPids"] = len(set(pids)) == 3
+-    checks["distinctRunIds"] = len(set(run_ids)) == 3
++    checks["distinctPids"] = len(set(pids)) == 3 and all(isinstance(p, int) and p > 1 for p in pids)
++    checks["distinctRunIds"] = len(set(run_ids)) == 3 and all(run_ids)
+     checks["sameProject"] = (
+         len({r.get("workspace") for r in runs}) == 1
+         and len({r.get("piLensHome") for r in runs}) == 1
+     )
++    counts_ok = True
+     for label, run in zip("ABC", runs):
+         types = [e.get("type") for e in run["events"]]
++        finals = [e for e in run["events"] if e.get("type") == "fixture_final"]
+         checks["run" + label + ":sessionStart"] = types.count("session_start") >= 1
+-        checks["run" + label + ":fixtureFinal"] = "fixture_final" in types
++        checks["run" + label + ":fixtureStart"] = types.count("fixture_start") == 1
++        checks["run" + label + ":fixtureFinal"] = len(finals) == 1
++        final_stage = (finals[-1].get("data") or {}).get("stage") if finals else None
++        checks["run" + label + ":stage"] = final_stage == expected_stage[label]
++        diagnostics = [
++            e for e in run["events"]
++            if e.get("type") == "tool_result"
++            and (e.get("data") or {}).get("toolName") == "lens_diagnostics"
++        ]
++        blocking = []
++        for result in diagnostics:
++            data = result.get("data") or {}
++            blocking_count, advisory_count, _src = _diag_fields(data, _content(result))
++            if blocking_count is None:
++                counts_ok = False
++            else:
++                blocking.append(blocking_count)
++        checks["run" + label + ":blockingObserved"] = bool(blocking) and any(b >= 1 for b in blocking)
++        checks["run" + label + ":blockingConfirmed"] = bool(diagnostics) and any(
++            ((r.get("data") or {}).get("confirmed") or 0) > 0
++            and (_diag_fields(r.get("data") or {}, _content(r))[0] or 0) >= 1
++            for r in diagnostics
++        )
++        marks = [
++            e for e in run["events"]
++            if e.get("type") == "tool_result"
++            and (e.get("data") or {}).get("toolName") == "lens_diagnostic_mark"
++        ]
++        dispositions = [e for e in run["events"] if e.get("type") == "disposition"]
++        mark_calls = {(m.get("data") or {}).get("callId") for m in marks}
++        disp_calls = {(d.get("data") or {}).get("callId") for d in dispositions}
++        if label == "C":
++            # C only verifies the kept state; it may have no marks at all.
++            checks["run" + label + ":markJoinedByCallId"] = not marks and not dispositions
++        else:
++            checks["run" + label + ":markJoinedByCallId"] = (
++                bool(mark_calls) and mark_calls == disp_calls and None not in mark_calls
++            )
++        notes["run" + label + ":blocking"] = blocking
++    checks["diagnosticCountsPresent"] = counts_ok
+     # A: real diagnostic, defer only, file unchanged
+     a_events = runs[0]["events"]
+     a_identity = [e for e in a_events if e.get("type") == "identity"]
+     a_defer = [
+-        e
+-        for e in a_events
++        e for e in a_events
+         if e.get("type") == "disposition" and (e.get("data") or {}).get("kind") == "defer"
+     ]
+     checks["A:diagnosticConfirmed"] = bool(a_identity) and any(
+@@ -283,6 +505,9 @@ def verify_fresh(runs, initial_sha):
+     checks["A:deferAppliedUnchanged"] = bool(a_defer) and (a_defer[-1].get("data") or {}).get(
+         "shaAfter"
+     ) == (a_defer[-1].get("data") or {}).get("shaBefore")
++    a_files = [e for e in a_events if e.get("type") == "file_state"]
++    a_end_sha = (a_files[-1].get("data") or {}).get("sampleSha256") if a_files else None
++    checks["A:deferNotPersisted"] = a_end_sha == initial_sha
+     # B: defer did not persist (real diagnostic again), suppress wrote inline comment
+     b_events = runs[1]["events"]
+     b_identity = [e for e in b_events if e.get("type") == "identity"]
+@@ -296,6 +521,8 @@ def verify_fresh(runs, initial_sha):
+     )
+     checks["B:suppressWroteComment"] = bool(b_suppress) and (
+         (b_suppress[-1].get("data") or {}).get("commentInserted") is True
++        and (b_suppress[-1].get("data") or {}).get("shaAfter")
++        != (b_suppress[-1].get("data") or {}).get("shaBefore")
+     )
+     b_files = [e for e in b_events if e.get("type") == "file_state"]
+     b_end_sha = (b_files[-1].get("data") or {}).get("sampleSha256") if b_files else None
+@@ -305,21 +532,31 @@ def verify_fresh(runs, initial_sha):
+     c_events = runs[2]["events"]
+     c_files = [e for e in c_events if e.get("type") == "file_state"]
+     c_start_sha = (c_files[0].get("data") or {}).get("sampleSha256") if c_files else None
+-    c_identity = [e for e in c_events if e.get("type") == "identity"]
+-    active_ts = [
+-        e
+-        for e in c_identity
+-        if "[typescript:6133]" in ((e.get("data") or {}).get("message") or "")
++    c_identities = [e for e in c_events if e.get("type") == "identity"]
++    c_ts_identity = [
++        e for e in c_identities
++        if "typescript:6133" in (((e.get("data") or {}).get("identity") or {}).get("rule") or "")
+         or "[typescript:6133]" in ((e.get("data") or {}).get("text") or "")
+     ]
++    c_diag_6133 = [
++        e for e in _run_rules(c_events) if "[typescript:6133]" in _content(e)
++    ]
+     checks["C:stateNotDeleted"] = c_start_sha is not None and c_start_sha == b_end_sha
+-    checks["C:suppressionStillActive"] = not active_ts
++    checks["C:suppressionStillActive"] = not c_ts_identity and not c_diag_6133
+     c_restores = [e for e in c_events if e.get("type") == "restored"]
+     checks["C:restoredToInitial"] = bool(c_restores) and (
+         c_restores[-1].get("data") or {}
+     ).get("sha256") == initial_sha
++    notes["aEndSha256"] = a_end_sha
+     notes["bEndSha256"] = b_end_sha
+     notes["cStartSha256"] = c_start_sha
+     required = [k for k, v in checks.items() if isinstance(v, bool)]
+-    verdict = "PASS" if all(checks[k] for k in required) else "FAILED"
+-    return {"checks": checks, "notes": notes, "verdict": verdict}
++    failed = [k for k in required if not checks[k]]
++    if not checks["diagnosticCountsPresent"]:
++        verdict = "UNKNOWN"
++        notes["reason"] = "diagnostic blocking/advisory fields missing; cannot decide blocking"
++    elif failed:
++        verdict = "FAILED"
++    else:
++        verdict = "PASS"
++    return {"checks": checks, "failedChecks": failed, "notes": notes, "verdict": verdict}
+diff --git a/ds6/ds6_lens_assets.py b/ds6/ds6_lens_assets.py
+index 6b5c5e9..c987d76 100644
+--- a/ds6/ds6_lens_assets.py
++++ b/ds6/ds6_lens_assets.py
+@@ -130,58 +130,55 @@ def inspect(dev, exp, paths, manifest):
+     return result
+ 
+ 
+-def canary_snapshot(dev, paths):
+-    home = paths["piHome"]
+-    settings = home + "/settings.json"
+-    settings_sha = sha_dev(dev, settings)
+-    sessions = home + "/sessions"
+-    sessions_count = file_count(dev, sessions)
+-    sessions_paths_sha = tree_paths_sha(dev, sessions, limit=400)
+-    lens_state = home + "/pi-lens-state"
+-    lens_state_count = file_count(dev, lens_state)
+-    lens_state_paths_sha = tree_paths_sha(dev, lens_state, limit=400)
+-    user_ext = home + "/extensions"
+-    user_ext_count = file_count(dev, user_ext)
++def canary_snapshot(dev, paths, run):
++    """DS6-R2: controlled byte canaries + metadata-only user snapshot.
++
++    The content claim is limited to the script-created controlled files; user areas are
++    never read as content (contentRead: false), they only contribute stat metadata.
++    """
++    controlled = canary_mod.create(dev, paths["files"], run["run_id"])
++    user = canary_mod.user_metadata(dev, paths)
+     return {
+         "classification": "FACT",
+         "mode": "snapshot-canaries",
+-        "pihomeSettingsSha256": settings_sha,
+-        "sessionsFileCount": sessions_count,
+-        "sessionsPathsSha256": sessions_paths_sha,
+-        "lensStateFileCount": lens_state_count,
+-        "lensStatePathsSha256": lens_state_paths_sha,
+-        "userExtensionsFileCount": user_ext_count,
++        "runId": run["run_id"],
++        "controlled": controlled,
++        "user": user,
++        "contentClaim": "controlled canary files only; user-area content is NOT read",
+         "verdict": "PASS",
+     }
+ 
+ 
+-def reset_check(dev, exp, paths, manifest, canaries):
++def reset_check(dev, exp, paths, manifest, canaries, run):
++    """DS6-R2 reset check.
++
++    Content claim: only the script-created controlled canary bytes are compared before and
++    after the App reset. User areas are never read as content; their stat metadata is
++    compared and any change is reported, but content preservation remains DS6's claim.
++    """
+     post = inspect(dev, exp, paths, manifest)
+-    now = canary_snapshot(dev, paths)
+-    diffs = []
+-    for key in (
+-        "pihomeSettingsSha256",
+-        "sessionsFileCount",
+-        "sessionsPathsSha256",
+-        "lensStateFileCount",
+-        "lensStatePathsSha256",
+-        "userExtensionsFileCount",
+-    ):
+-        if canaries.get(key) != now.get(key):
+-            diffs.append({"key": key, "before": canaries.get(key), "after": now.get(key)})
++    controlled_before = canaries.get("controlled") or {}
++    user_before = canaries.get("user") or {}
++    controlled_check = canary_mod.verify(dev, controlled_before, run["run_id"])
++    user_now = canary_mod.user_metadata(dev, paths)
++    user_diffs = canary_mod.diff_user_metadata(user_before, user_now)
+     checks = {
+         "assetsReinstalled": post["verdict"] == "PASS",
+         "markerIsTargetVersion": post["markerVersion"] == exp["lensManifestVersion"],
+         "oldBackupsGone": not post["residuals"],
+         "quarantineKept": isinstance(post["quarantineCount"], int) and post["quarantineCount"] >= 1,
+-        "canariesUnchanged": not diffs,
++        "controlledCanaryBytesUnchanged": controlled_check["verdict"] == "PASS",
++        "userMetadataUnchanged": not user_diffs,
+     }
+     return {
+         "classification": "FACT",
+         "mode": "reset-check",
++        "runId": run["run_id"],
+         "inspect": post,
+-        "canaries": now,
+-        "canaryDiffs": diffs,
++        "controlledCanaries": controlled_check,
++        "userMetadata": user_now,
++        "userMetadataDiffs": user_diffs,
++        "contentClaim": "controlled canary bytes content-checked; user areas metadata-only (content NOT read, not claimed)",
+         "checks": checks,
+         "verdict": "PASS" if all(checks.values()) else "FAILED",
+     }
+@@ -242,13 +239,13 @@ def main():
+             result["inspect"] = post
+             result["verdict"] = "PASS" if post["verdict"] == "PASS" else "FAILED"
+         elif args.mode == "snapshot-canaries":
+-            result.update(canary_snapshot(dev, paths))
++            result.update(canary_snapshot(dev, paths, run))
+         else:
+             if not args.canaries:
+                 raise common.InputRejected("reset-check needs --canaries snapshot from before the App reset")
+             with open(args.canaries, encoding="utf-8") as f:
+                 canaries = json.load(f)
+-            result.update(reset_check(dev, exp, paths, manifest_files, canaries))
++            result.update(reset_check(dev, exp, paths, manifest_files, canaries, run))
+     except common.InputRejected as exc:
+         result["verdict"] = "REJECTED_INPUT"
+         result["error"] = str(exc)
+diff --git a/ds6/fixture/fresh-faux.ts b/ds6/fixture/fresh-faux.ts
+index 44cd798..35d6403 100644
+--- a/ds6/fixture/fresh-faux.ts
++++ b/ds6/fixture/fresh-faux.ts
+@@ -1,6 +1,7 @@
+-// DS6-R1 fresh-session fixture. Three sequential processes share the same controlled
+-// project and PI_LENS_HOME so defer (session-only) and suppress (inline comment) can be told
+-// apart across real process restarts. Requires DS6_RUN_ID / DS6_PROJECT_ROOT / DS6_FRESH_STAGE.
++// DS6-R2 fresh-session fixture. Three sequential App sessions (A defer, B observe+suppress,
++// C verify) share the same controlled project and piHome while each run uses its own run id +
++// nonce inside one series. DS6-R2 fixes the R1 init bug: stage is actually declared and read
++// from DS6_FRESH_STAGE or <workspace>/fresh-stage.txt (the App cannot set engine env vars).
+ import fs from 'node:fs';
+ import crypto from 'node:crypto';
+ import { createFauxCore, fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
+@@ -11,16 +12,60 @@ const readFile = (name) => {
+ };
+ const runId = process.env.DS6_RUN_ID || readFile('run-id.txt');
+ const nonce = process.env.DS6_RUN_NONCE || readFile('run-nonce.txt');
++const seriesId = process.env.DS6_SERIES_ID || readFile('series-id.txt');
++const stage = process.env.DS6_FRESH_STAGE || readFile('fresh-stage.txt');
+ if (!runId || !nonce) {
+   console.error('DS6 run id/nonce missing (env or ' + root + '/run-id.txt); refusing to write unbound events');
+   process.exit(3);
+ }
++if (!['defer', 'observe', 'verify'].includes(stage)) {
++  console.error('DS6 fresh stage missing/invalid (got ' + stage + '); refusing to guess A/B/C');
++  process.exit(3);
++}
+ const sample = root + '/sample.ts';
+ const eventsPath = root + '/device-events.jsonl';
+ let seq = 0;
+-const log = (type, data) => fs.appendFileSync(eventsPath, JSON.stringify({ run_id: runId, nonce, seq: ++seq, at: Date.now(), type, data }) + '\n');
++const log = (type, data) => fs.appendFileSync(eventsPath, JSON.stringify({
++  run_id: runId, nonce, series_id: seriesId || null, seq: ++seq, at: Date.now(), type, data,
++}) + '\n');
+ const sha = () => crypto.createHash('sha256').update(fs.readFileSync(sample)).digest('hex');
+ const initialSha = crypto.createHash('sha256').update(fs.readFileSync(root + '/sample.initial.ts')).digest('hex');
++
++function readProcIdentity() {
++  const stat = fs.readFileSync('/proc/self/stat', 'utf8');
++  const rparen = stat.lastIndexOf(')');
++  const fields = stat.slice(rparen + 2).trim().split(/\s+/);
++  const cmdline = fs.readFileSync('/proc/self/cmdline').toString('utf8').replace(/\u0000/g, ' ').trim();
++  let uid = null;
++  try {
++    const status = fs.readFileSync('/proc/self/status', 'utf8');
++    const line = status.split('\n').find((x) => x.startsWith('Uid:'));
++    if (line) uid = line.split(/\s+/)[1];
++  } catch { /* optional */ }
++  return { source: 'proc', pid: process.pid, ppid: Number(fields[1]), starttime: fields[19], cmdline, uid };
++}
++function procIdentity() {
++  try { return readProcIdentity(); } catch {
++    const raw = process.env.DS6_PROC_IDENTITY;
++    if (!raw) return { source: 'unavailable', pid: process.pid, ppid: null, starttime: null, cmdline: null, uid: null };
++    return { source: 'harness-fallback', pid: process.pid, ...JSON.parse(raw) };
++  }
++}
++
++const RULE_RE = /\[([A-Za-z0-9_]+):([0-9]+)\]/g;
++const BLOCKING_RULE_CODES = new Set(['2304', '2322', '2339', '2345', '2349', '2451', '2554', '2739', '2740', '2741', '2769', '7031']);
++const ADVISORY_RULE_CODES = new Set(['6133', '6192', '6196', '6198', '6199', '6385', '6387']);
++function diagnosticCounts(text) {
++  const blockingRules = [];
++  const advisoryRules = [];
++  for (const match of (text || '').matchAll(RULE_RE)) {
++    const code = match[2];
++    if (BLOCKING_RULE_CODES.has(code)) blockingRules.push(match[1].toLowerCase() + ':' + code);
++    else if (ADVISORY_RULE_CODES.has(code)) advisoryRules.push(match[1].toLowerCase() + ':' + code);
++  }
++  return { blockingRules, advisoryRules, blockingCount: blockingRules.length, advisoryCount: advisoryRules.length };
++}
++
+ const call = (name, args) => fauxAssistantMessage([fauxToolCall(name, args)], { stopReason: 'toolUse' });
+ 
+ export default function (pi) {
+@@ -37,20 +82,27 @@ export default function (pi) {
+   });
+   const set = (calls) => faux.setResponses([...calls, fauxAssistantMessage('DS6 fresh phase complete.')]);
+   set([call('pi_lens_activate_tools', { tools: ['lens_diagnostics', 'lens_diagnostic_mark'] }), call('lens_diagnostics', { paths: ['sample.ts'], mode: 'full' })]);
+-  log('fixture_start', { pid: process.pid, cwd: process.cwd(), trusted: false, node: process.version, mode: 'fresh-' + stage, initialSha256: initialSha, startSha256: lastSha });
++  log('fixture_start', {
++    ...procIdentity(), trusted: false, node: process.version, mode: 'fresh-' + stage,
++    stage, seriesId: seriesId || null, initialSha256: initialSha, startSha256: lastSha,
++  });
+   pi.on('tool_result', async (event) => {
+     const text = (event.content || []).map((x) => x.text ?? '').join('\n');
+     const after = sha();
++    const myCallId = ++callId;
++    const counts = diagnosticCounts(text);
++    const confirmed = Number(event.details?.lspFilesConfirmed ?? 0);
+     if (event.toolName === 'pi_lens_activate_tools') {
+       const names = text.match(/(?:^|\s)((?:pi_lens_|ast_grep_|lsp_|lens_|symbol_|module_|project_|read_|effective_)[a-z_]+)/g) || [];
+       activated = [...new Set(names.map((n) => n.trim()))];
+     }
+     log('tool_result', {
+-      toolName: event.toolName, callId: ++callId, isError: event.isError === true,
++      toolName: event.toolName, callId: myCallId, isError: event.isError === true,
+       contentText: text.slice(0, 20000), details: event.details ?? null, input: event.input ?? null,
+       apply: event.input?.apply === true ? true : event.input?.apply === false ? false : null,
+-      confirmed: Number(event.details?.lspFilesConfirmed ?? 0), activatedTools: activated,
+-      shaBefore: lastSha, shaAfter: after, sampleSha256: after,
++      confirmed, blockingCount: counts.blockingCount, advisoryCount: counts.advisoryCount,
++      blockingRules: counts.blockingRules, advisoryRules: counts.advisoryRules,
++      activatedTools: activated, shaBefore: lastSha, shaAfter: after, sampleSha256: after,
+     });
+     if (event.toolName === 'lens_diagnostics') {
+       const lines = text.split('\n');
+@@ -59,16 +111,16 @@ export default function (pi) {
+         const match = lines[i].match(/L([0-9]+): (.*) \[([^:\]]+):([^\]]+)\]/);
+         const header = lines.slice(0, i).reverse().find((x) => /^\S+\s+.*cwd=/.test(x));
+         const file = header?.match(/^(\S+)\s+/)?.[1];
+-        if (match && file && (event.details?.lspFilesConfirmed ?? 0) > 0 && match[3] === 'typescript' && match[4] === '6133') {
++        if (match && file && confirmed > 0 && match[3] === 'typescript' && match[4] === '6133') {
+           identity = { path: file, line: Number(match[1]), message: match[2], rule: match[3] + ':' + match[4], tool: 'lsp' };
+-          log('identity', { confirmed: event.details.lspFilesConfirmed, identity, text: lines[i] });
++          log('identity', { callId: myCallId, confirmed, identity, text: lines[i] });
+         }
+       }
+     }
+     if (event.toolName === 'lens_diagnostic_mark') {
+       const kind = event.input?.disposition;
+       const commentInserted = after !== lastSha && fs.readFileSync(sample, 'utf8').includes('pi-lens-ignore');
+-      log('disposition', { kind, isError: event.isError === true, shaBefore: lastSha, shaAfter: after, commentInserted });
++      log('disposition', { callId: myCallId, kind, isError: event.isError === true, shaBefore: lastSha, shaAfter: after, commentInserted });
+     }
+     lastSha = after;
+   });
+@@ -85,23 +137,19 @@ export default function (pi) {
+         else set([call('lens_diagnostic_mark', { ...identity, disposition: 'suppress' })]);
+         setTimeout(() => pi.sendUserMessage('Suppress the re-observed diagnostic.'), 2000);
+       } else {
+-        log('file_state', { sampleSha256: sha(), commentPresent: fs.readFileSync(sample, 'utf8').includes('pi-lens-ignore') });
++        log('file_state', { sampleSha256: sha(), commentPresent: fs.readFileSync(sample, 'utf8').includes('pi-lens-ignore'), stage });
+         fs.writeFileSync(sample, fs.readFileSync(root + '/sample.initial.ts'));
+-        log('restored', { sha256: sha(), expectedSha256: initialSha });
++        log('restored', { sha256: sha(), expectedSha256: initialSha, stage });
+         phase = 2;
+         setTimeout(() => pi.sendUserMessage('Restore the controlled sample.'), 2000);
+       }
+     } else if (phase === 1) {
+       phase = 2;
+-      if (stage === 'verify') {
+-        set([]);
+-      } else {
+-        log('file_state', { sampleSha256: sha(), commentPresent: fs.readFileSync(sample, 'utf8').includes('pi-lens-ignore') });
+-        set([]);
+-      }
++      log('file_state', { sampleSha256: sha(), commentPresent: fs.readFileSync(sample, 'utf8').includes('pi-lens-ignore'), stage });
++      set([]);
+       setTimeout(() => pi.sendUserMessage('Record final fixture state.'), 1500);
+     } else {
+-      log('file_state', { sampleSha256: sha(), commentPresent: fs.readFileSync(sample, 'utf8').includes('pi-lens-ignore') });
++      log('file_state', { sampleSha256: sha(), commentPresent: fs.readFileSync(sample, 'utf8').includes('pi-lens-ignore'), stage });
+       log('fixture_final', { stage, sampleSha256: sha(), expectedSha256: initialSha, commentPresent: fs.readFileSync(sample, 'utf8').includes('pi-lens-ignore') });
+     }
+   });
+diff --git a/ds6/fixture/matrix-faux.ts b/ds6/fixture/matrix-faux.ts
+index 5ee0d86..c37a747 100644
+--- a/ds6/fixture/matrix-faux.ts
++++ b/ds6/fixture/matrix-faux.ts
+@@ -1,6 +1,7 @@
+-// DS6-R1 matrix fixture (standalone CLI channel only; App workflow uses the same fixture
+-// through the App engine). Adapted from DS2/lead matrix-fixture; adds run binding, per-tool
+-// bytes/isError/identity evidence, and refuses to run without DS6_RUN_ID.
++// DS6-R2 matrix fixture (App EngineService channel; the same fixture also runs under the
++// standalone CLI probe, which is reported separately). Adapted from DS2/lead matrix fixture:
++// adds run/series binding, process identity, per-tool bytes/isError/real diagnostic counts
++// and mark dispositions joined by the same callId. Never runs without a bound run identity.
+ import fs from 'node:fs';
+ import crypto from 'node:crypto';
+ import { createFauxCore, fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
+@@ -11,6 +12,7 @@ const readFile = (name) => {
+ };
+ const runId = process.env.DS6_RUN_ID || readFile('run-id.txt');
+ const nonce = process.env.DS6_RUN_NONCE || readFile('run-nonce.txt');
++const seriesId = process.env.DS6_SERIES_ID || readFile('series-id.txt');
+ if (!runId || !nonce) {
+   console.error('DS6 run id/nonce missing (env or ' + root + '/run-id.txt); refusing to write unbound events');
+   process.exit(3);
+@@ -18,8 +20,50 @@ if (!runId || !nonce) {
+ const sample = root + '/sample.ts';
+ const eventsPath = root + '/device-events.jsonl';
+ let seq = 0;
+-const log = (type, data) => fs.appendFileSync(eventsPath, JSON.stringify({ run_id: runId, nonce, seq: ++seq, at: Date.now(), type, data }) + '\n');
++const log = (type, data) => fs.appendFileSync(eventsPath, JSON.stringify({
++  run_id: runId, nonce, series_id: seriesId || null, seq: ++seq, at: Date.now(), type, data,
++}) + '\n');
+ const sha = () => crypto.createHash('sha256').update(fs.readFileSync(sample)).digest('hex');
++
++function readProcIdentity() {
++  // On Android the fixture runs inside the App engine process, so /proc/self is the engine
++  // identity. On a host without /proc (Windows) the harness passes DS6_PROC_IDENTITY from its
++  // own fake process table; that fallback is test-only and labelled in the harness output.
++  const stat = fs.readFileSync('/proc/self/stat', 'utf8');
++  const rparen = stat.lastIndexOf(')');
++  const fields = stat.slice(rparen + 2).trim().split(/\s+/);
++  const cmdline = fs.readFileSync('/proc/self/cmdline').toString('utf8').replace(/\u0000/g, ' ').trim();
++  let uid = null;
++  try {
++    const status = fs.readFileSync('/proc/self/status', 'utf8');
++    const line = status.split('\n').find((x) => x.startsWith('Uid:'));
++    if (line) uid = line.split(/\s+/)[1];
++  } catch { /* optional */ }
++  return { source: 'proc', pid: process.pid, ppid: Number(fields[1]), starttime: fields[19], cmdline, uid };
++}
++
++function procIdentity() {
++  try { return readProcIdentity(); } catch {
++    const raw = process.env.DS6_PROC_IDENTITY;
++    if (!raw) return { source: 'unavailable', pid: process.pid, ppid: null, starttime: null, cmdline: null, uid: null };
++    return { source: 'harness-fallback', pid: process.pid, ...JSON.parse(raw) };
++  }
++}
++
++const RULE_RE = /\[([A-Za-z0-9_]+):([0-9]+)\]/g;
++const BLOCKING_RULE_CODES = new Set(['2304', '2322', '2339', '2345', '2349', '2451', '2554', '2739', '2740', '2741', '2769', '7031']);
++const ADVISORY_RULE_CODES = new Set(['6133', '6192', '6196', '6198', '6199', '6385', '6387']);
++function diagnosticCounts(text) {
++  const blockingRules = [];
++  const advisoryRules = [];
++  for (const match of (text || '').matchAll(RULE_RE)) {
++    const code = match[2];
++    if (BLOCKING_RULE_CODES.has(code)) blockingRules.push(match[1].toLowerCase() + ':' + code);
++    else if (ADVISORY_RULE_CODES.has(code)) advisoryRules.push(match[1].toLowerCase() + ':' + code);
++  }
++  return { blockingRules, advisoryRules, blockingCount: blockingRules.length, advisoryCount: advisoryRules.length };
++}
++
+ const initialSha = sha();
+ const call = (name, args) => fauxAssistantMessage([fauxToolCall(name, args)], { stopReason: 'toolUse' });
+ 
+@@ -51,25 +95,33 @@ export default function (pi) {
+     call('symbol_search', { query: 'alpha', lang: 'typescript' }),
+     call('project_report', { view: 'compact' }),
+   ]);
+-  log('fixture_start', { pid: process.pid, cwd: process.cwd(), trusted: false, node: process.version, mode: 'matrix', initialSha256: initialSha });
++  log('fixture_start', {
++    ...procIdentity(), trusted: false, node: process.version, mode: 'matrix',
++    seriesId: seriesId || null, initialSha256: initialSha,
++  });
+   pi.on('tool_result', async (event) => {
+     const text = (event.content || []).map((x) => x.text ?? '').join('\n');
+     const after = sha();
++    const myCallId = ++callId;
++    const counts = diagnosticCounts(text);
++    const confirmed = Number(event.details?.lspFilesConfirmed ?? 0);
+     if (event.toolName === 'pi_lens_activate_tools') {
+       const names = text.match(/(?:^|\s)((?:pi_lens_|ast_grep_|lsp_|lens_|symbol_|module_|project_|read_|effective_)[a-z_]+)/g) || [];
+       activated = [...new Set(names.map((n) => n.trim()))];
+     }
+     log('tool_result', {
+       toolName: event.toolName,
+-      callId: ++callId,
++      callId: myCallId,
+       isError: event.isError === true,
+       contentText: text.slice(0, 20000),
+       details: event.details ?? null,
+       input: event.input ?? null,
+       apply: event.input?.apply === true ? true : event.input?.apply === false ? false : null,
+-      confirmed: Number(event.details?.lspFilesConfirmed ?? 0),
+-      blockingCount: Number.isFinite(event.details?.lspBlockingCount) ? event.details.lspBlockingCount : null,
+-      advisoryCount: Number.isFinite(event.details?.lspAdvisoryCount) ? event.details.lspAdvisoryCount : null,
++      confirmed,
++      blockingCount: counts.blockingCount,
++      advisoryCount: counts.advisoryCount,
++      blockingRules: counts.blockingRules,
++      advisoryRules: counts.advisoryRules,
+       activatedTools: activated,
+       shaBefore: lastSha,
+       shaAfter: after,
+@@ -82,16 +134,18 @@ export default function (pi) {
+         const match = lines[i].match(/L([0-9]+): (.*) \[([^:\]]+):([^\]]+)\]/);
+         const header = lines.slice(0, i).reverse().find((x) => /^\S+\s+.*cwd=/.test(x));
+         const file = header?.match(/^(\S+)\s+/)?.[1];
+-        if (match && file && (event.details?.lspFilesConfirmed ?? 0) > 0 && match[3] === 'typescript' && match[4] === '6133') {
++        if (match && file && confirmed > 0 && match[3] === 'typescript' && match[4] === '6133') {
+           identity = { path: file, line: Number(match[1]), message: match[2], rule: match[3] + ':' + match[4], tool: 'lsp' };
+-          log('identity', { confirmed: event.details.lspFilesConfirmed, identity, text: lines[i] });
++          log('identity', { callId: myCallId, confirmed, identity, text: lines[i] });
+         }
+       }
+     }
+     if (event.toolName === 'lens_diagnostic_mark') {
+       const kind = event.input?.disposition;
+       const commentInserted = after !== lastSha && fs.readFileSync(sample, 'utf8').includes('pi-lens-ignore');
+-      log('disposition', { kind, isError: event.isError === true, shaBefore: lastSha, shaAfter: after, commentInserted });
++      // Real fixture shape: kind/commentInserted live only on the disposition event and are
++      // joined to the tool_result by the same callId; they are never copied onto tool_result.
++      log('disposition', { callId: myCallId, kind, isError: event.isError === true, shaBefore: lastSha, shaAfter: after, commentInserted });
+     }
+     lastSha = after;
+   });
+diff --git a/ds6/fixture/sample.initial.ts b/ds6/fixture/sample.initial.ts
+index 5aaf11a..f98e8e1 100644
+--- a/ds6/fixture/sample.initial.ts
++++ b/ds6/fixture/sample.initial.ts
+@@ -1,7 +1,8 @@
+-// DS6-R1 lens matrix fixture (synthetic; no user data)
++// DS6-R2 lens matrix fixture (synthetic; no user data)
+ function alpha(a: number): number {
+   const unused = a * 2;
+   return a + 1;
+ }
+ const beta = alpha(41);
++const gamma: number = 'not-a-number';
+ console.log(beta);
+diff --git a/ds6/fixture/sample.ts b/ds6/fixture/sample.ts
+index 5aaf11a..f98e8e1 100644
+--- a/ds6/fixture/sample.ts
++++ b/ds6/fixture/sample.ts
+@@ -1,7 +1,8 @@
+-// DS6-R1 lens matrix fixture (synthetic; no user data)
++// DS6-R2 lens matrix fixture (synthetic; no user data)
+ function alpha(a: number): number {
+   const unused = a * 2;
+   return a + 1;
+ }
+ const beta = alpha(41);
++const gamma: number = 'not-a-number';
+ console.log(beta);

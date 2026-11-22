@@ -1,0 +1,23 @@
+feat(v1.4.x): 补交 v1.4.0→v1.4.3 交付工作树 + 修文档漂移（install.md 单包化 / 索引断档）
+
+代码面（此前已构建交付、但一直未提交，本次补交）：
+- v1.4.0 / 249：内嵌引擎 pi 1.1.0 -> 1.3.0（assetVersion 10 -> 11）+ contextUsage 空值修复
+  （新增 lib/context_stats.dart）+ Scope B（MCP resources 徽标、模型搜索）
+- v1.4.1 / 250：资产 12（pi 1.3.0 + docs 闭包，pi.tgz 12,080,320 -> 14,712,812 B）
+- v1.4.2 / 251：SAF 上架合规（工作区固定 App 专属外部目录 + 系统目录单向导入 + 导出全走「另存为」）
+  + 中止保留「半截 + 提示」（D31 修订 D29）+ A26 工具卡语义标签
+- v1.4.3 / 252：Play FGS 合规（POST_NOTIFICATIONS 请求 + START_NOT_STICKY + specialUse 说明扩写）
+  （新增 notification_permission.dart / notification_permission_policy.dart）
+
+文档面（本次修正漂移）：
+- docs/install.md：由 v1.1.10 双 APK 时代整体改写为单包 v1.4.3/252；移除失效的 --flavor 构建命令，
+  补 ABI 事实（仅 arm64-v8a 含引擎）、签名指纹、通知权限、SAF 工作区与导出语义
+- app/README.md：修 --flavor 过时的构建命令（照抄会构建失败）+ ui/ 描述去「双风格」+ 标注清单为摘录
+- docs/acceptance.md：表头由 phase-86/v1.1.10 更正；新增 §64 登记 v1.2.50->v1.4.3 验收章节缺口（未补写）
+- docs/progress.md：新增「断档登记：phase-154 -> v1.4.3」，指向权威来源（不虚构 phase）
+- .gitignore：补 releases/*.aab 与 *.aab.*（此前 AAB 未被忽略，git add -A 会吞入 212MB 二进制
+  -- 与 FAILURES F-015 同类；本次已阻断）
+
+闸门（2026-10-28 实跑）：dart analyze = No issues found!；逻辑测试 55/55 全部通过。
+产物未重打：releases/pipocket-v1.4.3-arm64-release.apk 77,847,794 B /
+sha256 0afc0fb5...d6da97 与构建镜像逐字节一致（本轮已复核）。

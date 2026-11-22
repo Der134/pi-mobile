@@ -1,0 +1,87 @@
+{
+  "type": "tool_execution_end",
+  "toolCallId": "tool:1793811675366:oblwgzoy9s",
+  "toolName": "subagent",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [cdd1dbbe-226d-42d5-bcf9-92eb57797176]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 7feaf123-4c29-40af-b59c-51e88e2c2dea (active)"
+      }
+    ],
+    "details": {
+      "mode": "single",
+      "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "toolCallId": "tool:1793811675366:oblwgzoy9s",
+      "results": [],
+      "asyncId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+      "launchResolvedExtensions": {
+        "version": 1,
+        "source": "launch-resolved",
+        "disableAmbientExtensions": false,
+        "runtime": [
+          "sha256:5fad189e9ebb03c5"
+        ],
+        "configured": [],
+        "required": [],
+        "effective": [
+          "sha256:5fad189e9ebb03c5"
+        ],
+        "omitted": {
+          "runtime": 0,
+          "configured": 0,
+          "required": 0,
+          "effective": 0
+        }
+      },
+      "context": "fresh",
+      "timeoutMs": 1800000,
+      "deadlineAt": 1793813480593,
+      "runFanoutBudget": {
+        "used": 1,
+        "limit": 64,
+        "remaining": 63
+      },
+      "missionId": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+      "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\7feaf123-4c29-40af-b59c-51e88e2c2dea.json",
+      "mission": {
+        "schemaVersion": 1,
+        "id": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+        "title": "[prompt redacted]",
+        "objective": "[prompt redacted]",
+        "status": "active",
+        "createdAt": "2026-11-04T17:01:20.576Z",
+        "updatedAt": "2026-11-04T17:01:20.629Z",
+        "runs": [
+          {
+            "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+            "mode": "single",
+            "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+            "status": "active",
+            "startedAt": "2026-11-04T17:01:20.629Z"
+          }
+        ],
+        "workflowChildren": [],
+        "decisions": [],
+        "artifacts": [
+          {
+            "kind": "status",
+            "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\status.json"
+          },
+          {
+            "kind": "other",
+            "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\events.jsonl",
+            "description": "Lifecycle events"
+          }
+        ],
+        "receipts": [],
+        "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+        "ownerSessionId": "01a1a781-f810-758c-b42e-1b21e0e37afb"
+      }
+    }
+  },
+  "isError": false,
+  "durationMs": 97
+}

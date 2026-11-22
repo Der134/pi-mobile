@@ -1,0 +1,2132 @@
+{
+  "classification": "FACT: readonly parser replay and explicitly controlled negatives; NOT a new device collection",
+  "scriptSha256": "cd114cb7c09618dfc5492020cf39b89a3b45c775bd5ad03883a73d5a39a09ae6",
+  "noDeviceCalls": true,
+  "noTemporaryDirectoryCreated": true,
+  "realCaptureInputs": {
+    "focusBefore": {
+      "path": "D:\\PiAndroidTemp\\workspaces\\lead-tablet-collection-20261106-a\\logs\\02-focus-before.stdout.txt",
+      "sha256": "f51c263708b00edde11a5261b99648f95d625a2aeaf1dff178ddd925797c6e0e",
+      "bytes": 95260
+    },
+    "focusAfter": {
+      "path": "D:\\PiAndroidTemp\\workspaces\\lead-tablet-collection-20261106-a\\logs\\15-focus-after.stdout.txt",
+      "sha256": "1f9257eac7af01e3ebf1978255b8af77743f99ef561e77eaa9c3c35b895eceef",
+      "bytes": 95260
+    },
+    "nativeWindows": {
+      "path": "D:\\PiAndroidTemp\\workspaces\\lead-tablet-collection-20261106-a\\window-all.stdout.txt",
+      "sha256": "cb07f0f496e35f13d2e71d786393d27362a576f230cb433f940024418eb3253e",
+      "bytes": 72644
+    },
+    "layout": {
+      "path": "D:\\PiAndroidTemp\\workspaces\\lead-tablet-collection-20261106-a\\layout-cli.json",
+      "sha256": "0082c0502e3f667431c70ca765de6d19d9869ecc6e9b8fd75be3dfd0f6a2068d",
+      "bytes": 10204
+    },
+    "screenshot": {
+      "path": "D:\\PiAndroidTemp\\workspaces\\lead-tablet-collection-20261106-a\\logs\\14-screencap.stdout.png",
+      "sha256": "8a20995265597daac832bb6a77258ac5969867865dc160623c9924ef8e10cea4",
+      "bytes": 157477
+    },
+    "priorReport": {
+      "path": "D:\\PiAndroidTemp\\workspaces\\lead-tablet-collection-20261106-a\\preflight.json",
+      "sha256": "b5f9e42cb113adbc157c7c18062cdae5e2636ccee9041aed93e7c235b1a92be7",
+      "bytes": 286992
+    }
+  },
+  "temporalLimit": "Only one full native windows sample was supplied and replayed in both roles. Fresh before/after windows, installed APK readback and command exits must come from parent execution, not this replay.",
+  "baseline": {
+    "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+    "focusToken": "6c83387",
+    "ownerUid": 10373,
+    "selectedAppNodes": 30,
+    "nativeXmlPreviousExits": {
+      "10-uiautomator-dump": 137,
+      "11-uiautomator-cat": 1,
+      "12-uiautomator-cleanup": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "real_capture_parser_replay_machine_ready_only",
+      "classification": "REAL_INPUT_REPLAY",
+      "expectedReady": true,
+      "actualReady": true,
+      "targetFailureCheck": null,
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": true
+      }
+    },
+    {
+      "id": "foreign_foreground_before",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "foregroundBeforeExactPackage",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.foreign.app/com.pipocket.pipocket.MainActivity",
+          "package": "com.foreign.app"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": null,
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": false,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": false,
+          "nativeOwnerBefore": false,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": false,
+          "nativeWindowVisible": false,
+          "nativeDisplayZero": false,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": false,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "foreign_foreground_after",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "foregroundAfterExactPackage",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.foreign.app/com.pipocket.pipocket.MainActivity",
+          "package": "com.foreign.app"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": null,
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": false,
+          "sameFocusTokenUserComponent": false,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": false,
+          "sameNativeOwnerUid": false,
+          "nativeWindowVisible": false,
+          "nativeDisplayZero": false,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": false,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "changed_focus_token",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "sameFocusTokenUserComponent",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "abcdef0",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": null,
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": false,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": false,
+          "sameNativeOwnerUid": false,
+          "nativeWindowVisible": false,
+          "nativeDisplayZero": false,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": false,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "changed_focus_component",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "sameFocusTokenUserComponent",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.OtherActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": null,
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": false,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": false,
+          "sameNativeOwnerUid": false,
+          "nativeWindowVisible": false,
+          "nativeDisplayZero": false,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": false,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "foreign_native_owner",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "nativeOwnerBefore",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.foreign.app",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "274515fff6cd3d5e3d7dea963e88775b91c1bb4e0d085983557208fdf5621e14"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": false,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "changed_owner_uid",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "sameNativeOwnerUid",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10374,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "f0dc1b3eb47519bb5d09352116476fa10da56fdefce6bdca24b6bf9ca2e2e567"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": false,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "changed_native_frame",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "nativeFramesStableAndMatchPng",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2135,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "8020dbad4029e1f7dabbf307b8e373ec0fae36441ab96910e64300e08c9fc16d"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": false,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "wrong_native_display",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "nativeDisplayZero",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 1,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "3507e33365083c90f972b2bf82ca86f5bda2615a24a13b52e13045b5ca9ac139"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": false,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "invisible_native_window",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "nativeWindowVisible",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": false,
+          "isOnScreen": true,
+          "blockSha256": "e45b18d6c370b0ee168868d4272fc63a11d15730b1531d4c9d9b438d53c2e904"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": false,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "two_active_focused_application_windows",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "singleActiveFocusedApplication",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": null,
+          "bounds": null,
+          "appNodes": 0,
+          "hasComposer": false,
+          "hasSend": false,
+          "navigation": []
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": false,
+          "targetTitle": false,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": false,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": false,
+          "composer": false,
+          "send": false,
+          "navigation": false
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "wrong_cli_bounds",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "cliBoundsMatchNativeFrameAndPng",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[1,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": false,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "controller_30_nodes_cannot_fill_target_count",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "nodeCountAtLeastEight",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 7,
+          "hasComposer": false,
+          "hasSend": false,
+          "navigation": []
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": false,
+          "composer": false,
+          "send": false,
+          "navigation": false
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "controller_cannot_become_pipocket_by_nodes",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "targetTitle",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "",
+          "bounds": "[1043,36][1093,46]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": false,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": false,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "missing_composer",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "composer",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": false,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": false,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "missing_send",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "send",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": false,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": false,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "missing_navigation",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "navigation",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": []
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": false
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "screenshot_truncated",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "pngValid",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [],
+        "imageError": "incomplete PNG",
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": false,
+          "cliBoundsMatchNativeFrameAndPng": false,
+          "expectedPhysicalScreenshotSize": false,
+          "pngValid": false,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "screenshot_wrong_dimensions",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "expectedPhysicalScreenshotSize",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2135,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": false,
+          "cliBoundsMatchNativeFrameAndPng": false,
+          "expectedPhysicalScreenshotSize": false,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "nonzero_required_command",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "requiredCommandsExitZero",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": false,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "no_required_command_observations",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "requiredCommandsExitZero",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": false,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "missing_focus",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "sameFocusTokenUserComponent",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": null,
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": null,
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": false,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": false,
+          "nativeOwnerBefore": false,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": false,
+          "nativeWindowVisible": false,
+          "nativeDisplayZero": false,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": false,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "missing_native_block",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "nativeOwnerBefore",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": null,
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": "PiPocket",
+          "bounds": "[0,0][2136,3200]",
+          "appNodes": 30,
+          "hasComposer": true,
+          "hasSend": true,
+          "navigation": [
+            "会话",
+            "引擎",
+            "聊天",
+            "设置"
+          ]
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": false,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": false,
+          "nativeWindowVisible": false,
+          "nativeDisplayZero": false,
+          "singleActiveFocusedApplication": true,
+          "targetTitle": true,
+          "nativeFramesStableAndMatchPng": false,
+          "cliBoundsMatchNativeFrameAndPng": true,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": true,
+          "composer": true,
+          "send": true,
+          "navigation": true
+        },
+        "machineReady": false
+      }
+    },
+    {
+      "id": "missing_layout",
+      "classification": "CONTROLLED_NEGATIVE",
+      "expectedReady": false,
+      "actualReady": false,
+      "targetFailureCheck": "singleActiveFocusedApplication",
+      "observation": {
+        "bindingMethod": "BOUND_BY_FOCUSED_WINDOW_INFERENCE",
+        "nodePackageField": "NOT_AVAILABLE_IN_ANDROIDCLI_JSON",
+        "beforeFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "afterFocus": {
+          "token": "6c83387",
+          "user": 0,
+          "component": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity",
+          "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+        },
+        "nativeBefore": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "nativeAfter": {
+          "ownerUid": 10373,
+          "ownerPackage": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+          "frame": [
+            0,
+            0,
+            2136,
+            3200
+          ],
+          "display": 0,
+          "isVisible": true,
+          "isOnScreen": true,
+          "blockSha256": "def84780ab926d19b6222e6457ed73a7d0bd458264dd8e3b00a18e364879f036"
+        },
+        "selectedWindow": {
+          "title": null,
+          "bounds": null,
+          "appNodes": 0,
+          "hasComposer": false,
+          "hasSend": false,
+          "navigation": []
+        },
+        "screenshotSize": [
+          2136,
+          3200
+        ],
+        "imageError": null,
+        "checks": {
+          "requiredCommandsExitZero": true,
+          "foregroundBeforeExactPackage": true,
+          "foregroundAfterExactPackage": true,
+          "sameFocusTokenUserComponent": true,
+          "nativeOwnerBefore": true,
+          "nativeOwnerAfter": true,
+          "sameNativeOwnerUid": true,
+          "nativeWindowVisible": true,
+          "nativeDisplayZero": true,
+          "singleActiveFocusedApplication": false,
+          "targetTitle": false,
+          "nativeFramesStableAndMatchPng": true,
+          "cliBoundsMatchNativeFrameAndPng": false,
+          "expectedPhysicalScreenshotSize": true,
+          "pngValid": true,
+          "nodeCountAtLeastEight": false,
+          "composer": false,
+          "send": false,
+          "navigation": false
+        },
+        "machineReady": false
+      }
+    }
+  ],
+  "pathParserChecks": 4,
+  "pass": true
+}

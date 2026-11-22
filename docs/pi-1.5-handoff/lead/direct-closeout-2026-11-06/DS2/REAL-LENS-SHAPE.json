@@ -1,0 +1,60 @@
+{
+  "scope": "Read-only exact shipped lens 4.4.8 package plus archived controlled Android output; NOT new device evidence",
+  "overlaySha256": "0b77e0e403257d46e31c5be4b9c99057e0b790a3616a2224524bfc598cfc5301",
+  "assetSha256": "de3ce94678b18f97894de14c14681f32f2df848175ce8134c47344e46349a563",
+  "piLensVersion": "4.4.8",
+  "indexSha256": "49a69d8749a47917962c17f7bc771a70f2f28e0be618e79b7e91dc2c4f72ef43",
+  "fieldsInFixedSource": {
+    "lspFilesConfirmed": {
+      "present": true,
+      "firstOffset": 5716356,
+      "context": "ts a caller check \"were\n      // any files unconfirmed\" without re-deriving it from the text.\n      lspFilesConfirmed: confirmedLspResults.length,\n      lspFilesUnconfirmed: unconfirmedLspResults.length,\n      lspFilesPartiallyCovered: partiallyCoveredLspResults.length,\n      unc"
+    },
+    "blockingCount": {
+      "present": true,
+      "firstOffset": 4191781,
+      "context": "    }\n        const hasBlocking = diagnostics.some((d) => d.semantic === \"blocking\");\n        const blockingCount = diagnostics.filter((d) => d.semantic === \"blocking\").length;\n        logTreeSitter({\n          phase: \"runner_complete\",\n          filePath,\n          languageId,\n "
+    },
+    "advisoryCount": {
+      "present": false,
+      "firstOffset": -1,
+      "context": null
+    },
+    "function machineStateDir()": {
+      "present": true,
+      "firstOffset": 112431,
+      "context": "path3.resolve(override);\n  return resolveProbeHomeDir() ?? path3.join(os2.homedir(), \".pi-lens\");\n}\nfunction machineStateDir() {\n  const override = process.env.PI_LENS_HOME?.trim();\n  if (override)\n    return path3.resolve(override);\n  return path3.join(os2.homedir(), \".pi-lens\")"
+    }
+  },
+  "archivedOutputSha256": "5fd1bb4aae6cd86cb6ea4020628335d9d316066d2c0cf2a307cc900140b2cbfc",
+  "archivedLensDiagnostics": [
+    {
+      "lspFilesConfirmed": 0,
+      "has2322": false,
+      "has6133": false,
+      "diagnosticTextBytes": 1025,
+      "contentSha256": "bb606480fb07917da8fea909386be60b53ad9883b594c86d3023ad553ab09e50"
+    },
+    {
+      "lspFilesConfirmed": 1,
+      "has2322": true,
+      "has6133": true,
+      "diagnosticTextBytes": 1383,
+      "contentSha256": "36053b5485c7be931becd7599e21f27d01f395c5f1de59cb2a15ebe2a73e8acc"
+    },
+    {
+      "lspFilesConfirmed": 1,
+      "has2322": true,
+      "has6133": true,
+      "diagnosticTextBytes": 1383,
+      "contentSha256": "36053b5485c7be931becd7599e21f27d01f395c5f1de59cb2a15ebe2a73e8acc"
+    },
+    {
+      "lspFilesConfirmed": 1,
+      "has2322": true,
+      "has6133": true,
+      "diagnosticTextBytes": 1394,
+      "contentSha256": "b83853dca3f1655669eb68ecf5ab38d0f3049bf7660ba62e062826603ba71732"
+    }
+  ]
+}

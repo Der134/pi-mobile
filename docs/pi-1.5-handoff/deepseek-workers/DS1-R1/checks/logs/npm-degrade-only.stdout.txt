@@ -1,0 +1,22 @@
+  PASS  _injectNpmCommand 可定位
+== 入口缺失分支：清理陈旧值（ISSUE-096）==
+  PASS  先判「入口不存在」
+  PASS  入口缺失时**移除** npmCommand（不是留着）
+  PASS  只清自己写过的那条（用户自定义命令不动）
+  PASS  清理交给锁内读-改-写落盘
+  PASS  清完才 return
+== 入口存在的分支：口径不回归 ==
+  PASS  入口存在时才会走到注入逻辑
+  PASS  注入形态不变
+  PASS  用户自定义 npmCommand 仍被尊重（原字节不改写）
+== DS1：共同锁接线不回归 ==
+  PASS  写入仍以严格解码开始（坏 JSON 拒绝）
+  PASS  启动期写入接入严格共同锁事务
+  PASS  已删除旧启动裸写退路（allowIdleFallback/_settingsIdleNoWriter/_startupSettingsTransaction）
+== 3B.3：npm 缺失时拒绝混合资产，提示整组重装 ==
+  PASS  启动路径调用 extractNpm()
+  PASS  extractNpm 在 _injectNpmCommand **之前**（先补目录再决定注入）
+  PASS  启动前核验 pi/npm 组合标记与关键入口
+  PASS  混合状态明确要求整组重装
+
+npm_degrade_test: 全部通过

@@ -1,0 +1,2538 @@
+{
+ "stderr": "",
+ "exit": {
+  "code": 0,
+  "signal": null
+ },
+ "transcript": [
+  {
+   "t": 1793811659849,
+   "dir": "in",
+   "obj": {
+    "id": "w4-req-1",
+    "type": "get_available_models"
+   }
+  },
+  {
+   "t": 1793811677909,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "c0a9ce6f-d7df-4aab-a6ea-99a9b3709d4d",
+    "method": "setWidget",
+    "widgetKey": "subagent-async"
+   }
+  },
+  {
+   "t": 1793811680468,
+   "dir": "out",
+   "obj": {
+    "id": "w4-req-1",
+    "type": "response",
+    "command": "get_available_models",
+    "success": true,
+    "data": {
+     "models": [
+      {
+       "id": "w1-model",
+       "name": "W1 Faux",
+       "api": "w1faux",
+       "reasoning": false,
+       "input": [
+        "text"
+       ],
+       "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+       },
+       "contextWindow": 128000,
+       "maxTokens": 16384,
+       "provider": "w1faux",
+       "baseUrl": "http://127.0.0.1:0"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": 1793811680468,
+   "dir": "in",
+   "obj": {
+    "id": "w4-req-2",
+    "type": "set_model",
+    "provider": "w1faux",
+    "modelId": "w1-model"
+   }
+  },
+  {
+   "t": 1793811680468,
+   "dir": "out",
+   "obj": {
+    "id": "w4-req-2",
+    "type": "response",
+    "command": "set_model",
+    "success": true,
+    "data": {
+     "id": "w1-model",
+     "name": "W1 Faux",
+     "api": "w1faux",
+     "reasoning": false,
+     "input": [
+      "text"
+     ],
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "contextWindow": 128000,
+     "maxTokens": 16384,
+     "provider": "w1faux",
+     "baseUrl": "http://127.0.0.1:0"
+    }
+   }
+  },
+  {
+   "t": 1793811680469,
+   "dir": "in",
+   "obj": {
+    "id": "w4-req-3",
+    "type": "prompt",
+    "message": "Run the probe."
+   }
+  },
+  {
+   "t": 1793811680472,
+   "dir": "out",
+   "obj": {
+    "id": "w4-req-3",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+     "disposition": "started"
+    }
+   }
+  },
+  {
+   "t": 1793811680472,
+   "dir": "out",
+   "obj": {
+    "type": "agent_start"
+   }
+  },
+  {
+   "t": 1793811680472,
+   "dir": "out",
+   "obj": {
+    "type": "turn_start"
+   }
+  },
+  {
+   "t": 1793811680472,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "system",
+     "content": "",
+     "sections": {
+      "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+      "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- subagent: Delegate focused work to child agents; compose multi-child work in one workflow call.\n\nAdditional tools may be available.\n</tools>",
+      "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+      "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\README.md\n- Additional docs: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\docs\n- Examples: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+      "skills": "<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>council-mode</name>\n    <description>Run a bounded supervisor-mediated advisor council. Use when the user asks for council mode, asks to convene advisors, debate a decision, cross-examine recommendations, or run /council.</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\council-mode\\SKILL.md</location>\n  </skill>\n  <skill>\n    <name>pi-subagents</name>\n    <description>Delegate work to Pi subagents after the operator asks for it: one child,\nparallel or scripted workflows, async runs, resume/steer/stop, review fanout,\nand multi-lane or worktree orchestration.\n</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\pi-subagents\\SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>",
+      "cwd": "<cwd>\nC:/Users/12648/AppData/Local/Temp/pi-lead-w4-cqy8xy3c/subagents-probe/cwd\n</cwd>"
+     },
+     "timestamp": 1793811680482,
+     "toolsAdded": [
+      {
+       "name": "read",
+       "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to read (relative or absolute)"
+         },
+         "offset": {
+          "type": "number",
+          "description": "Line number to start reading from (1-indexed)"
+         },
+         "limit": {
+          "type": "number",
+          "description": "Maximum number of lines to read"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "bash",
+       "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "command"
+        ],
+        "properties": {
+         "command": {
+          "type": "string",
+          "description": "Shell command to execute"
+         },
+         "timeout": {
+          "type": "number",
+          "description": "Timeout in seconds (optional, no default timeout)"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "edit",
+       "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path",
+         "edits"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to edit (relative or absolute)"
+         },
+         "edits": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "oldText",
+            "newText"
+           ],
+           "properties": {
+            "oldText": {
+             "type": "string",
+             "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+            },
+            "newText": {
+             "type": "string",
+             "description": "Replacement text for this targeted edit."
+            }
+           }
+          },
+          "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "write",
+       "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path",
+         "content"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to write (relative or absolute)"
+         },
+         "content": {
+          "type": "string",
+          "description": "Content to write to the file"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "subagent",
+       "description": "One child: {agent,task}. Independent parallel children: {workflow:\"parallel\",args:{tasks:[{agent,task,cwd?,model?},...]}}. Dependent multi-step work: exactly one top-level subagent workflow call with async:true; write one ```js workflow block in this reply, then call subagent({workflow:true}); children launch only inside it.\nManagement: {action,id?,options:{...}}; fields not in this schema go in options.\nLaunch agents by name and pass models as exact provider/id; an unknown agent or model returns the valid choices.\nDetails: guide workflows/recommended-orchestration-pattern (async, review, failure recovery), guide workflows/scripted-workflows, guide tool-reference/retained-children, guide tool-reference/external-cli-agent-profiles.\n\nSAFETY-CRITICAL SUBAGENT GUIDANCE:\n- Delegate only when the operator asked, directly or through applicable user/project instructions; size, complexity or risk alone is not authorization.\n- Native async completion wakes this session: return control; do not sleep, poll or call bg_wait for it.\n- One writer per cwd/worktree; isolate concurrent writers.\n- After a launch or runtime failure, stop and report it; never silently switch to interactive_shell, pi -ne or another CLI.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "agent": {
+          "type": "string",
+          "description": "One-child agent or management target."
+         },
+         "task": {
+          "type": "string",
+          "description": "One-child task; requires agent."
+         },
+         "workflow": {
+          "anyOf": [
+           {
+            "type": "boolean"
+           },
+           {
+            "type": "string",
+            "minLength": 1
+           }
+          ],
+          "description": "true: run the one ```js workflow block written in this same reply (false invalid). String with '/': script file read from request cwd. Other string: named workflow resource. Raw scripts (true or path) have no runs.host."
+         },
+         "args": {
+          "type": "object",
+          "maxProperties": 16,
+          "additionalProperties": true,
+          "description": "Plain-JSON args for workflow; 16 fields/object, 64 items/array, depth 8, 16 KiB total; raw-script args are exposed deeply frozen and persisted, so do not include secrets."
+         },
+         "async": {
+          "type": "boolean",
+          "description": "Background; default asyncByDefault. false only to block parent."
+         },
+         "model": {
+          "type": "string",
+          "description": "Child model provider/id; bare id only if unique. Suffix :off/minimal/low/medium/high/xhigh/max overrides agent thinking default."
+         },
+         "cwd": {
+          "type": "string",
+          "description": "Execution/project-pane directory."
+         },
+         "worktree": {
+          "type": "boolean",
+          "description": "Isolate each workflow child in a managed git worktree; child worktree:false overrides default."
+         },
+         "output": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "boolean"
+           }
+          ],
+          "description": "Child output path or false; relative workflow paths use managed artifact routing. Bind durable output here, not task prose; return outputReference/outputPathMapping/artifactPaths."
+         },
+         "action": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Management/control only; omit for execution. validate accepts workflow: true or a script path. Discover actions with {action:\"guide\",options:{topic:\"tool-reference\"}}."
+         },
+         "id": {
+          "type": "string",
+          "description": "Run id/prefix for status/control."
+         },
+         "message": {
+          "type": "string",
+          "description": "resume/steer guidance or project.open prompt."
+         },
+         "options": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Every field not listed here, such as acceptance, timeoutMs, context, view and index; guide tool-reference/parameter-reference."
+         }
+        }
+       }
+      },
+      {
+       "name": "contact_supervisor",
+       "description": "Contact the parent/supervisor session for a blocking decision, structured interview, or progress update.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "reason"
+        ],
+        "properties": {
+         "reason": {
+          "type": "string",
+          "enum": [
+           "need_decision",
+           "interview_request",
+           "progress_update"
+          ]
+         },
+         "message": {
+          "type": "string"
+         },
+         "interview": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      {
+       "name": "bg_wait",
+       "description": "Wait for background work, then return. Ordinary async subagent runs already wake this session natively; use bg_wait only for provider, detached, or other background work without native notification, when a same-turn result is needed.\n{} — first active run or provider item to finish or need attention.\n{all:true} — all work active at call time.\n{id} — one run; a finished async run returns its result references.\n{id,nonBlocking:true} — subscribe to that run's wake and return now.\nTimeout or a user message ends the wait without error; work keeps running.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "Run id or prefix."
+         },
+         "nonBlocking": {
+          "type": "boolean",
+          "description": "Subscribe to id's wake and return immediately; requires id, not with all."
+         },
+         "all": {
+          "type": "boolean",
+          "description": "Wait for all work active at call time."
+         },
+         "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Max wait; default waitTool.defaultTimeoutMs, then 30 min."
+         },
+         "stopOnAttention": {
+          "type": "boolean",
+          "description": "false: keep waiting through all attention except supervisor requests."
+         }
+        }
+       }
+      },
+      {
+       "name": "subagent_supervisor",
+       "description": "Native pi-subagents supervisor channel. Use reply/pending/status to answer child subagent requests without overriding pi-intercom.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "action"
+        ],
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "list",
+           "pending",
+           "status",
+           "reply"
+          ]
+         },
+         "to": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "replyTo": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": 1793811680472,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "system",
+     "content": "",
+     "sections": {
+      "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+      "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- subagent: Delegate focused work to child agents; compose multi-child work in one workflow call.\n\nAdditional tools may be available.\n</tools>",
+      "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+      "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\README.md\n- Additional docs: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\docs\n- Examples: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+      "skills": "<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>council-mode</name>\n    <description>Run a bounded supervisor-mediated advisor council. Use when the user asks for council mode, asks to convene advisors, debate a decision, cross-examine recommendations, or run /council.</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\council-mode\\SKILL.md</location>\n  </skill>\n  <skill>\n    <name>pi-subagents</name>\n    <description>Delegate work to Pi subagents after the operator asks for it: one child,\nparallel or scripted workflows, async runs, resume/steer/stop, review fanout,\nand multi-lane or worktree orchestration.\n</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\pi-subagents\\SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>",
+      "cwd": "<cwd>\nC:/Users/12648/AppData/Local/Temp/pi-lead-w4-cqy8xy3c/subagents-probe/cwd\n</cwd>"
+     },
+     "timestamp": 1793811680482,
+     "toolsAdded": [
+      {
+       "name": "read",
+       "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to read (relative or absolute)"
+         },
+         "offset": {
+          "type": "number",
+          "description": "Line number to start reading from (1-indexed)"
+         },
+         "limit": {
+          "type": "number",
+          "description": "Maximum number of lines to read"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "bash",
+       "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "command"
+        ],
+        "properties": {
+         "command": {
+          "type": "string",
+          "description": "Shell command to execute"
+         },
+         "timeout": {
+          "type": "number",
+          "description": "Timeout in seconds (optional, no default timeout)"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "edit",
+       "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path",
+         "edits"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to edit (relative or absolute)"
+         },
+         "edits": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "oldText",
+            "newText"
+           ],
+           "properties": {
+            "oldText": {
+             "type": "string",
+             "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+            },
+            "newText": {
+             "type": "string",
+             "description": "Replacement text for this targeted edit."
+            }
+           }
+          },
+          "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "write",
+       "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "path",
+         "content"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Path to the file to write (relative or absolute)"
+         },
+         "content": {
+          "type": "string",
+          "description": "Content to write to the file"
+         }
+        }
+       },
+       "constrainedSampling": {
+        "type": "json_schema",
+        "strict": "prefer"
+       }
+      },
+      {
+       "name": "subagent",
+       "description": "One child: {agent,task}. Independent parallel children: {workflow:\"parallel\",args:{tasks:[{agent,task,cwd?,model?},...]}}. Dependent multi-step work: exactly one top-level subagent workflow call with async:true; write one ```js workflow block in this reply, then call subagent({workflow:true}); children launch only inside it.\nManagement: {action,id?,options:{...}}; fields not in this schema go in options.\nLaunch agents by name and pass models as exact provider/id; an unknown agent or model returns the valid choices.\nDetails: guide workflows/recommended-orchestration-pattern (async, review, failure recovery), guide workflows/scripted-workflows, guide tool-reference/retained-children, guide tool-reference/external-cli-agent-profiles.\n\nSAFETY-CRITICAL SUBAGENT GUIDANCE:\n- Delegate only when the operator asked, directly or through applicable user/project instructions; size, complexity or risk alone is not authorization.\n- Native async completion wakes this session: return control; do not sleep, poll or call bg_wait for it.\n- One writer per cwd/worktree; isolate concurrent writers.\n- After a launch or runtime failure, stop and report it; never silently switch to interactive_shell, pi -ne or another CLI.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "agent": {
+          "type": "string",
+          "description": "One-child agent or management target."
+         },
+         "task": {
+          "type": "string",
+          "description": "One-child task; requires agent."
+         },
+         "workflow": {
+          "anyOf": [
+           {
+            "type": "boolean"
+           },
+           {
+            "type": "string",
+            "minLength": 1
+           }
+          ],
+          "description": "true: run the one ```js workflow block written in this same reply (false invalid). String with '/': script file read from request cwd. Other string: named workflow resource. Raw scripts (true or path) have no runs.host."
+         },
+         "args": {
+          "type": "object",
+          "maxProperties": 16,
+          "additionalProperties": true,
+          "description": "Plain-JSON args for workflow; 16 fields/object, 64 items/array, depth 8, 16 KiB total; raw-script args are exposed deeply frozen and persisted, so do not include secrets."
+         },
+         "async": {
+          "type": "boolean",
+          "description": "Background; default asyncByDefault. false only to block parent."
+         },
+         "model": {
+          "type": "string",
+          "description": "Child model provider/id; bare id only if unique. Suffix :off/minimal/low/medium/high/xhigh/max overrides agent thinking default."
+         },
+         "cwd": {
+          "type": "string",
+          "description": "Execution/project-pane directory."
+         },
+         "worktree": {
+          "type": "boolean",
+          "description": "Isolate each workflow child in a managed git worktree; child worktree:false overrides default."
+         },
+         "output": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "boolean"
+           }
+          ],
+          "description": "Child output path or false; relative workflow paths use managed artifact routing. Bind durable output here, not task prose; return outputReference/outputPathMapping/artifactPaths."
+         },
+         "action": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Management/control only; omit for execution. validate accepts workflow: true or a script path. Discover actions with {action:\"guide\",options:{topic:\"tool-reference\"}}."
+         },
+         "id": {
+          "type": "string",
+          "description": "Run id/prefix for status/control."
+         },
+         "message": {
+          "type": "string",
+          "description": "resume/steer guidance or project.open prompt."
+         },
+         "options": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Every field not listed here, such as acceptance, timeoutMs, context, view and index; guide tool-reference/parameter-reference."
+         }
+        }
+       }
+      },
+      {
+       "name": "contact_supervisor",
+       "description": "Contact the parent/supervisor session for a blocking decision, structured interview, or progress update.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "reason"
+        ],
+        "properties": {
+         "reason": {
+          "type": "string",
+          "enum": [
+           "need_decision",
+           "interview_request",
+           "progress_update"
+          ]
+         },
+         "message": {
+          "type": "string"
+         },
+         "interview": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      {
+       "name": "bg_wait",
+       "description": "Wait for background work, then return. Ordinary async subagent runs already wake this session natively; use bg_wait only for provider, detached, or other background work without native notification, when a same-turn result is needed.\n{} — first active run or provider item to finish or need attention.\n{all:true} — all work active at call time.\n{id} — one run; a finished async run returns its result references.\n{id,nonBlocking:true} — subscribe to that run's wake and return now.\nTimeout or a user message ends the wait without error; work keeps running.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "Run id or prefix."
+         },
+         "nonBlocking": {
+          "type": "boolean",
+          "description": "Subscribe to id's wake and return immediately; requires id, not with all."
+         },
+         "all": {
+          "type": "boolean",
+          "description": "Wait for all work active at call time."
+         },
+         "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Max wait; default waitTool.defaultTimeoutMs, then 30 min."
+         },
+         "stopOnAttention": {
+          "type": "boolean",
+          "description": "false: keep waiting through all attention except supervisor requests."
+         }
+        }
+       }
+      },
+      {
+       "name": "subagent_supervisor",
+       "description": "Native pi-subagents supervisor channel. Use reply/pending/status to answer child subagent requests without overriding pi-intercom.",
+       "parameters": {
+        "type": "object",
+        "required": [
+         "action"
+        ],
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "list",
+           "pending",
+           "status",
+           "reply"
+          ]
+         },
+         "to": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "replyTo": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": 1793811680473,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "Run the probe."
+      }
+     ],
+     "timestamp": 1793811680481
+    }
+   }
+  },
+  {
+   "t": 1793811680473,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "Run the probe."
+      }
+     ],
+     "timestamp": 1793811680481
+    }
+   }
+  },
+  {
+   "t": 1793811680475,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "assistant",
+     "content": [],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 17,
+      "cacheRead": 0,
+      "cacheWrite": 3019,
+      "totalTokens": 3036,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "pending",
+     "timestamp": 1793811675366
+    }
+   }
+  },
+  {
+   "t": 1793811680475,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_start",
+     "contentIndex": 0,
+     "id": "tool:1793811675366:oblwgzoy9s",
+     "toolName": "subagent"
+    }
+   }
+  },
+  {
+   "t": 1793811680477,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_delta",
+     "contentIndex": 0,
+     "delta": "{\"agent\":\"pr"
+    }
+   }
+  },
+  {
+   "t": 1793811680493,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_delta",
+     "contentIndex": 0,
+     "delta": "obe\",\"task\":\"Rep"
+    }
+   }
+  },
+  {
+   "t": 1793811680509,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_delta",
+     "contentIndex": 0,
+     "delta": "ly W4-CHILD-OK.\",\"as"
+    }
+   }
+  },
+  {
+   "t": 1793811680525,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_delta",
+     "contentIndex": 0,
+     "delta": "ync\":true}"
+    }
+   }
+  },
+  {
+   "t": 1793811680525,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 17,
+     "cacheRead": 0,
+     "cacheWrite": 3019,
+     "totalTokens": 3036,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "toolcall_end",
+     "contentIndex": 0,
+     "toolCall": {
+      "type": "toolCall",
+      "id": "tool:1793811675366:oblwgzoy9s",
+      "name": "subagent",
+      "arguments": {
+       "agent": "probe",
+       "task": "Reply W4-CHILD-OK.",
+       "async": true
+      }
+     }
+    }
+   }
+  },
+  {
+   "t": 1793811680525,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "toolCall",
+       "id": "tool:1793811675366:oblwgzoy9s",
+       "name": "subagent",
+       "arguments": {
+        "agent": "probe",
+        "task": "Reply W4-CHILD-OK.",
+        "async": true
+       }
+      }
+     ],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 17,
+      "cacheRead": 0,
+      "cacheWrite": 3019,
+      "totalTokens": 3036,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "toolUse",
+     "timestamp": 1793811675366,
+     "thinkingLevel": "off"
+    }
+   }
+  },
+  {
+   "t": 1793811680525,
+   "dir": "out",
+   "obj": {
+    "type": "tool_execution_start",
+    "toolCallId": "tool:1793811675366:oblwgzoy9s",
+    "toolName": "subagent",
+    "args": {
+     "agent": "probe",
+     "task": "Reply W4-CHILD-OK.",
+     "async": true
+    }
+   }
+  },
+  {
+   "t": 1793811680617,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "c63c46d1-e983-4a6f-ad2e-467927a47433",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811680625,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"queued\",\"startedAt\":1793811680623,\"updatedAt\":1793811680623}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811680632,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "5861d880-3c97-4399-ae39-b9a2efcb0f27",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811680642,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811680596,\"updatedAt\":1793811680596,\"activity\":{\"lastActivityAt\":1793811680596},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811680632,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "a8e7efe6-18e2-470d-b800-dc4c7350cc2d",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811680643,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811680596,\"updatedAt\":1793811680596,\"activity\":{\"lastActivityAt\":1793811680596},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811680632,
+   "dir": "out",
+   "obj": {
+    "type": "tool_execution_end",
+    "toolCallId": "tool:1793811675366:oblwgzoy9s",
+    "toolName": "subagent",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [cdd1dbbe-226d-42d5-bcf9-92eb57797176]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 7feaf123-4c29-40af-b59c-51e88e2c2dea (active)"
+      }
+     ],
+     "details": {
+      "mode": "single",
+      "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "toolCallId": "tool:1793811675366:oblwgzoy9s",
+      "results": [],
+      "asyncId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+      "launchResolvedExtensions": {
+       "version": 1,
+       "source": "launch-resolved",
+       "disableAmbientExtensions": false,
+       "runtime": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "configured": [],
+       "required": [],
+       "effective": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "omitted": {
+        "runtime": 0,
+        "configured": 0,
+        "required": 0,
+        "effective": 0
+       }
+      },
+      "context": "fresh",
+      "timeoutMs": 1800000,
+      "deadlineAt": 1793813480593,
+      "runFanoutBudget": {
+       "used": 1,
+       "limit": 64,
+       "remaining": 63
+      },
+      "missionId": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+      "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\7feaf123-4c29-40af-b59c-51e88e2c2dea.json",
+      "mission": {
+       "schemaVersion": 1,
+       "id": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+       "title": "[prompt redacted]",
+       "objective": "[prompt redacted]",
+       "status": "active",
+       "createdAt": "2026-11-04T17:01:20.576Z",
+       "updatedAt": "2026-11-04T17:01:20.629Z",
+       "runs": [
+        {
+         "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+         "mode": "single",
+         "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+         "status": "active",
+         "startedAt": "2026-11-04T17:01:20.629Z"
+        }
+       ],
+       "workflowChildren": [],
+       "decisions": [],
+       "artifacts": [
+        {
+         "kind": "status",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\status.json"
+        },
+        {
+         "kind": "other",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\events.jsonl",
+         "description": "Lifecycle events"
+        }
+       ],
+       "receipts": [],
+       "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+       "ownerSessionId": "01a1a781-f810-758c-b42e-1b21e0e37afb"
+      }
+     }
+    },
+    "isError": false,
+    "durationMs": 97
+   },
+   "_seen": true
+  },
+  {
+   "t": 1793811680632,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "toolResult",
+     "toolCallId": "tool:1793811675366:oblwgzoy9s",
+     "toolName": "subagent",
+     "content": [
+      {
+       "type": "text",
+       "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [cdd1dbbe-226d-42d5-bcf9-92eb57797176]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 7feaf123-4c29-40af-b59c-51e88e2c2dea (active)"
+      }
+     ],
+     "details": {
+      "mode": "single",
+      "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "toolCallId": "tool:1793811675366:oblwgzoy9s",
+      "results": [],
+      "asyncId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+      "launchResolvedExtensions": {
+       "version": 1,
+       "source": "launch-resolved",
+       "disableAmbientExtensions": false,
+       "runtime": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "configured": [],
+       "required": [],
+       "effective": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "omitted": {
+        "runtime": 0,
+        "configured": 0,
+        "required": 0,
+        "effective": 0
+       }
+      },
+      "context": "fresh",
+      "timeoutMs": 1800000,
+      "deadlineAt": 1793813480593,
+      "runFanoutBudget": {
+       "used": 1,
+       "limit": 64,
+       "remaining": 63
+      },
+      "missionId": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+      "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\7feaf123-4c29-40af-b59c-51e88e2c2dea.json",
+      "mission": {
+       "schemaVersion": 1,
+       "id": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+       "title": "[prompt redacted]",
+       "objective": "[prompt redacted]",
+       "status": "active",
+       "createdAt": "2026-11-04T17:01:20.576Z",
+       "updatedAt": "2026-11-04T17:01:20.629Z",
+       "runs": [
+        {
+         "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+         "mode": "single",
+         "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+         "status": "active",
+         "startedAt": "2026-11-04T17:01:20.629Z"
+        }
+       ],
+       "workflowChildren": [],
+       "decisions": [],
+       "artifacts": [
+        {
+         "kind": "status",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\status.json"
+        },
+        {
+         "kind": "other",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\events.jsonl",
+         "description": "Lifecycle events"
+        }
+       ],
+       "receipts": [],
+       "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+       "ownerSessionId": "01a1a781-f810-758c-b42e-1b21e0e37afb"
+      }
+     },
+     "isError": false,
+     "durationMs": 97,
+     "timestamp": 1793811680643
+    }
+   }
+  },
+  {
+   "t": 1793811680632,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "toolResult",
+     "toolCallId": "tool:1793811675366:oblwgzoy9s",
+     "toolName": "subagent",
+     "content": [
+      {
+       "type": "text",
+       "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [cdd1dbbe-226d-42d5-bcf9-92eb57797176]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 7feaf123-4c29-40af-b59c-51e88e2c2dea (active)"
+      }
+     ],
+     "details": {
+      "mode": "single",
+      "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "toolCallId": "tool:1793811675366:oblwgzoy9s",
+      "results": [],
+      "asyncId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+      "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+      "launchResolvedExtensions": {
+       "version": 1,
+       "source": "launch-resolved",
+       "disableAmbientExtensions": false,
+       "runtime": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "configured": [],
+       "required": [],
+       "effective": [
+        "sha256:5fad189e9ebb03c5"
+       ],
+       "omitted": {
+        "runtime": 0,
+        "configured": 0,
+        "required": 0,
+        "effective": 0
+       }
+      },
+      "context": "fresh",
+      "timeoutMs": 1800000,
+      "deadlineAt": 1793813480593,
+      "runFanoutBudget": {
+       "used": 1,
+       "limit": 64,
+       "remaining": 63
+      },
+      "missionId": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+      "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\7feaf123-4c29-40af-b59c-51e88e2c2dea.json",
+      "mission": {
+       "schemaVersion": 1,
+       "id": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+       "title": "[prompt redacted]",
+       "objective": "[prompt redacted]",
+       "status": "active",
+       "createdAt": "2026-11-04T17:01:20.576Z",
+       "updatedAt": "2026-11-04T17:01:20.629Z",
+       "runs": [
+        {
+         "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+         "mode": "single",
+         "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+         "status": "active",
+         "startedAt": "2026-11-04T17:01:20.629Z"
+        }
+       ],
+       "workflowChildren": [],
+       "decisions": [],
+       "artifacts": [
+        {
+         "kind": "status",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\status.json"
+        },
+        {
+         "kind": "other",
+         "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\events.jsonl",
+         "description": "Lifecycle events"
+        }
+       ],
+       "receipts": [],
+       "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+       "ownerSessionId": "01a1a781-f810-758c-b42e-1b21e0e37afb"
+      }
+     },
+     "isError": false,
+     "durationMs": 97,
+     "timestamp": 1793811680643
+    }
+   }
+  },
+  {
+   "t": 1793811680634,
+   "dir": "out",
+   "obj": {
+    "type": "turn_end",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "toolCall",
+       "id": "tool:1793811675366:oblwgzoy9s",
+       "name": "subagent",
+       "arguments": {
+        "agent": "probe",
+        "task": "Reply W4-CHILD-OK.",
+        "async": true
+       }
+      }
+     ],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 17,
+      "cacheRead": 0,
+      "cacheWrite": 3019,
+      "totalTokens": 3036,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "toolUse",
+     "timestamp": 1793811675366,
+     "thinkingLevel": "off"
+    },
+    "toolResults": [
+     {
+      "role": "toolResult",
+      "toolCallId": "tool:1793811675366:oblwgzoy9s",
+      "toolName": "subagent",
+      "content": [
+       {
+        "type": "text",
+        "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [cdd1dbbe-226d-42d5-bcf9-92eb57797176]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 7feaf123-4c29-40af-b59c-51e88e2c2dea (active)"
+       }
+      ],
+      "details": {
+       "mode": "single",
+       "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+       "toolCallId": "tool:1793811675366:oblwgzoy9s",
+       "results": [],
+       "asyncId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+       "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+       "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+       "launchResolvedExtensions": {
+        "version": 1,
+        "source": "launch-resolved",
+        "disableAmbientExtensions": false,
+        "runtime": [
+         "sha256:5fad189e9ebb03c5"
+        ],
+        "configured": [],
+        "required": [],
+        "effective": [
+         "sha256:5fad189e9ebb03c5"
+        ],
+        "omitted": {
+         "runtime": 0,
+         "configured": 0,
+         "required": 0,
+         "effective": 0
+        }
+       },
+       "context": "fresh",
+       "timeoutMs": 1800000,
+       "deadlineAt": 1793813480593,
+       "runFanoutBudget": {
+        "used": 1,
+        "limit": 64,
+        "remaining": 63
+       },
+       "missionId": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+       "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\7feaf123-4c29-40af-b59c-51e88e2c2dea.json",
+       "mission": {
+        "schemaVersion": 1,
+        "id": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+        "title": "[prompt redacted]",
+        "objective": "[prompt redacted]",
+        "status": "active",
+        "createdAt": "2026-11-04T17:01:20.576Z",
+        "updatedAt": "2026-11-04T17:01:20.629Z",
+        "runs": [
+         {
+          "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+          "mode": "single",
+          "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+          "status": "active",
+          "startedAt": "2026-11-04T17:01:20.629Z"
+         }
+        ],
+        "workflowChildren": [],
+        "decisions": [],
+        "artifacts": [
+         {
+          "kind": "status",
+          "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\status.json"
+         },
+         {
+          "kind": "other",
+          "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\events.jsonl",
+          "description": "Lifecycle events"
+         }
+        ],
+        "receipts": [],
+        "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+        "ownerSessionId": "01a1a781-f810-758c-b42e-1b21e0e37afb"
+       }
+      },
+      "isError": false,
+      "durationMs": 97,
+      "timestamp": 1793811680643
+     }
+    ]
+   }
+  },
+  {
+   "t": 1793811680635,
+   "dir": "out",
+   "obj": {
+    "type": "turn_start"
+   }
+  },
+  {
+   "t": 1793811680635,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "assistant",
+     "content": [],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 4,
+      "cacheRead": 3019,
+      "cacheWrite": 102,
+      "totalTokens": 3125,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "pending",
+     "timestamp": 1793811675366
+    }
+   }
+  },
+  {
+   "t": 1793811680635,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 4,
+     "cacheRead": 3019,
+     "cacheWrite": 102,
+     "totalTokens": 3125,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "text_start",
+     "contentIndex": 0
+    }
+   }
+  },
+  {
+   "t": 1793811680637,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 4,
+     "cacheRead": 3019,
+     "cacheWrite": 102,
+     "totalTokens": 3125,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "text_delta",
+     "contentIndex": 0,
+     "delta": "parent queued"
+    }
+   }
+  },
+  {
+   "t": 1793811680638,
+   "dir": "out",
+   "obj": {
+    "type": "message_update",
+    "usage": {
+     "input": 0,
+     "output": 4,
+     "cacheRead": 3019,
+     "cacheWrite": 102,
+     "totalTokens": 3125,
+     "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+     }
+    },
+    "assistantMessageEvent": {
+     "type": "text_end",
+     "contentIndex": 0,
+     "content": "parent queued"
+    }
+   }
+  },
+  {
+   "t": 1793811680638,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "parent queued"
+      }
+     ],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 4,
+      "cacheRead": 3019,
+      "cacheWrite": 102,
+      "totalTokens": 3125,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "stop",
+     "timestamp": 1793811675366,
+     "thinkingLevel": "off"
+    }
+   }
+  },
+  {
+   "t": 1793811680639,
+   "dir": "out",
+   "obj": {
+    "type": "turn_end",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "parent queued"
+      }
+     ],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 4,
+      "cacheRead": 3019,
+      "cacheWrite": 102,
+      "totalTokens": 3125,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "stop",
+     "timestamp": 1793811675366,
+     "thinkingLevel": "off"
+    },
+    "toolResults": []
+   }
+  },
+  {
+   "t": 1793811680641,
+   "dir": "out",
+   "obj": {
+    "type": "agent_end",
+    "messages": [
+     {
+      "role": "system",
+      "content": "",
+      "sections": {
+       "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+       "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- subagent: Delegate focused work to child agents; compose multi-child work in one workflow call.\n\nAdditional tools may be available.\n</tools>",
+       "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+       "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\README.md\n- Additional docs: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\docs\n- Examples: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\engine\\pi-apk\\examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+       "skills": "<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>council-mode</name>\n    <description>Run a bounded supervisor-mediated advisor council. Use when the user asks for council mode, asks to convene advisors, debate a decision, cross-examine recommendations, or run /council.</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\council-mode\\SKILL.md</location>\n  </skill>\n  <skill>\n    <name>pi-subagents</name>\n    <description>Delegate work to Pi subagents after the operator asks for it: one child,\nparallel or scripted workflows, async runs, resume/steer/stop, review fanout,\nand multi-lane or worktree orchestration.\n</description>\n    <location>C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\npm\\node_modules\\pi-subagents\\skills\\pi-subagents\\SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>",
+       "cwd": "<cwd>\nC:/Users/12648/AppData/Local/Temp/pi-lead-w4-cqy8xy3c/subagents-probe/cwd\n</cwd>"
+      },
+      "timestamp": 1793811680482,
+      "toolsAdded": [
+       {
+        "name": "read",
+        "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "path"
+         ],
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "Path to the file to read (relative or absolute)"
+          },
+          "offset": {
+           "type": "number",
+           "description": "Line number to start reading from (1-indexed)"
+          },
+          "limit": {
+           "type": "number",
+           "description": "Maximum number of lines to read"
+          }
+         }
+        },
+        "constrainedSampling": {
+         "type": "json_schema",
+         "strict": "prefer"
+        }
+       },
+       {
+        "name": "bash",
+        "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "command"
+         ],
+         "properties": {
+          "command": {
+           "type": "string",
+           "description": "Shell command to execute"
+          },
+          "timeout": {
+           "type": "number",
+           "description": "Timeout in seconds (optional, no default timeout)"
+          }
+         }
+        },
+        "constrainedSampling": {
+         "type": "json_schema",
+         "strict": "prefer"
+        }
+       },
+       {
+        "name": "edit",
+        "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "path",
+          "edits"
+         ],
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "Path to the file to edit (relative or absolute)"
+          },
+          "edits": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "oldText",
+             "newText"
+            ],
+            "properties": {
+             "oldText": {
+              "type": "string",
+              "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+             },
+             "newText": {
+              "type": "string",
+              "description": "Replacement text for this targeted edit."
+             }
+            }
+           },
+           "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+          }
+         }
+        },
+        "constrainedSampling": {
+         "type": "json_schema",
+         "strict": "prefer"
+        }
+       },
+       {
+        "name": "write",
+        "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "path",
+          "content"
+         ],
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "Path to the file to write (relative or absolute)"
+          },
+          "content": {
+           "type": "string",
+           "description": "Content to write to the file"
+          }
+         }
+        },
+        "constrainedSampling": {
+         "type": "json_schema",
+         "strict": "prefer"
+        }
+       },
+       {
+        "name": "subagent",
+        "description": "One child: {agent,task}. Independent parallel children: {workflow:\"parallel\",args:{tasks:[{agent,task,cwd?,model?},...]}}. Dependent multi-step work: exactly one top-level subagent workflow call with async:true; write one ```js workflow block in this reply, then call subagent({workflow:true}); children launch only inside it.\nManagement: {action,id?,options:{...}}; fields not in this schema go in options.\nLaunch agents by name and pass models as exact provider/id; an unknown agent or model returns the valid choices.\nDetails: guide workflows/recommended-orchestration-pattern (async, review, failure recovery), guide workflows/scripted-workflows, guide tool-reference/retained-children, guide tool-reference/external-cli-agent-profiles.\n\nSAFETY-CRITICAL SUBAGENT GUIDANCE:\n- Delegate only when the operator asked, directly or through applicable user/project instructions; size, complexity or risk alone is not authorization.\n- Native async completion wakes this session: return control; do not sleep, poll or call bg_wait for it.\n- One writer per cwd/worktree; isolate concurrent writers.\n- After a launch or runtime failure, stop and report it; never silently switch to interactive_shell, pi -ne or another CLI.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "agent": {
+           "type": "string",
+           "description": "One-child agent or management target."
+          },
+          "task": {
+           "type": "string",
+           "description": "One-child task; requires agent."
+          },
+          "workflow": {
+           "anyOf": [
+            {
+             "type": "boolean"
+            },
+            {
+             "type": "string",
+             "minLength": 1
+            }
+           ],
+           "description": "true: run the one ```js workflow block written in this same reply (false invalid). String with '/': script file read from request cwd. Other string: named workflow resource. Raw scripts (true or path) have no runs.host."
+          },
+          "args": {
+           "type": "object",
+           "maxProperties": 16,
+           "additionalProperties": true,
+           "description": "Plain-JSON args for workflow; 16 fields/object, 64 items/array, depth 8, 16 KiB total; raw-script args are exposed deeply frozen and persisted, so do not include secrets."
+          },
+          "async": {
+           "type": "boolean",
+           "description": "Background; default asyncByDefault. false only to block parent."
+          },
+          "model": {
+           "type": "string",
+           "description": "Child model provider/id; bare id only if unique. Suffix :off/minimal/low/medium/high/xhigh/max overrides agent thinking default."
+          },
+          "cwd": {
+           "type": "string",
+           "description": "Execution/project-pane directory."
+          },
+          "worktree": {
+           "type": "boolean",
+           "description": "Isolate each workflow child in a managed git worktree; child worktree:false overrides default."
+          },
+          "output": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "boolean"
+            }
+           ],
+           "description": "Child output path or false; relative workflow paths use managed artifact routing. Bind durable output here, not task prose; return outputReference/outputPathMapping/artifactPaths."
+          },
+          "action": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Management/control only; omit for execution. validate accepts workflow: true or a script path. Discover actions with {action:\"guide\",options:{topic:\"tool-reference\"}}."
+          },
+          "id": {
+           "type": "string",
+           "description": "Run id/prefix for status/control."
+          },
+          "message": {
+           "type": "string",
+           "description": "resume/steer guidance or project.open prompt."
+          },
+          "options": {
+           "type": "object",
+           "additionalProperties": true,
+           "description": "Every field not listed here, such as acceptance, timeoutMs, context, view and index; guide tool-reference/parameter-reference."
+          }
+         }
+        }
+       },
+       {
+        "name": "contact_supervisor",
+        "description": "Contact the parent/supervisor session for a blocking decision, structured interview, or progress update.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "reason"
+         ],
+         "properties": {
+          "reason": {
+           "type": "string",
+           "enum": [
+            "need_decision",
+            "interview_request",
+            "progress_update"
+           ]
+          },
+          "message": {
+           "type": "string"
+          },
+          "interview": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       {
+        "name": "bg_wait",
+        "description": "Wait for background work, then return. Ordinary async subagent runs already wake this session natively; use bg_wait only for provider, detached, or other background work without native notification, when a same-turn result is needed.\n{} — first active run or provider item to finish or need attention.\n{all:true} — all work active at call time.\n{id} — one run; a finished async run returns its result references.\n{id,nonBlocking:true} — subscribe to that run's wake and return now.\nTimeout or a user message ends the wait without error; work keeps running.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "Run id or prefix."
+          },
+          "nonBlocking": {
+           "type": "boolean",
+           "description": "Subscribe to id's wake and return immediately; requires id, not with all."
+          },
+          "all": {
+           "type": "boolean",
+           "description": "Wait for all work active at call time."
+          },
+          "timeoutMs": {
+           "type": "integer",
+           "minimum": 1,
+           "description": "Max wait; default waitTool.defaultTimeoutMs, then 30 min."
+          },
+          "stopOnAttention": {
+           "type": "boolean",
+           "description": "false: keep waiting through all attention except supervisor requests."
+          }
+         }
+        }
+       },
+       {
+        "name": "subagent_supervisor",
+        "description": "Native pi-subagents supervisor channel. Use reply/pending/status to answer child subagent requests without overriding pi-intercom.",
+        "parameters": {
+         "type": "object",
+         "required": [
+          "action"
+         ],
+         "properties": {
+          "action": {
+           "type": "string",
+           "enum": [
+            "list",
+            "pending",
+            "status",
+            "reply"
+           ]
+          },
+          "to": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          },
+          "replyTo": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "Run the probe."
+       }
+      ],
+      "timestamp": 1793811680481
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "toolCall",
+        "id": "tool:1793811675366:oblwgzoy9s",
+        "name": "subagent",
+        "arguments": {
+         "agent": "probe",
+         "task": "Reply W4-CHILD-OK.",
+         "async": true
+        }
+       }
+      ],
+      "api": "w1faux",
+      "provider": "w1faux",
+      "model": "w1-model",
+      "usage": {
+       "input": 0,
+       "output": 17,
+       "cacheRead": 0,
+       "cacheWrite": 3019,
+       "totalTokens": 3036,
+       "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0
+       }
+      },
+      "stopReason": "toolUse",
+      "timestamp": 1793811675366,
+      "thinkingLevel": "off"
+     },
+     {
+      "role": "toolResult",
+      "toolCallId": "tool:1793811675366:oblwgzoy9s",
+      "toolName": "subagent",
+      "content": [
+       {
+        "type": "text",
+        "text": "Run fan-out: 1/64 used, 63 remaining\nAsync: probe [cdd1dbbe-226d-42d5-bcf9-92eb57797176]\n\nDetached. Return control now: native completion wakes you, so do not sleep, poll, or call bg_wait for it.\nOne-shot check: subagent({ action: \"status\", id: \"...\" }).\nMission: 7feaf123-4c29-40af-b59c-51e88e2c2dea (active)"
+       }
+      ],
+      "details": {
+       "mode": "single",
+       "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+       "toolCallId": "tool:1793811675366:oblwgzoy9s",
+       "results": [],
+       "asyncId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+       "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+       "launchContractDigest": "eb3ac3eb5679bdc355068763c6da4d275c5fdba83808e170c57b4ff0cc25aac7",
+       "launchResolvedExtensions": {
+        "version": 1,
+        "source": "launch-resolved",
+        "disableAmbientExtensions": false,
+        "runtime": [
+         "sha256:5fad189e9ebb03c5"
+        ],
+        "configured": [],
+        "required": [],
+        "effective": [
+         "sha256:5fad189e9ebb03c5"
+        ],
+        "omitted": {
+         "runtime": 0,
+         "configured": 0,
+         "required": 0,
+         "effective": 0
+        }
+       },
+       "context": "fresh",
+       "timeoutMs": 1800000,
+       "deadlineAt": 1793813480593,
+       "runFanoutBudget": {
+        "used": 1,
+        "limit": 64,
+        "remaining": 63
+       },
+       "missionId": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+       "missionPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\agent\\missions\\projects\\696c4a2bc18663f24ea00e696572f61ee09efb54dd6ef2ce1245ea3e374f8243\\7feaf123-4c29-40af-b59c-51e88e2c2dea.json",
+       "mission": {
+        "schemaVersion": 1,
+        "id": "7feaf123-4c29-40af-b59c-51e88e2c2dea",
+        "title": "[prompt redacted]",
+        "objective": "[prompt redacted]",
+        "status": "active",
+        "createdAt": "2026-11-04T17:01:20.576Z",
+        "updatedAt": "2026-11-04T17:01:20.629Z",
+        "runs": [
+         {
+          "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+          "mode": "single",
+          "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+          "status": "active",
+          "startedAt": "2026-11-04T17:01:20.629Z"
+         }
+        ],
+        "workflowChildren": [],
+        "decisions": [],
+        "artifacts": [
+         {
+          "kind": "status",
+          "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\status.json"
+         },
+         {
+          "kind": "other",
+          "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\events.jsonl",
+          "description": "Lifecycle events"
+         }
+        ],
+        "receipts": [],
+        "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\cwd",
+        "ownerSessionId": "01a1a781-f810-758c-b42e-1b21e0e37afb"
+       }
+      },
+      "isError": false,
+      "durationMs": 97,
+      "timestamp": 1793811680643
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "parent queued"
+       }
+      ],
+      "api": "w1faux",
+      "provider": "w1faux",
+      "model": "w1-model",
+      "usage": {
+       "input": 0,
+       "output": 4,
+       "cacheRead": 3019,
+       "cacheWrite": 102,
+       "totalTokens": 3125,
+       "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0
+       }
+      },
+      "stopReason": "stop",
+      "timestamp": 1793811675366,
+      "thinkingLevel": "off"
+     }
+    ],
+    "willRetry": false
+   }
+  },
+  {
+   "t": 1793811680641,
+   "dir": "out",
+   "obj": {
+    "type": "agent_settled",
+    "aborted": false
+   }
+  },
+  {
+   "t": 1793811681620,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "3ea57ef5-8ecc-46d7-b994-d8c2f1fa671d",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811681630,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811680596,\"updatedAt\":1793811680596,\"activity\":{\"lastActivityAt\":1793811680596},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811682632,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "036315a1-885d-49cf-8a59-4af1a2b404cf",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811682642,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811680596,\"updatedAt\":1793811680596,\"activity\":{\"lastActivityAt\":1793811680596},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811683635,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "4def0738-33f2-4e3e-a187-6b44f64214af",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811683645,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811680596,\"updatedAt\":1793811680596,\"activity\":{\"lastActivityAt\":1793811680596},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811684650,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "e782a8db-6a9d-4f9b-8017-061aaa7ebf6f",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811684660,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811680596,\"updatedAt\":1793811680596,\"activity\":{\"lastActivityAt\":1793811680596},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811685650,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "e71be769-37b9-4bae-b7cb-0fb13dbf9864",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811685661,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811680596,\"updatedAt\":1793811680596,\"activity\":{\"lastActivityAt\":1793811680596},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811686652,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "fe8459cd-71a6-462b-8115-0c3189d6a6ac",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811686663,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811680596,\"updatedAt\":1793811680596,\"activity\":{\"lastActivityAt\":1793811680596},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"queued\",\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811686704,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "ce3a8991-686f-4113-8ad5-cf58b3013f68",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811686715,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811686641,\"updatedAt\":1793811686649,\"activity\":{\"lastActivityAt\":1793811686649},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811686649,\"updatedAt\":1793811686649,\"activity\":{\"lastActivityAt\":1793811686649},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811686777,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "d1940084-8210-4ada-b1f9-5ca60e0433f2",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811686788,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811686641,\"updatedAt\":1793811686719,\"activity\":{\"lastActivityAt\":1793811686649},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"running\",\"startedAt\":1793811686649,\"updatedAt\":1793811686649,\"activity\":{\"lastActivityAt\":1793811686649},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811686932,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "1489bc65-8a0f-4028-bbb7-3b0bd9b63926",
+    "method": "setWidget",
+    "widgetKey": "subagent-fleet-status"
+   }
+  },
+  {
+   "t": 1793811686932,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "7d37064c-e6d9-4ba0-8155-6cd68844150c",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811686943,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"complete\",\"startedAt\":1793811686641,\"updatedAt\":1793811686847,\"endedAt\":1793811686847,\"activity\":{\"lastActivityAt\":1793811686834,\"turnCount\":1},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"complete\",\"startedAt\":1793811686649,\"updatedAt\":1793811686837,\"endedAt\":1793811686837,\"activity\":{\"lastActivityAt\":1793811686834,\"turnCount\":1},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811687079,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "314c880a-b941-46b4-a244-064a6310de8e",
+    "method": "setWidget",
+    "widgetKey": "subagent-async",
+    "widgetLines": [
+     "PI_SUBAGENT_ASYNC_JSON:{\"kind\":\"pi-subagents.async-status-snapshot\",\"version\":1,\"generatedAt\":1793811687080,\"caps\":{\"maxRuns\":20,\"maxChildrenPerNode\":8,\"maxDepth\":3,\"maxStringLength\":160,\"maxSerializedBytes\":32768},\"omitted\":{\"runs\":0,\"children\":0,\"byteLimitExceeded\":false},\"runs\":[{\"id\":\"cdd1dbbe-226d-42d5-bcf9-92eb57797176\",\"kind\":\"subagent\",\"label\":\"probe\",\"state\":\"complete\",\"startedAt\":1793811686641,\"updatedAt\":1793811687080,\"endedAt\":1793811687080,\"activity\":{\"lastActivityAt\":1793811686834,\"turnCount\":1},\"children\":[{\"id\":\"step:0\",\"kind\":\"step\",\"label\":\"probe\",\"state\":\"complete\",\"startedAt\":1793811686649,\"updatedAt\":1793811686837,\"endedAt\":1793811686837,\"activity\":{\"lastActivityAt\":1793811686834,\"turnCount\":1},\"agent\":\"probe\",\"model\":\"w1faux/w1-model\"}]}]}"
+    ]
+   }
+  },
+  {
+   "t": 1793811687080,
+   "dir": "out",
+   "obj": {
+    "type": "agent_start"
+   }
+  },
+  {
+   "t": 1793811687080,
+   "dir": "out",
+   "obj": {
+    "type": "turn_start"
+   }
+  },
+  {
+   "t": 1793811687080,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "custom",
+     "customType": "subagent-notify",
+     "content": "Background task completed: **probe**\n\nprobe:\nW4-CHILD-OK\n\nRetention-managed async directory: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\n\nSession file: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-s1bYZ7\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\run-0\\session.jsonl\n\nParent action: Read the saved results above and resume the already-authorized parent task, or report completion. If approval is required, explicitly ask the user. Do not silently yield, rerun completed work, or infer new authorization.",
+     "display": false,
+     "details": {
+      "runs": [
+       {
+        "agent": "probe",
+        "status": "completed",
+        "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+        "durationMs": 200,
+        "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+        "sessionLabel": "Session file",
+        "sessionValue": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-s1bYZ7\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\run-0\\session.jsonl"
+       }
+      ]
+     },
+     "timestamp": 1793811687069
+    }
+   }
+  },
+  {
+   "t": 1793811687080,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "custom",
+     "customType": "subagent-notify",
+     "content": "Background task completed: **probe**\n\nprobe:\nW4-CHILD-OK\n\nRetention-managed async directory: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\n\nSession file: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-s1bYZ7\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\run-0\\session.jsonl\n\nParent action: Read the saved results above and resume the already-authorized parent task, or report completion. If approval is required, explicitly ask the user. Do not silently yield, rerun completed work, or infer new authorization.",
+     "display": false,
+     "details": {
+      "runs": [
+       {
+        "agent": "probe",
+        "status": "completed",
+        "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+        "durationMs": 200,
+        "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+        "sessionLabel": "Session file",
+        "sessionValue": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-s1bYZ7\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\run-0\\session.jsonl"
+       }
+      ]
+     },
+     "timestamp": 1793811687069
+    }
+   }
+  },
+  {
+   "t": 1793811687081,
+   "dir": "out",
+   "obj": {
+    "type": "message_start",
+    "message": {
+     "role": "assistant",
+     "content": [],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 3121,
+      "cacheWrite": 209,
+      "totalTokens": 3330,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "error",
+     "errorMessage": "No more faux responses queued",
+     "timestamp": 1793811687092,
+     "durationMs": 0,
+     "thinkingLevel": "off"
+    }
+   }
+  },
+  {
+   "t": 1793811687081,
+   "dir": "out",
+   "obj": {
+    "type": "message_end",
+    "message": {
+     "role": "assistant",
+     "content": [],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 3121,
+      "cacheWrite": 209,
+      "totalTokens": 3330,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "error",
+     "errorMessage": "No more faux responses queued",
+     "timestamp": 1793811687092,
+     "durationMs": 0,
+     "thinkingLevel": "off"
+    }
+   }
+  },
+  {
+   "t": 1793811687082,
+   "dir": "out",
+   "obj": {
+    "type": "turn_end",
+    "message": {
+     "role": "assistant",
+     "content": [],
+     "api": "w1faux",
+     "provider": "w1faux",
+     "model": "w1-model",
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 3121,
+      "cacheWrite": 209,
+      "totalTokens": 3330,
+      "cost": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 0,
+       "cacheWrite": 0,
+       "total": 0
+      }
+     },
+     "stopReason": "error",
+     "errorMessage": "No more faux responses queued",
+     "timestamp": 1793811687092,
+     "durationMs": 0,
+     "thinkingLevel": "off"
+    },
+    "toolResults": []
+   }
+  },
+  {
+   "t": 1793811687087,
+   "dir": "out",
+   "obj": {
+    "type": "agent_end",
+    "messages": [
+     {
+      "role": "custom",
+      "customType": "subagent-notify",
+      "content": "Background task completed: **probe**\n\nprobe:\nW4-CHILD-OK\n\nRetention-managed async directory: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\n\nSession file: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-s1bYZ7\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\run-0\\session.jsonl\n\nParent action: Read the saved results above and resume the already-authorized parent task, or report completion. If approval is required, explicitly ask the user. Do not silently yield, rerun completed work, or infer new authorization.",
+      "display": false,
+      "details": {
+       "runs": [
+        {
+         "agent": "probe",
+         "status": "completed",
+         "asyncDir": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagents-probe\\async-subagent-runs\\cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+         "durationMs": 200,
+         "runId": "cdd1dbbe-226d-42d5-bcf9-92eb57797176",
+         "sessionLabel": "Session file",
+         "sessionValue": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-w4-cqy8xy3c\\subagents-probe\\tmp\\pi-subagent-session-s1bYZ7\\cdd1dbbe-226d-42d5-bcf9-92eb57797176\\run-0\\session.jsonl"
+        }
+       ]
+      },
+      "timestamp": 1793811687069
+     },
+     {
+      "role": "assistant",
+      "content": [],
+      "api": "w1faux",
+      "provider": "w1faux",
+      "model": "w1-model",
+      "usage": {
+       "input": 0,
+       "output": 0,
+       "cacheRead": 3121,
+       "cacheWrite": 209,
+       "totalTokens": 3330,
+       "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0
+       }
+      },
+      "stopReason": "error",
+      "errorMessage": "No more faux responses queued",
+      "timestamp": 1793811687092,
+      "durationMs": 0,
+      "thinkingLevel": "off"
+     }
+    ],
+    "willRetry": false
+   }
+  },
+  {
+   "t": 1793811687088,
+   "dir": "out",
+   "obj": {
+    "type": "agent_settled",
+    "aborted": false
+   }
+  },
+  {
+   "t": 1793811687255,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "87e47e57-1465-4e51-a57e-2f12c1536ef7",
+    "method": "setWidget",
+    "widgetKey": "subagent-async"
+   }
+  }
+ ]
+}

@@ -1,0 +1,275 @@
+{
+  "classification": "INTERVENED_PARTIAL_NOT_ACCEPTED",
+  "raw": {
+    "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\lens-v6-raw\\1793975640442613900-66b1a3c8772f42398661b8ca707157f3.jsonl",
+    "sha256": "67412ac5de39e0669e5cb6316e061b8f0a0dfa5a2f19a265a19201dce7f51bcd",
+    "bytes": 50789,
+    "rows": 39,
+    "sequencesContinuous": true,
+    "earlierSnapshotExactPrefix": true,
+    "uniqueRunNonceSeries": true
+  },
+  "fixture": {
+    "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS2-R2\\ds6\\fixture\\matrix-faux.ts",
+    "sha256": "ff9b68785e6dcc1f3543f9702d824a1dca6b0047b916c861c82cd450b47de725",
+    "initialSampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+  },
+  "session": {
+    "pid": 10082,
+    "starttime": "443263",
+    "trusted": true,
+    "modelSelected": true
+  },
+  "intervention": {
+    "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\lens-v6-child-intervention.json",
+    "sha256": "2e8c6f55d6199b21d377e9765bab4e968d86cb9b3f4b7e7d3db3f3bc957a4914",
+    "parentPid": 10082,
+    "childPid": 10374,
+    "action": "KILL",
+    "startUnix": 1793975555.8046768,
+    "endUnix": 1793975555.874146,
+    "exit": 0,
+    "afterSequence": 30,
+    "beforeSequence": 31,
+    "blockedIntervalMs": 127910
+  },
+  "toolCount": 13,
+  "toolsWithAnyNonError": 12,
+  "tools": {
+    "pi_lens_activate_tools": {
+      "calls": [
+        {
+          "id": 1,
+          "seq": 4,
+          "atMs": 1793975336955,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "call 1 first; explicit five tool names; says available next turn"
+    },
+    "read_symbol": {
+      "calls": [
+        {
+          "id": 2,
+          "seq": 5,
+          "atMs": 1793975339547,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "call 2 returns alpha definition"
+    },
+    "read_enclosing": {
+      "calls": [
+        {
+          "id": 3,
+          "seq": 6,
+          "atMs": 1793975340168,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "call 3 returns enclosing alpha function"
+    },
+    "module_report": {
+      "calls": [
+        {
+          "id": 4,
+          "seq": 7,
+          "atMs": 1793975340356,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "call 4 syntax summary; semantic source none"
+    },
+    "lsp_navigation": {
+      "calls": [
+        {
+          "id": 5,
+          "seq": 8,
+          "atMs": 1793975368048,
+          "isError": true
+        }
+      ],
+      "hasNonErrorResult": false,
+      "observation": "call 5 no_server; no subsequent navigation result in this run"
+    },
+    "lens_diagnostics": {
+      "calls": [
+        {
+          "id": 6,
+          "seq": 9,
+          "atMs": 1793975369841,
+          "isError": false
+        },
+        {
+          "id": 16,
+          "seq": 20,
+          "atMs": 1793975418836,
+          "isError": false
+        },
+        {
+          "id": 18,
+          "seq": 26,
+          "atMs": 1793975425885,
+          "isError": false
+        },
+        {
+          "id": 20,
+          "seq": 32,
+          "atMs": 1793975561026,
+          "isError": false
+        },
+        {
+          "id": 21,
+          "seq": 35,
+          "atMs": 1793975566466,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "call 6 unconfirmed; calls 16,18,20,21 confirmed one file, findings present"
+    },
+    "effective_config": {
+      "calls": [
+        {
+          "id": 7,
+          "seq": 10,
+          "atMs": 1793975370090,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "call 7 config output"
+    },
+    "ast_grep_search": {
+      "calls": [
+        {
+          "id": 8,
+          "seq": 11,
+          "atMs": 1793975371834,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "call 8 alpha(41) and $$$ARGS=41"
+    },
+    "ast_grep_replace": {
+      "calls": [
+        {
+          "id": 9,
+          "seq": 12,
+          "atMs": 1793975372750,
+          "isError": false
+        },
+        {
+          "id": 10,
+          "seq": 13,
+          "atMs": 1793975374414,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "call 9 dry run preserves digest; call 10 applied changes digest"
+    },
+    "ast_grep_outline": {
+      "calls": [
+        {
+          "id": 11,
+          "seq": 14,
+          "atMs": 1793975376296,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "call 11 structure lists alpha, beta, gamma"
+    },
+    "symbol_search": {
+      "calls": [
+        {
+          "id": 12,
+          "seq": 15,
+          "atMs": 1793975376638,
+          "isError": false
+        },
+        {
+          "id": 14,
+          "seq": 18,
+          "atMs": 1793975397740,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "calls 12 and 14 return alpha matches"
+    },
+    "project_report": {
+      "calls": [
+        {
+          "id": 13,
+          "seq": 16,
+          "atMs": 1793975376816,
+          "isError": true
+        },
+        {
+          "id": 15,
+          "seq": 19,
+          "atMs": 1793975397918,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "call 13 graph not ready; call 15 retry returns graph summary"
+    },
+    "lens_diagnostic_mark": {
+      "calls": [
+        {
+          "id": 17,
+          "seq": 23,
+          "atMs": 1793975421305,
+          "isError": false
+        },
+        {
+          "id": 19,
+          "seq": 29,
+          "atMs": 1793975428493,
+          "isError": false
+        }
+      ],
+      "hasNonErrorResult": true,
+      "observation": "calls 17 defer and 19 suppress succeed for captured 6133 identity"
+    }
+  },
+  "mark": {
+    "deferCall": 17,
+    "deferShaUnchanged": true,
+    "diagnosticsAfterDeferCall": 18,
+    "rule6133PresentAfterDefer": true,
+    "suppressCall": 19,
+    "suppressShaChanged": true,
+    "diagnosticsAfterSuppressCall": 20,
+    "rule6133AbsentAfterSuppress": true,
+    "restoredSeq": 34,
+    "restoredShaMatchesOriginal": true,
+    "diagnosticsAfterRestoreCall": 21,
+    "rule6133Reappeared": true,
+    "rule2322Present": true,
+    "confirmedFilesAfterRestore": 1
+  },
+  "final": {
+    "seq": 39,
+    "reportedToolCount": 13,
+    "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+    "independentlyPulledSampleBytes": "UNKNOWN"
+  },
+  "limitations": [
+    "Explicit child kill during same run, therefore no uninterrupted P9 pass.",
+    "Initial navigation failed no_server with no later navigation call.",
+    "No independent sample byte pull checked in this report.",
+    "Auxiliary diagnostic coverage incomplete, not a clean diagnostic verdict.",
+    "Tool-result boolean alone does not establish full capability.",
+    "Physical phone/tablet and final product remain unverified.",
+    "No evidence in this report proves the v6 short circuit was invoked."
+  ]
+}

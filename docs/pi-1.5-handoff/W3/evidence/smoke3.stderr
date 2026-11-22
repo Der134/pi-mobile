@@ -1,0 +1,9 @@
+file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/W3/smoke.mjs:26
+  if(!switched?.success){child.kill();throw Error('switch_session failed '+JSON.stringify(switched));}
+                                            ^
+
+Error: switch_session failed {"id":"switch","type":"response","command":"switch_session","success":false,"error":"Stored session working directory does not exist: C:\\storage\\emulated\\0\\pi agent\\default\nSession file: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-w3-150-6fa_ohbn\\smoke3\\old-copy.jsonl\nCurrent working directory: C:\\Users\\12648\\AppData\\Local\\Temp\\pi-w3-150-6fa_ohbn\\smoke3\\workspace"}
+    at rpc (file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/W3/smoke.mjs:26:45)
+    at async file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/W3/smoke.mjs:50:17
+
+Node.js v24.21.0

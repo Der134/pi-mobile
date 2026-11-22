@@ -1,0 +1,263 @@
+diff --git a/app/lib/engine_service.dart b/app/lib/engine_service.dart
+index afcd169..372ad65 100644
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -1256,7 +1256,6 @@ fi
+     _foregroundResumeCwd = null;
+     _sessionCancellationEpoch++;
+     if (_stopping != null) return _stopping!;
+-    final deadline = scheduler.now().add(const Duration(seconds: 3));
+     final support = _attempt?.supportPath ?? _current?.spec.supportPath ?? _supportPath;
+     final supportLookup = _resumeSupport;
+     final intent = ++_stopIntent;
+@@ -1267,7 +1266,10 @@ fi
+     _current?.acceptingRpc = false;
+     if (_current != null) _clearRunState(_current!);
+     status.value = EngineStatus.stopping;
+-    final result = _enqueue(() => _stopInternal(intent, support, deadline, supportLookup: supportLookup));
++    final result = _enqueue(() {
++      final deadline = scheduler.now().add(const Duration(seconds: 3));
++      return _stopInternal(intent, support, deadline, supportLookup: supportLookup);
++    });
+     _stopping = result;
+     result.then<void>((_) { if (identical(_stopping, result)) { _stopping = null; availabilityVersion.value++; } },
+       onError: (Object _, StackTrace _) { if (identical(_stopping, result)) { _stopping = null; availabilityVersion.value++; } });
+@@ -1284,7 +1286,6 @@ fi
+     if (status.value == EngineStatus.stopping) {
+       throw const RpcException('清理未完成，请等待或显式强制复位');
+     }
+-    final deadline = scheduler.now().add(const Duration(seconds: 3));
+     final support = _attempt?.supportPath ?? _current?.spec.supportPath ?? _supportPath;
+     final supportLookup = _resumeSupport;
+     final intent = ++_stopIntent;
+@@ -1295,6 +1296,7 @@ fi
+     if (_current != null) _clearRunState(_current!);
+     status.value = EngineStatus.stopping;
+     return _enqueue(() async {
++      final deadline = scheduler.now().add(const Duration(seconds: 3));
+       await _stopInternal(intent, support, deadline, supportLookup: supportLookup);
+       if (saving != null) await _bounded(saving, const Duration(seconds: 1));
+       await _startInternal(intent,
+@@ -1309,7 +1311,6 @@ fi
+     if (status.value != EngineStatus.stopping || cleanupError.value == null) {
+       return Future.error(const RpcException('仅清理超时后可强制复位'));
+     }
+-    final deadline = scheduler.now().add(const Duration(seconds: 3));
+     final intent = ++_stopIntent;
+     if (_current != null) _clearRunState(_current!);
+     _attempt?.cancel(); _restartTimer?.cancel(); _userStopped = true;
+@@ -1317,6 +1318,7 @@ fi
+     final supportLookup = _resumeSupport;
+     cleanupError.value = null;
+     final result = _enqueue(() async {
++      final deadline = scheduler.now().add(const Duration(seconds: 3));
+       for (final g in [?_current, ..._orphans]) {
+         if (g.cleanupRunning) {
+           await _bounded(g.cleanupFuture!.then<void>((_) {},
+@@ -1366,16 +1368,23 @@ fi
+       }
+       if (support != null) {
+         final markerPath = support;
+-        await _bounded(_effect(() => marker.set(markerPath, false), markerOnly: true), _minBudget(deadline));
++        await _bounded(_effect(() => marker.set(markerPath, false), markerOnly: true), const Duration(seconds: 1));
+         markerError.value = null;
+       }
+       try {
+-        await _bounded(_effect(() => platform.stopForeground()), _minBudget(deadline));
++        await _bounded(_effect(() => platform.stopForeground()), const Duration(seconds: 3));
+       } catch (e) {
+         throw RpcException('UNKNOWN：保活停止尚未确认，原 FGS 调用可能仍在执行；请等待后复位或重启 App。$e');
+       }
+       if (_preparations.isNotEmpty) {
+-        throw const RpcException('准备未完成：底层准备操作仍在执行；可显式复位重查，仍挂起时需重启 App');
++        try {
++          await _bounded(Future.wait(_preparations.toList()), _remaining(deadline));
++        } on RpcException {
++          // Recheck below so a timeout keeps the preparation-specific failure.
++        }
++        if (_preparations.isNotEmpty) {
++          throw const RpcException('准备未完成：底层准备操作仍在执行；可显式复位重查，仍挂起时需重启 App');
++        }
+       }
+       if (intent != _stopIntent) throw const RpcException('停止操作已过期');
+       if (g != null && _owns(g)) {
+diff --git a/app/lib/extension_ui_host.dart b/app/lib/extension_ui_host.dart
+index b3d504b..29386f1 100644
+--- a/app/lib/extension_ui_host.dart
++++ b/app/lib/extension_ui_host.dart
+@@ -116,25 +116,17 @@ class _ExtensionUiHostState extends State<ExtensionUiHost> {
+   Future<void> _input(InputRequest r, {bool multiline = false, String? prefill}) async {
+     final nav = _nav;
+     if (nav == null) return;
+-    final ctrl = TextEditingController(text: prefill ?? '');
+     final value = await showDialog<String>(
+       context: nav.context,
+-      builder: (bc) => AlertDialog(
+-        title: r.title == null ? null : Text(r.title!, style: const TextStyle(fontSize: 15.5)),
+-        content: TextField(
+-          controller: ctrl,
+-          autofocus: true,
+-          maxLines: multiline ? 8 : 1,
+-          minLines: multiline ? 4 : 1,
+-          decoration: InputDecoration(hintText: r.placeholder),
+-        ),
+-        actions: [
+-          TextButton(onPressed: () => Navigator.pop(bc), child: const Text('取消')),
+-          FilledButton(onPressed: () => Navigator.pop(bc, ctrl.text), child: const Text('发送')),
+-        ],
++      builder: (bc) => _InputDialog(
++        title: r.title,
++        placeholder: r.placeholder,
++        multiline: multiline,
++        initialText: prefill ?? '',
++        onCancel: () => Navigator.pop(bc),
++        onSend: (text) => Navigator.pop(bc, text),
+       ),
+     );
+-    ctrl.dispose();
+     await EngineService.instance.replyExtensionUi(
+         r.id, value == null ? r.cancelPayload : {'value': value});
+   }
+@@ -157,3 +149,51 @@ class _ExtensionUiHostState extends State<ExtensionUiHost> {
+     ));
+   }
+ }
++
++/// controller 与弹窗路由同寿命，避免退场动画期间访问已释放的 controller。
++class _InputDialog extends StatefulWidget {
++  const _InputDialog({
++    required this.title,
++    required this.placeholder,
++    required this.multiline,
++    required this.initialText,
++    required this.onCancel,
++    required this.onSend,
++  });
++
++  final String? title;
++  final String? placeholder;
++  final bool multiline;
++  final String initialText;
++  final VoidCallback onCancel;
++  final ValueChanged<String> onSend;
++
++  @override
++  State<_InputDialog> createState() => _InputDialogState();
++}
++
++class _InputDialogState extends State<_InputDialog> {
++  late final TextEditingController _ctrl = TextEditingController(text: widget.initialText);
++
++  @override
++  void dispose() {
++    _ctrl.dispose();
++    super.dispose();
++  }
++
++  @override
++  Widget build(BuildContext context) => AlertDialog(
++        title: widget.title == null ? null : Text(widget.title!, style: const TextStyle(fontSize: 15.5)),
++        content: TextField(
++          controller: _ctrl,
++          autofocus: true,
++          maxLines: widget.multiline ? 8 : 1,
++          minLines: widget.multiline ? 4 : 1,
++          decoration: InputDecoration(hintText: widget.placeholder),
++        ),
++        actions: [
++          TextButton(onPressed: widget.onCancel, child: const Text('取消')),
++          FilledButton(onPressed: () => widget.onSend(_ctrl.text), child: const Text('发送')),
++        ],
++      );
++}
+diff --git a/app/test/runtime/engine_lifecycle_test.dart b/app/test/runtime/engine_lifecycle_test.dart
+index 2885a8e..5aee481 100644
+--- a/app/test/runtime/engine_lifecycle_test.dart
++++ b/app/test/runtime/engine_lifecycle_test.dart
+@@ -276,6 +276,32 @@ void main() {
+     expect(f.service.isRunning, isFalse);
+   });
+ 
++  test('stop_cleanup_budget_starts_after_lane_queue', () async {
++    await f.service.start();
++    final p = f.launcher.processes.single;
++    final sink = HeldCloseSink(p.stdin);
++    p.stdin = sink;
++    f.native.stopGate = Completer<void>();
++    p.finish();
++    for (var i = 0; i < 100 && sink.closes == 0; i++) { await tick(); }
++    expect(sink.closes, 1);
++    final watch = Stopwatch()..start();
++    final stopping = outcome(f.service.stop());
++    await tick(2500);
++    f.release(sink.gate);
++    await f.native.stopEntered.future;
++    await tick(1100);
++    expect(watch.elapsedMilliseconds, greaterThan(3000));
++    f.release(f.native.stopGate);
++    p.stdin = sink.delegate;
++    expect(await stopping, isNull);
++    expect(f.service.status.value, EngineStatus.stopped);
++    expect(f.service.cleanupError.value, isNull);
++    expect(f.native.calls.where((call) => call == 'stop-enter').length, 2);
++    expect(f.native.active, isFalse);
++    expect(f.service.canStart, isTrue);
++  });
++
+   test('old_generation_cannot_mutate_new', () async {
+     await f.service.start();
+     final old = f.launcher.processes.single..killExits = false..keepStdout = true;
+@@ -427,6 +453,21 @@ void main() {
+     expect(f.service.isRunning, isTrue);
+   });
+ 
++  test('stop_waits_for_preparation_completing_within_budget', () async {
++    f.startup.libsGate = Completer<void>();
++    final starting = outcome(f.service.start());
++    await f.startup.libsEntered.future;
++    final stopping = outcome(f.service.stop());
++    await tick(300);
++    f.release(f.startup.libsGate);
++    expect(await stopping, isNull);
++    expect(f.service.status.value, EngineStatus.stopped);
++    expect(f.service.cleanupError.value, isNull);
++    expect(await starting, isA<RpcException>());
++    expect(f.launcher.processes, isEmpty);
++    expect(f.service.canStart, isTrue);
++  });
++
+   test('rpc_no_wait_gets_exactly_one_terminal_failure', () async {
+     await f.service.start();
+     final done = Completer<Map<String, dynamic>>();
+@@ -453,6 +494,20 @@ void main() {
+     expect(f.service.canStart, isFalse);
+   });
+ 
++  test('fgs_stop_has_independent_three_second_budget', () async {
++    await f.service.start();
++    f.native.stopGate = Completer<void>();
++    final stopping = outcome(f.service.stop());
++    await f.native.stopEntered.future;
++    await tick(1200);
++    f.release(f.native.stopGate);
++    expect(await stopping, isNull);
++    expect(f.service.status.value, EngineStatus.stopped);
++    expect(f.service.cleanupError.value, isNull);
++    expect(f.native.active, isFalse);
++    expect(f.service.canStart, isTrue);
++  });
++
+   test('fgs_timeout_keeps_running_but_blocks_unsafe_replacement', () async {
+     f.native.startGate = Completer<void>();
+     await f.service.start();
+diff --git a/issues/INDEX.md b/issues/INDEX.md
+index 17f9dc4..1537443 100644
+--- a/issues/INDEX.md
++++ b/issues/INDEX.md
+@@ -246,3 +246,6 @@ O3 长时间稳定性首轮实测（2026-09-23，**已完成**，phase-49）：
+ | ISSUE-097 | **`<support>/npm` 丢失后不会自愈**（引擎照跑、npm 能力静默消失、UI 无提示） | ✅ **已修复 + 真机验证（v1.2.24 / 213）**。根因：`extractNpm()` 只在 `extractPi()`（用户点「安装引擎资产」）里跑，`start()` 只调 `_injectNpmCommand()`。修法：`start()` 在注入前补一次**幂等** `extractNpm()`（健康时仅一次 `existsSync`）。真机：设备上 npm 目录缺失状态下装 1.2.24 并重开 ⇒ `npm 命令（npmCommand）` 由「默认」恢复为 `…/npm/bin/npm-cli.js` 路径。残余：自愈解压对冷启动耗时未实测。证据 §16 |
+ | ISSUE-098 | **pi 1.0.4 资产缺 `jiti` ⇒ 任何扩展（.ts/.js）加载失败并让引擎崩溃循环**（assetVersion 7 回归；手机侧 B8 复测时发现，2026-10-11 立项） | ✅ **已修 PASS（v1.2.37 / 226，2026-10-11）**。根因：`pi-apk/package.json` 声明 `jiti@2.7.0` 但 `pi.tgz` 未打包（loader 从 pi 包自身目录 `require("jiti")`）。修法：按上游布局补 `pi-apk/node_modules/jiti@2.7.0` + assetVersion **7→8**。真机（平板）：扩展可登记、**引擎运行中无崩溃**、`扩展命令 ×3`、`/uidemo2` 成功（零 token）。交付 `releases/VERSIONS-v1.2.37.md`；证据 `_scratch/pi-subagents-stage0-2026-10-11/`（修复前证据 `_scratch/phone-closeout-2026-10-10/`）。残余：手机侧待接入补装；依赖对账脚本未落地 |
+ | ISSUE-099 | **裁剪版 pi 资产缺运行期依赖闭包漏项（`chalk` 等 17 包）⇒ 扩展的子代理/CLI 路径加载失败**（v1.2.37 修 jiti 后暴露的第二层；2026-10-11 立项） | ✅ **已修 PASS（v1.2.38 / 227，assetVersion 9）**。根因：资产 `node_modules` 是裁剪闭包（58 包/31.3MB），dist 未打包代码仍 `import` 裸模块（`chalk`/`highlight.js` 等）。修法：静态求引用集+传递闭包，补 17 个可运行包（跳过类型/可选原生），tgz 9.21→11.48MB。真机（平板）：重装资产后**前台 scout 委派成功**（工具卡 `执行成功` + 子会话 `subagent-scout-…-1` + 三标记命中，$0.01/7.4k tok）。证据 `_scratch/pi-subagents-stage1-2026-10-11/`；交付 `releases/VERSIONS-v1.2.38.md` |
++| ISSUE-100 | **启动准备在停止预算内完成时，stop 应自动收敛 stopped**（R10；2026-11-20 立项） | 本地修复及 reviewer 独立验收通过；debug 候选已构建并安装。stop 对 preparations 快照做剩余预算内的有界等待并复查；聚焦 33/33、完整 runtime 135/135、逻辑 58/58、analyze 0。**UNKNOWN**：Flutter 未取得目标 isolate，R10 设备探针零覆盖；正式 release 未构建。详见 `ISSUE-100.md` |
++| ISSUE-101 | **停止清理预算从 lane 实际执行时起算，marker/FGS 使用独立预算**（R9；2026-11-20 立项） | 本地修复及 reviewer 独立验收通过：PowerShell 7 聚焦 35/35、完整 runtime 137/137、逻辑 58/58、analyze 0；debug 候选已构建并安装。**UNKNOWN**：Flutter 未取得目标 isolate，R9 设备探针零覆盖；慢/挂起 marker、restart/forceReset 同等排队计时未直接覆盖；正式 release 未构建。详见 `ISSUE-101.md` |
++| ISSUE-102 | **input 弹窗 controller 应与弹窗路由同寿命**（R12；2026-11-20 立项） | 本地修复及 reviewer 独立验收通过：PowerShell 7 focused 1/1、extension UI 26断言、完整 runtime 138/138、逻辑58/58、analyze 0；debug 候选已构建并安装。**UNKNOWN**：Flutter 未取得目标 isolate，R12 设备探针零覆盖；取消、timeout、multiSelect custom、editor实际改写与 release 行为仍 UNKNOWN，详见 `ISSUE-102.md` |

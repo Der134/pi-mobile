@@ -1,0 +1,42 @@
+{
+  "argv": [
+    "F:/flutter-sdk/bin/dart.bat",
+    "--packages=.dart_tool/package_config.json",
+    "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\recovery-review\\cross-isolate.dart"
+  ],
+  "exit": 0,
+  "inputs": {
+    "D:\\PiAndroidTemp\\workspaces\\lifecycle-400147f3f34e448d8175b9ea29fa2484\\recovery-review\\app\\lib\\engine_asset_transaction.dart": "6df9db6de4b0369ff33833e9313b75884723bf98e2c9567a27690745ab119316",
+    "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\recovery-review\\cross-isolate.dart": "d6d00b3678056a88d2f3fe4f8ed44c732a15bac7d1924f6eef8673630e0014da"
+  },
+  "inputs_unchanged": true,
+  "observation": {
+    "results": [
+      {
+        "outcomes": [
+          "ok",
+          "PathNotFoundException: Deletion failed, path = 'D:\\PiAndroidTemp\\temp\\pipocket-cross-isolate-350f2b26/pi-apk' (OS Error: \u7cfb\u7edf\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6587\u4ef6\u3002, errno = 2)"
+        ],
+        "validAfter": true,
+        "journalAfter": false
+      },
+      {
+        "outcomes": [
+          "PathAccessException: Deletion failed, path = 'D:\\PiAndroidTemp\\temp\\pipocket-cross-isolate-9a8b259b/pi-apk' (OS Error: \u62d2\u7edd\u8bbf\u95ee\u3002, errno = 5)",
+          "ok"
+        ],
+        "validAfter": true,
+        "journalAfter": false
+      },
+      {
+        "outcomes": [
+          "PathAccessException: Deletion failed, path = 'D:\\PiAndroidTemp\\temp\\pipocket-cross-isolate-f7c6add5/pi-apk' (OS Error: \u62d2\u7edd\u8bbf\u95ee\u3002, errno = 5)",
+          "ok"
+        ],
+        "validAfter": true,
+        "journalAfter": false
+      }
+    ],
+    "limitation": "controlled Dart isolates on Windows, not Android or separate-process proof"
+  }
+}

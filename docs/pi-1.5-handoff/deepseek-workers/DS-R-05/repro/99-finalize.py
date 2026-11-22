@@ -1,0 +1,34 @@
+# -*- coding: utf-8 -*-
+import os, json, hashlib, datetime, sys
+ROOT = r"F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS-R-05"
+M = os.path.join(ROOT,"SHA256.json")
+def sha(p):
+    h=hashlib.sha256()
+    with open(p,"rb") as f:
+        for b in iter(lambda: f.read(1<<20), b""): h.update(b)
+    return h.hexdigest()
+files={}
+for r_,d_,f_ in os.walk(ROOT):
+    for fn in f_:
+        p=os.path.join(r_,fn); rel=os.path.relpath(p,ROOT).replace("\\","/")
+        if rel=="SHA256.json": continue
+        files[rel]={"bytes":os.path.getsize(p),"sha256":sha(p)}
+files=dict(sorted(files.items()))
+doc={"algorithm":"sha256","classification":"DS-R-05 review delivery manifest; excludes itself","generatedAt":datetime.datetime.now().astimezone().isoformat(timespec="seconds"),"fileCount":len(files),"totalBytes":sum(v["bytes"] for v in files.values()),"files":files}
+open(M,"w",encoding="utf-8").write(json.dumps(doc,ensure_ascii=False,indent=1))
+msha=sha(M); res=[]
+for attempt in (1,2):
+    listed=json.load(open(M,encoding="utf-8"))["files"]; probs=[]
+    for rel,info in listed.items():
+        p=os.path.join(ROOT,rel)
+        if not os.path.isfile(p): probs.append({"path":rel,"problem":"missing"}); continue
+        if sha(p)!=info["sha256"]: probs.append({"path":rel,"problem":"sha256"})
+        elif os.path.getsize(p)!=info["bytes"]: probs.append({"path":rel,"problem":"bytes"})
+    actual=set()
+    for r_,d_,f_ in os.walk(ROOT):
+        for fn in f_:
+            rel=os.path.relpath(os.path.join(r_,fn),ROOT).replace("\\","/")
+            if rel!="SHA256.json": actual.add(rel)
+    res.append({"attempt":attempt,"files":len(listed),"problems":probs,"unlistedExtras":sorted(actual-set(listed))})
+summary={"manifestSha256":msha,"fileCount":len(files),"totalBytes":doc["totalBytes"],"doubleRead":res,"pass":all(not r["problems"] and not r["unlistedExtras"] for r in res)}
+print(json.dumps(summary,ensure_ascii=False,indent=1)); sys.exit(0 if summary["pass"] else 1)

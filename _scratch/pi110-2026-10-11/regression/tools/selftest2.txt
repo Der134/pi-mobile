@@ -1,0 +1,12 @@
+=== 自测② 定位判据（历史 dump，不接设备）===
+[tools-card] 设置页命中「内置工具」可点卡 = 1（期望 1；核心=按 xf 合并节点取上层卡）
+   box=(228, 310, 723, 400) desc='内置工具&#10;10'
+[tools-rows] 解析到 10 行: ['bash', 'codemode', 'edit', 'find', 'grep', 'ls', 'powershell', 'read', 'tool_search', 'write']
+[tools-rows] 状态 = {'read': True, 'bash': True, 'powershell': True, 'edit': True, 'write': True, 'grep': False, 'find': False, 'ls': False, 'codemode': False, 'tool_search': False}
+[tools-rows] 与期望一致 = True（偏差 {}）
+[engine:es_engine.xml] 过期节点=1（可点=0）运行中=1 版本卡=['pi 版本 | 1.1.0 | assetVersion 10 | Node | 26.4.0 | arm64-v8a | 上下文 | 0% | 当前会话 | 本会话花费 | $0.00 | 与聊天统计条同源']
+   过期行 clickable=false '引擎资产已过期：设备已装 assetVersion 9、内嵌 assetVersion 10，停止引擎后点「重装引擎资产」，下次启动生效。'
+[engine:ri_final.xml] 过期节点=0（可点=0）运行中=1 版本卡=['pi 版本 | 1.1.0 | assetVersion 10 | Node | 26.4.0 | arm64-v8a | 上下文 | 0% | 当前会话 | 本会话花费 | $0.00 | 与聊天统计条同源']
+[engine:ri_ready.xml] 过期节点=0（可点=0）运行中=1 版本卡=['pi 版本 | 1.1.0 | assetVersion 10 | Node | 26.4.0 | arm64-v8a | 上下文 | 0% | 当前会话 | 本会话花费 | $0.00 | 与聊天统计条同源']
+[chat] rail=4 EditText=1 长内容节点=0
+[chat] 可点项 = ['$0.00', '0 轮 · 0 步 · —&#10;0 tok · 缓存命中 —', 'deepseek · deepseek-flash', '上下文 0%', '会话', '复制最后回复', '引擎', '思考 关', '智能体团队&#10;3', '更多', '添加附件', '聊天', '设置']

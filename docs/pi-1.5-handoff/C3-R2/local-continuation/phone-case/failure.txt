@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R2\local-continuation\phone_probe.py", line 172, in <module>
+    main()
+    ~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R2\local-continuation\phone_probe.py", line 123, in main
+    tap('启动引擎');waitlabel('停止引擎',90)
+                    ~~~~~~~~~^^^^^^^^^^^^^^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R2\local-continuation\phone_probe.py", line 77, in waitlabel
+    nodes=ui('wait-'+label[:3]+'-'+str(i));i+=1
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R2\local-continuation\phone_probe.py", line 48, in ui
+    dims=snap(tag)
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R2\local-continuation\phone_probe.py", line 36, in snap
+    focus=guard()
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R2\local-continuation\phone_probe.py", line 33, in guard
+    if PKG not in f:raise RuntimeError('foreground is not debug app: '+f)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: foreground is not debug app: mCurrentFocus=Window{ac2d109 u0 com.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}

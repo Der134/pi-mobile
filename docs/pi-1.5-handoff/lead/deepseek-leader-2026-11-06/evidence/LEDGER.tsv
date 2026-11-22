@@ -1,0 +1,25 @@
+ts	phase	decision	why	evidence	result
+2026-11-06T17:04+08:00	GOAL	接手 PiPocket 1.5 Leader；按 HANDOFF 依赖门推进	用户交接指令	user message + HANDOFF.md	open
+2026-11-06T17:04+08:00	ENV	经 Use-ProjectTemp.cmd 建唯一 D 根 leader-ds-20261106-c84054b8	AGENTS 5.8	STARTUP-SNAPSHOT.json: TEMP/TMP/TMPDIR=D:/PiAndroidTemp/temp; python/node child temp D	verified
+2026-11-06T17:04+08:00	SNAPSHOT	双仓 HEAD/status、FINAL16 哈希、设备占用快照	HANDOFF 5.1 开工快照	root 69ec4837 status2277; pipocket 7182ed94 status53; FINAL16 7deca59b 427334154B; tablet 02888C1205441540 fg launcher, 1.4.4/253; emulator-5608 DS2	verified
+2026-11-06T17:06+08:00	DS2	DS2 R4 未见正式交付；R4 封存哈希与交接一致	先快照后审查	REPORT 19baebb4, OPEN-ITEMS c75a2e72, SHA256 c6c352ce; manifest 715/715 verify	not-delivered
+2026-11-06T17:08+08:00	DS2	定位 REPORT 首段 vs 后文冲突：首段为 14:10-14:30 陈旧摘要，后续 15:20-16:45 有重试	回源 LEDGER+checks mtimes	LEDGER.tsv rows P9 open 14:10 / P10 not run 14:30 / P9-RETRY 15:20 / P10-MATRIX 16:05	stale-summary
+2026-11-06T17:08+08:00	DS2	P9/P10 不作为整体通过：P9-cd-result ok=false；P10 12/13 跨运行合成	不按更乐观结果验收	P9-cd-result.json ok=false engineCwds=[]; P9P10-final-state UI 引擎未运行; P10 matrixRuns lsp no_server + warm probe; mark UNMEASURED	partial
+2026-11-06T17:09+08:00	DS5DS6	读取本会话已接收 DS5 阶段A/DS6 R1 + leader 修复包，确认范围与开放项	交接 2/3 条	FIXES.md, README-DS5/6, OPEN-ITEMS: FINAL-DS2-INPUT / FINAL-IDENTITY / SIGNED-RECOVERY-PAIR / FINAL-DEVICE-MATRIX	accepted-scope
+2026-11-06T17:12+08:00	DS6-FIX	安装自有 UI 探针 APK（7b89de2e…）到平板；未触碰正式包与他包	用户要求 leader 直接修复 DS6	dev6-probe/install.json: Success 11.4s; official 1.4.4/253 untouched	installed
+2026-11-06T17:14+08:00	DS6-FIX	App 内安装引擎资产 asset17（6422 文件）	阶段 A 复现必需	engine-marker.json assetVersion17 files6422	verified
+2026-11-06T17:23+08:00	DS6-FIX	首次 /probe-state 新 nonce ok:true（w4faux/w4-model, gen1, leaf 0cc01f2d）	受控模型与真实往返	dev6-probe/ds6-current-state.json ok=true; UI 0条/0tok/$0.00	passed
+2026-11-06T17:27+08:00	DS6-FIX	受控 faux 消息往返成功：Reply with exactly PROBE-FAUX-OK → PROBE-FAUX-OK	证明本地模型链	final-ui.png; session jsonl model w4faux usage in0/out4	passed
+2026-11-06T17:28+08:00	DS6-FIX	第二次 /probe-state 新 nonce ok:true（gen2 enginePid15649）	重启后状态一致	dev6-probe/ds6-current-state-2.json ok=true	passed
+2026-11-06T17:30+08:00	DS6-FIX	卸载自有探针并复读；正式包/他包/adb forward/设备测试文件均复核	AGENTS 5.3⑦	CLEANUP.json uninstall Success, pkgAfter empty, forwards empty, focus launcher	cleaned
+2026-11-06T17:31+08:00	XML137	本轮 uiautomator dump 连续成功（29-43 节点），DS6 的 137 未复现	保持开放证据	dev6-probe/*.json 每次 dump 含 png/xml sha256	open
+2026-11-06T17:32+08:00	EVIDENCE	Leader 证据目录 F:/.../lead/deepseek-leader-2026-11-06/ 封存 184 文件 24.4MB	存档可回源	SHA256.json manifest sha dd09a1b5… verify bad=0	sealed
+2026-11-06T17:33+08:00	CORRECTION	上一条 EVIDENCE 行所记 manifest sha dd09a1b5… 是首次封存值；更新 PROGRESS/LEDGER 后已重封为 48f652cc…，以最终 SHA256.json 为准	封存更新需重算	F:\...\deepseek-leader-2026-11-06\SHA256.json	corrected
+2026-11-06T17:34+08:00	CORRECTION	移除含用户桌面内容的 after-cleanup.png 证据副本（只保留 CLEANUP.json 中哈希）；重封后 manifest sha e66b2a9f7e27798c8d0bba9a027849c1741bbd85a8df99327ef21bfe7dbd0b19…	隐私纪律	PRIVACY-NOTE.txt	corrected
+2026-11-06T17:34+08:00	CORRECTION	移除含用户桌面内容的 after-cleanup.png 证据副本（只保留 CLEANUP.json 中哈希）；重封后 manifest sha e66b2a9f7e27798c8d0bba9a027849c1741bbd85a8df99327ef21bfe7dbd0b19	隐私纪律	PRIVACY-NOTE.txt	corrected
+2026-11-06T18:05+08:00	DS2-R5	接收 DS2 R5 重封交付并独立复核	用户转达正式交付	SHA256.json 8ba02a7e… 780/780 匹配；APK d3c4d212/lens 6e8572ae 同字节	conditional-accept
+2026-11-06T18:06+08:00	DS2-R5	identity 根因复核：R2 夹具 tsconfig noUnusedLocals + sample.initial 未使用变量	ds2 称根因在测试夹具	sample d68fa688/tsconfig 1228ecc4 与设备回读一致	verified
+2026-11-06T18:07+08:00	DS2-R5	发现成功 mark-late 原始事件不在交付：引用 47965B/ae2f2125，交付为 2319B/bd6096d3 失败文件	证据可复核性	checks/P10-mark-late.json vs raw/device/mark-late2-events.jsonl	UNKNOWN-gap
+2026-11-06T18:08+08:00	LENS-FREEZE	冻结 lens v4 资产字节：+13 notices、index.js 仅 2 hunks、1691/1691 manifest、18/18 grammar、APK binding 一致	DS5-FREEZE 由 leader 决定	LENS-V4-FREEZE.md; LENS-AUDIT.json; APK-BINDING.json	frozen
+2026-11-06T18:09+08:00	DS2-R5	决定条件接收产品输入，不关闭 P9 原夹具/P10 末行/P6/LSP-stability/TEMP	依赖门与不乐观验收	DS2-R5-RECEIPT.md	decided
+2026-11-06T18:10+08:00	ENV	更正环境归因：17:1x adb/模拟器中断=DS2 宿主机崩溃重启，emulator 由 DS2 P11-cleanup 自行停止	回源 DS2 报告+P11-cleanup	FACT	corrected

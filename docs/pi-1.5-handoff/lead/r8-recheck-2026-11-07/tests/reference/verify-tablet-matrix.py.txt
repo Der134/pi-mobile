@@ -1,0 +1,112 @@
+#!/usr/bin/env python
+"""Verify the three tablet matrix attempts independently from the raw event files."""
+import hashlib
+import json
+import pathlib
+
+OUT = pathlib.Path(r"D:\PiAndroidTemp\workspaces\DS2-R8-1941a8fb47d1\device-tablet")
+INITIAL = "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6"
+APK = "a262bcbe6f44f26353f655b3f0c560920a924abd2b4d83ea804944100b3291f5"
+
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def main():
+    summary = json.loads((OUT / "TABLET-MATRIX-R8-TRY2.json").read_text(encoding="utf-8"))
+    report = {"apk": summary.get("apk"), "initialSha": INITIAL, "attempts": [],
+              "checks": {}}
+    run_ids, series_ids, nonces = [], [], []
+    for rec in summary["attempts"]:
+        i = rec["attempt"]
+        ident = rec["identity"]
+        ev_path = pathlib.Path(rec["events"]["path"])
+        entries = [json.loads(line) for line in
+                   ev_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                   if line.strip().startswith("{")]
+        run_ids_used = sorted({e.get("run_id") for e in entries if e.get("run_id")})
+        series_used = sorted({e.get("series_id") for e in entries if e.get("series_id")})
+        nonces_used = sorted({e.get("nonce") for e in entries if e.get("nonce")})
+        types = {}
+        tools = []
+        finals = []
+        phases = 0
+        ids = 0
+        disps = 0
+        restored = []
+        for e in entries:
+            t = e.get("type")
+            types[t] = types.get(t, 0) + 1
+            if t == "tool_result":
+                tools.append(e["data"].get("toolName"))
+            if t == "fixture_final":
+                finals.append(e["data"])
+            if t == "phase_end":
+                phases += 1
+            if t == "identity":
+                ids += 1
+            if t == "disposition":
+                disps += 1
+            if t == "restored":
+                restored.append(e["data"])
+        final = finals[0] if finals else None
+        attempt = {
+            "attempt": i,
+            "identity": ident,
+            "events": {"path": str(ev_path), "bytes": ev_path.stat().st_size,
+                       "sha256": sha(ev_path), "recordedSha256": rec["events"]["sha256"]},
+            "runIdsUsed": run_ids_used,
+            "seriesIdsUsed": series_used,
+            "noncesUsed": nonces_used,
+            "toolCount": len(tools),
+            "uniqueTools": sorted({x for x in tools if x}),
+            "phaseEnds": phases,
+            "identityEvents": ids,
+            "dispositionEvents": disps,
+            "restored": restored,
+            "fixtureFinal": final,
+            "sampleStartSha": ident["sampleStartSha"],
+            "sampleFinalSha": rec["sampleFinalSha"],
+            "screenshot": str(OUT / ("tablet-try2-r%d-final.png" % i)),
+        }
+        attempt["ok"] = all([
+            run_ids_used == [ident["runId"]],
+            series_used == [ident["seriesId"]],
+            nonces_used == [ident["nonce"]],
+            len(tools) == 21,
+            len(set(tools)) == 13,
+            phases == 7,
+            final is not None and final.get("sampleSha256") == INITIAL,
+            ident["sampleStartSha"] == INITIAL,
+            rec["sampleFinalSha"] == INITIAL,
+            attempt["events"]["sha256"] == attempt["events"]["recordedSha256"],
+            restored and restored[0].get("sha256") == INITIAL,
+            pathlib.Path(attempt["screenshot"]).exists(),
+        ])
+        report["attempts"].append(attempt)
+        run_ids.append(ident["runId"])
+        series_ids.append(ident["seriesId"])
+        nonces.append(ident["nonce"])
+    report["checks"] = {
+        "threeAttempts": len(report["attempts"]) == 3,
+        "allAttemptsOk": all(a["ok"] for a in report["attempts"]),
+        "distinctRunIds": len(set(run_ids)) == 3,
+        "distinctSeriesIds": len(set(series_ids)) == 3,
+        "distinctNonces": len(set(nonces)) == 3,
+        "apkMatches": report["apk"].get("sha256") == APK,
+    }
+    report["allOk"] = all(report["checks"].values())
+    (OUT / "TABLET-MATRIX-R8-VERIFY.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"checks": report["checks"],
+                      "attempts": [{"attempt": a["attempt"], "ok": a["ok"],
+                                    "tools": a["toolCount"], "unique": len(a["uniqueTools"]),
+                                    "phases": a["phaseEnds"], "runId": a["identity"]["runId"],
+                                    "eventsSha": a["events"]["sha256"],
+                                    "final": a["fixtureFinal"]} for a in report["attempts"]]},
+                     ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

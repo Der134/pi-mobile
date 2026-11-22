@@ -1,0 +1,481 @@
+diff --git a/app/lib/engine_asset_transaction.dart b/app/lib/engine_asset_transaction.dart
+index 7bf6621..d372917 100644
+--- a/app/lib/engine_asset_transaction.dart
++++ b/app/lib/engine_asset_transaction.dart
+@@ -133,6 +133,7 @@ class EngineAssetTransaction {
+     void Function(int)? onProgress,
+     void Function()? beforeMarker,
+     void Function()? beforeCommit,
++    void Function(Directory)? validateStage,
+   }) async {
+     if (version <= 0) throw StateError('引擎资产清单版本无效');
+     final dest = Directory('${support.path}/$name');
+@@ -173,6 +174,7 @@ class EngineAssetTransaction {
+         onProgress: onProgress,
+       );
+       beforeMarker?.call();
++      validateStage?.call(stage);
+       if (dest.existsSync()) {
+         await dest.rename(backup.path);
+         oldMoved = true;
+@@ -323,20 +325,28 @@ class EngineAssetTransaction {
+     await _recoverBundle(support);
+   }
+ 
+-  Future<Directory> forceResetBundle(Directory support) async {
++  Future<Directory> forceResetBundle(Directory support) => forceResetEntries(
++        support,
++        names: const ['pi-apk', 'npm', _active, _journal],
++        prefixes: const ['.engine-assets-', '.pi-apk-', '.npm-'],
++      );
++
++  /// 公开恢复入口（P1）：把指定资产名及其崩溃残留（`.name-old-*` / `.name-staging-*`）
++  /// 整体移入隔离目录；遇到类型不明或移动失败时**回滚并不删现场**。
++  /// 只接收明确的条目名，调用方给什么就只动什么 —— 不得把父目录/用户目录传进来。
++  Future<Directory> forceResetEntries(
++    Directory support, {
++    List<String> names = const [],
++    List<String> prefixes = const [],
++  }) async {
+     if (_installing) throw StateError('引擎资产安装正在进行');
+     final quarantine = Directory(
+       '${support.path}/asset-quarantine-${DateTime.now().microsecondsSinceEpoch}-$pid',
+     );
+     final entries = support.listSync(followLinks: false).where((entry) {
+       final name = entry.path.split(Platform.pathSeparator).last;
+-      return name == 'pi-apk' ||
+-          name == 'npm' ||
+-          name == _active ||
+-          name == _journal ||
+-          name.startsWith('.engine-assets-') ||
+-          name.startsWith('.pi-apk-') ||
+-          name.startsWith('.npm-');
++      return names.contains(name) ||
++          prefixes.any((prefix) => name.startsWith(prefix));
+     }).toList();
+     await quarantine.create();
+     final moved = <String>[];
+diff --git a/app/lib/engine_runtime_deps.dart b/app/lib/engine_runtime_deps.dart
+index 652d9ab..1759b4f 100644
+--- a/app/lib/engine_runtime_deps.dart
++++ b/app/lib/engine_runtime_deps.dart
+@@ -4,6 +4,7 @@ import 'dart:io';
+ import 'package:flutter/services.dart';
+ 
+ import 'engine_setup.dart';
++import 'lens_assets.dart';
+ import 'notification_permission.dart';
+ 
+ class LaunchSpec {
+@@ -63,6 +64,8 @@ class EngineStartupIo {
+   Future<File> piCli() => EngineSetup.piCli();
+   Future<File> npmCli() => EngineSetup.npmCli();
+   Future<void> ensureLibs() => EngineSetup.ensureLibs();
++  Future<LensRuntime?> ensureLens(String nativeDir) async =>
++      Platform.isAndroid ? await EngineSetup.ensureLens(nativeDir) : null;
+   Future<void> extractNpm() => EngineSetup.extractNpm();
+ }
+ 
+diff --git a/app/lib/engine_service.dart b/app/lib/engine_service.dart
+index e707081..99ccd9e 100644
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -655,6 +655,7 @@ fi
+       }
+       Directory(home).createSync(recursive: true);
+       await _prepare(attempt, startupIo.ensureLibs());
++      final lens = await _prepare(attempt, startupIo.ensureLens(nativeDir));
+       await _prepare(attempt, _ensureShellPath(nativeDir, home));
+       final nodeShimDir = _ensureNodeShim(support.path, nativeDir);
+       final tempDir = Directory('${support.path}/../cache');
+@@ -686,6 +687,10 @@ fi
+           'PATH': '$nodeShimDir:${Platform.environment['PATH'] ?? ''}',
+           for (final e in ((extra['env'] as Map?) ?? const {}).entries)
+             e.key.toString(): e.value.toString(),
++          if (lens != null) ...{
++            ...lens.environment,
++            'PATH': '${lens.bin}:$nodeShimDir:${((extra['env'] as Map?) ?? const {})['PATH'] ?? Platform.environment['PATH'] ?? ''}',
++          },
+         });
+       attempt.check(_stopIntent);
+       if (!userInitiated && !appForeground) {
+@@ -1490,7 +1495,7 @@ fi
+       _cliContext() async {
+     final trace = <String>[];
+     try {
+-      final support = await EngineSetup.supportDir();
++      final support = await startupIo.supportDir();
+       final supportPath = support.path;
+       trace.add('support="$supportPath"');
+       if (supportPath.isEmpty) {
+@@ -1518,7 +1523,7 @@ fi
+       if (!nodeBin.existsSync()) {
+         throw RpcException('找不到 node 二进制：$nativeDir/libnode.so');
+       }
+-      final cli = _supportPath == supportPath && _cliPath != null ? File(_cliPath!) : await EngineSetup.piCli();
++      final cli = _supportPath == supportPath && _cliPath != null ? File(_cliPath!) : await startupIo.piCli();
+       trace.add('cli="$cli"');
+       if (!cli.existsSync()) {
+         throw const RpcException('引擎资产尚未安装：请先到「引擎」页安装引擎资产');
+@@ -1530,6 +1535,7 @@ fi
+       // 一次性 CLI 通道也带上同一个 node 垫片（pi install 等可能 spawn node）。
+       final shimDir = _ensureNodeShim(supportPath, nativeDir);
+       trace.add('nodeShim="$shimDir"');
++      final lens = await startupIo.ensureLens(nativeDir);
+       final tempDir = Directory('$supportPath/../cache');
+       tempDir.createSync(recursive: true);
+ 
+@@ -1543,7 +1549,8 @@ fi
+           'HOME': supportPath,
+           'TMPDIR': tempDir.path,
+           'PI_CODING_AGENT_DIR': home,
+-          'PATH': '$shimDir:${Platform.environment['PATH'] ?? ''}',
++          'PATH': '${lens == null ? '' : '${lens.bin}:'}$shimDir:${Platform.environment['PATH'] ?? ''}',
++          ...?lens?.environment,
+         },
+         // ISSUE-029：CLI 通道也用用户的工作区，否则 `pi install ./x` 之类
+         // 会在私有目录里找相对路径，跟引擎看到的目录不是一回事。
+diff --git a/app/lib/engine_setup.dart b/app/lib/engine_setup.dart
+index 9f39ddb..6cdfa7a 100644
+--- a/app/lib/engine_setup.dart
++++ b/app/lib/engine_setup.dart
+@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
+ import 'settings_merge.dart';
+ import 'engine_asset_transaction.dart';
+ import 'asset_quarantine.dart';
++import 'lens_assets.dart';
+ 
+ /// ISSUE-022：引擎资产安装状态（引擎页首启引导用）。
+ class EngineAssetsStatus {
+@@ -45,6 +46,24 @@ class EngineAssetsStatus {
+ 
+ class EngineSetup {
+   static final _installer = EngineAssetTransaction();
++  static Future<LensRuntime>? _lensEnsure;
++
++  static Future<LensRuntime> ensureLens(String nativeDir) =>
++      _lensEnsure ??= _prepareLens(nativeDir).whenComplete(() => _lensEnsure = null);
++
++  static Future<LensRuntime> _prepareLens(String nativeDir) async {
++    try {
++      final support = await supportDir();
++      final data = await rootBundle.load('assets/engine/lens-assets.tgz');
++      final manifest = await rootBundle.loadString('assets/engine/lens-assets-manifest.json');
++      return await LensAssets(_installer)
++          .ensure(support, data.buffer.asUint8List(), manifest, nativeDir);
++    } catch (e) {
++      // 资产损坏/崩溃残留时唯一可行的恢复路径是重置重装；错误文案必须指向它，
++      // 否则用户只会看到一条无法自助解决的启动失败。
++      throw StateError('lens 资产准备失败（$e）；可在引擎页点「重置引擎资产」重新安装');
++    }
++  }
+   static const _piRequired = [
+     'dist/bundle/cli.js', 'dist/core/agent-session.js',
+     'dist/modes/rpc/rpc-mode.js', 'package.json',
+@@ -205,9 +224,14 @@ class EngineSetup {
+   }
+ 
+   static Future<int> resetEngineAssets({void Function(int)? onProgress}) async {
+-    await _installer.forceResetBundle(await supportDir());
++    final support = await supportDir();
++    await _installer.forceResetBundle(support);
++    // P1 修复：lens 资产在每次启动前被强制校验，却没有独立恢复入口；两份 .pipocket-lens-assets-old-*
++    // 备份 + dest 缺失时 lens 永远装不回去。重置引擎资产时一并隔离 lens 托管树与工具目录，
++    // 不触碰 pihome / 会话 / settings / 用户 lens 状态。下一次启动会从内置归档重装。
++    await LensAssets(_installer).reset(support);
+     await extractPi(force: true, onProgress: onProgress);
+-    return retainLatestAssetQuarantine(await supportDir());
++    return retainLatestAssetQuarantine(support);
+   }
+ 
+   /// 启动前复核 pi/npm 组合标记；混合状态必须回引擎页整组重装。
+diff --git a/app/lib/lens_assets.dart b/app/lib/lens_assets.dart
+new file mode 100644
+index 0000000..583e7e7
+--- /dev/null
++++ b/app/lib/lens_assets.dart
+@@ -0,0 +1,152 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++import 'engine_asset_transaction.dart';
++
++class LensRuntime {
++  const LensRuntime(this.root, this.bin);
++  final String root, bin;
++  Map<String, String> get environment => {
++    'PIPOCKET_LENS_PACKAGE_ROOT': '$root/npm/node_modules/pi-lens',
++    'PIPOCKET_LENS_TOOLS_DIR': '$root/tools',
++    'PI_LENS_DISABLE_TOOL_INSTALL': '1',
++    'TSSERVER_PATH': '$root/tools/node_modules/typescript/lib/tsserver.js',
++  };
++}
++
++class LensAssets {
++  LensAssets(this._installer);
++  final EngineAssetTransaction _installer;
++  static const name = 'pipocket-lens-assets';
++  static const binName = 'pipocket-lens-bin';
++
++  /// 同一 support 根上的 lens 资产操作（安装/校验/重置）串行执行：
++  /// 重置不得与正在进行的安装交错，[_removeStale] 也不得回收仍在使用的 stage。
++  static final Map<String, Future<void>> _gates = {};
++
++  static Future<T> _serialized<T>(
++      String supportPath, Future<T> Function() action) {
++    final previous = _gates[supportPath];
++    final result = previous == null
++        ? Future<T>.sync(action)
++        : previous.then<T>((_) => action());
++    final tail = result.then<void>((_) {}, onError: (Object error, StackTrace stack) {});
++    _gates[supportPath] = tail;
++    tail.whenComplete(() {
++      if (identical(_gates[supportPath], tail)) _gates.remove(supportPath);
++    });
++    return result;
++  }
++
++  Future<LensRuntime> ensure(Directory support, List<int> archive,
++          String manifestText, String nativeDir) =>
++      _serialized(support.path,
++          () => _ensureOnce(support, archive, manifestText, nativeDir));
++
++  /// 公开恢复路线（P1）：把 lens 托管树/工具目录及崩溃残留移入隔离目录。
++  /// 不触碰 pihome、会话、settings 或用户 lens 状态；下一次 [ensure] 会从内置归档重装。
++  Future<Directory> reset(Directory support) =>
++      _serialized(support.path, () => _installer.forceResetEntries(support,
++          names: const [name, binName],
++          prefixes: ['.$name-old-', '.$name-staging-']));
++
++  Future<LensRuntime> _ensureOnce(Directory support, List<int> archive,
++      String manifestText, String nativeDir) async {
++    final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
++    final version = manifest['version'] as int;
++    if (version <= 0 || manifest['piLensVersion'] != '4.4.8' ||
++        sha256.convert(archive).toString() != manifest['archiveSha256']) {
++      throw const FormatException('lens 资产清单或归档校验失败');
++    }
++    final native = File('$nativeDir/libast_grep.so');
++    final header = native.openSync();
++    final bytes = header.readSync(20);
++    header.closeSync();
++    if (bytes.length != 20 || bytes[0] != 0x7f || bytes[1] != 0x45 ||
++        bytes[2] != 0x4c || bytes[3] != 0x46 || bytes[4] != 2 ||
++        bytes[5] != 1 || bytes[18] != 183 || bytes[19] != 0 ||
++        (await sha256.bind(native.openRead()).first).toString() != manifest['nativeSha256']) {
++      throw const FormatException('lens 原生工具 ABI 或内容校验失败');
++    }
++    final files = (manifest['files'] as Map<String, dynamic>).cast<String, String>();
++    final dest = Directory('${support.path}/$name');
++    if (FileSystemEntity.typeSync(dest.path, followLinks: false) == FileSystemEntityType.link) {
++      throw const FileSystemException('lens 资产目录是符号链接');
++    }
++    if (!_installer.isInstalled(support, name, version, const []) || !_matches(dest, files)) {
++      await _installer.install(support, name, archive, version, files.keys.toList(),
++        validateStage: (stage) {
++          if (!_matches(stage, files)) throw const FormatException('lens 暂存资产校验失败');
++        });
++    }
++    if (!_matches(dest, files)) throw const FormatException('lens 安装资产校验失败');
++    await _removeStale(support);
++    final bin = Directory('${support.path}/$binName');
++    if (FileSystemEntity.typeSync(bin.path, followLinks: false) == FileSystemEntityType.link) {
++      throw const FileSystemException('lens 工具目录是符号链接');
++    }
++    bin.createSync(recursive: true);
++    for (final command in const ['ast-grep', 'sg']) {
++      final path = '${bin.path}/$command';
++      final type = FileSystemEntity.typeSync(path, followLinks: false);
++      if (type == FileSystemEntityType.link) {
++        final link = Link(path);
++        if (link.targetSync() == native.path) continue;
++        link.deleteSync();
++      } else if (type != FileSystemEntityType.notFound) {
++        throw FileSystemException('lens 工具入口已被普通文件占用', path);
++      }
++      Link(path).createSync(native.path);
++    }
++    return LensRuntime(dest.path, bin.path);
++  }
++
++  bool _matches(Directory root, Map<String, String> files) {
++    if (FileSystemEntity.typeSync(root.path, followLinks: false) != FileSystemEntityType.directory) return false;
++    for (final entry in files.entries) {
++      final parts = entry.key.split('/');
++      if (parts.any((part) => part.isEmpty || part == '.' || part == '..' || part.contains('\\'))) {
++        throw const FormatException('lens 资产清单路径无效');
++      }
++      var path = root.path;
++      for (var i = 0; i < parts.length; i++) {
++        path = '$path/${parts[i]}';
++        final expected = i == parts.length - 1 ? FileSystemEntityType.file : FileSystemEntityType.directory;
++        if (FileSystemEntity.typeSync(path, followLinks: false) != expected) return false;
++      }
++      if (sha256.convert(File(path).readAsBytesSync()).toString() != entry.value) return false;
++    }
++    for (final entry in root.listSync(recursive: true, followLinks: false)) {
++      if (entry is Link) return false;
++      if (entry is File) {
++        final relative = entry.path.substring(root.path.length + 1).replaceAll('\\', '/');
++        if (relative != '.installed' && !files.containsKey(relative)) return false;
++      }
++    }
++    return true;
++  }
++
++  /// 安装/启动被中断后可能留下本名下的旧目录（已提交的备份或半截暂存）。
++  /// 只有托管树整体校验通过后才回收：此时不存在进行中的安装事务，残留只可能
++  /// 来自上次被中断的安装；校验失败时保留现场交给恢复/重置流程，不猜测删除。
++  Future<void> _removeStale(Directory support) async {
++    for (final entry in support.listSync(followLinks: false)) {
++      final base = entry.path.split(Platform.pathSeparator).last;
++      if (!base.startsWith('.$name-old-') &&
++          !base.startsWith('.$name-staging-')) {
++        continue;
++      }
++      if (FileSystemEntity.typeSync(entry.path, followLinks: false) !=
++          FileSystemEntityType.directory) {
++        continue;
++      }
++      try {
++        await Directory(entry.path).delete(recursive: true);
++      } catch (_) {
++        // 回收失败不阻断本次启动；下次校验通过时再试。
++      }
++    }
++  }
++}
+diff --git a/app/lib/ui/engine_page.dart b/app/lib/ui/engine_page.dart
+index 25e1adc..d2e372e 100644
+--- a/app/lib/ui/engine_page.dart
++++ b/app/lib/ui/engine_page.dart
+@@ -47,7 +47,11 @@ Future<void> confirmSelfTest(BuildContext context, EngineViewModel vm) async {
+ }
+ 
+ Future<void> confirmResetEngineAssets(BuildContext context, EngineViewModel vm) async {
+-  if (vm.installing || vm.busy || vm._svc.status.value != EngineStatus.stopped) return;
++  if (vm.installing || vm.busy) return;
++  final status = vm._svc.status.value;
++  // 崩溃态同样允许重置：资产损坏导致启动失败时状态是 crashed，若只允许 stopped，
++  // 唯一能修复 lens 资产的入口在正是最需要它的时候不可用。
++  if (status != EngineStatus.stopped && status != EngineStatus.crashed) return;
+   final ok = await piConfirm(
+     context,
+     title: '重置引擎资产',
+@@ -344,11 +348,22 @@ class EngineViewModel extends ChangeNotifier {
+ 
+ 
+   Future<void> resetAssets() async {
+-    if (installing || busy || _svc.status.value != EngineStatus.stopped) return;
++    if (installing || busy) return;
++    final startStatus = _svc.status.value;
++    if (startStatus != EngineStatus.stopped &&
++        startStatus != EngineStatus.crashed) {
++      return;
++    }
++    if (_svc.isRunning) return;
+     installing = true;
+     installMsg = '重置并安装中…';
+     notifyListeners();
+     try {
++      if (startStatus == EngineStatus.crashed) {
++        // 崩溃态可能挂着自动恢复定时器/待清理进程：先做一次正常停止（取消自动重启），
++        // 停止失败就直接报错——绝不带着活进程动资产。
++        await _svc.stop();
++      }
+       final quarantineBytes = await EngineSetup.resetEngineAssets(onProgress: (n) {
+         installMsg = '已解压 $n 个文件…';
+         notifyListeners();
+@@ -713,23 +728,24 @@ class _EnginePageState extends State<EnginePage> {
+       if (vm.installing) {
+         return [PiGhostButton(label: vm.installMsg, expand: narrow, height: 34, onTap: null)];
+       }
+-      if (ready == false) {
++      final canReset = status == EngineStatus.stopped || status == EngineStatus.crashed;
++      if (ready == false || status == EngineStatus.crashed) {
+         return [
+-          PiPrimaryButton(
+-            label: svc.assetsNeedsUpdate.value ? '重装引擎资产' : '安装引擎资产',
+-            expand: narrow,
+-            height: 34,
+-            icon: Icons.download_outlined,
+-            onTap: vm.installAssets,
+-          ),
+-          SizedBox(width: narrow ? 0 : 8, height: narrow ? 8 : 0),
++          if (ready == false) ...[
++            PiPrimaryButton(
++              label: svc.assetsNeedsUpdate.value ? '重装引擎资产' : '安装引擎资产',
++              expand: narrow,
++              height: 34,
++              icon: Icons.download_outlined,
++              onTap: vm.installAssets,
++            ),
++            SizedBox(width: narrow ? 0 : 8, height: narrow ? 8 : 0),
++          ],
+           PiGhostButton(
+             label: '重置引擎资产',
+             expand: narrow,
+             height: 34,
+-            onTap: status == EngineStatus.stopped
+-                ? () => confirmResetEngineAssets(context, vm)
+-                : null,
++            onTap: canReset ? () => confirmResetEngineAssets(context, vm) : null,
+           ),
+         ];
+       }
+@@ -1441,16 +1457,20 @@ class _EnginePaneState extends State<EnginePane> {
+           ),
+         ),
+         const SizedBox(height: 14),
+-        if (svc.assetsReady.value == false) ...[
+-          PiPrimaryButton(
+-            label: vm.installing ? vm.installMsg : '安装引擎资产',
+-            icon: Icons.download_outlined,
+-            onTap: vm.installing ? null : vm.installAssets,
+-          ),
+-          const SizedBox(height: 7),
++        if (svc.assetsReady.value == false || status == EngineStatus.crashed) ...[
++          if (svc.assetsReady.value == false) ...[
++            PiPrimaryButton(
++              label: vm.installing ? vm.installMsg : '安装引擎资产',
++              icon: Icons.download_outlined,
++              onTap: vm.installing ? null : vm.installAssets,
++            ),
++            const SizedBox(height: 7),
++          ],
+           PiGhostButton(
+             label: '重置引擎资产',
+-            onTap: vm.installing || status != EngineStatus.stopped
++            onTap: vm.installing ||
++                    (status != EngineStatus.stopped &&
++                        status != EngineStatus.crashed)
+                 ? null
+                 : () => confirmResetEngineAssets(context, vm),
+           ),
+diff --git a/app/pubspec.lock b/app/pubspec.lock
+index 3490ec5..76c41ee 100644
+--- a/app/pubspec.lock
++++ b/app/pubspec.lock
+@@ -66,7 +66,7 @@ packages:
+     source: hosted
+     version: "1.19.1"
+   crypto:
+-    dependency: transitive
++    dependency: "direct main"
+     description:
+       name: crypto
+       sha256: c8ea0233063ba03258fbcf2ca4d6dadfefe14f02fab57702265467a19f27fadf
+diff --git a/app/pubspec.yaml b/app/pubspec.yaml
+index 86e96a4..a58e2b7 100644
+--- a/app/pubspec.yaml
++++ b/app/pubspec.yaml
+@@ -36,6 +36,7 @@ dependencies:
+   flutter_mermaid: ^0.1.0
+   shared_preferences: ^2.5.5
+   archive: ^4.3.0
++  crypto: ^3.0.7
+ 
+ dev_dependencies:
+   flutter_test:

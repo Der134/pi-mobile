@@ -1,0 +1,31 @@
+{
+  "sealedDeliveryUnmodified": true,
+  "scope": "Scoped SDK evidence accepted; no complete typecheck, App or device acceptance",
+  "corrections": [
+    {
+      "path": "tests/sdk_customtools_probe.mjs:136-140",
+      "issue": "every(()=>true) is vacuous",
+      "treatment": "Do not count as independent evidence; actual per-tool execution counts and raw calls support 7 execute / 7 reject",
+      "candidate": "DS4-sdk-assertion.patch",
+      "check": "DS4-SDK-ASSERTION-CHECK.json",
+      "checkScope": "Exact expression on recorded event projections plus five labeled corruptions, not full SDK rerun"
+    },
+    {
+      "path": "checks/SDK-CUSTOMTOOLS-RED.json:4",
+      "issue": "scope says unresolved",
+      "actualObservedError": "expected >= 10"
+    },
+    {
+      "path": "checks schema input checks",
+      "issue": "R2 path-set checks are not a fresh 43-file byte check",
+      "treatment": "Use accepted R1 byte evidence plus unchanged 82-member bundle identity"
+    },
+    {
+      "path": "build/run-safe-build.py",
+      "issue": "8 direct OAuth build inputs omitted",
+      "candidate": "run-safe-build-corrected.py",
+      "checks": "DS4-PREFLIGHT-CHECK.json",
+      "limitation": "20 enumerated direct inputs only; no transitive closure or transactional build guarantee"
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+diff --git a/app/lib/engine_service.dart b/app/lib/engine_service.dart
+index d4d2865..d310c99 100644
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -304,7 +304,47 @@ class EngineService {
+   final cleanupError = ValueNotifier<String?>(null);
+   final foregroundError = ValueNotifier<String?>(null);
+   final markerError = ValueNotifier<String?>(null);
+-  bool get isBusy => status.value == EngineStatus.starting ||
++  bool _assetMutation = false;
++  int _assetReaders = 0;
++  bool _assetProcessUnknown = false;
++  final _assetProcesses = <Future<void>>{};
++
++  Future<T> withAssetRead<T>(Future<T> Function() operation) {
++    if (_assetMutation) return Future.error(const RpcException('引擎资产操作正在进行'));
++    _assetReaders++;
++    final result = Future<T>.sync(operation);
++    return result.whenComplete(() { _assetReaders--; availabilityVersion.value++; });
++  }
++
++  void _trackAssetProcess(Future<dynamic> exit) {
++    late final Future<void> tracked;
++    tracked = exit.then<void>((_) {}, onError: (Object _, StackTrace _) {
++      _assetProcessUnknown = true;
++    }).whenComplete(() { _assetProcesses.remove(tracked); availabilityVersion.value++; });
++    _assetProcesses.add(tracked);
++  }
++
++  Future<T> _withAssetMutation<T>(Future<T> Function() operation) {
++    if (_assetMutation) return Future.error(const RpcException('引擎资产操作正在进行'));
++    _assetMutation = true;
++    availabilityVersion.value++;
++    final work = _enqueue(() async {
++      if (status.value != EngineStatus.stopped || _current != null || _stopping != null ||
++          _preparations.isNotEmpty || _spawns.isNotEmpty || _orphans.isNotEmpty ||
++          _assetReaders != 0 || _assetProcesses.isNotEmpty || _assetProcessUnknown) {
++        throw const RpcException('请先停止引擎并等待资产使用结束');
++      }
++      return operation();
++    });
++    return work.whenComplete(() { _assetMutation = false; availabilityVersion.value++; });
++  }
++
++  Future<void> installEngineAssets({bool force = false, void Function(int)? onProgress}) =>
++      _withAssetMutation(() => startupIo.installEngineAssets(force: force, onProgress: onProgress));
++  Future<int> resetEngineAssets({void Function(int)? onProgress}) =>
++      _withAssetMutation(() => startupIo.resetEngineAssets(onProgress: onProgress));
++
++  bool get isBusy => _assetMutation || status.value == EngineStatus.starting ||
+       status.value == EngineStatus.stopping || _stopping != null;
+   bool get canStart => !isBusy && !isRunning && _preparations.isEmpty &&
+       _spawns.isEmpty && _orphans.isEmpty;
+@@ -466,7 +506,7 @@ class EngineService {
+   /// 刷新资产状态并写入 assetsReady（null = 尚未探测）。
+   Future<bool> refreshAssetsReady() async {
+     try {
+-      final s = await EngineSetup.assetsStatus();
++      final s = await withAssetRead(EngineSetup.assetsStatus);
+       assetsReady.value = s.installed;
+       assetsNeedsUpdate.value = s.needsUpdate;
+       assetsMarkerVersion.value = s.markerVersion;
+@@ -490,7 +530,7 @@ class EngineService {
+   /// 失败静默：对账路径不允许因为磁盘/资产探测异常抛给调用方。
+   Future<void> refreshAssetsStaleness() async {
+     try {
+-      final s = await EngineSetup.assetsStatus();
++      final s = await withAssetRead(EngineSetup.assetsStatus);
+       assetsNeedsUpdate.value = s.needsUpdate;
+       assetsMarkerVersion.value = s.markerVersion;
+     } catch (_) {}
+@@ -636,6 +676,7 @@ fi
+   /// [userInitiated]：用户点按钮 → true（重置崩溃重启计数）；
+   /// 崩溃自愈调用 → false（保留计数，防止 crash loop 无限烧电）。
+   Future<void> start({bool userInitiated = true}) {
++    if (_assetMutation) return Future.error(const RpcException('引擎资产操作正在进行'));
+     final intent = _stopIntent;
+     final cwd = !userInitiated && pendingForegroundResume
+         ? _foregroundResumeCwd : cwdOverride;
+@@ -647,6 +688,7 @@ fi
+   }
+ 
+   Future<void> _startInternal(int intent, String? cwd, bool userInitiated) async {
++    if (_assetMutation) throw const RpcException('引擎资产操作正在进行');
+     final saving = _workspaceSave;
+     if (saving != null) {
+       await _bounded(saving, const Duration(seconds: 1));
+@@ -1288,6 +1330,7 @@ fi
+   }
+ 
+   Future<void> stop() {
++    if (_assetMutation) return Future.error(const RpcException('引擎资产操作正在进行'));
+     pendingForegroundResume = false;
+     _foregroundResumeCwd = null;
+     _sessionCancellationEpoch++;
+@@ -1312,6 +1355,7 @@ fi
+ 
+   Future<void> restart({({int? generationId, int stopIntent})? expected,
+       String? spawnCwd}) async {
++    if (_assetMutation) throw const RpcException('引擎资产操作正在进行');
+     if (expected != null && expected != sessionToken) {
+       throw const RpcException('会话操作已被停止或重启取消');
+     }
+@@ -1607,7 +1651,7 @@ fi
+       try {
+         await _lockedSettingsWrite(file, change);
+       } on EngineAssetsNotInstalledException {
+-        await startupIo.prepareSettingsRuntime();
++        await _withAssetMutation(startupIo.prepareSettingsRuntime);
+         await _lockedSettingsWrite(file, change);
+       }
+     } on SettingsFileInvalidUtf8Exception {
+@@ -1618,6 +1662,10 @@ fi
+   }
+ 
+   Future<void> _lockedSettingsWrite(
++      File file, String? Function(String? text) change) =>
++      withAssetRead(() => _lockedSettingsWriteImpl(file, change));
++
++  Future<void> _lockedSettingsWriteImpl(
+       File file, String? Function(String? text) change) async {
+     await startupIo.ensureLibs();
+     final ctx = await _cliContext(includeLens: false);
+@@ -1627,6 +1675,7 @@ fi
+       workingDirectory: ctx.cwd,
+       environment: ctx.env,
+     );
++    _trackAssetProcess(helper.exitCode);
+     await runLockedSettingsTransaction(helper, change);
+   }
+ 
+@@ -1641,6 +1690,13 @@ fi
+     Duration timeout = const Duration(minutes: 3),
+     void Function(String line)? onLine,
+     String? workdir,
++  }) => withAssetRead(() => _runCli(args, timeout: timeout, onLine: onLine, workdir: workdir));
++
++  Future<int> _runCli(
++    List<String> args, {
++    required Duration timeout,
++    void Function(String line)? onLine,
++    String? workdir,
+   }) async {
+     if (cliRunning.value) throw const RpcException('已有 CLI 任务在执行，请等待完成');
+     final ctx = await _cliContext();
+@@ -1660,6 +1716,7 @@ fi
+         workingDirectory: workdir ?? ctx.cwd,
+         environment: {...ctx.env, 'NODE_OPTIONS': ?heapNodeOptions},
+       );
++      _trackAssetProcess(p.exitCode);
+       // 两个流都按行读取；stderr 加前缀以便与 stdout 区分
+       final futures = <Future<void>>[
+         p.stdout
+@@ -1709,15 +1766,22 @@ fi
+   /// 原生通道未就绪导致 `nativeLibraryDir` 为空串，UI 只显示「探测中…」，
+   /// 完全看不出病因。宁可把原因透出来，也不要一个静默的 null。
+   Future<Map<String, String?>> piVersion() async {
++    try { return await withAssetRead(_piVersion); }
++    on RpcException catch (e) { return {'version': null, 'error': e.message}; }
++  }
++
++  Future<Map<String, String?>> _piVersion() async {
+     try {
+       final ctx = await _cliContext();
+       final heapNodeOptions = await engineHeapNodeOptions();
+-      final r = await Process.run(
++      final process = Process.run(
+         ctx.node,
+         [ctx.cli, '--version'],
+         workingDirectory: ctx.cwd,
+         environment: {...ctx.env, 'NODE_OPTIONS': ?heapNodeOptions},
+-      ).timeout(const Duration(seconds: 20));
++      );
++      _trackAssetProcess(process);
++      final r = await process.timeout(const Duration(seconds: 20));
+       final out = '${r.stdout}'.trim();
+       if (r.exitCode != 0 || out.isEmpty) {
+         final err = '${r.stderr}'.trim();
+@@ -1736,7 +1800,7 @@ fi
+   Future<String> exportDiagnostics() async {
+     final support = await EngineSetup.supportDir();
+     final outRoot = await WorkspaceManager.instance.appExternalDir();
+-    final st = await EngineSetup.assetsStatus();
++    final st = await withAssetRead(EngineSetup.assetsStatus);
+     return EngineLog.exportDiagnostics(
+       supportPath: support.path,
+       outDirPath: '$outRoot/diagnostics',
+diff --git a/app/lib/engine_runtime_deps.dart b/app/lib/engine_runtime_deps.dart
+index b6d8525..a95f64b 100644
+--- a/app/lib/engine_runtime_deps.dart
++++ b/app/lib/engine_runtime_deps.dart
+@@ -63,6 +63,10 @@ class EngineStartupIo {
+   Future<Directory> supportDir() => EngineSetup.supportDir();
+   Future<File> piCli() => EngineSetup.piCli();
+   Future<void> prepareSettingsRuntime() => EngineSetup.prepareSettingsRuntime();
++  Future<void> installEngineAssets({bool force = false, void Function(int)? onProgress}) =>
++      EngineSetup.extractPi(force: force, onProgress: onProgress);
++  Future<int> resetEngineAssets({void Function(int)? onProgress}) =>
++      EngineSetup.resetEngineAssets(onProgress: onProgress);
+   Future<File> npmCli() => EngineSetup.npmCli();
+   Future<void> ensureLibs() => EngineSetup.ensureLibs();
+   Future<LensRuntime?> ensureLens(String nativeDir) async =>
+diff --git a/app/lib/ui/engine_page.dart b/app/lib/ui/engine_page.dart
+index 38450c0..1d9eb71 100644
+--- a/app/lib/ui/engine_page.dart
++++ b/app/lib/ui/engine_page.dart
+@@ -329,7 +329,7 @@ class EngineViewModel extends ChangeNotifier {
+     installMsg = force ? '重装中…' : '解压中…';
+     notifyListeners();
+     try {
+-      await EngineSetup.extractPi(
++      await _svc.installEngineAssets(
+         force: force,
+         onProgress: (n) {
+           installMsg = n < 0 ? '已安装（跳过）' : '已解压 $n 个文件…';
+@@ -364,7 +364,7 @@ class EngineViewModel extends ChangeNotifier {
+         // 停止失败就直接报错——绝不带着活进程动资产。
+         await _svc.stop();
+       }
+-      final quarantineBytes = await EngineSetup.resetEngineAssets(onProgress: (n) {
++      final quarantineBytes = await _svc.resetEngineAssets(onProgress: (n) {
+         installMsg = '已解压 $n 个文件…';
+         notifyListeners();
+       });
+@@ -1211,8 +1211,13 @@ class _EnginePageState extends State<EnginePage> {
+                 ? null
+                 : () async {
+                     setState(() => probeRunning = true);
+-                    await probe.run();
+-                    if (mounted) setState(() => probeRunning = false);
++                    try {
++                      await EngineService.instance.withAssetRead(probe.run);
++                    } catch (e) {
++                      probe.log.add('自检失败：$e');
++                    } finally {
++                      if (mounted) setState(() => probeRunning = false);
++                    }
+                   },
+           ),
+         ]),

@@ -1,0 +1,79 @@
+{
+ "written": "F:/workspace/pi-mobile\\docs/pi-1.5-handoff\\deepseek-workers/DS3\\TIMELINE.json",
+ "checks": {
+  "serial6_7_present": true,
+  "followupToolIdsMatch": true,
+  "uiRunningTo184": true,
+  "uiCardsStillRunningAt184": true,
+  "noFinalLargeAt184": true,
+  "observation185": true,
+  "notConfusedWithAgentObject": true,
+  "notConfusedWithAgentObjectNote": "268,514,289 B is Agent JSON.stringify (host), not RPC stdout; real CLI stdout 6,716,458 B and App pipeline 6,734,530 B are separate numbers."
+ },
+ "hostKeys": [
+  "mode",
+  "agentJsonStringifyBytes",
+  "rpcProjectionBytes",
+  "maxProjectionFrameBytes",
+  "agentEndMs",
+  "toolEnds",
+  "source",
+  "sha256",
+  "note"
+ ],
+ "pipeline": {
+  "settledReached": true,
+  "finalAssistantObserved": true,
+  "elapsedMilliseconds": 7955,
+  "wire": {
+   "bytes": 6734530,
+   "chunks": 584,
+   "frames": 557,
+   "maxLineBytes": 797615
+  },
+  "eventCounts": {
+   "agent_start": 1,
+   "turn_start": 2,
+   "message_start": 7,
+   "message_end": 7,
+   "message_update": 518,
+   "tool_execution_start": 3,
+   "tool_execution_update": 9,
+   "tool_execution_end": 3,
+   "turn_end": 2,
+   "agent_end": 1,
+   "agent_settled": 1
+  },
+  "runBarrier": false,
+  "runUnknown": false,
+  "source": "docs/pi-1.5-handoff/lead/C3-R4-latest-review/pipeline/PIPELINE-RESULT.json",
+  "sha256": "1f7bc380c5181cd316e95e6f45dbfd3a78688c5460641fc9350ff795a9b5b720"
+ },
+ "rpc": {
+  "mode": "large",
+  "stdoutTotalBytes": 6716458,
+  "maxFrameBytes": 791850,
+  "messageUpdates": 518,
+  "agentEndMs": 7547.907999999999,
+  "agentSettledMs": 7548.185300000001,
+  "toolEnds": [
+   {
+    "id": "c1-r2-5-A",
+    "atMs": 5538.2516,
+    "durationMs": 3603
+   },
+   {
+    "id": "c1-r2-5-B",
+    "atMs": 6521.452400000002,
+    "durationMs": 4805
+   },
+   {
+    "id": "c1-r2-5-C",
+    "atMs": 7512.866700000002,
+    "durationMs": 6002
+   }
+  ],
+  "source": "docs/pi-1.5-handoff/lead/C3-R4-latest-review/large/rpc-result.json",
+  "sha256": "96f9ed37373d9e0b86bbe7fbb840ea5ee7268fa2374c5b5d9bb4ae0841442748"
+ }
+}

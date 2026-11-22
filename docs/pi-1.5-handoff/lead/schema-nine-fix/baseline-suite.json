@@ -1,0 +1,73 @@
+{
+  "cases": 4213,
+  "assertions": 8426,
+  "failures": [
+    {
+      "name": "draft2020-12/optional/cross-draft > refs to historic drafts are processed as historic drafts > first item not a string is valid",
+      "expected": true,
+      "actual": false,
+      "errors": [
+        {
+          "path": "/0",
+          "keyword": "type",
+          "message": "expected string, got integer"
+        }
+      ]
+    },
+    {
+      "name": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: false > format-assertion: false: invalid string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: true > format-assertion: true: invalid string",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft2020-12/vocabulary > schema that uses custom metaschema with with no validation vocabulary > no validation: invalid number, but it still validates",
+      "expected": true,
+      "actual": false,
+      "errors": [
+        {
+          "path": "/numberProperty",
+          "keyword": "minimum",
+          "message": "expected >= 10"
+        }
+      ]
+    },
+    {
+      "name": "draft7/optional/content > validation of string-encoded content based on media type > an invalid JSON document",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/content > validation of binary string-encoding > an invalid base64 string (% is not a valid character)",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/content > validation of binary-encoded media type documents > a validly-encoded invalid JSON document",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/content > validation of binary-encoded media type documents > an invalid base64 string that is valid JSON",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "name": "draft7/optional/cross-draft > refs to future drafts are processed as future drafts > missing bar is invalid",
+      "expected": false,
+      "actual": true,
+      "errors": []
+    }
+  ],
+  "disagreements": []
+}

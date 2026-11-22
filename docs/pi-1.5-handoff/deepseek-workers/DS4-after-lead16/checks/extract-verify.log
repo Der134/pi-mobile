@@ -1,0 +1,15 @@
+[2026-11-06 02:38:27] STEP1 size check
+[2026-11-06 02:38:27] size=427334154 expect=427334154 match=True
+[2026-11-06 02:38:27] STEP2 sha256 streaming
+[2026-11-06 02:38:27] sha256=7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659 expect=7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659 match=True
+[2026-11-06 02:38:27] STEP3 zip integrity + member safety
+[2026-11-06 02:38:28] testzip_bad_member=None
+[2026-11-06 02:38:28] member_count=622
+[2026-11-06 02:38:28] files=622 dirs=0 links=0 uncompressed_bytes=546271380 unsafe=0
+[2026-11-06 02:38:28] STEP4 extract
+[2026-11-06 02:38:30] extracted_file_count=622 total_bytes=546271380
+[2026-11-06 02:38:30] STEP5 manifest
+[2026-11-06 02:38:33] manifest_written count=622
+[2026-11-06 02:38:33] STEP6 inner assets
+[2026-11-06 02:38:33] INNER={"app/assets/engine/pi.tgz": {"exists": true, "size": 15063211, "sha256": "0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505"}, "app/assets/engine/npm.tgz": {"exists": true, "size": 51181628, "sha256": "cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866"}, "app/assets/engine/engine_manifest.json": {"exists": true, "size": 43, "sha256": "31dfc95e5fae222818249f2de6f5b644784d276b7eb6c8a85b0d1bd7d79752a2"}}
+[2026-11-06 02:38:33] DONE elapsed=6.2s

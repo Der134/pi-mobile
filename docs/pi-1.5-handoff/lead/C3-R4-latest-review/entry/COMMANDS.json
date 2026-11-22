@@ -1,0 +1,67 @@
+[
+  {
+    "name": "pub",
+    "argv": [
+      "F:/flutter-sdk/bin/flutter.bat",
+      "pub",
+      "get",
+      "--offline",
+      "--enforce-lockfile"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-c3-entry-review-uzvseegg\\entry-app\\app",
+    "exit": 0
+  },
+  {
+    "name": "baseline-patch-check",
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "--check",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C3-R4\\trace-structured\\trace-structured.patch"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-c3-entry-review-uzvseegg\\entry-app",
+    "exit": 0
+  },
+  {
+    "name": "baseline-patch-apply",
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C3-R4\\trace-structured\\trace-structured.patch"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-c3-entry-review-uzvseegg\\entry-app",
+    "exit": 0
+  },
+  {
+    "name": "baseline",
+    "argv": [
+      "F:/flutter-sdk/bin/flutter.bat",
+      "test",
+      "--no-pub",
+      "--dart-define=C3_R3_TRACE=true",
+      "test/runtime/leader_trace_entry_test.dart",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-c3-entry-review-uzvseegg\\entry-app\\app",
+    "exit": 1
+  },
+  {
+    "name": "final",
+    "argv": [
+      "F:/flutter-sdk/bin/flutter.bat",
+      "test",
+      "--no-pub",
+      "--dart-define=C3_R3_TRACE=true",
+      "test/runtime/leader_trace_entry_test.dart",
+      "--reporter",
+      "expanded"
+    ],
+    "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-c3-entry-review-uzvseegg\\entry-app\\app",
+    "exit": 0
+  }
+]

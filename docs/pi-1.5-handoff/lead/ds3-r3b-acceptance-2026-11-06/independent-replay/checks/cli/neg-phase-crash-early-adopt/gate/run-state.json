@@ -1,0 +1,2183 @@
+{
+ "schema": 3,
+ "identity": {
+  "schema": 3,
+  "caseType": "case-d",
+  "variant": null,
+  "tag": "CLI-CRASH",
+  "deviceSerial": "3B1647011PA00000",
+  "package": "com.pipocket.pipoc.debug",
+  "expectedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+  "config": {
+   "abortSettleSeconds": 20.0,
+   "adbPath": "D:/fake/adb.exe",
+   "androidCliPath": "C:/fake/AndroidCLI/android.exe",
+   "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+   "backgroundSettleSeconds": 0.0,
+   "deviceSerial": "3B1647011PA00000",
+   "disconnectSettleSeconds": 20.0,
+   "engineStartSeconds": 20.0,
+   "engineStopSeconds": 20.0,
+   "evidenceRoot": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\evidence",
+   "fakeModel": "c1-r2",
+   "fakeProvider": "probe-c1-r2",
+   "fixtureFollowupSeconds": 5.0,
+   "fixtureRequestLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\fixture\\requests.jsonl",
+   "gateStateRoot": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\gate",
+   "largeTimeoutSeconds": 20.0,
+   "launchSettleSeconds": 0.0,
+   "modeTimeoutSeconds": 20.0,
+   "offscreenMaxScrolls": 3,
+   "package": "com.pipocket.pipoc.debug",
+   "partialTimeoutSeconds": 20.0,
+   "pauseReobserveSeconds": 20.0,
+   "pollSeconds": 0.01,
+   "processPollSeconds": 0.01,
+   "promptAbort": "C1R2 abort",
+   "promptError": "C1R2 error",
+   "promptInterrupt": "C1R2 interrupt",
+   "promptInterruptTools": "C1R2 interrupt-tools",
+   "promptLarge": "C1R2 large",
+   "promptSuccess": "C1R2 success",
+   "resumeUiSeconds": 20.0,
+   "screenshotSizes": [
+    [
+     1440,
+     3168
+    ],
+    [
+     3168,
+     1440
+    ]
+   ],
+   "scrollSettleSeconds": 0.0,
+   "sdk": "D:/fake/sdk",
+   "sendEffectSeconds": 0.4,
+   "stablePolls": 3
+  },
+  "configSha256": "0c0c634725ec0b60e33f65c3c2bbfc4326b1c668cd14971092c97500bc2f8593",
+  "gateStateRoot": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\gate",
+  "evidenceRoot": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\evidence",
+  "transport": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\world.json",
+  "fixturePath": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\fixture\\requests.jsonl",
+  "fixture": {
+   "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\fixture\\requests.jsonl",
+   "exists": true,
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "identitySha256": "66dc62d6ff971f857c87741b244da86f45d36a45dc78f4d4b54100ed7bcdabad"
+ },
+ "name": "D-background-resume",
+ "caseType": "case-d",
+ "variant": null,
+ "tag": "CLI-CRASH",
+ "phaseIndex": 12,
+ "phases": [
+  {
+   "name": "D3-success-round",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:28.392+08:00",
+   "detail": {
+    "verdict": "PASS",
+    "checks": [
+     {
+      "name": "stop-button-absent",
+      "ok": true,
+      "detail": null
+     },
+     {
+      "name": "no-duplicate-card-content",
+      "ok": true,
+      "detail": {
+       "cards": 3,
+       "duplicates": 0
+      }
+     },
+     {
+      "name": "total-card-count",
+      "ok": true,
+      "detail": {
+       "now": 3,
+       "baseline": 0
+      }
+     },
+     {
+      "name": "baseline-cards-preserved",
+      "ok": true,
+      "detail": {
+       "baseline": 0,
+       "missingOrChanged": []
+      }
+     },
+     {
+      "name": "labels-ABC",
+      "ok": true,
+      "detail": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "name": "card-modes-match-round",
+      "ok": true,
+      "detail": {
+       "A": "success",
+       "B": "success",
+       "C": "success"
+      }
+     },
+     {
+      "name": "required-cards-have-image",
+      "ok": true,
+      "detail": {
+       "required": [
+        "A",
+        "B",
+        "C"
+       ],
+       "missing": [],
+       "observed": {
+        "A": true,
+        "B": true,
+        "C": true
+       }
+      }
+     },
+     {
+      "name": "each-card-authoritative-terminal",
+      "ok": true,
+      "detail": []
+     },
+     {
+      "name": "tool-outcomes-match-fixture",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "final-markers-per-label",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "assistant-final-present",
+      "ok": true,
+      "detail": "C1 final success"
+     },
+     {
+      "name": "session-binding-available",
+      "ok": true,
+      "detail": null
+     },
+     {
+      "name": "binding-round-id",
+      "ok": true,
+      "detail": {
+       "binding": "case-d-success-r01",
+       "round": "case-d-success-r01"
+      }
+     },
+     {
+      "name": "three-unique-tool-ids",
+      "ok": true,
+      "detail": [
+       "c1-r2-1-A",
+       "c1-r2-1-B",
+       "c1-r2-1-C"
+      ]
+     },
+     {
+      "name": "tool-names-c1_multi",
+      "ok": true,
+      "detail": [
+       "c1_multi",
+       "c1_multi",
+       "c1_multi"
+      ]
+     },
+     {
+      "name": "tool-arguments-label-mode",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "tool-labels-ABC",
+      "ok": true,
+      "detail": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "name": "one-tool-result-per-id",
+      "ok": true,
+      "detail": {
+       "toolCallIds": [
+        "c1-r2-1-A",
+        "c1-r2-1-B",
+        "c1-r2-1-C"
+       ],
+       "count": 3
+      }
+     },
+     {
+      "name": "card-labels-unique",
+      "ok": true,
+      "detail": {
+       "labels": [
+        "A",
+        "B",
+        "C"
+       ],
+       "duplicates": []
+      }
+     },
+     {
+      "name": "one-card-per-tool-id",
+      "ok": true,
+      "detail": {
+       "cards": 3,
+       "toolIds": 3
+      }
+     },
+     {
+      "name": "card-content-bound-to-tool-result",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "binding-round-id",
+      "ok": true,
+      "detail": {
+       "binding": "case-d-success-r01",
+       "round": "case-d-success-r01"
+      }
+     }
+    ],
+    "scrollAttempts": []
+   }
+  },
+  {
+   "name": "D4-note-prebg",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:28.461+08:00",
+   "detail": {
+    "cards": 3,
+    "hashes": [
+     "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+     "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+     "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+    ]
+   }
+  },
+  {
+   "name": "D5-background",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:28.516+08:00",
+   "detail": {
+    "backgroundPackage": "com.android.launcher3"
+   }
+  },
+  {
+   "name": "D6-foreground",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:28.683+08:00",
+   "detail": {
+    "cards": 3,
+    "duplicates": 0
+   }
+  },
+  {
+   "name": "D8-accept-resumed",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:29.620+08:00",
+   "detail": {
+    "approved": true,
+    "sha256": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2",
+    "cards": 3,
+    "consecutive": 3
+   }
+  },
+  {
+   "name": "D9-new-round",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:35.389+08:00",
+   "detail": {
+    "verdict": "PASS",
+    "checks": [
+     {
+      "name": "stop-button-absent",
+      "ok": true,
+      "detail": null
+     },
+     {
+      "name": "no-duplicate-card-content",
+      "ok": true,
+      "detail": {
+       "cards": 6,
+       "duplicates": 0
+      }
+     },
+     {
+      "name": "total-card-count",
+      "ok": true,
+      "detail": {
+       "now": 6,
+       "baseline": 3
+      }
+     },
+     {
+      "name": "baseline-cards-preserved",
+      "ok": true,
+      "detail": {
+       "baseline": 3,
+       "missingOrChanged": []
+      }
+     },
+     {
+      "name": "baseline-card-content-unchanged",
+      "ok": true,
+      "detail": {
+       "expected": 3,
+       "lost": []
+      }
+     },
+     {
+      "name": "labels-ABC",
+      "ok": true,
+      "detail": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "name": "card-modes-match-round",
+      "ok": true,
+      "detail": {
+       "A": "success",
+       "B": "success",
+       "C": "success"
+      }
+     },
+     {
+      "name": "required-cards-have-image",
+      "ok": true,
+      "detail": {
+       "required": [
+        "A",
+        "B",
+        "C"
+       ],
+       "missing": [],
+       "observed": {
+        "A": true,
+        "B": true,
+        "C": true
+       }
+      }
+     },
+     {
+      "name": "each-card-authoritative-terminal",
+      "ok": true,
+      "detail": []
+     },
+     {
+      "name": "tool-outcomes-match-fixture",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "final-markers-per-label",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "assistant-final-present",
+      "ok": true,
+      "detail": "C1 final success"
+     },
+     {
+      "name": "session-binding-available",
+      "ok": true,
+      "detail": null
+     },
+     {
+      "name": "binding-round-id",
+      "ok": true,
+      "detail": {
+       "binding": "case-d-success-r02",
+       "round": "case-d-success-r02"
+      }
+     },
+     {
+      "name": "three-unique-tool-ids",
+      "ok": true,
+      "detail": [
+       "c1-r2-2-A",
+       "c1-r2-2-B",
+       "c1-r2-2-C"
+      ]
+     },
+     {
+      "name": "tool-names-c1_multi",
+      "ok": true,
+      "detail": [
+       "c1_multi",
+       "c1_multi",
+       "c1_multi"
+      ]
+     },
+     {
+      "name": "tool-arguments-label-mode",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "tool-labels-ABC",
+      "ok": true,
+      "detail": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "name": "one-tool-result-per-id",
+      "ok": true,
+      "detail": {
+       "toolCallIds": [
+        "c1-r2-2-A",
+        "c1-r2-2-B",
+        "c1-r2-2-C"
+       ],
+       "count": 3
+      }
+     },
+     {
+      "name": "card-labels-unique",
+      "ok": true,
+      "detail": {
+       "labels": [
+        "A",
+        "B",
+        "C"
+       ],
+       "duplicates": []
+      }
+     },
+     {
+      "name": "one-card-per-tool-id",
+      "ok": true,
+      "detail": {
+       "cards": 3,
+       "toolIds": 3
+      }
+     },
+     {
+      "name": "card-content-bound-to-tool-result",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "binding-round-id",
+      "ok": true,
+      "detail": {
+       "binding": "case-d-success-r02",
+       "round": "case-d-success-r02"
+      }
+     }
+    ],
+    "scrollAttempts": []
+   }
+  },
+  {
+   "name": "D11-accept-round2",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:36.818+08:00",
+   "detail": {
+    "verdict": "PASS",
+    "cardsNow": 6
+   }
+  },
+  {
+   "name": "D12-evidence",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:36.922+08:00",
+   "detail": {
+    "memoryPssKb": 123456,
+    "imeUnchanged": true
+   }
+  }
+ ],
+ "screenshots": {
+  "D-resumed-terminal": {
+   "tag": "D-resumed-terminal",
+   "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\evidence\\D-resumed-terminal.png",
+   "sha256": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2",
+   "width": 1440,
+   "height": 3168,
+   "allowedSizes": [
+    [
+     1440,
+     3168
+    ],
+    [
+     3168,
+     1440
+    ]
+   ],
+   "at": "2026-11-06T14:51:28.733+08:00",
+   "runBinding": {
+    "identitySha256": "66dc62d6ff971f857c87741b244da86f45d36a45dc78f4d4b54100ed7bcdabad",
+    "caseType": "case-d",
+    "variant": null,
+    "tag": "CLI-CRASH",
+    "phaseIndex": 6,
+    "deviceSerial": "3B1647011PA00000",
+    "package": "com.pipocket.pipoc.debug",
+    "transport": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\world.json",
+    "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "expectedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "roundId": "case-d-success-r01",
+    "cardHashes": [
+     "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+     "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+     "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+    ],
+    "cardCount": 3,
+    "imageCards": 3,
+    "page": "chat",
+    "stopVisible": false,
+    "roundCardHashes": [
+     "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+     "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+     "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+    ]
+   },
+   "instruction": "A human must open this PNG and record approval before the run continues."
+  },
+  "D-round2-terminal": {
+   "tag": "D-round2-terminal",
+   "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\evidence\\D-round2-terminal.png",
+   "sha256": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2",
+   "width": 1440,
+   "height": 3168,
+   "allowedSizes": [
+    [
+     1440,
+     3168
+    ],
+    [
+     3168,
+     1440
+    ]
+   ],
+   "at": "2026-11-06T14:51:35.450+08:00",
+   "runBinding": {
+    "identitySha256": "66dc62d6ff971f857c87741b244da86f45d36a45dc78f4d4b54100ed7bcdabad",
+    "caseType": "case-d",
+    "variant": null,
+    "tag": "CLI-CRASH",
+    "phaseIndex": 9,
+    "deviceSerial": "3B1647011PA00000",
+    "package": "com.pipocket.pipoc.debug",
+    "transport": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\world.json",
+    "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "expectedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "roundId": "case-d-success-r02",
+    "cardHashes": [
+     "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+     "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+     "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+     "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5",
+     "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+     "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+    ],
+    "cardCount": 6,
+    "imageCards": 6,
+    "page": "chat",
+    "stopVisible": false,
+    "roundCardHashes": [
+     "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+     "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+     "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+    ]
+   },
+   "instruction": "A human must open this PNG and record approval before the run continues."
+  }
+ },
+ "sends": {
+  "success": {
+   "prompt": "C1R2 success",
+   "mode": "success",
+   "roundId": "case-d-success-r01",
+   "roundIndex": 1,
+   "scenario": "case-d",
+   "sentAtMs": 1793947885580,
+   "caseId": "CLI-CRASH-case-d-success-r01",
+   "prepareId": "0e7bae127e",
+   "baselineCardHashes": [],
+   "baselineCards": [],
+   "baselineUserCount": 0,
+   "uiProviderLabels": [
+    "probe-c1-r2"
+   ],
+   "fixtureRequest": null,
+   "gate": "adopted-from-persisted-send",
+   "snapshotSha256": "d43f62b1ed2d1e60ad306df4bcb8a47771073161aecf0a134899bfe379f1435b",
+   "session": {
+    "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+    "sha256": "e638ca430b5dc1d6c60a5b00eb1665ad353e9db05e223de5db22d23ab3aa2c1d",
+    "bytes": 2736,
+    "leafId": "f0success",
+    "provider": "probe-c1-r2",
+    "modelId": "c1-r2",
+    "userCount": 1,
+    "userEntryId": "u0",
+    "chainIds": [
+     "1feff5a2",
+     "f06791f1",
+     "u0",
+     "a0",
+     "t0A",
+     "t0B",
+     "t0C",
+     "f0success"
+    ],
+    "boundAt": "2026-11-06T14:51:25.603+08:00",
+    "newFile": true,
+    "appendedBytes": 2736,
+    "snapshotMethod": "confirmed-current-file",
+    "promptSha256": "faba180e7fc75678878845e3552eb0c10c209b4433aaa4c93db73e4765a71813"
+   }
+  }
+ },
+ "pendingVisual": null,
+ "session": {
+  "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+  "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+  "sha256": "77dda72de6125557716c5d462071b3f93eba5ad90d3e13d32f438c3bd849d1cd",
+  "bytes": 5010,
+  "leafId": "f1success",
+  "provider": "probe-c1-r2",
+  "modelId": "c1-r2",
+  "userCount": 2,
+  "userEntryId": "u1",
+  "chainIds": [
+   "1feff5a2",
+   "f06791f1",
+   "u0",
+   "a0",
+   "t0A",
+   "t0B",
+   "t0C",
+   "f0success",
+   "u1",
+   "a1",
+   "t1A",
+   "t1B",
+   "t1C",
+   "f1success"
+  ],
+  "boundAt": "2026-11-06T14:51:30.812+08:00",
+  "newFile": false,
+  "appendedBytes": 2274,
+  "snapshotMethod": "confirmed-current-file",
+  "promptSha256": "faba180e7fc75678878845e3552eb0c10c209b4433aaa4c93db73e4765a71813"
+ },
+ "startedAt": "2026-11-06T14:51:25.008+08:00",
+ "preflight": {
+  "at": "2026-11-06T14:51:25.042+08:00",
+  "serial": "3B1647011PA00000",
+  "package": "com.pipocket.pipoc.debug",
+  "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+  "expectedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+  "expectedModel": "c1-r2",
+  "expectedProvider": "probe-c1-r2",
+  "expectedProviderLabels": [
+   "probe-c1-r2",
+   "probe-c1-r2 · c1-r2"
+  ],
+  "transportKind": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\world.json",
+  "ime": "com.iflytek.inputmethod/.FlyIME",
+  "sessionIdentityPending": true
+ },
+ "imeBaseline": "com.iflytek.inputmethod/.FlyIME",
+ "phaseRounds": {
+  "2": "case-d-success-r01",
+  "8": "case-d-success-r02"
+ },
+ "roundCounter": {
+  "success": 2
+ },
+ "plannedRound": {
+  "roundId": "case-d-success-r02",
+  "mode": "success",
+  "scenario": "case-d",
+  "roundIndex": 2,
+  "plannedAt": "2026-11-06T14:51:29.623+08:00",
+  "sent": true,
+  "sentAt": "2026-11-06T14:51:30.865+08:00"
+ },
+ "resumeAdoptedSession": {
+  "caseId": "CLI-CRASH-case-d-success-r01",
+  "sentAtMs": 1793947885580,
+  "sessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+  "prepareId": "0e7bae127e",
+  "mode": "success"
+ },
+ "resumeCheck": {
+  "at": "2026-11-06T14:51:35.885+08:00",
+  "tag": "resume",
+  "serial": "3B1647011PA00000",
+  "package": "com.pipocket.pipoc.debug",
+  "transportKind": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\world.json",
+  "deviceSerialPresent": true,
+  "foreground": {
+   "package": "com.pipocket.pipoc.debug",
+   "activity": "com.pipocket.pipocket.MainActivity",
+   "raw": "mCurrentFocus=Window{1 u0 com.pipocket.pipoc.debug/com.pipocket.pipocket.MainActivity}"
+  },
+  "pmPath": "package:/data/app/com.pipocket.pipoc.debug/base.apk",
+  "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+  "apkExpected": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+  "currentState": {
+   "schemaVersion": 1,
+   "requestNonce": "80a8846bc11e431f833d1ad4e6a39734",
+   "ok": true,
+   "completedAtMs": 1793947896505,
+   "enginePid": 4401,
+   "generationId": 1,
+   "stopIntent": 0,
+   "sessionFile": "/data/data/com.pipocket.pipoc.debug/files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+   "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+   "model": {
+    "provider": "probe-c1-r2",
+    "id": "c1-r2"
+   },
+   "isStreaming": false,
+   "isCompacting": false,
+   "leafId": "f1success",
+   "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl"
+  },
+  "problems": []
+ },
+ "rounds": {
+  "case-d-success-r01": {
+   "prompt": "C1R2 success",
+   "mode": "success",
+   "roundId": "case-d-success-r01",
+   "roundIndex": 1,
+   "scenario": "case-d",
+   "sentAtMs": 1793947885580,
+   "caseId": "CLI-CRASH-case-d-success-r01",
+   "prepareId": "0e7bae127e",
+   "baselineCardHashes": [],
+   "baselineCards": [],
+   "baselineUserCount": 0,
+   "uiProviderLabels": [
+    "probe-c1-r2"
+   ],
+   "fixtureRequest": null,
+   "gate": "adopted-from-persisted-send",
+   "snapshotSha256": "d43f62b1ed2d1e60ad306df4bcb8a47771073161aecf0a134899bfe379f1435b",
+   "session": {
+    "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+    "sha256": "e638ca430b5dc1d6c60a5b00eb1665ad353e9db05e223de5db22d23ab3aa2c1d",
+    "bytes": 2736,
+    "leafId": "f0success",
+    "provider": "probe-c1-r2",
+    "modelId": "c1-r2",
+    "userCount": 1,
+    "userEntryId": "u0",
+    "chainIds": [
+     "1feff5a2",
+     "f06791f1",
+     "u0",
+     "a0",
+     "t0A",
+     "t0B",
+     "t0C",
+     "f0success"
+    ],
+    "boundAt": "2026-11-06T14:51:25.603+08:00",
+    "newFile": true,
+    "appendedBytes": 2736,
+    "snapshotMethod": "confirmed-current-file",
+    "promptSha256": "faba180e7fc75678878845e3552eb0c10c209b4433aaa4c93db73e4765a71813"
+   }
+  },
+  "case-d-success-r02": {
+   "prompt": "C1R2 success",
+   "mode": "success",
+   "roundId": "case-d-success-r02",
+   "roundIndex": 2,
+   "scenario": "case-d",
+   "sentAtMs": 1793947890772,
+   "caseId": "CLI-CRASH-case-d-success-r02",
+   "prepareId": "73a835cd7f",
+   "baselineCardHashes": [
+    "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+    "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+    "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+   ],
+   "baselineCards": [
+    {
+     "label": "A",
+     "mode": "success",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "A"
+     ],
+     "partials": [],
+     "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+     "descSha256": "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91"
+    },
+    {
+     "label": "B",
+     "mode": "success",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "B"
+     ],
+     "partials": [],
+     "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+     "descSha256": "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+    },
+    {
+     "label": "C",
+     "mode": "success",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "C"
+     ],
+     "partials": [],
+     "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+     "descSha256": "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388"
+    }
+   ],
+   "baselineUserCount": 1,
+   "uiProviderLabels": [
+    "probe-c1-r2"
+   ],
+   "fixtureRequest": {
+    "ok": true,
+    "index": 1,
+    "serial": 2,
+    "newRows": 1,
+    "rowRoundId": null,
+    "rejected": []
+   },
+   "gate": "allowed",
+   "snapshotSha256": "e926bca798c97a86a4ea41b2d8619c35e16696a70c90b433563d3b86d6961d3b",
+   "session": {
+    "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+    "sha256": "77dda72de6125557716c5d462071b3f93eba5ad90d3e13d32f438c3bd849d1cd",
+    "bytes": 5010,
+    "leafId": "f1success",
+    "provider": "probe-c1-r2",
+    "modelId": "c1-r2",
+    "userCount": 2,
+    "userEntryId": "u1",
+    "chainIds": [
+     "1feff5a2",
+     "f06791f1",
+     "u0",
+     "a0",
+     "t0A",
+     "t0B",
+     "t0C",
+     "f0success",
+     "u1",
+     "a1",
+     "t1A",
+     "t1B",
+     "t1C",
+     "f1success"
+    ],
+    "boundAt": "2026-11-06T14:51:30.812+08:00",
+    "newFile": false,
+    "appendedBytes": 2274,
+    "snapshotMethod": "confirmed-current-file",
+    "promptSha256": "faba180e7fc75678878845e3552eb0c10c209b4433aaa4c93db73e4765a71813"
+   }
+  }
+ },
+ "currentRoundId": "case-d-success-r02",
+ "roundOneId": "case-d-success-r01",
+ "verdicts": {
+  "case-d-success-r01": {
+   "status": "PASS",
+   "ok": true,
+   "checks": [
+    {
+     "name": "stop-button-absent",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "no-duplicate-card-content",
+     "ok": true,
+     "detail": {
+      "cards": 3,
+      "duplicates": 0
+     }
+    },
+    {
+     "name": "total-card-count",
+     "ok": true,
+     "detail": {
+      "now": 3,
+      "baseline": 0
+     }
+    },
+    {
+     "name": "baseline-cards-preserved",
+     "ok": true,
+     "detail": {
+      "baseline": 0,
+      "missingOrChanged": []
+     }
+    },
+    {
+     "name": "labels-ABC",
+     "ok": true,
+     "detail": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    {
+     "name": "card-modes-match-round",
+     "ok": true,
+     "detail": {
+      "A": "success",
+      "B": "success",
+      "C": "success"
+     }
+    },
+    {
+     "name": "required-cards-have-image",
+     "ok": true,
+     "detail": {
+      "required": [
+       "A",
+       "B",
+       "C"
+      ],
+      "missing": [],
+      "observed": {
+       "A": true,
+       "B": true,
+       "C": true
+      }
+     }
+    },
+    {
+     "name": "each-card-authoritative-terminal",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "tool-outcomes-match-fixture",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "final-markers-per-label",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "assistant-final-present",
+     "ok": true,
+     "detail": "C1 final success"
+    },
+    {
+     "name": "session-binding-available",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "binding-round-id",
+     "ok": true,
+     "detail": {
+      "binding": "case-d-success-r01",
+      "round": "case-d-success-r01"
+     }
+    },
+    {
+     "name": "three-unique-tool-ids",
+     "ok": true,
+     "detail": [
+      "c1-r2-1-A",
+      "c1-r2-1-B",
+      "c1-r2-1-C"
+     ]
+    },
+    {
+     "name": "tool-names-c1_multi",
+     "ok": true,
+     "detail": [
+      "c1_multi",
+      "c1_multi",
+      "c1_multi"
+     ]
+    },
+    {
+     "name": "tool-arguments-label-mode",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "tool-labels-ABC",
+     "ok": true,
+     "detail": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    {
+     "name": "one-tool-result-per-id",
+     "ok": true,
+     "detail": {
+      "toolCallIds": [
+       "c1-r2-1-A",
+       "c1-r2-1-B",
+       "c1-r2-1-C"
+      ],
+      "count": 3
+     }
+    },
+    {
+     "name": "card-labels-unique",
+     "ok": true,
+     "detail": {
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "duplicates": []
+     }
+    },
+    {
+     "name": "one-card-per-tool-id",
+     "ok": true,
+     "detail": {
+      "cards": 3,
+      "toolIds": 3
+     }
+    },
+    {
+     "name": "card-content-bound-to-tool-result",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "binding-round-id",
+     "ok": true,
+     "detail": {
+      "binding": "case-d-success-r01",
+      "round": "case-d-success-r01"
+     }
+    }
+   ],
+   "reasons": [],
+   "scrollAttempts": [],
+   "roundId": "case-d-success-r01",
+   "sessionBinding": {
+    "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sha256": "e638ca430b5dc1d6c60a5b00eb1665ad353e9db05e223de5db22d23ab3aa2c1d",
+    "toolIds": [
+     "c1-r2-1-A",
+     "c1-r2-1-B",
+     "c1-r2-1-C"
+    ],
+    "assistantTexts": [
+     "C1 prefix success",
+     "C1 final success"
+    ],
+    "error": null
+   }
+  },
+  "success": {
+   "status": "PASS",
+   "ok": true,
+   "checks": [
+    {
+     "name": "stop-button-absent",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "no-duplicate-card-content",
+     "ok": true,
+     "detail": {
+      "cards": 3,
+      "duplicates": 0
+     }
+    },
+    {
+     "name": "total-card-count",
+     "ok": true,
+     "detail": {
+      "now": 3,
+      "baseline": 0
+     }
+    },
+    {
+     "name": "baseline-cards-preserved",
+     "ok": true,
+     "detail": {
+      "baseline": 0,
+      "missingOrChanged": []
+     }
+    },
+    {
+     "name": "labels-ABC",
+     "ok": true,
+     "detail": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    {
+     "name": "card-modes-match-round",
+     "ok": true,
+     "detail": {
+      "A": "success",
+      "B": "success",
+      "C": "success"
+     }
+    },
+    {
+     "name": "required-cards-have-image",
+     "ok": true,
+     "detail": {
+      "required": [
+       "A",
+       "B",
+       "C"
+      ],
+      "missing": [],
+      "observed": {
+       "A": true,
+       "B": true,
+       "C": true
+      }
+     }
+    },
+    {
+     "name": "each-card-authoritative-terminal",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "tool-outcomes-match-fixture",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "final-markers-per-label",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "assistant-final-present",
+     "ok": true,
+     "detail": "C1 final success"
+    },
+    {
+     "name": "session-binding-available",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "binding-round-id",
+     "ok": true,
+     "detail": {
+      "binding": "case-d-success-r01",
+      "round": "case-d-success-r01"
+     }
+    },
+    {
+     "name": "three-unique-tool-ids",
+     "ok": true,
+     "detail": [
+      "c1-r2-1-A",
+      "c1-r2-1-B",
+      "c1-r2-1-C"
+     ]
+    },
+    {
+     "name": "tool-names-c1_multi",
+     "ok": true,
+     "detail": [
+      "c1_multi",
+      "c1_multi",
+      "c1_multi"
+     ]
+    },
+    {
+     "name": "tool-arguments-label-mode",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "tool-labels-ABC",
+     "ok": true,
+     "detail": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    {
+     "name": "one-tool-result-per-id",
+     "ok": true,
+     "detail": {
+      "toolCallIds": [
+       "c1-r2-1-A",
+       "c1-r2-1-B",
+       "c1-r2-1-C"
+      ],
+      "count": 3
+     }
+    },
+    {
+     "name": "card-labels-unique",
+     "ok": true,
+     "detail": {
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "duplicates": []
+     }
+    },
+    {
+     "name": "one-card-per-tool-id",
+     "ok": true,
+     "detail": {
+      "cards": 3,
+      "toolIds": 3
+     }
+    },
+    {
+     "name": "card-content-bound-to-tool-result",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "binding-round-id",
+     "ok": true,
+     "detail": {
+      "binding": "case-d-success-r01",
+      "round": "case-d-success-r01"
+     }
+    }
+   ],
+   "reasons": [],
+   "scrollAttempts": [],
+   "roundId": "case-d-success-r01",
+   "sessionBinding": {
+    "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sha256": "e638ca430b5dc1d6c60a5b00eb1665ad353e9db05e223de5db22d23ab3aa2c1d",
+    "toolIds": [
+     "c1-r2-1-A",
+     "c1-r2-1-B",
+     "c1-r2-1-C"
+    ],
+    "assistantTexts": [
+     "C1 prefix success",
+     "C1 final success"
+    ],
+    "error": null
+   }
+  },
+  "case-d-success-r02": {
+   "status": "PASS",
+   "ok": true,
+   "checks": [
+    {
+     "name": "stop-button-absent",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "no-duplicate-card-content",
+     "ok": true,
+     "detail": {
+      "cards": 6,
+      "duplicates": 0
+     }
+    },
+    {
+     "name": "total-card-count",
+     "ok": true,
+     "detail": {
+      "now": 6,
+      "baseline": 3
+     }
+    },
+    {
+     "name": "baseline-cards-preserved",
+     "ok": true,
+     "detail": {
+      "baseline": 3,
+      "missingOrChanged": []
+     }
+    },
+    {
+     "name": "baseline-card-content-unchanged",
+     "ok": true,
+     "detail": {
+      "expected": 3,
+      "lost": []
+     }
+    },
+    {
+     "name": "labels-ABC",
+     "ok": true,
+     "detail": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    {
+     "name": "card-modes-match-round",
+     "ok": true,
+     "detail": {
+      "A": "success",
+      "B": "success",
+      "C": "success"
+     }
+    },
+    {
+     "name": "required-cards-have-image",
+     "ok": true,
+     "detail": {
+      "required": [
+       "A",
+       "B",
+       "C"
+      ],
+      "missing": [],
+      "observed": {
+       "A": true,
+       "B": true,
+       "C": true
+      }
+     }
+    },
+    {
+     "name": "each-card-authoritative-terminal",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "tool-outcomes-match-fixture",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "final-markers-per-label",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "assistant-final-present",
+     "ok": true,
+     "detail": "C1 final success"
+    },
+    {
+     "name": "session-binding-available",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "binding-round-id",
+     "ok": true,
+     "detail": {
+      "binding": "case-d-success-r02",
+      "round": "case-d-success-r02"
+     }
+    },
+    {
+     "name": "three-unique-tool-ids",
+     "ok": true,
+     "detail": [
+      "c1-r2-2-A",
+      "c1-r2-2-B",
+      "c1-r2-2-C"
+     ]
+    },
+    {
+     "name": "tool-names-c1_multi",
+     "ok": true,
+     "detail": [
+      "c1_multi",
+      "c1_multi",
+      "c1_multi"
+     ]
+    },
+    {
+     "name": "tool-arguments-label-mode",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "tool-labels-ABC",
+     "ok": true,
+     "detail": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    {
+     "name": "one-tool-result-per-id",
+     "ok": true,
+     "detail": {
+      "toolCallIds": [
+       "c1-r2-2-A",
+       "c1-r2-2-B",
+       "c1-r2-2-C"
+      ],
+      "count": 3
+     }
+    },
+    {
+     "name": "card-labels-unique",
+     "ok": true,
+     "detail": {
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "duplicates": []
+     }
+    },
+    {
+     "name": "one-card-per-tool-id",
+     "ok": true,
+     "detail": {
+      "cards": 3,
+      "toolIds": 3
+     }
+    },
+    {
+     "name": "card-content-bound-to-tool-result",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "binding-round-id",
+     "ok": true,
+     "detail": {
+      "binding": "case-d-success-r02",
+      "round": "case-d-success-r02"
+     }
+    }
+   ],
+   "reasons": []
+  }
+ },
+ "bindings": {
+  "case-d-success-r01": {
+   "roundId": "case-d-success-r01",
+   "toolIds": [
+    "c1-r2-1-A",
+    "c1-r2-1-B",
+    "c1-r2-1-C"
+   ],
+   "toolNames": [
+    "c1_multi",
+    "c1_multi",
+    "c1_multi"
+   ],
+   "sessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+   "sessionSha256": "e638ca430b5dc1d6c60a5b00eb1665ad353e9db05e223de5db22d23ab3aa2c1d",
+   "error": null
+  },
+  "case-d-success-r02": {
+   "roundId": "case-d-success-r02",
+   "toolIds": [
+    "c1-r2-2-A",
+    "c1-r2-2-B",
+    "c1-r2-2-C"
+   ],
+   "toolNames": [
+    "c1_multi",
+    "c1_multi",
+    "c1_multi"
+   ],
+   "sessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+   "sessionSha256": "77dda72de6125557716c5d462071b3f93eba5ad90d3e13d32f438c3bd849d1cd",
+   "error": null
+  }
+ },
+ "preBackground": {
+  "hashes": [
+   "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+   "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+   "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+  ],
+  "cards": [
+   {
+    "label": "A",
+    "mode": "success",
+    "terminal": "success",
+    "durationSeconds": 6.0,
+    "hasImage": true,
+    "finals": [
+     "A"
+    ],
+    "partials": [],
+    "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+    "descSha256": "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91"
+   },
+   {
+    "label": "B",
+    "mode": "success",
+    "terminal": "success",
+    "durationSeconds": 6.0,
+    "hasImage": true,
+    "finals": [
+     "B"
+    ],
+    "partials": [],
+    "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+    "descSha256": "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+   },
+   {
+    "label": "C",
+    "mode": "success",
+    "terminal": "success",
+    "durationSeconds": 6.0,
+    "hasImage": true,
+    "finals": [
+     "C"
+    ],
+    "partials": [],
+    "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+    "descSha256": "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388"
+   }
+  ],
+  "binding": {
+   "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+   "sha256": "e638ca430b5dc1d6c60a5b00eb1665ad353e9db05e223de5db22d23ab3aa2c1d",
+   "toolIds": [
+    "c1-r2-1-A",
+    "c1-r2-1-B",
+    "c1-r2-1-C"
+   ]
+  },
+  "process": {
+   "at": "2026-11-06T14:51:28.427+08:00",
+   "package": "com.pipocket.pipoc.debug",
+   "method": "ps+/proc",
+   "known": true,
+   "reason": null,
+   "app": {
+    "pid": 4100,
+    "ppid": 1,
+    "startTime": 100000,
+    "name": "com.pipocket.pipoc.debug"
+   },
+   "engine": {
+    "pid": 4401,
+    "ppid": 4100,
+    "startTime": 120000,
+    "name": "libnode.so",
+    "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so",
+    "generation": null
+   },
+   "decoyRejected": [],
+   "ps": {
+    "argv": [
+     "shell",
+     "ps",
+     "-A",
+     "-o",
+     "PID,PPID,NAME,ARGS"
+    ],
+    "exit": 0,
+    "bytes": 210,
+    "sha256": "4a875db15231aeabb104ddcde5b7e6d5454ebf4eea860dc756ecfef82b49400c",
+    "rows": 2,
+    "table": [
+     {
+      "pid": 4100,
+      "ppid": 1,
+      "name": "com.pipocket.pipoc.debug",
+      "args": "com.pipocket.pipoc.debug"
+     },
+     {
+      "pid": 4401,
+      "ppid": 4100,
+      "name": "libnode.so",
+      "args": null
+     }
+    ]
+   },
+   "proc": {
+    "app": {
+     "pid": 4100,
+     "ppid": 1,
+     "startTime": 100000,
+     "argv0": "com.pipocket.pipoc.debug"
+    },
+    "engine": {
+     "pid": 4401,
+     "ppid": 4100,
+     "startTime": 120000,
+     "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so"
+    }
+   },
+   "watched": {}
+  },
+  "at": "2026-11-06T14:51:28.460+08:00"
+ },
+ "background": {
+  "before": {
+   "package": "com.pipocket.pipoc.debug",
+   "activity": "com.pipocket.pipocket.MainActivity",
+   "raw": "mCurrentFocus=Window{1 u0 com.pipocket.pipoc.debug/com.pipocket.pipocket.MainActivity}"
+  },
+  "after": {
+   "package": "com.android.launcher3",
+   "activity": "com.pipocket.pipocket.MainActivity",
+   "raw": "mCurrentFocus=Window{1 u0 com.android.launcher3/com.pipocket.pipocket.MainActivity}"
+  },
+  "at": "2026-11-06T14:51:28.483+08:00",
+  "process": {
+   "at": "2026-11-06T14:51:28.483+08:00",
+   "package": "com.pipocket.pipoc.debug",
+   "method": "ps+/proc",
+   "known": true,
+   "reason": null,
+   "app": {
+    "pid": 4100,
+    "ppid": 1,
+    "startTime": 100000,
+    "name": "com.pipocket.pipoc.debug"
+   },
+   "engine": {
+    "pid": 4401,
+    "ppid": 4100,
+    "startTime": 120000,
+    "name": "libnode.so",
+    "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so",
+    "generation": null
+   },
+   "decoyRejected": [],
+   "ps": {
+    "argv": [
+     "shell",
+     "ps",
+     "-A",
+     "-o",
+     "PID,PPID,NAME,ARGS"
+    ],
+    "exit": 0,
+    "bytes": 210,
+    "sha256": "4a875db15231aeabb104ddcde5b7e6d5454ebf4eea860dc756ecfef82b49400c",
+    "rows": 2,
+    "table": [
+     {
+      "pid": 4100,
+      "ppid": 1,
+      "name": "com.pipocket.pipoc.debug",
+      "args": "com.pipocket.pipoc.debug"
+     },
+     {
+      "pid": 4401,
+      "ppid": 4100,
+      "name": "libnode.so",
+      "args": null
+     }
+    ]
+   },
+   "proc": {
+    "app": {
+     "pid": 4100,
+     "ppid": 1,
+     "startTime": 100000,
+     "argv0": "com.pipocket.pipoc.debug"
+    },
+    "engine": {
+     "pid": 4401,
+     "ppid": 4100,
+     "startTime": 120000,
+     "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so"
+    }
+   },
+   "watched": {}
+  }
+ },
+ "resumed": {
+  "foreground": {
+   "package": "com.pipocket.pipoc.debug",
+   "activity": "com.pipocket.pipocket.MainActivity",
+   "raw": "mCurrentFocus=Window{1 u0 com.pipocket.pipoc.debug/com.pipocket.pipocket.MainActivity}"
+  },
+  "cards": 3,
+  "hashes": [
+   "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+   "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+   "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+  ],
+  "preHashesSubset": true,
+  "duplicates": 0,
+  "sessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+  "sessionSha256": "e638ca430b5dc1d6c60a5b00eb1665ad353e9db05e223de5db22d23ab3aa2c1d",
+  "process": {
+   "at": "2026-11-06T14:51:28.644+08:00",
+   "package": "com.pipocket.pipoc.debug",
+   "method": "ps+/proc",
+   "known": true,
+   "reason": null,
+   "app": {
+    "pid": 4100,
+    "ppid": 1,
+    "startTime": 100000,
+    "name": "com.pipocket.pipoc.debug"
+   },
+   "engine": {
+    "pid": 4401,
+    "ppid": 4100,
+    "startTime": 120000,
+    "name": "libnode.so",
+    "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so",
+    "generation": null
+   },
+   "decoyRejected": [],
+   "ps": {
+    "argv": [
+     "shell",
+     "ps",
+     "-A",
+     "-o",
+     "PID,PPID,NAME,ARGS"
+    ],
+    "exit": 0,
+    "bytes": 210,
+    "sha256": "4a875db15231aeabb104ddcde5b7e6d5454ebf4eea860dc756ecfef82b49400c",
+    "rows": 2,
+    "table": [
+     {
+      "pid": 4100,
+      "ppid": 1,
+      "name": "com.pipocket.pipoc.debug",
+      "args": "com.pipocket.pipoc.debug"
+     },
+     {
+      "pid": 4401,
+      "ppid": 4100,
+      "name": "libnode.so",
+      "args": null
+     }
+    ]
+   },
+   "proc": {
+    "app": {
+     "pid": 4100,
+     "ppid": 1,
+     "startTime": 100000,
+     "argv0": "com.pipocket.pipoc.debug"
+    },
+    "engine": {
+     "pid": 4401,
+     "ppid": 4100,
+     "startTime": 120000,
+     "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so"
+    }
+   },
+   "watched": {}
+  }
+ },
+ "screenshotPages": {
+  "D-resumed-terminal": {
+   "cardHashes": [
+    "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+    "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+    "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+   ],
+   "cardCount": 3,
+   "imageCards": 3,
+   "page": "chat",
+   "stopVisible": false,
+   "roundCardHashes": [
+    "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+    "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+    "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+   ],
+   "at": "2026-11-06T14:51:28.715+08:00"
+  },
+  "D-round2-terminal": {
+   "cardHashes": [
+    "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+    "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+    "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+    "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5",
+    "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+    "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+   ],
+   "cardCount": 6,
+   "imageCards": 6,
+   "page": "chat",
+   "stopVisible": false,
+   "roundCardHashes": [
+    "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+    "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+    "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+   ],
+   "at": "2026-11-06T14:51:35.431+08:00"
+  }
+ },
+ "pausedPhaseIndex": 9,
+ "screenshotsUsed": {
+  "case-d-success-r01": {
+   "tag": "D-resumed-terminal",
+   "sha256": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2",
+   "cardHashes": [
+    "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+    "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+    "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+   ]
+  },
+  "case-d-success-r02": {
+   "tag": "D-round2-terminal",
+   "sha256": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2"
+  }
+ },
+ "roundTwoId": "case-d-success-r02",
+ "terminalObserved": {
+  "case-d-success-r02": {
+   "snapshot": {
+    "prepareId": "b449c19dab",
+    "nonce": "D9-observed-poll-b449c19dab",
+    "payloadSha256": "1b68cf840d95058d5af6e426aaf312fec61d6ae9e88b83370555186097a719ac",
+    "rawBytes": 4591,
+    "page": "chat",
+    "nodeCount": 20,
+    "cards": [
+     {
+      "label": "A",
+      "mode": "success",
+      "terminal": "success",
+      "durationSeconds": 6.0,
+      "hasImage": true,
+      "finals": [
+       "A"
+      ],
+      "partials": [],
+      "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+      "descSha256": "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91"
+     },
+     {
+      "label": "B",
+      "mode": "success",
+      "terminal": "success",
+      "durationSeconds": 6.0,
+      "hasImage": true,
+      "finals": [
+       "B"
+      ],
+      "partials": [],
+      "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+      "descSha256": "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5"
+     },
+     {
+      "label": "C",
+      "mode": "success",
+      "terminal": "success",
+      "durationSeconds": 6.0,
+      "hasImage": true,
+      "finals": [
+       "C"
+      ],
+      "partials": [],
+      "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+      "descSha256": "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388"
+     },
+     {
+      "label": "A",
+      "mode": "success",
+      "terminal": "success",
+      "durationSeconds": 6.1,
+      "hasImage": true,
+      "finals": [
+       "A"
+      ],
+      "partials": [],
+      "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+      "descSha256": "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7"
+     },
+     {
+      "label": "B",
+      "mode": "success",
+      "terminal": "success",
+      "durationSeconds": 6.1,
+      "hasImage": true,
+      "finals": [
+       "B"
+      ],
+      "partials": [],
+      "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+      "descSha256": "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+     },
+     {
+      "label": "C",
+      "mode": "success",
+      "terminal": "success",
+      "durationSeconds": 6.1,
+      "hasImage": true,
+      "finals": [
+       "C"
+      ],
+      "partials": [],
+      "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+      "descSha256": "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5"
+     }
+    ],
+    "assistantTexts": [
+     "C1 final success",
+     "C1 final success"
+    ],
+    "messageDescs": [],
+    "buttons": [
+     "PiPoC",
+     "probe-c1-r2",
+     "发送",
+     "添加附件"
+    ],
+    "clickableViews": [
+     "会话",
+     "团队\n3",
+     "引擎",
+     "思考 关",
+     "聊天",
+     "设置"
+    ],
+    "composerText": "",
+    "stopVisible": false,
+    "sendClickable": false,
+    "providerButtons": [
+     "probe-c1-r2"
+    ],
+    "backToBottomVisible": false,
+    "abortedNotice": [],
+    "anchors": {
+     "hasComposer": true,
+     "hasSend": true,
+     "navs": [
+      "聊天",
+      "会话",
+      "引擎",
+      "设置"
+     ]
+    }
+   },
+   "stable": {
+    "consecutive": 3,
+    "minimum": 3,
+    "cardHashes": [
+     "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+     "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+     "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+     "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5",
+     "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+     "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+    ],
+    "observedAt": "2026-11-06T14:51:35.387+08:00"
+   },
+   "history": [
+    {
+     "at": "2026-11-06T14:51:35.299+08:00",
+     "page": "chat",
+     "stopVisible": false,
+     "cards": [
+      "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+      "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+      "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+      "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5",
+      "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+      "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+     ],
+     "newCards": 3,
+     "ready": true
+    },
+    {
+     "at": "2026-11-06T14:51:35.343+08:00",
+     "page": "chat",
+     "stopVisible": false,
+     "cards": [
+      "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+      "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+      "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+      "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5",
+      "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+      "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+     ],
+     "newCards": 3,
+     "ready": true
+    },
+    {
+     "at": "2026-11-06T14:51:35.387+08:00",
+     "page": "chat",
+     "stopVisible": false,
+     "cards": [
+      "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+      "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+      "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+      "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5",
+      "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+      "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+     ],
+     "newCards": 3,
+     "ready": true
+    }
+   ],
+   "observedAt": "2026-11-06T14:51:35.387+08:00",
+   "cardHashes": [
+    "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+    "653dbbfd0adab304945d9ca99f792f532d2abd875ca5192f232bb7520a32d388",
+    "7b7eff67bfe2a2d65efee3288a9242061c1dc28ec6b8dfb49e1bbfbe2a599d91",
+    "b57a168e7672da6b392973c5c948d9902d4a9dbf63bc8375b22789fdc49e6cf5",
+    "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+    "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+   ],
+   "cardCount": 6,
+   "imageCards": 6
+  }
+ },
+ "roundTwo": {
+  "verdict": "PASS",
+  "idsDisjoint": true,
+  "cardsNow": 6
+ },
+ "evidence": {
+  "memory": {
+   "at": "2026-11-06T14:51:36.832+08:00",
+   "totalPssKb": 123456
+  },
+  "keyboard": {
+   "known": true,
+   "inputShown": false
+  },
+  "imeBefore": "com.iflytek.inputmethod/.FlyIME",
+  "imeAfter": "com.iflytek.inputmethod/.FlyIME",
+  "processAfter": {
+   "at": "2026-11-06T14:51:36.859+08:00",
+   "package": "com.pipocket.pipoc.debug",
+   "method": "ps+/proc",
+   "known": true,
+   "reason": null,
+   "app": {
+    "pid": 4100,
+    "ppid": 1,
+    "startTime": 100000,
+    "name": "com.pipocket.pipoc.debug"
+   },
+   "engine": {
+    "pid": 4401,
+    "ppid": 4100,
+    "startTime": 120000,
+    "name": "libnode.so",
+    "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so",
+    "generation": null
+   },
+   "decoyRejected": [],
+   "ps": {
+    "argv": [
+     "shell",
+     "ps",
+     "-A",
+     "-o",
+     "PID,PPID,NAME,ARGS"
+    ],
+    "exit": 0,
+    "bytes": 210,
+    "sha256": "4a875db15231aeabb104ddcde5b7e6d5454ebf4eea860dc756ecfef82b49400c",
+    "rows": 2,
+    "table": [
+     {
+      "pid": 4100,
+      "ppid": 1,
+      "name": "com.pipocket.pipoc.debug",
+      "args": "com.pipocket.pipoc.debug"
+     },
+     {
+      "pid": 4401,
+      "ppid": 4100,
+      "name": "libnode.so",
+      "args": null
+     }
+    ]
+   },
+   "proc": {
+    "app": {
+     "pid": 4100,
+     "ppid": 1,
+     "startTime": 100000,
+     "argv0": "com.pipocket.pipoc.debug"
+    },
+    "engine": {
+     "pid": 4401,
+     "ppid": 4100,
+     "startTime": 120000,
+     "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so"
+    }
+   },
+   "watched": {}
+  },
+  "rounds": [
+   {
+    "roundId": "case-d-success-r01",
+    "caseId": "CLI-CRASH-case-d-success-r01",
+    "scenario": "case-d",
+    "mode": "success",
+    "roundIndex": 1,
+    "sessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionSha256": "e638ca430b5dc1d6c60a5b00eb1665ad353e9db05e223de5db22d23ab3aa2c1d",
+    "caseIdPersisted": true
+   },
+   {
+    "roundId": "case-d-success-r02",
+    "caseId": "CLI-CRASH-case-d-success-r02",
+    "scenario": "case-d",
+    "mode": "success",
+    "roundIndex": 2,
+    "sessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionSha256": "77dda72de6125557716c5d462071b3f93eba5ad90d3e13d32f438c3bd849d1cd",
+    "caseIdPersisted": true
+   }
+  ]
+ },
+ "finalStatus": "PASS",
+ "finishedAt": "2026-11-06T14:51:36.925+08:00",
+ "exitCode": 0,
+ "evidenceClass": "SIMULATED",
+ "transportKind": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-phase-crash-early-adopt\\world.json"
+}

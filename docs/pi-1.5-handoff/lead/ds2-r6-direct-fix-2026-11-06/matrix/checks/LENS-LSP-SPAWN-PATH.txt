@@ -1,0 +1,2184 @@
+
+line 14563
+14555:     reason: `pid ${pid} has parent ${parent[1]}, not this process \u2014 signal refused`
+14556:   });
+14557:   return false;
+14558: }
+14559: function killPidTreeSync(pid) {
+14560:   if (process.platform === "win32") {
+14561:     try {
+14562:       const taskkill = windowsExe("taskkill.exe");
+14563:       spawnSync(taskkill, ["/F", "/T", "/PID", String(pid)], {
+14564:         shell: false,
+14565:         windowsHide: true,
+14566:         stdio: "ignore"
+14567:       });
+14568:     } catch {
+14569:     }
+14570:     return;
+14571:   }
+14572:   try {
+14573:     try {
+14574:       process.kill(-pid, "SIGKILL");
+14575:     } catch {
+14576:       process.kill(pid, "SIGKILL");
+14577:     }
+14578:   } catch {
+14579:   }
+14580: }
+14581: function installLifetimeCleanup() {
+14582:   if (lifetimeState.installed)
+14583:     return;
+14584:   lifetimeState.installed = true;
+14585:   process.once("exit", () => {
+14586:     for (const pid of lifetimeState.pids)
+14587:       killPidTreeSync(pid);
+14588:   });
+14589:   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+14590:     process.once(signal, () => {
+14591:       for (const pid of lifetimeState.pids)
+14592:         killPidTreeSync(pid);
+14593:       if (process.platform === "win32" && signal === "SIGHUP") {
+14594:         recordDegradationOnce({
+
+line 14969
+14961:   return err;
+14962: }
+14963: function ensureUtf8ConsoleCodePageOnce() {
+14964:   if (utf8ConsoleCodePageApplied)
+14965:     return;
+14966:   utf8ConsoleCodePageApplied = true;
+14967:   try {
+14968:     const cmdExe = windowsExe("cmd.exe");
+14969:     spawnSync(cmdExe, ["/d", "/s", "/c", "chcp 65001 >nul 2>&1"], {
+14970:       shell: false,
+14971:       windowsHide: true,
+14972:       // #1980 population sweep: a synchronous spawn with no timeout parks
+14973:       // the event loop for as long as the child takes, and nothing here
+14974:       // bounds that. `chcp` is normally instant, but this runs before the
+14975:       // FIRST real spawn of the process, which is exactly when a cold or
+14976:       // antivirus-throttled cmd.exe is slowest. Matches the 5s bound every
+14977:       // other synchronous child-process site in this repo already carries.
+14978:       timeout: 5e3
+14979:     });
+14980:   } catch {
+14981:   }
+14982: }
+14983: function resetUtf8ConsoleCodePageStateForTests() {
+14984:   utf8ConsoleCodePageApplied = false;
+14985: }
+14986: async function safeSpawnAsync(command, args, options) {
+14987:   const configuredTimeout = options?.timeout !== void 0 && Number.isFinite(options.timeout) && options.timeout >= 0 ? options.timeout : 3e4;
+14988:   const deadlineRemaining = options?.deadlineAt !== void 0 && Number.isFinite(options.deadlineAt) ? options.deadlineAt - Date.now() : Number.POSITIVE_INFINITY;
+14989:   const timeout = Math.max(0, Math.min(configuredTimeout, deadlineRemaining));
+14990:   const callerSignal = options?.signal ?? (options?.ignoreAmbientSignal ? void 0 : ambientAbortSignal);
+14991:   const scopedSignal = spawnAbortScope.getStore();
+14992:   const abortSignal = scopedSignal && callerSignal ? AbortSignal.any([scopedSignal, callerSignal]) : scopedSignal ?? callerSignal;
+14993:   return new Promise((resolve152) => {
+14994:     if (abortSignal?.aborted) {
+14995:       const cause = new Error("Spawn aborted before start");
+14996:       resolve152({
+14997:         stdout: "",
+14998:         stderr: "",
+14999:         status: null,
+15000:         error: cause,
+
+line 15681
+15673:         buildWindowsShellCommand(resolved2.resolvedPath, args)
+15674:       ];
+15675:       windowsVerbatimArguments = true;
+15676:     } else {
+15677:       ensureUtf8ConsoleCodePageOnce();
+15678:       spawnCmd = resolved2.resolvedPath;
+15679:       spawnArgs = args;
+15680:     }
+15681:     const result2 = spawnSync(spawnCmd, spawnArgs, {
+15682:       ...options,
+15683:       cwd: spawnCwd,
+15684:       env: spawnEnv,
+15685:       encoding: "utf-8",
+15686:       shell: false,
+15687:       windowsHide: true,
+15688:       windowsVerbatimArguments
+15689:     });
+15690:     const spawnFailure2 = result2.error ? classifySpawnFailureSync(result2.error, { command, cwd: options?.cwd }) : void 0;
+15691:     return {
+15692:       stdout: result2.stdout?.toString() || "",
+15693:       stderr: result2.stderr?.toString() || "",
+15694:       status: result2.status,
+15695:       error: result2.error,
+15696:       ...spawnFailure2 ? { failure: "spawn", spawnFailure: spawnFailure2 } : {}
+15697:     };
+15698:   }
+15699:   const result = spawnSync(command, args, {
+15700:     ...options,
+15701:     // Explicit override, not just the spread above: `options.env` alone
+15702:     // would otherwise reach the child as a full replacement (no
+15703:     // process.env merge, no PATH) instead of the merged environment the
+15704:     // resolver/Windows branch above both use (#1201) — the module's
+15705:     // "resolver and child receive the same merged environment" invariant
+15706:     // must hold on every platform, not just Windows.
+15707:     env: spawnEnv,
+15708:     encoding: "utf-8",
+15709:     shell: false,
+15710:     windowsHide: true
+15711:   });
+15712:   const spawnFailure = result.error ? classifySpawnFailureSync(result.error, { command, cwd: options?.cwd }) : void 0;
+
+line 15699
+15691:     return {
+15692:       stdout: result2.stdout?.toString() || "",
+15693:       stderr: result2.stderr?.toString() || "",
+15694:       status: result2.status,
+15695:       error: result2.error,
+15696:       ...spawnFailure2 ? { failure: "spawn", spawnFailure: spawnFailure2 } : {}
+15697:     };
+15698:   }
+15699:   const result = spawnSync(command, args, {
+15700:     ...options,
+15701:     // Explicit override, not just the spread above: `options.env` alone
+15702:     // would otherwise reach the child as a full replacement (no
+15703:     // process.env merge, no PATH) instead of the merged environment the
+15704:     // resolver/Windows branch above both use (#1201) — the module's
+15705:     // "resolver and child receive the same merged environment" invariant
+15706:     // must hold on every platform, not just Windows.
+15707:     env: spawnEnv,
+15708:     encoding: "utf-8",
+15709:     shell: false,
+15710:     windowsHide: true
+15711:   });
+15712:   const spawnFailure = result.error ? classifySpawnFailureSync(result.error, { command, cwd: options?.cwd }) : void 0;
+15713:   return {
+15714:     stdout: result.stdout?.toString() || "",
+15715:     stderr: result.stderr?.toString() || "",
+15716:     status: result.status,
+15717:     error: result.error,
+15718:     ...spawnFailure ? { failure: "spawn", spawnFailure } : {}
+15719:   };
+15720: }
+15721: function isCommandAvailable(command) {
+15722:   const result = safeSpawn(process.platform === "win32" ? "where" : "which", [command], { timeout: 5e3 });
+15723:   return result.status === 0;
+15724: }
+15725: function findCommand(command) {
+15726:   const finder = process.platform === "win32" ? "where" : "which";
+15727:   const result = safeSpawn(finder, [command], { timeout: 5e3 });
+15728:   if (result.status !== 0)
+15729:     return null;
+15730:   return admittedLookupAnswer(result.stdout);
+
+line 33312
+33304:   const candidates = [];
+33305:   for (const tool of getRefreshableManagedTools()) {
+33306:     if (!await isManagedToolPresent(tool.toolId))
+33307:       continue;
+33308:     candidates.push({
+33309:       toolId: tool.toolId,
+33310:       strategy: tool.strategy,
+33311:       checkArgs: tool.checkArgs,
+33312:       verificationTimeoutMs: tool.verificationTimeoutMs ?? 1e4,
+33313:       ...tool.packageName !== void 0 && { packageName: tool.packageName },
+33314:       ...tool.binaryName !== void 0 && { binaryName: tool.binaryName },
+33315:       ...tool.packageEntryOf !== void 0 && {
+33316:         packageEntryOf: tool.packageEntryOf
+33317:       }
+33318:     });
+33319:   }
+33320:   const byPackage = /* @__PURE__ */ new Map();
+33321:   const distinct = [];
+33322:   for (const candidate of candidates) {
+33323:     if (candidate.strategy !== "npm" || !candidate.packageName) {
+33324:       distinct.push(candidate);
+33325:       continue;
+33326:     }
+33327:     const existing = byPackage.get(candidate.packageName);
+33328:     if (existing) {
+33329:       existing.coveredToolIds?.push(candidate.toolId);
+33330:       continue;
+33331:     }
+33332:     const representative = { ...candidate, coveredToolIds: [candidate.toolId] };
+33333:     byPackage.set(candidate.packageName, representative);
+33334:     distinct.push(representative);
+33335:   }
+33336:   return distinct;
+33337: }
+33338: function selectStaleTools(candidates, state9, now) {
+33339:   const interval = refreshIntervalMs();
+33340:   const retry = retryIntervalMs();
+33341:   const due = candidates.filter((candidate) => {
+33342:     return (candidate.coveredToolIds ?? [candidate.toolId]).some((toolId) => {
+33343:       const entry = state9.tools[toolId];
+
+line 33538
+33530:   const changed = currentVersion !== void 0 && currentVersion !== previousVersion;
+33531:   invalidateManagedToolResolution(candidate.toolId);
+33532:   const binaryName = candidate.binaryName;
+33533:   const binPath = resolveManagedNpmBinPath(binaryName);
+33534:   const verified = await verifyToolBinary(
+33535:     binPath,
+33536:     void 0,
+33537:     void 0,
+33538:     candidate.verificationTimeoutMs,
+33539:     candidate.checkArgs,
+33540:     // #2722: the same verification the install used. Without this the daily
+33541:     // refresh would demand a `--version` verdict from a server that can never
+33542:     // give one — a ~4 MB doomed spawn that stamps the refresh failed forever.
+33543:     candidate.packageEntryOf
+33544:   );
+33545:   if (!verified) {
+33546:     const coveredIds = candidate.coveredToolIds?.join(",") ?? candidate.toolId;
+33547:     recordDegradationOnce({
+33548:       kind: "managed-tool-refresh",
+33549:       subject: candidate.toolId,
+33550:       reason: `package ${packageName}, covered ids ${coveredIds}; binary failed verification after ${pm} update (${previousVersion ?? "unknown"} \u2192 ${currentVersion ?? "unknown"})`
+33551:     });
+33552:     logSessionStart(`managed-tool-refresh ${candidate.toolId}: ${pm} update ran but ${binPath} failed verification \u2014 package ${packageName}, covered ids ${coveredIds}; resolution cache cleared for re-probe (${elapsedMs}ms)`);
+33553:     await writeRefreshStamp(candidate.toolId, {
+33554:       checkedAt: now,
+33555:       failed: true,
+33556:       ...currentVersion !== void 0 && { version: currentVersion }
+33557:     }, { retainNewerSuccess: true });
+33558:     return {
+33559:       toolId: candidate.toolId,
+33560:       strategy: "npm",
+33561:       packageName: candidate.packageName,
+33562:       previousVersion,
+33563:       currentVersion,
+33564:       changed,
+33565:       verified: false,
+33566:       ok: false,
+33567:       attempted: true
+33568:     };
+33569:   }
+
+line 34932
+34924:     maven: {
+34925:       groupId: spec.groupId,
+34926:       artifactId: spec.artifactId,
+34927:       version: spec.version,
+34928:       classifier: spec.classifier
+34929:     }
+34930:   };
+34931: }
+34932: function getToolVerificationTimeout(tool) {
+34933:   const base = tool.verificationTimeoutMs ?? 1e4;
+34934:   // PiPocket Android: ndk_translation turns a cold `tsc --version` into >10 s,
+34935:   // so the default verify budget false-negatives the bundled typescript and triggers
+34936:   // a reinstall that never finishes (LSP stays Inactive). Floor Android verify only.
+34937:   return process.platform === "android" ? Math.max(base, 12e4) : base;
+34938: }
+34939: function getInstallFailureReason(toolId) {
+34940:   return installFailureReasons.get(toolId);
+34941: }
+34942: function noteInstallAttempt(toolId, outcome, reason) {
+34943:   installAttempts.set(toolId, { outcome, reason, at: Date.now() });
+34944: }
+34945: function noteInstallAttemptIfUnrecorded(toolId, outcome, reason) {
+34946:   if (installAttempts.has(toolId))
+34947:     return;
+34948:   noteInstallAttempt(toolId, outcome, reason);
+34949: }
+34950: function getInstallAttempt(toolId) {
+34951:   return installAttempts.get(toolId);
+34952: }
+34953: function getLastEnsureResolutionSource(toolId) {
+34954:   return lastEnsureResolutionSource.get(toolId);
+34955: }
+34956: function resetResolvedPathCache() {
+34957:   resolvedPathCache.clear();
+34958: }
+34959: async function readProbeCache() {
+34960:   if (_probeCache !== null)
+34961:     return _probeCache;
+34962:   try {
+34963:     const raw = await fs46.readFile(PROBE_CACHE_PATH, "utf-8");
+
+line 34933
+34925:       groupId: spec.groupId,
+34926:       artifactId: spec.artifactId,
+34927:       version: spec.version,
+34928:       classifier: spec.classifier
+34929:     }
+34930:   };
+34931: }
+34932: function getToolVerificationTimeout(tool) {
+34933:   const base = tool.verificationTimeoutMs ?? 1e4;
+34934:   // PiPocket Android: ndk_translation turns a cold `tsc --version` into >10 s,
+34935:   // so the default verify budget false-negatives the bundled typescript and triggers
+34936:   // a reinstall that never finishes (LSP stays Inactive). Floor Android verify only.
+34937:   return process.platform === "android" ? Math.max(base, 12e4) : base;
+34938: }
+34939: function getInstallFailureReason(toolId) {
+34940:   return installFailureReasons.get(toolId);
+34941: }
+34942: function noteInstallAttempt(toolId, outcome, reason) {
+34943:   installAttempts.set(toolId, { outcome, reason, at: Date.now() });
+34944: }
+34945: function noteInstallAttemptIfUnrecorded(toolId, outcome, reason) {
+34946:   if (installAttempts.has(toolId))
+34947:     return;
+34948:   noteInstallAttempt(toolId, outcome, reason);
+34949: }
+34950: function getInstallAttempt(toolId) {
+34951:   return installAttempts.get(toolId);
+34952: }
+34953: function getLastEnsureResolutionSource(toolId) {
+34954:   return lastEnsureResolutionSource.get(toolId);
+34955: }
+34956: function resetResolvedPathCache() {
+34957:   resolvedPathCache.clear();
+34958: }
+34959: async function readProbeCache() {
+34960:   if (_probeCache !== null)
+34961:     return _probeCache;
+34962:   try {
+34963:     const raw = await fs46.readFile(PROBE_CACHE_PATH, "utf-8");
+34964:     const parsed = JSON.parse(raw);
+
+line 35256
+35248: }
+35249: async function verifyNpmPackageEntry(binPath, packageName) {
+35250:   const nodeModulesDir = path53.dirname(path53.dirname(binPath));
+35251:   const pinned = parsePinnedVersion(packageName);
+35252:   const bareName = pinned ? packageName.slice(0, -(pinned.length + 1)) : packageName;
+35253:   const packageDir = path53.join(nodeModulesDir, ...bareName.split("/"));
+35254:   const shimName = path53.basename(binPath).replace(/\.(cmd|exe|ps1|bat)$/i, "").toLowerCase();
+35255:   const fail = (reason) => {
+35256:     logSessionStart(`auto-install verify: failed for ${binPath} (check=package-entry, kind=${reason})`);
+35257:     return false;
+35258:   };
+35259:   try {
+35260:     const shim = statSync26(binPath);
+35261:     if (!shim.isFile() || shim.size === 0)
+35262:       return fail("shim-not-a-file");
+35263:   } catch {
+35264:     return fail("shim-missing");
+35265:   }
+35266:   let manifest;
+35267:   try {
+35268:     manifest = JSON.parse(await fs46.readFile(path53.join(packageDir, "package.json"), "utf8"));
+35269:   } catch {
+35270:     return fail("package-json-unreadable");
+35271:   }
+35272:   if (typeof manifest.version !== "string" || !manifest.version) {
+35273:     return fail("package-json-no-version");
+35274:   }
+35275:   const bin = manifest.bin;
+35276:   const entry = typeof bin === "string" ? bin : bin && typeof bin === "object" ? Object.entries(bin).find(
+35277:     // Case-folded on purpose: on a case-insensitive filesystem the
+35278:     // shim on disk can differ in case from the manifest key npm
+35279:     // wrote it from, and `path.basename` reads the disk name.
+35280:     ([name2]) => name2.toLowerCase() === shimName
+35281:   )?.[1] : void 0;
+35282:   if (typeof entry !== "string" || !entry) {
+35283:     return fail("package-json-no-entry");
+35284:   }
+35285:   try {
+35286:     const stat6 = statSync26(path53.join(packageDir, entry));
+35287:     if (!stat6.isFile() || stat6.size === 0)
+
+line 35292
+35284:   }
+35285:   try {
+35286:     const stat6 = statSync26(path53.join(packageDir, entry));
+35287:     if (!stat6.isFile() || stat6.size === 0)
+35288:       return fail("entry-not-a-file");
+35289:   } catch {
+35290:     return fail("entry-missing");
+35291:   }
+35292:   logSessionStart(`auto-install verify: succeeded for ${binPath} (check=package-entry, version=${manifest.version}, entry=${entry})`);
+35293:   return true;
+35294: }
+35295: async function verifyToolBinary(binPath, onVersionOutput, onTransient, timeoutMs = 1e4, verificationArgs = ["--version"], packageEntryOf, onInconclusive) {
+35296:   if (packageEntryOf !== void 0) {
+35297:     return verifyNpmPackageEntry(binPath, packageEntryOf);
+35298:   }
+35299:   const isWindows3 = installerPlatform() === "win32";
+35300:   const hasKnownWindowsExt = /\.(cmd|exe|ps1)$/i.test(binPath);
+35301:   let execPath = isWindows3 && !hasKnownWindowsExt ? `${binPath}.cmd` : binPath;
+35302:   if (isWindows3 && /\.ps1$/i.test(execPath)) {
+35303:     const cmdSibling = `${execPath.slice(0, -4)}.cmd`;
+35304:     if (__require("node:fs").existsSync(cmdSibling)) {
+35305:       execPath = cmdSibling;
+35306:     }
+35307:   }
+35308:   // Android app data JS shims are not directly executable; use embedded Node.
+35309:   if (process.platform === "android" && [
+35310:     path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server"),
+35311:     path53.join(TOOLS_DIR, "node_modules", ".bin", "tsc")
+35312:   ].includes(binPath)) {
+35313:     execPath = process.execPath;
+35314:     verificationArgs = [binPath, ...verificationArgs];
+35315:   }
+35316:   const useShell = isWindows3 && /\.(cmd|bat)$/i.test(execPath);
+35317:   void useShell;
+35318:   try {
+35319:     const result = await safeSpawnAsync(execPath, verificationArgs, {
+35320:       timeout: timeoutMs,
+35321:       input: "",
+35322:       // A broken or version-blind language server can emit a bundled
+35323:       // megabytes-long diagnostic on stderr. Keep verification bounded even
+
+line 35357
+35349:       onInconclusive?.();
+35350:       recordDegradationOnce({
+35351:         kind: "installer-verification-inconclusive",
+35352:         subject: binPath,
+35353:         reason: `transport-required marker unresolved in truncated output (${verificationArgs.join(" ")})`
+35354:       });
+35355:     }
+35356:     const kind = result.spawnFailure?.kind ?? (result.signal ? `killed-signal=${result.signal}` : result.error ? "spawn-error" : "exit-nonzero");
+35357:     logSessionStart(`auto-install verify: failed for ${binPath} (check=${verificationArgs.join(" ")}, kind=${kind}${result.status !== null ? `, exit=${result.status}` : ""})`);
+35358:     return false;
+35359:   } catch (err) {
+35360:     logSessionStart(`auto-install verify: spawn threw for ${binPath} (${err instanceof Error ? err.message : String(err)})`);
+35361:     onTransient?.();
+35362:     return false;
+35363:   }
+35364: }
+35365: async function getAllToolStatuses(toolIds) {
+35366:   const statuses = [];
+35367:   const only = toolIds ? new Set(toolIds) : void 0;
+35368:   for (const tool of TOOLS) {
+35369:     if (only && !only.has(tool.id))
+35370:       continue;
+35371:     const status = {
+35372:       id: tool.id,
+35373:       name: tool.name,
+35374:       installed: false,
+35375:       source: "not-installed",
+35376:       strategy: tool.installStrategy
+35377:     };
+35378:     if (tool.installStrategy === "archive" && !tool.archive?.launcher) {
+35379:       const bundleDir = await getArchiveTreeBundlePath(tool);
+35380:       if (bundleDir) {
+35381:         status.installed = true;
+35382:         status.source = "archive-dist";
+35383:         status.path = bundleDir;
+35384:       }
+35385:       statuses.push(status);
+35386:       continue;
+35387:     }
+35388:     if (await isCommandAvailable2(tool.checkCommand, tool.checkArgs)) {
+
+line 35360
+35352:         subject: binPath,
+35353:         reason: `transport-required marker unresolved in truncated output (${verificationArgs.join(" ")})`
+35354:       });
+35355:     }
+35356:     const kind = result.spawnFailure?.kind ?? (result.signal ? `killed-signal=${result.signal}` : result.error ? "spawn-error" : "exit-nonzero");
+35357:     logSessionStart(`auto-install verify: failed for ${binPath} (check=${verificationArgs.join(" ")}, kind=${kind}${result.status !== null ? `, exit=${result.status}` : ""})`);
+35358:     return false;
+35359:   } catch (err) {
+35360:     logSessionStart(`auto-install verify: spawn threw for ${binPath} (${err instanceof Error ? err.message : String(err)})`);
+35361:     onTransient?.();
+35362:     return false;
+35363:   }
+35364: }
+35365: async function getAllToolStatuses(toolIds) {
+35366:   const statuses = [];
+35367:   const only = toolIds ? new Set(toolIds) : void 0;
+35368:   for (const tool of TOOLS) {
+35369:     if (only && !only.has(tool.id))
+35370:       continue;
+35371:     const status = {
+35372:       id: tool.id,
+35373:       name: tool.name,
+35374:       installed: false,
+35375:       source: "not-installed",
+35376:       strategy: tool.installStrategy
+35377:     };
+35378:     if (tool.installStrategy === "archive" && !tool.archive?.launcher) {
+35379:       const bundleDir = await getArchiveTreeBundlePath(tool);
+35380:       if (bundleDir) {
+35381:         status.installed = true;
+35382:         status.source = "archive-dist";
+35383:         status.path = bundleDir;
+35384:       }
+35385:       statuses.push(status);
+35386:       continue;
+35387:     }
+35388:     if (await isCommandAvailable2(tool.checkCommand, tool.checkArgs)) {
+35389:       status.installed = true;
+35390:       status.source = "global-path";
+35391:       status.path = tool.checkCommand;
+
+line 35402
+35394:           timeout: 5e3
+35395:         });
+35396:         status.version = `${probe.stdout}${probe.stderr}`.trim().split("\n")[0]?.slice(0, 30) || void 0;
+35397:       }
+35398:       statuses.push(status);
+35399:       continue;
+35400:     }
+35401:     if (tool.installStrategy === "npm") {
+35402:       const npmPath = await findNpmGlobalToolPath(tool.binaryName || tool.id, void 0, tool.checkArgs, getToolVerificationTimeout(tool));
+35403:       if (npmPath) {
+35404:         status.installed = true;
+35405:         status.source = "npm-global";
+35406:         status.path = npmPath;
+35407:         statuses.push(status);
+35408:         continue;
+35409:       }
+35410:     }
+35411:     if (tool.installStrategy === "pip") {
+35412:       const pipPath = await findPipUserToolPath(tool.binaryName || tool.id, void 0, tool.checkArgs, getToolVerificationTimeout(tool));
+35413:       if (pipPath) {
+35414:         status.installed = true;
+35415:         status.source = "pip-user";
+35416:         status.path = pipPath;
+35417:         statuses.push(status);
+35418:         continue;
+35419:       }
+35420:     }
+35421:     if (tool.installStrategy === "github" || tool.installStrategy === "maven" || tool.installStrategy === "archive") {
+35422:       const githubPath = await findGitHubToolPath(tool.binaryName || tool.id);
+35423:       if (githubPath) {
+35424:         status.installed = true;
+35425:         status.source = tool.installStrategy === "maven" ? "maven-jar" : tool.installStrategy === "archive" ? "archive-dist" : "github-release";
+35426:         status.path = githubPath;
+35427:         statuses.push(status);
+35428:         continue;
+35429:       }
+35430:     }
+35431:     const localBase = path53.join(TOOLS_DIR, "node_modules", ".bin", tool.binaryName || tool.id);
+35432:     const localPath = installerPlatform() === "win32" ? `${localBase}.cmd` : localBase;
+35433:     try {
+
+line 35412
+35404:         status.installed = true;
+35405:         status.source = "npm-global";
+35406:         status.path = npmPath;
+35407:         statuses.push(status);
+35408:         continue;
+35409:       }
+35410:     }
+35411:     if (tool.installStrategy === "pip") {
+35412:       const pipPath = await findPipUserToolPath(tool.binaryName || tool.id, void 0, tool.checkArgs, getToolVerificationTimeout(tool));
+35413:       if (pipPath) {
+35414:         status.installed = true;
+35415:         status.source = "pip-user";
+35416:         status.path = pipPath;
+35417:         statuses.push(status);
+35418:         continue;
+35419:       }
+35420:     }
+35421:     if (tool.installStrategy === "github" || tool.installStrategy === "maven" || tool.installStrategy === "archive") {
+35422:       const githubPath = await findGitHubToolPath(tool.binaryName || tool.id);
+35423:       if (githubPath) {
+35424:         status.installed = true;
+35425:         status.source = tool.installStrategy === "maven" ? "maven-jar" : tool.installStrategy === "archive" ? "archive-dist" : "github-release";
+35426:         status.path = githubPath;
+35427:         statuses.push(status);
+35428:         continue;
+35429:       }
+35430:     }
+35431:     const localBase = path53.join(TOOLS_DIR, "node_modules", ".bin", tool.binaryName || tool.id);
+35432:     const localPath = installerPlatform() === "win32" ? `${localBase}.cmd` : localBase;
+35433:     try {
+35434:       await fs46.access(localPath);
+35435:       if (await verifyToolBinary(localPath, void 0, void 0, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35436:         status.installed = true;
+35437:         status.source = "pi-lens-auto";
+35438:         status.path = localPath;
+35439:         statuses.push(status);
+35440:         continue;
+35441:       }
+35442:     } catch {
+35443:     }
+
+line 35435
+35427:         statuses.push(status);
+35428:         continue;
+35429:       }
+35430:     }
+35431:     const localBase = path53.join(TOOLS_DIR, "node_modules", ".bin", tool.binaryName || tool.id);
+35432:     const localPath = installerPlatform() === "win32" ? `${localBase}.cmd` : localBase;
+35433:     try {
+35434:       await fs46.access(localPath);
+35435:       if (await verifyToolBinary(localPath, void 0, void 0, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35436:         status.installed = true;
+35437:         status.source = "pi-lens-auto";
+35438:         status.path = localPath;
+35439:         statuses.push(status);
+35440:         continue;
+35441:       }
+35442:     } catch {
+35443:     }
+35444:     if (tool.installStrategy === "npm") {
+35445:       status.source = "npx-fallback";
+35446:     }
+35447:     statuses.push(status);
+35448:   }
+35449:   return statuses;
+35450: }
+35451: async function isToolInstalled(toolId) {
+35452:   return await getToolPath(toolId) !== void 0;
+35453: }
+35454: async function getArchiveTreeBundlePath(tool) {
+35455:   if (tool.installStrategy !== "archive" || tool.archive?.launcher) {
+35456:     return void 0;
+35457:   }
+35458:   const extractDir = path53.join(TOOLS_DIR, tool.id);
+35459:   const treeMarker = tool.archive && resolveTreeMarker(tool.archive);
+35460:   const marker = treeMarker ? path53.join(extractDir, ...treeMarker.split("/")) : extractDir;
+35461:   try {
+35462:     await fs46.access(marker);
+35463:     return extractDir;
+35464:   } catch {
+35465:     return void 0;
+35466:   }
+
+line 35529
+35521:     if (seen)
+35522:       lastManagedInstallVersion.set(toolId, seen);
+35523:   } : void 0;
+35524:   const localBase = path53.join(TOOLS_DIR, "node_modules", ".bin", tool.binaryName || tool.id);
+35525:   if (installerPlatform() === "win32") {
+35526:     const cmdPath = `${localBase}.cmd`;
+35527:     try {
+35528:       await fs46.access(cmdPath);
+35529:       if (await verifyToolBinary(cmdPath, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35530:         return cmdPath;
+35531:       }
+35532:       logSessionStart(`auto-install verify: ${cmdPath} exists but is broken, will reinstall`);
+35533:     } catch {
+35534:     }
+35535:     const exePath = `${localBase}.exe`;
+35536:     try {
+35537:       await fs46.access(exePath);
+35538:       if (await verifyToolBinary(exePath, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35539:         return exePath;
+35540:       }
+35541:       logSessionStart(`auto-install verify: ${exePath} exists but is broken, will reinstall`);
+35542:     } catch {
+35543:     }
+35544:   }
+35545:   if (installerPlatform() !== "win32") {
+35546:     try {
+35547:       await fs46.access(localBase);
+35548:       if (await verifyToolBinary(localBase, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35549:         return localBase;
+35550:       }
+35551:       logSessionStart(`auto-install verify: ${localBase} exists but is broken, will reinstall`);
+35552:     } catch {
+35553:     }
+35554:   }
+35555:   if (tool.platformPackage) {
+35556:     const platformBin = resolvePlatformPackageBinary(tool);
+35557:     if (platformBin && await verifyToolBinary(platformBin, void 0, onTransient, getToolVerificationTimeout(tool), tool.checkArgs)) {
+35558:       logSessionStart(`auto-install ${toolId}: resolved platform-package binary at ${platformBin}`);
+35559:       return platformBin;
+35560:     }
+
+line 35532
+35524:   const localBase = path53.join(TOOLS_DIR, "node_modules", ".bin", tool.binaryName || tool.id);
+35525:   if (installerPlatform() === "win32") {
+35526:     const cmdPath = `${localBase}.cmd`;
+35527:     try {
+35528:       await fs46.access(cmdPath);
+35529:       if (await verifyToolBinary(cmdPath, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35530:         return cmdPath;
+35531:       }
+35532:       logSessionStart(`auto-install verify: ${cmdPath} exists but is broken, will reinstall`);
+35533:     } catch {
+35534:     }
+35535:     const exePath = `${localBase}.exe`;
+35536:     try {
+35537:       await fs46.access(exePath);
+35538:       if (await verifyToolBinary(exePath, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35539:         return exePath;
+35540:       }
+35541:       logSessionStart(`auto-install verify: ${exePath} exists but is broken, will reinstall`);
+35542:     } catch {
+35543:     }
+35544:   }
+35545:   if (installerPlatform() !== "win32") {
+35546:     try {
+35547:       await fs46.access(localBase);
+35548:       if (await verifyToolBinary(localBase, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35549:         return localBase;
+35550:       }
+35551:       logSessionStart(`auto-install verify: ${localBase} exists but is broken, will reinstall`);
+35552:     } catch {
+35553:     }
+35554:   }
+35555:   if (tool.platformPackage) {
+35556:     const platformBin = resolvePlatformPackageBinary(tool);
+35557:     if (platformBin && await verifyToolBinary(platformBin, void 0, onTransient, getToolVerificationTimeout(tool), tool.checkArgs)) {
+35558:       logSessionStart(`auto-install ${toolId}: resolved platform-package binary at ${platformBin}`);
+35559:       return platformBin;
+35560:     }
+35561:     logSessionStart(`auto-install ${toolId}: platform-package binary not resolved (${process.platform}-${process.arch}, base=${tool.platformPackage.base ?? tool.packageName}) \u2014 falling back to PATH/managed install`);
+35562:   }
+35563:   if (tool.installStrategy === "github" || tool.installStrategy === "maven" || tool.installStrategy === "archive") {
+
+line 35538
+35530:         return cmdPath;
+35531:       }
+35532:       logSessionStart(`auto-install verify: ${cmdPath} exists but is broken, will reinstall`);
+35533:     } catch {
+35534:     }
+35535:     const exePath = `${localBase}.exe`;
+35536:     try {
+35537:       await fs46.access(exePath);
+35538:       if (await verifyToolBinary(exePath, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35539:         return exePath;
+35540:       }
+35541:       logSessionStart(`auto-install verify: ${exePath} exists but is broken, will reinstall`);
+35542:     } catch {
+35543:     }
+35544:   }
+35545:   if (installerPlatform() !== "win32") {
+35546:     try {
+35547:       await fs46.access(localBase);
+35548:       if (await verifyToolBinary(localBase, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35549:         return localBase;
+35550:       }
+35551:       logSessionStart(`auto-install verify: ${localBase} exists but is broken, will reinstall`);
+35552:     } catch {
+35553:     }
+35554:   }
+35555:   if (tool.platformPackage) {
+35556:     const platformBin = resolvePlatformPackageBinary(tool);
+35557:     if (platformBin && await verifyToolBinary(platformBin, void 0, onTransient, getToolVerificationTimeout(tool), tool.checkArgs)) {
+35558:       logSessionStart(`auto-install ${toolId}: resolved platform-package binary at ${platformBin}`);
+35559:       return platformBin;
+35560:     }
+35561:     logSessionStart(`auto-install ${toolId}: platform-package binary not resolved (${process.platform}-${process.arch}, base=${tool.platformPackage.base ?? tool.packageName}) \u2014 falling back to PATH/managed install`);
+35562:   }
+35563:   if (tool.installStrategy === "github" || tool.installStrategy === "maven" || tool.installStrategy === "archive") {
+35564:     const githubPath = await findGitHubToolPath(tool.binaryName || tool.id);
+35565:     if (githubPath)
+35566:       return githubPath;
+35567:   }
+35568:   if (storeOnly) {
+35569:     return tool.installStrategy === "pip" ? findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool), true) : void 0;
+
+line 35541
+35533:     } catch {
+35534:     }
+35535:     const exePath = `${localBase}.exe`;
+35536:     try {
+35537:       await fs46.access(exePath);
+35538:       if (await verifyToolBinary(exePath, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35539:         return exePath;
+35540:       }
+35541:       logSessionStart(`auto-install verify: ${exePath} exists but is broken, will reinstall`);
+35542:     } catch {
+35543:     }
+35544:   }
+35545:   if (installerPlatform() !== "win32") {
+35546:     try {
+35547:       await fs46.access(localBase);
+35548:       if (await verifyToolBinary(localBase, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35549:         return localBase;
+35550:       }
+35551:       logSessionStart(`auto-install verify: ${localBase} exists but is broken, will reinstall`);
+35552:     } catch {
+35553:     }
+35554:   }
+35555:   if (tool.platformPackage) {
+35556:     const platformBin = resolvePlatformPackageBinary(tool);
+35557:     if (platformBin && await verifyToolBinary(platformBin, void 0, onTransient, getToolVerificationTimeout(tool), tool.checkArgs)) {
+35558:       logSessionStart(`auto-install ${toolId}: resolved platform-package binary at ${platformBin}`);
+35559:       return platformBin;
+35560:     }
+35561:     logSessionStart(`auto-install ${toolId}: platform-package binary not resolved (${process.platform}-${process.arch}, base=${tool.platformPackage.base ?? tool.packageName}) \u2014 falling back to PATH/managed install`);
+35562:   }
+35563:   if (tool.installStrategy === "github" || tool.installStrategy === "maven" || tool.installStrategy === "archive") {
+35564:     const githubPath = await findGitHubToolPath(tool.binaryName || tool.id);
+35565:     if (githubPath)
+35566:       return githubPath;
+35567:   }
+35568:   if (storeOnly) {
+35569:     return tool.installStrategy === "pip" ? findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool), true) : void 0;
+35570:   }
+35571:   if (await isCommandAvailable2(tool.checkCommand)) {
+35572:     if (packageEntryVerification(tool) !== void 0)
+
+line 35548
+35540:       }
+35541:       logSessionStart(`auto-install verify: ${exePath} exists but is broken, will reinstall`);
+35542:     } catch {
+35543:     }
+35544:   }
+35545:   if (installerPlatform() !== "win32") {
+35546:     try {
+35547:       await fs46.access(localBase);
+35548:       if (await verifyToolBinary(localBase, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35549:         return localBase;
+35550:       }
+35551:       logSessionStart(`auto-install verify: ${localBase} exists but is broken, will reinstall`);
+35552:     } catch {
+35553:     }
+35554:   }
+35555:   if (tool.platformPackage) {
+35556:     const platformBin = resolvePlatformPackageBinary(tool);
+35557:     if (platformBin && await verifyToolBinary(platformBin, void 0, onTransient, getToolVerificationTimeout(tool), tool.checkArgs)) {
+35558:       logSessionStart(`auto-install ${toolId}: resolved platform-package binary at ${platformBin}`);
+35559:       return platformBin;
+35560:     }
+35561:     logSessionStart(`auto-install ${toolId}: platform-package binary not resolved (${process.platform}-${process.arch}, base=${tool.platformPackage.base ?? tool.packageName}) \u2014 falling back to PATH/managed install`);
+35562:   }
+35563:   if (tool.installStrategy === "github" || tool.installStrategy === "maven" || tool.installStrategy === "archive") {
+35564:     const githubPath = await findGitHubToolPath(tool.binaryName || tool.id);
+35565:     if (githubPath)
+35566:       return githubPath;
+35567:   }
+35568:   if (storeOnly) {
+35569:     return tool.installStrategy === "pip" ? findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool), true) : void 0;
+35570:   }
+35571:   if (await isCommandAvailable2(tool.checkCommand)) {
+35572:     if (packageEntryVerification(tool) !== void 0)
+35573:       return tool.checkCommand;
+35574:     if (tool.verification === "tree-manifest")
+35575:       return tool.checkCommand;
+35576:     let probeStalled = false;
+35577:     const verified = await verifyToolBinary(tool.checkCommand, void 0, () => {
+35578:       probeStalled = true;
+35579:       onTransient();
+
+line 35551
+35543:     }
+35544:   }
+35545:   if (installerPlatform() !== "win32") {
+35546:     try {
+35547:       await fs46.access(localBase);
+35548:       if (await verifyToolBinary(localBase, recordVersion, onTransient, getToolVerificationTimeout(tool), tool.checkArgs, packageEntryVerification(tool))) {
+35549:         return localBase;
+35550:       }
+35551:       logSessionStart(`auto-install verify: ${localBase} exists but is broken, will reinstall`);
+35552:     } catch {
+35553:     }
+35554:   }
+35555:   if (tool.platformPackage) {
+35556:     const platformBin = resolvePlatformPackageBinary(tool);
+35557:     if (platformBin && await verifyToolBinary(platformBin, void 0, onTransient, getToolVerificationTimeout(tool), tool.checkArgs)) {
+35558:       logSessionStart(`auto-install ${toolId}: resolved platform-package binary at ${platformBin}`);
+35559:       return platformBin;
+35560:     }
+35561:     logSessionStart(`auto-install ${toolId}: platform-package binary not resolved (${process.platform}-${process.arch}, base=${tool.platformPackage.base ?? tool.packageName}) \u2014 falling back to PATH/managed install`);
+35562:   }
+35563:   if (tool.installStrategy === "github" || tool.installStrategy === "maven" || tool.installStrategy === "archive") {
+35564:     const githubPath = await findGitHubToolPath(tool.binaryName || tool.id);
+35565:     if (githubPath)
+35566:       return githubPath;
+35567:   }
+35568:   if (storeOnly) {
+35569:     return tool.installStrategy === "pip" ? findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool), true) : void 0;
+35570:   }
+35571:   if (await isCommandAvailable2(tool.checkCommand)) {
+35572:     if (packageEntryVerification(tool) !== void 0)
+35573:       return tool.checkCommand;
+35574:     if (tool.verification === "tree-manifest")
+35575:       return tool.checkCommand;
+35576:     let probeStalled = false;
+35577:     const verified = await verifyToolBinary(tool.checkCommand, void 0, () => {
+35578:       probeStalled = true;
+35579:       onTransient();
+35580:     }, getToolVerificationTimeout(tool), tool.checkArgs, void 0, () => {
+35581:       probeStalled = true;
+35582:     });
+
+line 35557
+35549:         return localBase;
+35550:       }
+35551:       logSessionStart(`auto-install verify: ${localBase} exists but is broken, will reinstall`);
+35552:     } catch {
+35553:     }
+35554:   }
+35555:   if (tool.platformPackage) {
+35556:     const platformBin = resolvePlatformPackageBinary(tool);
+35557:     if (platformBin && await verifyToolBinary(platformBin, void 0, onTransient, getToolVerificationTimeout(tool), tool.checkArgs)) {
+35558:       logSessionStart(`auto-install ${toolId}: resolved platform-package binary at ${platformBin}`);
+35559:       return platformBin;
+35560:     }
+35561:     logSessionStart(`auto-install ${toolId}: platform-package binary not resolved (${process.platform}-${process.arch}, base=${tool.platformPackage.base ?? tool.packageName}) \u2014 falling back to PATH/managed install`);
+35562:   }
+35563:   if (tool.installStrategy === "github" || tool.installStrategy === "maven" || tool.installStrategy === "archive") {
+35564:     const githubPath = await findGitHubToolPath(tool.binaryName || tool.id);
+35565:     if (githubPath)
+35566:       return githubPath;
+35567:   }
+35568:   if (storeOnly) {
+35569:     return tool.installStrategy === "pip" ? findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool), true) : void 0;
+35570:   }
+35571:   if (await isCommandAvailable2(tool.checkCommand)) {
+35572:     if (packageEntryVerification(tool) !== void 0)
+35573:       return tool.checkCommand;
+35574:     if (tool.verification === "tree-manifest")
+35575:       return tool.checkCommand;
+35576:     let probeStalled = false;
+35577:     const verified = await verifyToolBinary(tool.checkCommand, void 0, () => {
+35578:       probeStalled = true;
+35579:       onTransient();
+35580:     }, getToolVerificationTimeout(tool), tool.checkArgs, void 0, () => {
+35581:       probeStalled = true;
+35582:     });
+35583:     if (verified || probeStalled)
+35584:       return tool.checkCommand;
+35585:     recordDegradationOnce({
+35586:       kind: "installer-path-candidate-unrunnable",
+35587:       subject: toolId,
+35588:       reason: `${tool.checkCommand} on PATH failed its own check (${tool.checkArgs.join(" ")}); ignoring PATH for this tool`
+
+line 35569
+35561:     logSessionStart(`auto-install ${toolId}: platform-package binary not resolved (${process.platform}-${process.arch}, base=${tool.platformPackage.base ?? tool.packageName}) \u2014 falling back to PATH/managed install`);
+35562:   }
+35563:   if (tool.installStrategy === "github" || tool.installStrategy === "maven" || tool.installStrategy === "archive") {
+35564:     const githubPath = await findGitHubToolPath(tool.binaryName || tool.id);
+35565:     if (githubPath)
+35566:       return githubPath;
+35567:   }
+35568:   if (storeOnly) {
+35569:     return tool.installStrategy === "pip" ? findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool), true) : void 0;
+35570:   }
+35571:   if (await isCommandAvailable2(tool.checkCommand)) {
+35572:     if (packageEntryVerification(tool) !== void 0)
+35573:       return tool.checkCommand;
+35574:     if (tool.verification === "tree-manifest")
+35575:       return tool.checkCommand;
+35576:     let probeStalled = false;
+35577:     const verified = await verifyToolBinary(tool.checkCommand, void 0, () => {
+35578:       probeStalled = true;
+35579:       onTransient();
+35580:     }, getToolVerificationTimeout(tool), tool.checkArgs, void 0, () => {
+35581:       probeStalled = true;
+35582:     });
+35583:     if (verified || probeStalled)
+35584:       return tool.checkCommand;
+35585:     recordDegradationOnce({
+35586:       kind: "installer-path-candidate-unrunnable",
+35587:       subject: toolId,
+35588:       reason: `${tool.checkCommand} on PATH failed its own check (${tool.checkArgs.join(" ")}); ignoring PATH for this tool`
+35589:     });
+35590:     logSessionStart(`auto-install ${toolId}: PATH candidate ${tool.checkCommand} failed ${tool.checkArgs.join(" ")} \u2014 ignoring PATH, trying managed install`);
+35591:   }
+35592:   if (tool.installStrategy === "npm") {
+35593:     const npmPath = await findNpmGlobalToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool));
+35594:     if (npmPath) {
+35595:       return npmPath;
+35596:     }
+35597:   }
+35598:   if (tool.installStrategy === "pip") {
+35599:     const pipPath = await findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool));
+35600:     if (pipPath) {
+
+line 35580
+35572:     if (packageEntryVerification(tool) !== void 0)
+35573:       return tool.checkCommand;
+35574:     if (tool.verification === "tree-manifest")
+35575:       return tool.checkCommand;
+35576:     let probeStalled = false;
+35577:     const verified = await verifyToolBinary(tool.checkCommand, void 0, () => {
+35578:       probeStalled = true;
+35579:       onTransient();
+35580:     }, getToolVerificationTimeout(tool), tool.checkArgs, void 0, () => {
+35581:       probeStalled = true;
+35582:     });
+35583:     if (verified || probeStalled)
+35584:       return tool.checkCommand;
+35585:     recordDegradationOnce({
+35586:       kind: "installer-path-candidate-unrunnable",
+35587:       subject: toolId,
+35588:       reason: `${tool.checkCommand} on PATH failed its own check (${tool.checkArgs.join(" ")}); ignoring PATH for this tool`
+35589:     });
+35590:     logSessionStart(`auto-install ${toolId}: PATH candidate ${tool.checkCommand} failed ${tool.checkArgs.join(" ")} \u2014 ignoring PATH, trying managed install`);
+35591:   }
+35592:   if (tool.installStrategy === "npm") {
+35593:     const npmPath = await findNpmGlobalToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool));
+35594:     if (npmPath) {
+35595:       return npmPath;
+35596:     }
+35597:   }
+35598:   if (tool.installStrategy === "pip") {
+35599:     const pipPath = await findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool));
+35600:     if (pipPath) {
+35601:       return pipPath;
+35602:     }
+35603:   }
+35604:   return void 0;
+35605: }
+35606: async function findGitHubToolPath(binaryName) {
+35607:   const isWindows3 = process.platform === "win32";
+35608:   const candidates = isWindows3 ? [
+35609:     path53.join(GITHUB_BIN_DIR, `${binaryName}.exe`),
+35610:     path53.join(GITHUB_BIN_DIR, `${binaryName}.bat`),
+35611:     path53.join(GITHUB_BIN_DIR, `${binaryName}.cmd`),
+
+line 35593
+35585:     recordDegradationOnce({
+35586:       kind: "installer-path-candidate-unrunnable",
+35587:       subject: toolId,
+35588:       reason: `${tool.checkCommand} on PATH failed its own check (${tool.checkArgs.join(" ")}); ignoring PATH for this tool`
+35589:     });
+35590:     logSessionStart(`auto-install ${toolId}: PATH candidate ${tool.checkCommand} failed ${tool.checkArgs.join(" ")} \u2014 ignoring PATH, trying managed install`);
+35591:   }
+35592:   if (tool.installStrategy === "npm") {
+35593:     const npmPath = await findNpmGlobalToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool));
+35594:     if (npmPath) {
+35595:       return npmPath;
+35596:     }
+35597:   }
+35598:   if (tool.installStrategy === "pip") {
+35599:     const pipPath = await findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool));
+35600:     if (pipPath) {
+35601:       return pipPath;
+35602:     }
+35603:   }
+35604:   return void 0;
+35605: }
+35606: async function findGitHubToolPath(binaryName) {
+35607:   const isWindows3 = process.platform === "win32";
+35608:   const candidates = isWindows3 ? [
+35609:     path53.join(GITHUB_BIN_DIR, `${binaryName}.exe`),
+35610:     path53.join(GITHUB_BIN_DIR, `${binaryName}.bat`),
+35611:     path53.join(GITHUB_BIN_DIR, `${binaryName}.cmd`),
+35612:     path53.join(GITHUB_BIN_DIR, binaryName)
+35613:   ] : [path53.join(GITHUB_BIN_DIR, binaryName)];
+35614:   for (const candidate of candidates) {
+35615:     try {
+35616:       await fs46.access(candidate);
+35617:       return candidate;
+35618:     } catch {
+35619:     }
+35620:   }
+35621:   return void 0;
+35622: }
+35623: async function findManagedToolBinary(toolId) {
+35624:   const tool = TOOLS.find((candidate) => candidate.id === toolId);
+
+line 35599
+35591:   }
+35592:   if (tool.installStrategy === "npm") {
+35593:     const npmPath = await findNpmGlobalToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool));
+35594:     if (npmPath) {
+35595:       return npmPath;
+35596:     }
+35597:   }
+35598:   if (tool.installStrategy === "pip") {
+35599:     const pipPath = await findPipUserToolPath(tool.binaryName || tool.id, onTransient, tool.checkArgs, getToolVerificationTimeout(tool));
+35600:     if (pipPath) {
+35601:       return pipPath;
+35602:     }
+35603:   }
+35604:   return void 0;
+35605: }
+35606: async function findGitHubToolPath(binaryName) {
+35607:   const isWindows3 = process.platform === "win32";
+35608:   const candidates = isWindows3 ? [
+35609:     path53.join(GITHUB_BIN_DIR, `${binaryName}.exe`),
+35610:     path53.join(GITHUB_BIN_DIR, `${binaryName}.bat`),
+35611:     path53.join(GITHUB_BIN_DIR, `${binaryName}.cmd`),
+35612:     path53.join(GITHUB_BIN_DIR, binaryName)
+35613:   ] : [path53.join(GITHUB_BIN_DIR, binaryName)];
+35614:   for (const candidate of candidates) {
+35615:     try {
+35616:       await fs46.access(candidate);
+35617:       return candidate;
+35618:     } catch {
+35619:     }
+35620:   }
+35621:   return void 0;
+35622: }
+35623: async function findManagedToolBinary(toolId) {
+35624:   const tool = TOOLS.find((candidate) => candidate.id === toolId);
+35625:   if (!tool)
+35626:     return void 0;
+35627:   if (tool.installStrategy !== "github" && tool.installStrategy !== "maven" && tool.installStrategy !== "archive") {
+35628:     return void 0;
+35629:   }
+35630:   return findGitHubToolPath(tool.binaryName || tool.id);
+
+line 35669
+35661:   if (assetName.endsWith(".cmd"))
+35662:     candidates.add(`${binaryName}.cmd`);
+35663:   candidates.add(`${binaryName}.exe`);
+35664:   candidates.add(binaryName);
+35665:   candidates.add(`${binaryName}.bat`);
+35666:   candidates.add(`${binaryName}.cmd`);
+35667:   return [...candidates];
+35668: }
+35669: async function findNpmGlobalToolPath(binaryName, onTransient, verificationArgs = ["--version"], verificationTimeoutMs = 1e4) {
+35670:   const isWindows3 = process.platform === "win32";
+35671:   const binDirs = await getNpmGlobalBinCandidates(onTransient);
+35672:   for (const dir of binDirs) {
+35673:     const candidates = isWindows3 ? [
+35674:       path53.join(dir, `${binaryName}.cmd`),
+35675:       path53.join(dir, `${binaryName}.exe`)
+35676:     ] : [path53.join(dir, binaryName)];
+35677:     for (const candidate of candidates) {
+35678:       try {
+35679:         await fs46.access(candidate);
+35680:         if (isUntrustedProjectPath(candidate)) {
+35681:           recordProjectCommandRefusal(candidate);
+35682:           continue;
+35683:         }
+35684:         if (await verifyToolBinary(candidate, void 0, onTransient, verificationTimeoutMs, verificationArgs)) {
+35685:           return candidate;
+35686:         }
+35687:       } catch {
+35688:       }
+35689:     }
+35690:   }
+35691:   return void 0;
+35692: }
+35693: async function getNpmGlobalBinCandidates(onTransient) {
+35694:   const dirs = [];
+35695:   const seen = /* @__PURE__ */ new Set();
+35696:   const add = (value) => {
+35697:     if (!value)
+35698:       return;
+35699:     const normalized2 = path53.resolve(value.trim());
+35700:     if (!normalized2)
+
+line 35684
+35676:     ] : [path53.join(dir, binaryName)];
+35677:     for (const candidate of candidates) {
+35678:       try {
+35679:         await fs46.access(candidate);
+35680:         if (isUntrustedProjectPath(candidate)) {
+35681:           recordProjectCommandRefusal(candidate);
+35682:           continue;
+35683:         }
+35684:         if (await verifyToolBinary(candidate, void 0, onTransient, verificationTimeoutMs, verificationArgs)) {
+35685:           return candidate;
+35686:         }
+35687:       } catch {
+35688:       }
+35689:     }
+35690:   }
+35691:   return void 0;
+35692: }
+35693: async function getNpmGlobalBinCandidates(onTransient) {
+35694:   const dirs = [];
+35695:   const seen = /* @__PURE__ */ new Set();
+35696:   const add = (value) => {
+35697:     if (!value)
+35698:       return;
+35699:     const normalized2 = path53.resolve(value.trim());
+35700:     if (!normalized2)
+35701:       return;
+35702:     if (seen.has(normalized2))
+35703:       return;
+35704:     seen.add(normalized2);
+35705:     dirs.push(normalized2);
+35706:   };
+35707:   if (process.platform === "win32") {
+35708:     add(path53.join(process.env.APPDATA || "", "npm"));
+35709:   } else {
+35710:     add(path53.join(os16.homedir(), ".npm-global", "bin"));
+35711:   }
+35712:   for (const dir of await allAvailableGlobalBinDirs(onTransient)) {
+35713:     add(dir);
+35714:   }
+35715:   return dirs;
+
+line 35717
+35709:   } else {
+35710:     add(path53.join(os16.homedir(), ".npm-global", "bin"));
+35711:   }
+35712:   for (const dir of await allAvailableGlobalBinDirs(onTransient)) {
+35713:     add(dir);
+35714:   }
+35715:   return dirs;
+35716: }
+35717: async function findPipUserToolPath(binaryName, onTransient, verificationArgs = ["--version"], verificationTimeoutMs = 1e4, piLensPrefixesOnly = false) {
+35718:   const isWindows3 = installerPlatform() === "win32";
+35719:   const userBaseCandidates = [
+35720:     path53.join(getGlobalPiLensDir(), "pip-tools"),
+35721:     path53.join(getGlobalPiLensDir(), "pip-user"),
+35722:     ...piLensPrefixesOnly ? [] : await getPythonUserBaseCandidates()
+35723:   ];
+35724:   for (const userBase of userBaseCandidates) {
+35725:     const scriptDirs = [pipScriptsDir(userBase, installerPlatform())];
+35726:     if (isWindows3) {
+35727:       try {
+35728:         const children = await fs46.readdir(userBase, { withFileTypes: true });
+35729:         for (const entry of children) {
+35730:           if (!entry.isDirectory())
+35731:             continue;
+35732:           if (!/^python\d+$/i.test(entry.name))
+35733:             continue;
+35734:           scriptDirs.push(path53.join(userBase, entry.name, "Scripts"));
+35735:         }
+35736:       } catch {
+35737:       }
+35738:     }
+35739:     for (const dir of scriptDirs) {
+35740:       const candidates = isWindows3 ? [
+35741:         path53.join(dir, `${binaryName}.exe`),
+35742:         path53.join(dir, `${binaryName}.cmd`),
+35743:         path53.join(dir, binaryName)
+35744:       ] : [path53.join(dir, binaryName)];
+35745:       for (const candidate of candidates) {
+35746:         try {
+35747:           await fs46.access(candidate);
+35748:           if (isUntrustedProjectPath(candidate)) {
+
+line 35752
+35744:       ] : [path53.join(dir, binaryName)];
+35745:       for (const candidate of candidates) {
+35746:         try {
+35747:           await fs46.access(candidate);
+35748:           if (isUntrustedProjectPath(candidate)) {
+35749:             recordProjectCommandRefusal(candidate);
+35750:             continue;
+35751:           }
+35752:           if (await verifyToolBinary(candidate, void 0, onTransient, verificationTimeoutMs, verificationArgs)) {
+35753:             return candidate;
+35754:           }
+35755:         } catch {
+35756:         }
+35757:       }
+35758:     }
+35759:   }
+35760:   return void 0;
+35761: }
+35762: function userBaseProbeResult(result) {
+35763:   if (result.outputTruncated || result.error || result.status !== 0)
+35764:     return "";
+35765:   return result.stdout.trim();
+35766: }
+35767: async function probeUserBase(command) {
+35768:   return userBaseProbeResult(await safeSpawnAsync(command, ["-m", "site", "--user-base"], {
+35769:     timeout: USER_BASE_PROBE_TIMEOUT_MS,
+35770:     cwd: os16.homedir(),
+35771:     ignoreAmbientSignal: true,
+35772:     lifetimeCoupled: true
+35773:   }));
+35774: }
+35775: async function getPythonUserBaseCandidates() {
+35776:   const candidates = [];
+35777:   const seen = /* @__PURE__ */ new Set();
+35778:   const add = (value) => {
+35779:     if (!value)
+35780:       return;
+35781:     const normalized2 = value.trim();
+35782:     if (!normalized2)
+35783:       return;
+
+line 36110
+36102:         if (!tool.binaryName)
+36103:           continue;
+36104:         refreshable.push({
+36105:           toolId: tool.id,
+36106:           strategy: "npm",
+36107:           checkArgs: tool.checkArgs,
+36108:           packageName: tool.packageName,
+36109:           binaryName: tool.binaryName,
+36110:           verificationTimeoutMs: tool.verificationTimeoutMs,
+36111:           packageEntryOf: packageEntryVerification(tool)
+36112:         });
+36113:         break;
+36114:       }
+36115:       case "pip":
+36116:       case "gem": {
+36117:         if (!tool.packageName)
+36118:           continue;
+36119:         refreshable.push({
+36120:           toolId: tool.id,
+36121:           strategy: tool.installStrategy,
+36122:           checkArgs: tool.checkArgs,
+36123:           packageName: tool.packageName
+36124:         });
+36125:         break;
+36126:       }
+36127:       case "github": {
+36128:         if (!tool.github)
+36129:           continue;
+36130:         refreshable.push({
+36131:           toolId: tool.id,
+36132:           strategy: "github",
+36133:           checkArgs: tool.checkArgs
+36134:         });
+36135:         break;
+36136:       }
+36137:       case "maven": {
+36138:         if (!tool.maven)
+36139:           continue;
+36140:         refreshable.push({
+36141:           toolId: tool.id,
+
+line 36201
+36193:   }
+36194: }
+36195: async function probeManagedToolVersion(tool) {
+36196:   const cached = (await readProbeCache())[tool.id];
+36197:   if (!cached?.path || !existsSync18(cached.path))
+36198:     return void 0;
+36199:   try {
+36200:     const result = await probeToolAsync(cached.path, tool.checkArgs, {
+36201:       timeout: getToolVerificationTimeout(tool),
+36202:       input: "",
+36203:       ignoreAmbientSignal: true,
+36204:       resourceLabel: `tool-refresh-version:${tool.id}`
+36205:     });
+36206:     if (result.status !== 0)
+36207:       return void 0;
+36208:     return extractVersionToken(`${result.stdout}
+36209: ${result.stderr}`);
+36210:   } catch {
+36211:     return void 0;
+36212:   }
+36213: }
+36214: async function acquireManagedInstallGate(context) {
+36215:   if (process.env.PI_LENS_DISABLE_TOOL_INSTALL === "1") {
+36216:     return {
+36217:       ok: false,
+36218:       reason: "installation disabled by PI_LENS_DISABLE_TOOL_INSTALL=1"
+36219:     };
+36220:   }
+36221:   if (!assertInstallAllowed(context)) {
+36222:     return {
+36223:       ok: false,
+36224:       reason: `project trust: ${projectTrustDenialReason()}`
+36225:     };
+36226:   }
+36227:   const lock = await acquireInstallLock();
+36228:   if (!lock.release) {
+36229:     return { ok: false, reason: lock.reason ?? "install lock held" };
+36230:   }
+36231:   return { ok: true, release: lock.release };
+36232: }
+
+line 36367
+36359:     version: tag
+36360:   };
+36361: }
+36362: async function verifyRefreshedArtifact(tool, installedPath) {
+36363:   if (tool.installStrategy === "archive" && (!tool.archive?.launcher || tool.verification === "tree-manifest")) {
+36364:     await updateProbeCache(tool.id, installedPath);
+36365:     return true;
+36366:   }
+36367:   if (!await verifyToolBinary(installedPath, void 0, void 0, getToolVerificationTimeout(tool), tool.checkArgs)) {
+36368:     logSessionStart(`managed-tool-refresh ${tool.id}: refreshed artifact at ${installedPath} failed its verification check`);
+36369:     return false;
+36370:   }
+36371:   await updateProbeCache(tool.id, installedPath);
+36372:   return true;
+36373: }
+36374: async function refreshPackageManagerManagedTool(tool) {
+36375:   if (!tool.packageName) {
+36376:     return { ok: false, unchanged: true, reason: "no package name" };
+36377:   }
+36378:   const previous = await probeManagedToolVersion(tool);
+36379:   const installed = tool.installStrategy === "pip" ? (
+36380:     // `-U` is the whole fix: without it pip treats the installed copy as
+36381:     // satisfying the requirement and the day-one version never moves.
+36382:     await installPipTool(tool.id, tool.packageName, tool.binaryName ?? tool.id, {
+36383:       upgrade: true
+36384:     })
+36385:   ) : (
+36386:     // `gem install` always fetches the newest version that satisfies the
+36387:     // requirement, so the install command IS the upgrade command.
+36388:     await installGemTool(tool.id, tool.packageName)
+36389:   );
+36390:   if (!installed) {
+36391:     return {
+36392:       ok: false,
+36393:       unchanged: true,
+36394:       version: previous,
+36395:       reason: `${tool.installStrategy} upgrade failed`
+36396:     };
+36397:   }
+36398:   const current = await probeManagedToolVersion(tool);
+
+line 36761
+36753:   logSessionStart(`auto-install ${strategyLabel} ${packageName}: exception: ${message}`);
+36754:   installFailureReasons.set(toolId, message);
+36755:   return void 0;
+36756: }
+36757: function boundInstallError(value, limit = INSTALL_ERROR_LINE_LIMIT) {
+36758:   const line = value.replace(/[\r\n]+/g, " ").trim();
+36759:   return line.length > limit ? `${line.slice(0, limit - 3)}...` : line;
+36760: }
+36761: async function installNpmTool(toolId, packageName, binaryName, verificationArgs = ["--version"], verificationTimeoutMs = 1e4, packageEntryOf, ownsLock) {
+36762:   const assertOwnsLock = (context) => {
+36763:     if (ownsLock && !ownsLock()) {
+36764:       recordDegradationOnce({
+36765:         kind: "install-lock-lost-mid-install",
+36766:         subject: toolId,
+36767:         reason: `install lock generation lost before ${context}; aborting rather than risk a second writer in TOOLS_DIR`
+36768:       });
+36769:       throw new InstallLockLostError(`install lock lost before ${context} for ${packageName} (#3515)`);
+36770:     }
+36771:   };
+36772:   try {
+36773:     await fs46.mkdir(TOOLS_DIR, { recursive: true });
+36774:     const packageJsonPath = path53.join(TOOLS_DIR, "package.json");
+36775:     try {
+36776:       await fs46.access(packageJsonPath);
+36777:     } catch {
+36778:       await writeFileAtomicAsync(packageJsonPath, JSON.stringify({ name: "pi-lens-tools", version: "1.0.0" }, null, 2), { bestEffort: false });
+36779:     }
+36780:     const isWindows3 = installerPlatform() === "win32";
+36781:     const pm = await resolveNodePackageManager(TOOLS_DIR);
+36782:     const testNpmScript = process.env.PI_LENS_TEST_MODE === "1" ? process.env.PI_LENS_TEST_NPM_SCRIPT : void 0;
+36783:     const pmCommand = testNpmScript ? process.execPath : pmBinary(pm);
+36784:     const needsScripts = NEEDS_POSTINSTALL.has(packageName);
+36785:     const baseInstallArgs = installArgs(pm, packageName, {
+36786:       ignoreScripts: !needsScripts
+36787:     });
+36788:     const INSTALL_TIMEOUT_MS2 = Number(process.env.PI_LENS_INSTALL_TIMEOUT_MS) || 12e4;
+36789:     const runInstallAttempt = async (args) => {
+36790:       const result = await safeSpawnAsync(pmCommand, args, {
+36791:         cwd: TOOLS_DIR,
+36792:         timeout: INSTALL_TIMEOUT_MS2,
+
+line 36840
+36832:     let isValid = false;
+36833:     let lastAttemptTransient = false;
+36834:     let lastAttemptInconclusive = false;
+36835:     for (let attempt = 1; attempt <= 3; attempt++) {
+36836:       lastAttemptTransient = false;
+36837:       lastAttemptInconclusive = false;
+36838:       isValid = await verifyToolBinary(binPath, void 0, () => {
+36839:         lastAttemptTransient = true;
+36840:       }, verificationTimeoutMs, verificationArgs, packageEntryOf, () => {
+36841:         lastAttemptInconclusive = true;
+36842:       });
+36843:       if (isValid)
+36844:         break;
+36845:       if (attempt < 3) {
+36846:         logSessionStart(`auto-install verify ${binaryName}: attempt ${attempt} failed, retrying in ${attempt}s`);
+36847:         await new Promise((r) => setTimeout(r, 1e3 * attempt));
+36848:       }
+36849:     }
+36850:     if (!isValid && lastAttemptInconclusive) {
+36851:       if (await verifyNpmPackageEntry(binPath, packageName)) {
+36852:         logSessionStart(`auto-install ${packageName}: verification inconclusive (output truncated before the transport-required marker) but the installed tree is intact; keeping installation for re-probe`);
+36853:         return void 0;
+36854:       }
+36855:       logSessionStart(`auto-install ${packageName}: verification inconclusive AND the installed tree is incomplete; cleaning up so the next install can repair it`);
+36856:     }
+36857:     if (!isValid && lastAttemptTransient) {
+36858:       logSessionStart(`auto-install ${packageName}: verification inconclusive (transient); keeping installation for re-probe`);
+36859:       return void 0;
+36860:     }
+36861:     if (!isValid) {
+36862:       logSessionStart(`auto-install ${packageName}: installed but verification failed, cleaning up`);
+36863:       try {
+36864:         const packagePath = path53.join(TOOLS_DIR, "node_modules", packageName);
+36865:         await fs46.rm(packagePath, { recursive: true, force: true });
+36866:         await fs46.rm(binBase, { force: true });
+36867:         if (isWindows3) {
+36868:           await fs46.rm(`${binBase}.cmd`, { force: true });
+36869:           await fs46.rm(`${binBase}.ps1`, { force: true });
+36870:         }
+36871:       } catch {
+
+line 37160
+37152:   }
+37153:   const startedAt = Date.now();
+37154:   logSessionStart(`auto-install ${tool.id}: start strategy=${tool.installStrategy} package=${tool.packageName ?? "n/a"}`);
+37155:   try {
+37156:     switch (tool.installStrategy) {
+37157:       case "npm": {
+37158:         if (!tool.packageName || !tool.binaryName)
+37159:           return false;
+37160:         const npmPath = await installNpmTool(tool.id, tool.packageName, tool.binaryName, tool.checkArgs, getToolVerificationTimeout(tool), packageEntryVerification(tool), ownsLock);
+37161:         if (npmPath !== void 0) {
+37162:           await Promise.resolve().then(() => (init_managed_tool_refresh(), managed_tool_refresh_exports)).then((m) => m.stampManagedToolInstalled(tool.id, tool.packageName)).catch(() => {
+37163:           });
+37164:         }
+37165:         return finishInstallAttempt(tool.id, npmPath !== void 0, startedAt);
+37166:       }
+37167:       case "pip": {
+37168:         if (!tool.packageName)
+37169:           return false;
+37170:         const pipPath = await installPipTool(tool.id, tool.packageName, tool.binaryName ?? tool.id);
+37171:         return finishInstallAttempt(tool.id, pipPath !== void 0, startedAt);
+37172:       }
+37173:       case "gem": {
+37174:         if (!tool.packageName)
+37175:           return false;
+37176:         const gemPath = await installGemTool(tool.id, tool.packageName);
+37177:         return finishInstallAttempt(tool.id, gemPath !== void 0, startedAt);
+37178:       }
+37179:       case "github": {
+37180:         if (!tool.github)
+37181:           return false;
+37182:         if (!tool.github.assetMatch(process.platform, process.arch)) {
+37183:           const reason = `unsupported platform=${process.platform} arch=${process.arch}`;
+37184:           noteInstallAttempt(tool.id, "unavailable", reason);
+37185:           logSessionStart(`auto-install ${tool.id}: ${reason}`);
+37186:           return false;
+37187:         }
+37188:         const ghPath = await installGitHubTool(tool);
+37189:         return finishInstallAttempt(tool.id, ghPath !== void 0, startedAt);
+37190:       }
+37191:       case "maven": {
+
+line 37789
+37781:         name: "Bash Language Server",
+37782:         checkCommand: "bash-language-server",
+37783:         checkArgs: ["--version"],
+37784:         // The #2188 sweep measured a 9,667ms cold `--version` start with closed
+37785:         // stdin — close enough to the 10s installer default that modest host
+37786:         // contention pushes it over and emits a false verification degradation.
+37787:         // 20s gives the same kind of headroom Vue's 30s bound gives its own
+37788:         // slower cold start (#2176), without inventing a shared literal (#2194).
+37789:         verificationTimeoutMs: 2e4,
+37790:         installStrategy: "npm",
+37791:         packageName: "bash-language-server",
+37792:         binaryName: "bash-language-server"
+37793:       },
+37794:       {
+37795:         id: "fish-lsp",
+37796:         name: "Fish Language Server",
+37797:         checkCommand: "fish-lsp",
+37798:         checkArgs: ["--version"],
+37799:         installStrategy: "npm",
+37800:         packageName: "fish-lsp",
+37801:         binaryName: "fish-lsp"
+37802:       },
+37803:       {
+37804:         id: "cmake-language-server",
+37805:         name: "CMake Language Server",
+37806:         checkCommand: "cmake-language-server",
+37807:         checkArgs: ["--version"],
+37808:         installStrategy: "pip",
+37809:         packageName: "cmake-language-server",
+37810:         binaryName: "cmake-language-server",
+37811:         // Upstream 0.1.11 (the latest release) imports `LanguageServer` from
+37812:         // `pygls.server`, a symbol pygls 2 removed, while declaring only
+37813:         // `pygls>=1.1.1` — so an unconstrained install resolves pygls 2.1.1 and
+37814:         // produces a launcher that cannot start. Measured against PyPI for the
+37815:         // nightly's interpreter (#3311): `pip download --python-version 3.12
+37816:         // cmake-language-server` → `pygls-2.1.1`; with this constraint →
+37817:         // `pygls-1.3.1` + `lsprotocol-2023.0.1`, and `cmake-language-server
+37818:         // --version` then prints `cmake-language-server 0.1.11` and exits 0.
+37819:         pipConstraints: ["pygls<2"]
+37820:       },
+
+line 37839
+37831:         id: "vscode-json-language-server",
+37832:         name: "VSCode JSON Language Server",
+37833:         checkCommand: "vscode-json-language-server",
+37834:         checkArgs: ["--version"],
+37835:         // The #2188 sweep measured an 11,047ms cold `--version` start with closed
+37836:         // stdin — over the 10s installer default, so a cold or contended host can
+37837:         // see a false verification degradation before the binary ever answers.
+37838:         // 20s mirrors the bash-language-server bound above (#2194).
+37839:         verificationTimeoutMs: 2e4,
+37840:         installStrategy: "npm",
+37841:         packageName: "vscode-langservers-extracted",
+37842:         binaryName: "vscode-json-language-server"
+37843:       },
+37844:       {
+37845:         id: "vscode-html-languageserver-bin",
+37846:         name: "VSCode HTML Language Server",
+37847:         checkCommand: "vscode-html-language-server",
+37848:         checkArgs: ["--version"],
+37849:         installStrategy: "npm",
+37850:         packageName: "vscode-langservers-extracted",
+37851:         binaryName: "vscode-html-language-server"
+37852:       },
+37853:       {
+37854:         id: "htmlhint",
+37855:         name: "HTMLHint",
+37856:         checkCommand: "htmlhint",
+37857:         checkArgs: ["--version"],
+37858:         installStrategy: "npm",
+37859:         packageName: "htmlhint",
+37860:         binaryName: "htmlhint"
+37861:       },
+37862:       {
+37863:         id: "hadolint",
+37864:         name: "Hadolint",
+37865:         checkCommand: "hadolint",
+37866:         checkArgs: ["--version"],
+37867:         installStrategy: "github",
+37868:         binaryName: "hadolint",
+37869:         github: {
+37870:           repo: "hadolint/hadolint",
+
+line 37982
+37974:         id: "@prisma/language-server",
+37975:         name: "Prisma Language Server",
+37976:         checkCommand: "prisma-language-server",
+37977:         checkArgs: ["--version"],
+37978:         // #2169: a real closed-stdin cold run measured 27,265ms, and a warm-cache
+37979:         // rerun still took 9,860ms — well past the 10s installer default. 40s
+37980:         // keeps the same margin-over-worst-observed ratio Vue's 30s bound uses
+37981:         // (#2176) rather than trimming it for a slower binary.
+37982:         verificationTimeoutMs: 4e4,
+37983:         installStrategy: "npm",
+37984:         packageName: "@prisma/language-server",
+37985:         binaryName: "prisma-language-server"
+37986:       },
+37987:       {
+37988:         id: "@vue/language-server",
+37989:         name: "Vue Language Server",
+37990:         checkCommand: "vue-language-server",
+37991:         checkArgs: ["--version"],
+37992:         // Vue's launcher loads the full language-service bundle before answering
+37993:         // --version. Its cold start exceeds the dispatch probe budget on some hosts
+37994:         // even though warm starts complete quickly (#2176).
+37995:         verificationTimeoutMs: 3e4,
+37996:         installStrategy: "npm",
+37997:         packageName: "@vue/language-server",
+37998:         binaryName: "vue-language-server"
+37999:       },
+38000:       {
+38001:         id: "svelte-language-server",
+38002:         name: "Svelte Language Server",
+38003:         checkCommand: "svelteserver",
+38004:         checkArgs: ["--version"],
+38005:         // #2169: a real closed-stdin cold run measured 12,410ms — over the 10s
+38006:         // installer default, matching the bash/JSON class of false verification
+38007:         // degradation from a cold-cache host (#2194). 20s mirrors that bound.
+38008:         verificationTimeoutMs: 2e4,
+38009:         installStrategy: "npm",
+38010:         packageName: "svelte-language-server",
+38011:         binaryName: "svelteserver"
+38012:       },
+38013:       {
+
+line 37995
+37987:       {
+37988:         id: "@vue/language-server",
+37989:         name: "Vue Language Server",
+37990:         checkCommand: "vue-language-server",
+37991:         checkArgs: ["--version"],
+37992:         // Vue's launcher loads the full language-service bundle before answering
+37993:         // --version. Its cold start exceeds the dispatch probe budget on some hosts
+37994:         // even though warm starts complete quickly (#2176).
+37995:         verificationTimeoutMs: 3e4,
+37996:         installStrategy: "npm",
+37997:         packageName: "@vue/language-server",
+37998:         binaryName: "vue-language-server"
+37999:       },
+38000:       {
+38001:         id: "svelte-language-server",
+38002:         name: "Svelte Language Server",
+38003:         checkCommand: "svelteserver",
+38004:         checkArgs: ["--version"],
+38005:         // #2169: a real closed-stdin cold run measured 12,410ms — over the 10s
+38006:         // installer default, matching the bash/JSON class of false verification
+38007:         // degradation from a cold-cache host (#2194). 20s mirrors that bound.
+38008:         verificationTimeoutMs: 2e4,
+38009:         installStrategy: "npm",
+38010:         packageName: "svelte-language-server",
+38011:         binaryName: "svelteserver"
+38012:       },
+38013:       {
+38014:         id: "markdownlint",
+38015:         name: "markdownlint-cli2",
+38016:         checkCommand: "markdownlint-cli2",
+38017:         // `--version` is interpreted as a file glob by markdownlint-cli2. Use
+38018:         // stdin with globs disabled so verification cannot scan the workspace.
+38019:         checkArgs: ["--no-globs", "-"],
+38020:         installStrategy: "npm",
+38021:         packageName: "markdownlint-cli2",
+38022:         binaryName: "markdownlint-cli2"
+38023:       },
+38024:       {
+38025:         id: "mypy",
+38026:         name: "mypy",
+
+line 38008
+38000:       {
+38001:         id: "svelte-language-server",
+38002:         name: "Svelte Language Server",
+38003:         checkCommand: "svelteserver",
+38004:         checkArgs: ["--version"],
+38005:         // #2169: a real closed-stdin cold run measured 12,410ms — over the 10s
+38006:         // installer default, matching the bash/JSON class of false verification
+38007:         // degradation from a cold-cache host (#2194). 20s mirrors that bound.
+38008:         verificationTimeoutMs: 2e4,
+38009:         installStrategy: "npm",
+38010:         packageName: "svelte-language-server",
+38011:         binaryName: "svelteserver"
+38012:       },
+38013:       {
+38014:         id: "markdownlint",
+38015:         name: "markdownlint-cli2",
+38016:         checkCommand: "markdownlint-cli2",
+38017:         // `--version` is interpreted as a file glob by markdownlint-cli2. Use
+38018:         // stdin with globs disabled so verification cannot scan the workspace.
+38019:         checkArgs: ["--no-globs", "-"],
+38020:         installStrategy: "npm",
+38021:         packageName: "markdownlint-cli2",
+38022:         binaryName: "markdownlint-cli2"
+38023:       },
+38024:       {
+38025:         id: "mypy",
+38026:         name: "mypy",
+38027:         checkCommand: "mypy",
+38028:         checkArgs: ["--version"],
+38029:         installStrategy: "pip",
+38030:         packageName: "mypy",
+38031:         binaryName: "mypy"
+38032:       },
+38033:       {
+38034:         id: "rubocop",
+38035:         name: "RuboCop",
+38036:         checkCommand: "rubocop",
+38037:         checkArgs: ["--version"],
+38038:         installStrategy: "gem",
+38039:         packageName: "rubocop",
+
+line 85972
+85964:           if (server.executesProjectCode === true) {
+85965:             refuseUntrustedLspExecution({
+85966:               kind: "project-code-server",
+85967:               serverId: server.id,
+85968:               root
+85969:             });
+85970:           }
+85971:         } catch (error) {
+85972:           logSessionStart(`lsp spawn ${server.id}: refused \u2014 ${error instanceof Error ? error.message : String(error)}`);
+85973:           this.noteSpawnVerdict(key4, "failed");
+85974:           return void 0;
+85975:         }
+85976:         if (server.trustAllowed !== true && !isLspSpawnAllowedByTrust()) {
+85977:           logSessionStart(`lsp spawn ${server.id}: refused \u2014 ${projectTrustDenialReason()}`);
+85978:           this.noteSpawnVerdict(key4, "declined");
+85979:           return void 0;
+85980:         }
+85981:         if (await declinesProjectlessRoot(server, root)) {
+85982:           recordDegradationOnce({
+85983:             kind: "lsp-root-declined",
+85984:             subject: key4,
+85985:             reason: `LSP spawn declined for ${server.id}: no project file at or below ${root}`
+85986:           });
+85987:           this.noteSpawnVerdict(key4, "declined");
+85988:           return void 0;
+85989:         }
+85990:         const isOptionalServer = OPTIONAL_LSP_SERVER_IDS.has(server.id);
+85991:         const startedAt = Date.now();
+85992:         logSessionStart(`lsp spawn ${server.id}: start root=${root} install=${allowInstall ? "enabled" : "disabled"} file=${filePath}`);
+85993:         recordLsp(server.id, root, "spawn_start");
+85994:         try {
+85995:           const projectCodeAllowed = this.analysisRootModeForFile(filePath) !== "adopted";
+85996:           const spawned = await withLspProjectCodePermission(projectCodeAllowed, () => server.spawn(root, {
+85997:             allowInstall,
+85998:             projectCodeAllowed,
+85999:             sessionRoot: this.sessionCwd ?? process.cwd()
+86000:           }));
+86001:           if (this.isDestroyed) {
+86002:             try {
+86003:               spawned?.process?.process?.kill();
+
+line 85977
+85969:             });
+85970:           }
+85971:         } catch (error) {
+85972:           logSessionStart(`lsp spawn ${server.id}: refused \u2014 ${error instanceof Error ? error.message : String(error)}`);
+85973:           this.noteSpawnVerdict(key4, "failed");
+85974:           return void 0;
+85975:         }
+85976:         if (server.trustAllowed !== true && !isLspSpawnAllowedByTrust()) {
+85977:           logSessionStart(`lsp spawn ${server.id}: refused \u2014 ${projectTrustDenialReason()}`);
+85978:           this.noteSpawnVerdict(key4, "declined");
+85979:           return void 0;
+85980:         }
+85981:         if (await declinesProjectlessRoot(server, root)) {
+85982:           recordDegradationOnce({
+85983:             kind: "lsp-root-declined",
+85984:             subject: key4,
+85985:             reason: `LSP spawn declined for ${server.id}: no project file at or below ${root}`
+85986:           });
+85987:           this.noteSpawnVerdict(key4, "declined");
+85988:           return void 0;
+85989:         }
+85990:         const isOptionalServer = OPTIONAL_LSP_SERVER_IDS.has(server.id);
+85991:         const startedAt = Date.now();
+85992:         logSessionStart(`lsp spawn ${server.id}: start root=${root} install=${allowInstall ? "enabled" : "disabled"} file=${filePath}`);
+85993:         recordLsp(server.id, root, "spawn_start");
+85994:         try {
+85995:           const projectCodeAllowed = this.analysisRootModeForFile(filePath) !== "adopted";
+85996:           const spawned = await withLspProjectCodePermission(projectCodeAllowed, () => server.spawn(root, {
+85997:             allowInstall,
+85998:             projectCodeAllowed,
+85999:             sessionRoot: this.sessionCwd ?? process.cwd()
+86000:           }));
+86001:           if (this.isDestroyed) {
+86002:             try {
+86003:               spawned?.process?.process?.kill();
+86004:             } catch {
+86005:             }
+86006:             logSessionStart(`lsp spawn ${server.id}: aborted (service shut down mid-spawn)`);
+86007:             this.noteSpawnVerdict(key4, "declined");
+86008:             return void 0;
+
+line 85992
+85984:             subject: key4,
+85985:             reason: `LSP spawn declined for ${server.id}: no project file at or below ${root}`
+85986:           });
+85987:           this.noteSpawnVerdict(key4, "declined");
+85988:           return void 0;
+85989:         }
+85990:         const isOptionalServer = OPTIONAL_LSP_SERVER_IDS.has(server.id);
+85991:         const startedAt = Date.now();
+85992:         logSessionStart(`lsp spawn ${server.id}: start root=${root} install=${allowInstall ? "enabled" : "disabled"} file=${filePath}`);
+85993:         recordLsp(server.id, root, "spawn_start");
+85994:         try {
+85995:           const projectCodeAllowed = this.analysisRootModeForFile(filePath) !== "adopted";
+85996:           const spawned = await withLspProjectCodePermission(projectCodeAllowed, () => server.spawn(root, {
+85997:             allowInstall,
+85998:             projectCodeAllowed,
+85999:             sessionRoot: this.sessionCwd ?? process.cwd()
+86000:           }));
+86001:           if (this.isDestroyed) {
+86002:             try {
+86003:               spawned?.process?.process?.kill();
+86004:             } catch {
+86005:             }
+86006:             logSessionStart(`lsp spawn ${server.id}: aborted (service shut down mid-spawn)`);
+86007:             this.noteSpawnVerdict(key4, "declined");
+86008:             return void 0;
+86009:           }
+86010:           if (!spawned) {
+86011:             logSessionStart(`lsp spawn ${server.id}: unavailable (${Date.now() - startedAt}ms)`);
+86012:             recordLsp(server.id, root, "spawn_failed", Date.now() - startedAt);
+86013:             if (!allowInstall) {
+86014:               logSessionStart(`lsp spawn ${server.id}: unavailable with install disabled; temporary cooldown only`);
+86015:               this.broken.set(key4, Date.now() + BROKEN_BASE_COOLDOWN_MS);
+86016:               this.noteSpawnVerdict(key4, "declined");
+86017:               return void 0;
+86018:             }
+86019:             const uCount = (this.failureCounts.get(key4) ?? 0) + 1;
+86020:             this.failureCounts.set(key4, uCount);
+86021:             const uCooldown = Math.min(BROKEN_BASE_COOLDOWN_MS * 2 ** (uCount - 1), BROKEN_MAX_COOLDOWN_MS);
+86022:             this.broken.set(key4, Date.now() + uCooldown);
+86023:             if (uCount >= BROKEN_PERMANENT_AFTER) {
+
+line 86006
+85998:             projectCodeAllowed,
+85999:             sessionRoot: this.sessionCwd ?? process.cwd()
+86000:           }));
+86001:           if (this.isDestroyed) {
+86002:             try {
+86003:               spawned?.process?.process?.kill();
+86004:             } catch {
+86005:             }
+86006:             logSessionStart(`lsp spawn ${server.id}: aborted (service shut down mid-spawn)`);
+86007:             this.noteSpawnVerdict(key4, "declined");
+86008:             return void 0;
+86009:           }
+86010:           if (!spawned) {
+86011:             logSessionStart(`lsp spawn ${server.id}: unavailable (${Date.now() - startedAt}ms)`);
+86012:             recordLsp(server.id, root, "spawn_failed", Date.now() - startedAt);
+86013:             if (!allowInstall) {
+86014:               logSessionStart(`lsp spawn ${server.id}: unavailable with install disabled; temporary cooldown only`);
+86015:               this.broken.set(key4, Date.now() + BROKEN_BASE_COOLDOWN_MS);
+86016:               this.noteSpawnVerdict(key4, "declined");
+86017:               return void 0;
+86018:             }
+86019:             const uCount = (this.failureCounts.get(key4) ?? 0) + 1;
+86020:             this.failureCounts.set(key4, uCount);
+86021:             const uCooldown = Math.min(BROKEN_BASE_COOLDOWN_MS * 2 ** (uCount - 1), BROKEN_MAX_COOLDOWN_MS);
+86022:             this.broken.set(key4, Date.now() + uCooldown);
+86023:             if (uCount >= BROKEN_PERMANENT_AFTER) {
+86024:               this.permanentlyBroken.add(key4);
+86025:               this.recordBreaker(key4, `permanently disabled after ${uCount} unavailable spawns`);
+86026:               logSessionStart(`lsp spawn ${server.id}: permanently disabled after ${uCount} failures`);
+86027:             }
+86028:             this.noteSpawnVerdict(key4, "failed");
+86029:             return void 0;
+86030:           }
+86031:           const override = getServerInitOverride(server.id, filePath);
+86032:           const mergedInit = spawned.launchVariant === "classic" ? mergeInitializationOptions(override?.initializationOptions, spawned.initialization) : mergeInitializationOptions(spawned.initialization, override?.initializationOptions);
+86033:           this.hooks.rearmFirstContact(server.id);
+86034:           const client = await createLSPClient({
+86035:             serverId: server.id,
+86036:             process: spawned.process,
+86037:             root,
+
+line 86011
+86003:               spawned?.process?.process?.kill();
+86004:             } catch {
+86005:             }
+86006:             logSessionStart(`lsp spawn ${server.id}: aborted (service shut down mid-spawn)`);
+86007:             this.noteSpawnVerdict(key4, "declined");
+86008:             return void 0;
+86009:           }
+86010:           if (!spawned) {
+86011:             logSessionStart(`lsp spawn ${server.id}: unavailable (${Date.now() - startedAt}ms)`);
+86012:             recordLsp(server.id, root, "spawn_failed", Date.now() - startedAt);
+86013:             if (!allowInstall) {
+86014:               logSessionStart(`lsp spawn ${server.id}: unavailable with install disabled; temporary cooldown only`);
+86015:               this.broken.set(key4, Date.now() + BROKEN_BASE_COOLDOWN_MS);
+86016:               this.noteSpawnVerdict(key4, "declined");
+86017:               return void 0;
+86018:             }
+86019:             const uCount = (this.failureCounts.get(key4) ?? 0) + 1;
+86020:             this.failureCounts.set(key4, uCount);
+86021:             const uCooldown = Math.min(BROKEN_BASE_COOLDOWN_MS * 2 ** (uCount - 1), BROKEN_MAX_COOLDOWN_MS);
+86022:             this.broken.set(key4, Date.now() + uCooldown);
+86023:             if (uCount >= BROKEN_PERMANENT_AFTER) {
+86024:               this.permanentlyBroken.add(key4);
+86025:               this.recordBreaker(key4, `permanently disabled after ${uCount} unavailable spawns`);
+86026:               logSessionStart(`lsp spawn ${server.id}: permanently disabled after ${uCount} failures`);
+86027:             }
+86028:             this.noteSpawnVerdict(key4, "failed");
+86029:             return void 0;
+86030:           }
+86031:           const override = getServerInitOverride(server.id, filePath);
+86032:           const mergedInit = spawned.launchVariant === "classic" ? mergeInitializationOptions(override?.initializationOptions, spawned.initialization) : mergeInitializationOptions(spawned.initialization, override?.initializationOptions);
+86033:           this.hooks.rearmFirstContact(server.id);
+86034:           const client = await createLSPClient({
+86035:             serverId: server.id,
+86036:             process: spawned.process,
+86037:             root,
+86038:             sessionCwd: this.sessionCwd,
+86039:             initialization: mergedInit,
+86040:             initializeTimeoutMs: server.initializeTimeoutMs,
+86041:             launchVariant: spawned.launchVariant,
+86042:             settingsSection: server.settingsSection,
+
+line 86014
+86006:             logSessionStart(`lsp spawn ${server.id}: aborted (service shut down mid-spawn)`);
+86007:             this.noteSpawnVerdict(key4, "declined");
+86008:             return void 0;
+86009:           }
+86010:           if (!spawned) {
+86011:             logSessionStart(`lsp spawn ${server.id}: unavailable (${Date.now() - startedAt}ms)`);
+86012:             recordLsp(server.id, root, "spawn_failed", Date.now() - startedAt);
+86013:             if (!allowInstall) {
+86014:               logSessionStart(`lsp spawn ${server.id}: unavailable with install disabled; temporary cooldown only`);
+86015:               this.broken.set(key4, Date.now() + BROKEN_BASE_COOLDOWN_MS);
+86016:               this.noteSpawnVerdict(key4, "declined");
+86017:               return void 0;
+86018:             }
+86019:             const uCount = (this.failureCounts.get(key4) ?? 0) + 1;
+86020:             this.failureCounts.set(key4, uCount);
+86021:             const uCooldown = Math.min(BROKEN_BASE_COOLDOWN_MS * 2 ** (uCount - 1), BROKEN_MAX_COOLDOWN_MS);
+86022:             this.broken.set(key4, Date.now() + uCooldown);
+86023:             if (uCount >= BROKEN_PERMANENT_AFTER) {
+86024:               this.permanentlyBroken.add(key4);
+86025:               this.recordBreaker(key4, `permanently disabled after ${uCount} unavailable spawns`);
+86026:               logSessionStart(`lsp spawn ${server.id}: permanently disabled after ${uCount} failures`);
+86027:             }
+86028:             this.noteSpawnVerdict(key4, "failed");
+86029:             return void 0;
+86030:           }
+86031:           const override = getServerInitOverride(server.id, filePath);
+86032:           const mergedInit = spawned.launchVariant === "classic" ? mergeInitializationOptions(override?.initializationOptions, spawned.initialization) : mergeInitializationOptions(spawned.initialization, override?.initializationOptions);
+86033:           this.hooks.rearmFirstContact(server.id);
+86034:           const client = await createLSPClient({
+86035:             serverId: server.id,
+86036:             process: spawned.process,
+86037:             root,
+86038:             sessionCwd: this.sessionCwd,
+86039:             initialization: mergedInit,
+86040:             initializeTimeoutMs: server.initializeTimeoutMs,
+86041:             launchVariant: spawned.launchVariant,
+86042:             settingsSection: server.settingsSection,
+86043:             // #4764: the declared role travels with the client, so a failed server
+86044:             // config can gate an auxiliary scanner's empty publications only.
+86045:             role: server.role,
+
+line 86026
+86018:             }
+86019:             const uCount = (this.failureCounts.get(key4) ?? 0) + 1;
+86020:             this.failureCounts.set(key4, uCount);
+86021:             const uCooldown = Math.min(BROKEN_BASE_COOLDOWN_MS * 2 ** (uCount - 1), BROKEN_MAX_COOLDOWN_MS);
+86022:             this.broken.set(key4, Date.now() + uCooldown);
+86023:             if (uCount >= BROKEN_PERMANENT_AFTER) {
+86024:               this.permanentlyBroken.add(key4);
+86025:               this.recordBreaker(key4, `permanently disabled after ${uCount} unavailable spawns`);
+86026:               logSessionStart(`lsp spawn ${server.id}: permanently disabled after ${uCount} failures`);
+86027:             }
+86028:             this.noteSpawnVerdict(key4, "failed");
+86029:             return void 0;
+86030:           }
+86031:           const override = getServerInitOverride(server.id, filePath);
+86032:           const mergedInit = spawned.launchVariant === "classic" ? mergeInitializationOptions(override?.initializationOptions, spawned.initialization) : mergeInitializationOptions(spawned.initialization, override?.initializationOptions);
+86033:           this.hooks.rearmFirstContact(server.id);
+86034:           const client = await createLSPClient({
+86035:             serverId: server.id,
+86036:             process: spawned.process,
+86037:             root,
+86038:             sessionCwd: this.sessionCwd,
+86039:             initialization: mergedInit,
+86040:             initializeTimeoutMs: server.initializeTimeoutMs,
+86041:             launchVariant: spawned.launchVariant,
+86042:             settingsSection: server.settingsSection,
+86043:             // #4764: the declared role travels with the client, so a failed server
+86044:             // config can gate an auxiliary scanner's empty publications only.
+86045:             role: server.role,
+86046:             // #5131 round 2: the config-declared flag gates the echo hold.
+86047:             custom: server.custom,
+86048:             onDiagnosticsPublished: (serverId) => {
+86049:               this.hooks.noteDiagnosticsPublished(serverId, key4);
+86050:             }
+86051:           });
+86052:           if (this.isDestroyed) {
+86053:             client.shutdown({ fast: true }).catch(() => {
+86054:             });
+86055:             logSessionStart(`lsp spawn ${server.id}: aborted (service shut down mid-initialize)`);
+86056:             this.noteSpawnVerdict(key4, "declined");
+86057:             return void 0;
+
+line 86055
+86047:             custom: server.custom,
+86048:             onDiagnosticsPublished: (serverId) => {
+86049:               this.hooks.noteDiagnosticsPublished(serverId, key4);
+86050:             }
+86051:           });
+86052:           if (this.isDestroyed) {
+86053:             client.shutdown({ fast: true }).catch(() => {
+86054:             });
+86055:             logSessionStart(`lsp spawn ${server.id}: aborted (service shut down mid-initialize)`);
+86056:             this.noteSpawnVerdict(key4, "declined");
+86057:             return void 0;
+86058:           }
+86059:           const wsDiag = typeof client.getWorkspaceDiagnosticsSupport === "function" ? client.getWorkspaceDiagnosticsSupport() : {
+86060:             advertised: false,
+86061:             mode: "push-only",
+86062:             diagnosticProviderKind: "unavailable"
+86063:           };
+86064:           this.clients.set(key4, client);
+86065:           this.hooks.forgetReadiness(key4);
+86066:           this.hooks.clearStallDemotion(key4);
+86067:           this.unavailableLogged.delete(key4);
+86068:           this.lastSpawnVerdict.delete(key4);
+86069:           this.clientSpawnedAt.set(key4, Date.now());
+86070:           this.clientLaunchStartedAt.set(key4, startedAt);
+86071:           this.clientLastUsedAt.set(key4, Date.now());
+86072:           this.scheduleIdleEviction(key4, server);
+86073:           this.failureCounts.delete(key4);
+86074:           if (isOptionalServer) {
+86075:             this.optionalDisabled.delete(key4);
+86076:             this.optionalFailureLogged.delete(key4);
+86077:           }
+86078:           logSessionStart(`lsp spawn ${server.id}: success source=${spawned.source ?? "unknown"} (${Date.now() - startedAt}ms)`);
+86079:           const spawnDurationMs = Date.now() - startedAt;
+86080:           recordLsp(server.id, root, "spawn_success", spawnDurationMs);
+86081:           recordSuccessfulLspSpawn(server.id, spawnDurationMs);
+86082:           logLatency({
+86083:             type: "phase",
+86084:             phase: "lsp_server_spawned",
+86085:             filePath: root,
+86086:             durationMs: spawnDurationMs,
+
+line 86078
+86070:           this.clientLaunchStartedAt.set(key4, startedAt);
+86071:           this.clientLastUsedAt.set(key4, Date.now());
+86072:           this.scheduleIdleEviction(key4, server);
+86073:           this.failureCounts.delete(key4);
+86074:           if (isOptionalServer) {
+86075:             this.optionalDisabled.delete(key4);
+86076:             this.optionalFailureLogged.delete(key4);
+86077:           }
+86078:           logSessionStart(`lsp spawn ${server.id}: success source=${spawned.source ?? "unknown"} (${Date.now() - startedAt}ms)`);
+86079:           const spawnDurationMs = Date.now() - startedAt;
+86080:           recordLsp(server.id, root, "spawn_success", spawnDurationMs);
+86081:           recordSuccessfulLspSpawn(server.id, spawnDurationMs);
+86082:           logLatency({
+86083:             type: "phase",
+86084:             phase: "lsp_server_spawned",
+86085:             filePath: root,
+86086:             durationMs: spawnDurationMs,
+86087:             metadata: {
+86088:               serverId: server.id,
+86089:               source: spawned.source ?? "unknown",
+86090:               launchVariant: spawned.launchVariant ?? "default",
+86091:               triggerFilePath: filePath
+86092:             }
+86093:           });
+86094:           if (!this.workspaceProbeLogged.has(key4)) {
+86095:             logSessionStart(`lsp workspace-diag probe ${server.id}: advertised=${wsDiag.advertised} mode=${wsDiag.mode} provider=${wsDiag.diagnosticProviderKind}`);
+86096:             this.workspaceProbeLogged.add(key4);
+86097:           }
+86098:           return { client, info: server };
+86099:         } catch (err) {
+86100:           recordLsp(server.id, root, "spawn_failed", Date.now() - startedAt);
+86101:           if (!isOptionalServer || !this.optionalFailureLogged.has(key4)) {
+86102:             logSessionStart(`lsp spawn ${server.id}: failed (${Date.now() - startedAt}ms) error=${err instanceof Error ? err.message : String(err)}`);
+86103:             if (isOptionalServer) {
+86104:               this.optionalFailureLogged.add(key4);
+86105:             }
+86106:           }
+86107:           const eCount = (this.failureCounts.get(key4) ?? 0) + 1;
+86108:           this.failureCounts.set(key4, eCount);
+86109:           const eCooldown = isOptionalServer ? OPTIONAL_LSP_RETRY_COOLDOWN_MS : Math.min(BROKEN_BASE_COOLDOWN_MS * 2 ** (eCount - 1), BROKEN_MAX_COOLDOWN_MS);
+
+line 86102
+86094:           if (!this.workspaceProbeLogged.has(key4)) {
+86095:             logSessionStart(`lsp workspace-diag probe ${server.id}: advertised=${wsDiag.advertised} mode=${wsDiag.mode} provider=${wsDiag.diagnosticProviderKind}`);
+86096:             this.workspaceProbeLogged.add(key4);
+86097:           }
+86098:           return { client, info: server };
+86099:         } catch (err) {
+86100:           recordLsp(server.id, root, "spawn_failed", Date.now() - startedAt);
+86101:           if (!isOptionalServer || !this.optionalFailureLogged.has(key4)) {
+86102:             logSessionStart(`lsp spawn ${server.id}: failed (${Date.now() - startedAt}ms) error=${err instanceof Error ? err.message : String(err)}`);
+86103:             if (isOptionalServer) {
+86104:               this.optionalFailureLogged.add(key4);
+86105:             }
+86106:           }
+86107:           const eCount = (this.failureCounts.get(key4) ?? 0) + 1;
+86108:           this.failureCounts.set(key4, eCount);
+86109:           const eCooldown = isOptionalServer ? OPTIONAL_LSP_RETRY_COOLDOWN_MS : Math.min(BROKEN_BASE_COOLDOWN_MS * 2 ** (eCount - 1), BROKEN_MAX_COOLDOWN_MS);
+86110:           this.broken.set(key4, Date.now() + eCooldown);
+86111:           if (!isOptionalServer && eCount >= BROKEN_PERMANENT_AFTER) {
+86112:             this.permanentlyBroken.add(key4);
+86113:             this.recordBreaker(key4, `permanently disabled after ${eCount} spawn/initialize failures`);
+86114:             logSessionStart(`lsp spawn ${server.id}: permanently disabled after ${eCount} failures`);
+86115:           }
+86116:           if (isOptionalServer) {
+86117:             this.optionalDisabled.add(key4);
+86118:           }
+86119:           this.noteSpawnVerdict(key4, "failed");
+86120:           return void 0;
+86121:         }
+86122:       }
+86123:       /**
+86124:        * Check whether the PRIMARY server for this file is currently mid-spawn
+86125:        * (`state.inFlight`, keyed `${server.id}:${normalizeMapKey(root)}` — see
+86126:        * :2413). Lets a caller whose own wait budget expires distinguish "the
+86127:        * server hasn't finished its first spawn yet" from "the server is running
+86128:        * but slow/wedged" (#1766) — a cold spawn still in flight is not a verdict
+86129:        * on a server that doesn't exist yet.
+86130:        *
+86131:        * Mirrors the `!isAuxiliary` filter getClientForFile applies at
+86132:        * :2146-2148 (kept coupled to that line intentionally): auxiliary servers
+86133:        * (opengrep, typos, …) spawn routinely and concurrently with an ALREADY
+
+line 86114
+86106:           }
+86107:           const eCount = (this.failureCounts.get(key4) ?? 0) + 1;
+86108:           this.failureCounts.set(key4, eCount);
+86109:           const eCooldown = isOptionalServer ? OPTIONAL_LSP_RETRY_COOLDOWN_MS : Math.min(BROKEN_BASE_COOLDOWN_MS * 2 ** (eCount - 1), BROKEN_MAX_COOLDOWN_MS);
+86110:           this.broken.set(key4, Date.now() + eCooldown);
+86111:           if (!isOptionalServer && eCount >= BROKEN_PERMANENT_AFTER) {
+86112:             this.permanentlyBroken.add(key4);
+86113:             this.recordBreaker(key4, `permanently disabled after ${eCount} spawn/initialize failures`);
+86114:             logSessionStart(`lsp spawn ${server.id}: permanently disabled after ${eCount} failures`);
+86115:           }
+86116:           if (isOptionalServer) {
+86117:             this.optionalDisabled.add(key4);
+86118:           }
+86119:           this.noteSpawnVerdict(key4, "failed");
+86120:           return void 0;
+86121:         }
+86122:       }
+86123:       /**
+86124:        * Check whether the PRIMARY server for this file is currently mid-spawn
+86125:        * (`state.inFlight`, keyed `${server.id}:${normalizeMapKey(root)}` — see
+86126:        * :2413). Lets a caller whose own wait budget expires distinguish "the
+86127:        * server hasn't finished its first spawn yet" from "the server is running
+86128:        * but slow/wedged" (#1766) — a cold spawn still in flight is not a verdict
+86129:        * on a server that doesn't exist yet.
+86130:        *
+86131:        * Mirrors the `!isAuxiliary` filter getClientForFile applies at
+86132:        * :2146-2148 (kept coupled to that line intentionally): auxiliary servers
+86133:        * (opengrep, typos, …) spawn routinely and concurrently with an ALREADY
+86134:        * ALIVE primary (dispatch/runners/lsp.ts's with-auxiliary path fires one
+86135:        * per edit for most files via TYPOS_EXTENSIONS). Without this filter, an
+86136:        * unrelated auxiliary spawn would downgrade a genuinely wedged primary to
+86137:        * a benign "spawn-in-flight" verdict — the worse misreport direction.
+86138:        *
+86139:        * The touch path supplies roots resolved before acquisition. Matching the full
+86140:        * server/root key prevents another workspace's spawn from relabeling this one.
+86141:        * Root resolution is already complete, and this check stays synchronous.
+86142:        * The failure mode is limited to the matching workspace key.
+86143:        * Pure lookup — does not spawn or wait for a client.
+86144:        */
+86145:       isSpawnInFlight(_filePath, resolvedRoots = /* @__PURE__ */ new Map()) {

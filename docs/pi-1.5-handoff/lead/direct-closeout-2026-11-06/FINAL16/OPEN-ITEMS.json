@@ -1,0 +1,90 @@
+[
+  {
+    "id": "HOST-FIRST-SAVE",
+    "status": "OPEN",
+    "owner": "DS1",
+    "observation": "2个真实首次准备测试超过原120秒，随后2个case受仍在安装的guard影响；30成功/2失败/2错误原结果不变",
+    "source": "FINAL16/host-RESULT.json",
+    "closeWhen": "同真实最终资产逐例新进程复现，测完成/guard/预算；先产品归因再修，或交明确预算决策，不能改expected凑绿"
+  },
+  {
+    "id": "WINDOWS-LINK",
+    "status": "OPEN",
+    "owner": "DS2",
+    "observation": "公开reset在Windows真实Link.createSync errno1314；该轮0成功/1错误",
+    "source": "FINAL16/reset-RESULT.json",
+    "closeWhen": "有权限的已有受控宿主或独占Android环境，在真实公开入口验证canary和状态保留，不提权改全局策略"
+  },
+  {
+    "id": "TABLET-COLLECTION",
+    "status": "OPEN",
+    "owner": "DS6",
+    "observation": "安装/拉回/页面可见已验；新dump只有5外层节点，未点业务UI，未启动引擎、未modelSend",
+    "source": "FINAL16/tablet/manual-state/",
+    "closeWhen": "保留采集/前台/PNG门，恢复真实导航/composer节点，随后再验证新nonce与空自有会话；不以目测点击或VM业务调用绕过"
+  },
+  {
+    "id": "SCHEMA-REGISTRY",
+    "status": "OPEN",
+    "owner": "DS4",
+    "observation": "原九项包级证据与本轮CLI11项不是同一集合；原1/2/3的外部meta注册表实际消费边界未关闭",
+    "source": "FINAL16/SCHEMA-SCOPE.json",
+    "closeWhen": "逐原编号映射、实际消费者接口追踪；可达时真实三项红绿，不可达时交最小接口缺口与范围方案，不宣称全规范支持"
+  },
+  {
+    "id": "LENS-ANDROID-LICENSE",
+    "status": "OPEN",
+    "owner": "DS2/DS6",
+    "observation": "最终16的13工具、真实语言服务、fresh/reset与完整分发许可闭包仍缺证据",
+    "source": "DS2/REPORT.md",
+    "closeWhen": "最终同包逐工具/诊断/写入恢复/路径/ABI/许可/资源与实体平板证据"
+  },
+  {
+    "id": "LARGE-CANCEL-LIFECYCLE",
+    "status": "OPEN",
+    "owner": "DS3/DS6",
+    "observation": "既有手机185.17秒large失败不被宿主或本轮安装结果覆盖；最终同包终态/取消/恢复未测",
+    "source": "DS3/REPORT.md",
+    "closeWhen": "实际当前session/toolCallId/帧与三卡各图片、取消后状态、旧代帧、进程/status.json与生命周期证据"
+  },
+  {
+    "id": "EXTENSIONS-CONSUMERS",
+    "status": "OPEN",
+    "owner": "DS4/DS6",
+    "observation": "六包主功能与配置真实消费仍需最终组合逐包验证",
+    "source": "DS-RETURN/DS4.md",
+    "closeWhen": "真实工具/帧/消费者/页面分层，不以加载/guide或App自己的统计替代扩展主功能"
+  },
+  {
+    "id": "FORMAL-RECOVERY",
+    "status": "OPEN",
+    "owner": "DS5/DS6",
+    "observation": "本轮仅独立debug包，无正式覆盖/同签名高版本恢复配对验证",
+    "source": "FINAL16/APK.json",
+    "closeWhen": "经leader接收的最终源码/APK/签名/ABI/版本、恢复对、设备覆盖与数据保全，分SKU记录"
+  },
+  {
+    "id": "PHONE",
+    "status": "OPEN",
+    "owner": "DS6",
+    "observation": "用户本轮只提供平板；手机设备层未验证",
+    "source": "FINAL16/tablet/CLEANUP.json",
+    "closeWhen": "重新具备手机条件后按最终同包矩阵实测，不能以平板代手机"
+  },
+  {
+    "id": "DOCUMENT-PHASE-B",
+    "status": "OPEN",
+    "owner": "DS7/DS8",
+    "observation": "文档第二期未执行；目标仍为手机/平板文字及图片预览、用户明确发送模型",
+    "source": "DS-RETURN/README.md",
+    "closeWhen": "一期接受后冻结新基线，真实解析样本/许可/预算/缓存/预览与发送证据；不自动把预览内容发送"
+  },
+  {
+    "id": "TEMP-ATTRIBUTION",
+    "status": "OPEN",
+    "owner": "leader",
+    "observation": "两个临时展开目录曾缺文件，原因未归属；新恢复树6421项及最终tar已核，不能归因其他agent或App",
+    "source": "BUNDLE-V2/ABANDONED-TEMP.json",
+    "closeWhen": "需要删除/进程级事件证据才能归因；当前候选以耐久原始归档和指定后像装配，不再依赖缺失树"
+  }
+]

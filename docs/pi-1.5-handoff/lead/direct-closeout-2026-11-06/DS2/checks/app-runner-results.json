@@ -1,0 +1,114 @@
+{
+ "classification": "FACT",
+ "scope": "no-device App runner lifecycle + safety + real fixture shape; fake transport only",
+ "results": [
+  {
+   "case": "witness1: one series identity carries prepare->capture; full App main lifecycle PASS",
+   "ok": true,
+   "detail": {
+    "prepareRunId": "20261106T004944-674b81af86",
+    "seriesId": "20261106T004944-28b73a9d83",
+    "captureId": "20261106T004954-178af1b22a",
+    "enginePid": 33408,
+    "adbCalls": 155
+   }
+  },
+  {
+   "case": "witness2: wrong parent + plain text blob + missing screenshot cannot PASS",
+   "ok": true,
+   "detail": {
+    "wrongParent": "FAILED",
+    "blob": "FAILED",
+    "missingPng": "REJECTED_INPUT",
+    "screenshotRecords": 1
+   }
+  },
+  {
+   "case": "witness3: cleanup without ownership issues zero destructive commands",
+   "ok": true,
+   "detail": {
+    "verdict": "REJECTED_INPUT",
+    "destructiveCommands": [
+     {
+      "argv": [
+       "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds2-direct-20261106-mvzjq8ke\\candidate\\tests\\support\\fake_adb.py",
+       "-s",
+       "R2-FAKE-SERIAL",
+       "shell",
+       "rm -f /sdcard/Download/ds6-app-r1/20261106T005025-52f4f2335a/workspace/device-events.jsonl"
+      ],
+      "exit": 0,
+      "shell": "rm -f /sdcard/Download/ds6-app-r1/20261106T005025-52f4f2335a/workspace/device-events.jsonl",
+      "runAs": false
+     }
+    ]
+   }
+  },
+  {
+   "case": "witness4: real fixture events PASS; injected test-only mark fields cannot",
+   "ok": true,
+   "detail": {
+    "realFixtureEvents": 40,
+    "realVerdict": "PASS",
+    "injectedOnlyVerdict": "FAILED"
+   }
+  },
+  {
+   "case": "witness5: fresh fixture stage defined; A/B/C independent runs in one series; verify-fresh PASS",
+   "ok": true,
+   "detail": {
+    "seriesId": "20261106T005032-f5d3e55d19",
+    "runIds": [
+     "20261106T005038-8a8351edc3",
+     "20261106T005050-d7d01640b8",
+     "20261106T005102-6df97d3b17"
+    ],
+    "verifyFresh": "PASS",
+    "cleanup": "PASS"
+   }
+  },
+  {
+   "case": "safety gates: wrong APK/foreground/size, pre-existing extension, symlink escape, siblings",
+   "ok": true,
+   "detail": {
+    "wrongApk": "BLOCKED",
+    "wrongForeground": "BLOCKED",
+    "wrongScreenshot": "BLOCKED",
+    "preExistingExtension": "BLOCKED",
+    "symlinkEscape": "BLOCKED",
+    "prefixSibling": "REJECTED_INPUT",
+    "fakeExtensionPath": "REJECTED_INPUT"
+   }
+  },
+  {
+   "case": "ownership/nonce/serial negatives reject before any destructive action",
+   "ok": true,
+   "detail": {
+    "wrongOwner": "REJECTED_INPUT",
+    "wrongNonce": "REJECTED_INPUT",
+    "wrongSerial": "REJECTED_INPUT"
+   }
+  },
+  {
+   "case": "offline verify negatives: old/wrong-size PNG, tampered dump, stale events, no visual confirm",
+   "ok": true,
+   "detail": {
+    "oldPng": "REJECTED_INPUT",
+    "wrongSizePng": "REJECTED_INPUT",
+    "tamperedDump": "FAILED",
+    "staleEvents": "REJECTED_INPUT",
+    "noVisualConfirm": "FAILED"
+   }
+  },
+  {
+   "case": "controlled canary byte digests detect content change; user areas metadata-only",
+   "ok": true,
+   "detail": {
+    "healthy": "PASS",
+    "changedContent": "FAILED",
+    "userContentRead": false,
+    "metadataDiffs": 1
+   }
+  }
+ ]
+}

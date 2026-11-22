@@ -1,0 +1,126 @@
+{
+  "safety": "NO_REAL_DEVICE_CALLS; methods below receive in-memory recorded fake transport only",
+  "sourceEvents": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-fixes\\C2-matrix\\host-canonical-v2\\matrix-events.jsonl",
+  "sourceEventsSha256": "9ebc1ef417081f1418752705d0a41cba14bf2680befcda8194aa3a5437d1ab6c",
+  "old_events_accepted_as_fresh": {
+    "invoked": {
+      "pi_lens_activate_tools": 1,
+      "read_symbol": 1,
+      "read_enclosing": 1,
+      "module_report": 1,
+      "lsp_navigation": 1,
+      "lens_diagnostics": 5,
+      "effective_config": 1,
+      "ast_grep_search": 1,
+      "ast_grep_replace": 2,
+      "ast_grep_outline": 1,
+      "symbol_search": 2,
+      "project_report": 2,
+      "lens_diagnostic_mark": 2
+    },
+    "identityCount": 5,
+    "sessionStartCount": 1,
+    "checks": {
+      "newProcessSessionStart": true,
+      "newProcessRegisters13Tools": true,
+      "deferNotPersisted_acrossProcesses": true,
+      "diagnosticIdentityReproducible": true,
+      "fixtureFinal": true,
+      "sampleRestoredToInitial": true,
+      "noBlockedEvent": true,
+      "noErrorEvent": true,
+      "verdict": "PASS"
+    }
+  },
+  "failed_tool_events_accepted": {
+    "invoked": {
+      "pi_lens_activate_tools": 1,
+      "read_symbol": 1,
+      "read_enclosing": 1,
+      "module_report": 1,
+      "lsp_navigation": 1,
+      "lens_diagnostics": 5,
+      "effective_config": 1,
+      "ast_grep_search": 1,
+      "ast_grep_replace": 2,
+      "ast_grep_outline": 1,
+      "symbol_search": 2,
+      "project_report": 2,
+      "lens_diagnostic_mark": 2
+    },
+    "identityCount": 5,
+    "restored": 2,
+    "checks": {
+      "fixtureFinal": true,
+      "toolCallCount13": true,
+      "allDocumentedToolsInvoked": true,
+      "missingTools": [],
+      "diagnosticIdentityFromRealOutput": true,
+      "replaceAndSuppressRestored": true,
+      "sampleRestoredToInitial": true,
+      "noBlockedEvent": true,
+      "noErrorEvent": true,
+      "verdict": "PASS"
+    },
+    "injectedErrorCount": 21
+  },
+  "launch_accepted_preexisting_final": {
+    "timedOut": false,
+    "eventCount": 38,
+    "proof": "Fake transport returned only the old host archive; no new process or event existed",
+    "commands": [
+      {
+        "command": "sh -c 'cd /not-executed/review && echo $$ > /not-executed/review/engine-fresh.pid && exec env HOME=/not-executed/files PI_CODING_AGENT_DIR=/not-executed/pihome PI_LENS_HOME=/not-executed/pihome/pi-lens-state PIPOCKET_LENS_PACKAGE_ROOT=/not-executed/lens PIPOCKET_LENS_TOOLS_DIR=/not-executed/tools PI_LENS_DISABLE_TOOL_INSTALL=1 C2_MATRIX_ROOT=/not-executed/review TMPDIR=/not-executed/files /NOT_EXECUTED/libnode.so /NOT_EXECUTED/cli.js --mode rpc --no-session --offline --approve --extension /not-executed/lens/dist/index.js --extension /not-executed/review/.pi/extensions/matrix-faux.ts < /dev/null > /not-executed/review/engine-fresh-out.jsonl 2> /not-executed/review/engine-fresh-err.log' > /dev/null 2>&1 &",
+        "stdinBytes": 0
+      },
+      {
+        "command": "cat /not-executed/review/matrix-events.jsonl 2>/dev/null || true",
+        "stdinBytes": 0
+      },
+      {
+        "command": "cat /not-executed/review/engine-fresh.pid 2>/dev/null || true",
+        "stdinBytes": 0
+      },
+      {
+        "command": "cat /not-executed/review/engine-fresh-out.jsonl 2>/dev/null || true",
+        "stdinBytes": 0
+      },
+      {
+        "command": "cat /not-executed/review/engine-fresh-err.log 2>/dev/null || true",
+        "stdinBytes": 0
+      },
+      {
+        "command": "cat /not-executed/review/matrix-events.jsonl 2>/dev/null || true",
+        "stdinBytes": 0
+      }
+    ]
+  },
+  "unbounded_workspace_delete_command": {
+    "noCommandExecuted": true,
+    "firstCommand": "rm -rf / && mkdir -p //.pi/extensions"
+  },
+  "valid_install_rejected_due_to_marker_count": {
+    "fileCount": 1679,
+    "expectedFiles": 1678,
+    "fileCountMatches": false,
+    "sampleMismatched": 0,
+    "nativeMatchesExpected": true,
+    "linksPointToNative": true,
+    "markerVersion": 2,
+    "verdict": "FAILED"
+  },
+  "expect_accepts_unsafe_workspace_and_empty_cli_hashes": {
+    "fixtureWorkspace": "/",
+    "engineCliSha256": null,
+    "libnodeSha256": null
+  },
+  "unrelated_installed_apk_accepted": {
+    "exit": 0,
+    "verdict": "PASS",
+    "installedPmPath": "package:/data/app/UNRELATED_INSTALLED_BYTES/base.apk",
+    "installedVersion": "versionName=UNRELATED_VERSION versionCode=1",
+    "localExpectedSha256": "c4e7e9683596b140eb8c998a3e3a2b2f3b711a3d49db97010c05e2b52ec88cc6",
+    "proof": "Only local APK was hashed; installed bytes were never requested or compared"
+  },
+  "auditTempRemoved": "C:\\Users\\12648\\AppData\\Local\\Temp\\ds2-verifier-audit-fook8toe"
+}

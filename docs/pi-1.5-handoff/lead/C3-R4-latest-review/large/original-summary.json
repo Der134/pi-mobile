@@ -1,0 +1,211 @@
+{
+  "classification": "FACT",
+  "scope": "whitelist metadata only; filesystem mtime is a timing clue, not protocol timestamp proof",
+  "inputs": {
+    "server/requests.jsonl": {
+      "sha256": "2055a9c2bb2e24937a2f6917704a06cab2cdb02d00627f1dd703e72a6889594f",
+      "bytes": 3449711,
+      "mtimeUtc": "2026-11-05T04:37:46.053324+00:00"
+    },
+    "large-observation.json": {
+      "sha256": "0e33e79d6db1e690acdba2f08c36b722462565ee6ad0f692b88c485a38fdf4d8",
+      "bytes": 120,
+      "mtimeUtc": "2026-11-05T04:40:44.294694+00:00"
+    }
+  },
+  "requests": [
+    {
+      "index": 0,
+      "serial": 1,
+      "mode": "abort",
+      "followup": false,
+      "requestBytes": 5772,
+      "roleCounts": {
+        "system": 1,
+        "user": 1
+      },
+      "responseBytes": 1411,
+      "sseDataFrames": 4,
+      "finishReasons": [
+        "tool_calls"
+      ],
+      "endsDone": true,
+      "hasExpectedFinalLarge": false
+    },
+    {
+      "index": 1,
+      "serial": 2,
+      "mode": "success",
+      "followup": false,
+      "requestBytes": 5774,
+      "roleCounts": {
+        "system": 1,
+        "user": 1
+      },
+      "responseBytes": 1419,
+      "sseDataFrames": 4,
+      "finishReasons": [
+        "tool_calls"
+      ],
+      "endsDone": true,
+      "hasExpectedFinalLarge": false
+    },
+    {
+      "index": 2,
+      "serial": 3,
+      "mode": "success",
+      "followup": true,
+      "requestBytes": 284410,
+      "roleCounts": {
+        "system": 1,
+        "user": 2,
+        "assistant": 1,
+        "tool": 3
+      },
+      "responseBytes": 265,
+      "sseDataFrames": 1,
+      "finishReasons": [
+        "stop"
+      ],
+      "endsDone": true,
+      "hasExpectedFinalLarge": false
+    },
+    {
+      "index": 3,
+      "serial": 4,
+      "mode": "error",
+      "followup": false,
+      "requestBytes": 284535,
+      "roleCounts": {
+        "system": 1,
+        "user": 3,
+        "assistant": 2,
+        "tool": 3
+      },
+      "responseBytes": 1411,
+      "sseDataFrames": 4,
+      "finishReasons": [
+        "tool_calls"
+      ],
+      "endsDone": true,
+      "hasExpectedFinalLarge": false
+    },
+    {
+      "index": 4,
+      "serial": 5,
+      "mode": "error",
+      "followup": true,
+      "requestBytes": 470542,
+      "roleCounts": {
+        "system": 1,
+        "user": 4,
+        "assistant": 3,
+        "tool": 6
+      },
+      "responseBytes": 263,
+      "sseDataFrames": 1,
+      "finishReasons": [
+        "stop"
+      ],
+      "endsDone": true,
+      "hasExpectedFinalLarge": false
+    },
+    {
+      "index": 5,
+      "serial": 6,
+      "mode": "large",
+      "followup": false,
+      "requestBytes": 470665,
+      "roleCounts": {
+        "system": 1,
+        "user": 5,
+        "assistant": 4,
+        "tool": 6
+      },
+      "responseBytes": 641425,
+      "sseDataFrames": 504,
+      "finishReasons": [
+        "tool_calls"
+      ],
+      "endsDone": true,
+      "hasExpectedFinalLarge": false
+    },
+    {
+      "index": 6,
+      "serial": 7,
+      "mode": "large",
+      "followup": true,
+      "requestBytes": 1261307,
+      "roleCounts": {
+        "system": 1,
+        "user": 6,
+        "assistant": 5,
+        "tool": 9
+      },
+      "responseBytes": 263,
+      "sseDataFrames": 1,
+      "finishReasons": [
+        "stop"
+      ],
+      "endsDone": true,
+      "hasExpectedFinalLarge": true
+    }
+  ],
+  "pages": [
+    {
+      "index": 0,
+      "xmlBytes": 31410,
+      "cardLabels": 3,
+      "maxCardLabelChars": 21544,
+      "runningCards": 3,
+      "runningSeconds": [
+        "4.0",
+        "4.0",
+        "4.0"
+      ],
+      "hasFinalLarge": false,
+      "mtimeUtc": "2026-11-05T04:37:44.226483+00:00"
+    },
+    {
+      "index": 15,
+      "xmlBytes": 31413,
+      "cardLabels": 3,
+      "maxCardLabelChars": 21545,
+      "runningCards": 3,
+      "runningSeconds": [
+        "96.0",
+        "96.0",
+        "96.0"
+      ],
+      "hasFinalLarge": false,
+      "mtimeUtc": "2026-11-05T04:39:15.268392+00:00"
+    },
+    {
+      "index": 29,
+      "xmlBytes": 31416,
+      "cardLabels": 3,
+      "maxCardLabelChars": 21546,
+      "runningCards": 3,
+      "runningSeconds": [
+        "184.0",
+        "184.0",
+        "184.0"
+      ],
+      "hasFinalLarge": false,
+      "mtimeUtc": "2026-11-05T04:40:43.280483+00:00"
+    }
+  ],
+  "largeFollowupToolIds": {
+    "actual": [
+      "c1-r2-6-A",
+      "c1-r2-6-B",
+      "c1-r2-6-C"
+    ],
+    "expected": [
+      "c1-r2-6-A",
+      "c1-r2-6-B",
+      "c1-r2-6-C"
+    ],
+    "match": true
+  }
+}

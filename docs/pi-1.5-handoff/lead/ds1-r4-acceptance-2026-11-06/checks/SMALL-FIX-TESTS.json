@@ -1,0 +1,27 @@
+[
+  {
+    "ok": true,
+    "candidate": 201,
+    "excluded": [
+      101,
+      100,
+      99,
+      202,
+      203
+    ],
+    "case": "controlled process snapshot",
+    "scope": "No CIM or kill; checks exact selector"
+  },
+  {
+    "case": "empty process observation",
+    "ok": true
+  },
+  {
+    "scanKills": 0,
+    "bothAliveAfterObservation": true,
+    "case": "live leak positive and unrelated path sentinel",
+    "ok": true,
+    "sentinelPid": 31776,
+    "leakPid": 33224
+  }
+]

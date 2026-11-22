@@ -1,0 +1,76 @@
+{
+ "passed": 10,
+ "total": 10,
+ "results": [
+  {
+   "case": "previous command exit!=0 blocks send",
+   "expectedBlocked": true,
+   "blocked": true,
+   "firstReason": "previous command layout exited 1 (must be 0)",
+   "pass": true
+  },
+  {
+   "case": "previous unfinished session_id blocks send",
+   "expectedBlocked": true,
+   "blocked": true,
+   "firstReason": "previous command layout still has unfinished session_id cli-abc",
+   "pass": true
+  },
+  {
+   "case": "previous finished session allows send",
+   "expectedBlocked": false,
+   "blocked": false,
+   "firstReason": null,
+   "pass": true
+  },
+  {
+   "case": "clean previous command allows send",
+   "expectedBlocked": false,
+   "blocked": false,
+   "firstReason": null,
+   "pass": true
+  },
+  {
+   "case": "wrong model blocks send",
+   "expectedBlocked": true,
+   "blocked": true,
+   "firstReason": "model label 'probe-c1-r2' != expected fake model 'c1-r2'",
+   "pass": true
+  },
+  {
+   "case": "wrong APK hash blocks send",
+   "expectedBlocked": true,
+   "blocked": true,
+   "firstReason": "installed APK sha '0000000000000000000000000000000000000000000000000000000000000000' != expected 'c4e7e9683596b140eb8c998a3e3a2b2f3b711a3d49db97010c05e2b52ec88cc6'",
+   "pass": true
+  },
+  {
+   "case": "wrong foreground blocks send",
+   "expectedBlocked": true,
+   "blocked": true,
+   "firstReason": "foreground 'mCurrentFocus=Window{1 u0 com.android.vending/com.android.vending.AssetBrowserActivity}' is not the target package",
+   "pass": true
+  },
+  {
+   "case": "composer text mismatch blocks send",
+   "expectedBlocked": true,
+   "blocked": true,
+   "firstReason": "composer text mismatch: expected 'C1R2 success', read 'C1R2 successz'",
+   "pass": true
+  },
+  {
+   "case": "wrong device serial blocks send",
+   "expectedBlocked": true,
+   "blocked": true,
+   "firstReason": "device serial '02888C1205441540' != expected '3B1647011PA00000'",
+   "pass": true
+  },
+  {
+   "case": "duplicate case-id blocks send",
+   "expectedBlocked": true,
+   "blocked": true,
+   "firstReason": "case-id 'ds3-case-003' already sent; generate a new unique case-id",
+   "pass": true
+  }
+ ]
+}

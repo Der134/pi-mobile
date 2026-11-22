@@ -1,0 +1,16 @@
+--- a/tests/sdk_customtools_probe.mjs
++++ b/tests/sdk_customtools_probe.mjs
+@@ -133,10 +133,9 @@
+   activeToolNames: JSON.stringify(session.getActiveToolNames().sort()) === JSON.stringify(tools.map((t) => t.name).sort()),
+   executionsExactlyExpected: Object.entries(expectedExec).every(([n, exp]) => (executions[n] || 0) === exp),
+   allToolCallsHaveEnd: toolStarts.length === sequence.length && toolEnds.length === sequence.length,
+-  validToolCallsExecuted: toolEnds.every((e) => {
+-    const idx = sequence.findIndex(([n]) => n === e.toolName);
+-    const valid = ["orig_vocab", "coerce", "legacy_ok", "shared_a", "shared_b", "update_tool"].includes(e.toolName);
+-    return true;
++  validToolCallsExecuted: sequence.length === 14 && toolEnds.length === sequence.length && sequence.every(([name], i) => {
++    const end = toolEnds.find((e) => e.toolCallId === "r2-" + name + "-" + i);
++    return end?.toolName === name && end.isError === [false, true, true, false, true, false, true, false, false, true, true, false, false, true][i];
+   }),
+   toolResultsShowExecutionForValid: messages.filter((m) => m.role === "toolResult").filter((m) => m.text.startsWith("EXECUTED-")).length === 7,
+   coercion42Number: coercer !== null && coercer.n === 42 && typeof coercer.n === "number",

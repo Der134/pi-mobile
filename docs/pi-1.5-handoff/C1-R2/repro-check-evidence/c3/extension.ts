@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+export default function(pi:any){
+ pi.registerTool({name:'c1_multi',label:'C1 multi',description:'C1-R2 local interleaved result fixture',parameters:{type:'object',properties:{label:{type:'string'},mode:{type:'string'},blob:{type:'string'}},required:['label','mode']},
+ async execute(id:string,args:any,signal:AbortSignal,onUpdate:any){
+  const image={type:'image',mimeType:'image/png',data:fs.readFileSync(process.env.C1_MULTI_IMAGE!).toString('base64')};
+  const delay=({A:350,B:550,C:750} as any)[args.label];
+  for(let step=1;step<=3;step++){await sleep(delay);if(signal.aborted)throw new Error('C1 abort '+args.label);onUpdate({content:[{type:'text',text:'partial-'+args.label+'-'+step},image],details:{label:args.label,step}});}
+  if(args.mode==='abort')await new Promise((resolve,reject)=>{if(signal.aborted)reject(new Error('C1 abort '+args.label));else signal.addEventListener('abort',()=>reject(new Error('C1 abort '+args.label)),{once:true});});
+  if(args.mode==='error'&&args.label==='B')throw new Error('C1 error B');
+  return {content:[{type:'text',text:'FINAL-'+args.label},image],details:{label:args.label}};
+ }});
+}

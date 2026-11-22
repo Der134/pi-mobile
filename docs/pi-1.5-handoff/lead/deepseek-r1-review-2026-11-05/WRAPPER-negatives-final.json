@@ -1,0 +1,796 @@
+{
+ "classification": "SIMULATED no-device script-logic suite; zero real device actions; not product/device evidence",
+ "tests": 18,
+ "passed": 18,
+ "realSubprocessCalls": 0,
+ "results": [
+  {
+   "name": "archived-shape-authority",
+   "expected": "all archived shape facts true",
+   "actual": {
+    "errorAssistantText": true,
+    "errorCardParsed": true,
+    "abortCardPartials": true,
+    "successAssistantText": true,
+    "bothNavs": true,
+    "onlyChatLabelSelectable": true,
+    "scrollViewPresent": true,
+    "engineStopAction": true,
+    "providerButton": true
+   },
+   "pass": true
+  },
+  {
+   "name": "stale-layout-then-focus-success",
+   "expected": {
+    "first": "LatchFailed",
+    "layoutsOnFirstFailure": 2,
+    "focusSuccessMaskingSend": "blocked",
+    "sendTapsAfterFailures": 0,
+    "recoveryPrepare": "ok",
+    "recoveredSend": "allowed"
+   },
+   "actual": {
+    "first": "LatchFailed",
+    "layoutsOnFirstFailure": 2,
+    "maskingFocusExit0": true,
+    "focusReturns": true,
+    "sendAfterFocusSuccess": "GateBlocked",
+    "sendTapsAfterFailures": 0,
+    "recoveryPrepare": "ok",
+    "recoveredSend": "allowed",
+    "recoveredSendObserved": true
+   },
+   "pass": true
+  },
+  {
+   "name": "preparation-unfinished-session",
+   "expected": {
+    "send": "GateBlocked",
+    "reasonHasUnfinishedSession": true,
+    "sendTaps": 0
+   },
+   "actual": {
+    "send": "GateBlocked",
+    "reasons": [
+     "previous command layout-first still has unfinished session_id cli-session-1"
+    ],
+    "sendTaps": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "exact-text-mismatch",
+   "expected": {
+    "send": "GateBlocked",
+    "reasonHasComposerMismatch": true,
+    "sendTaps": 0
+   },
+   "actual": {
+    "send": "GateBlocked",
+    "reasons": [
+     "composer text 'C1R2 largeX' != exact prompt 'C1R2 large'"
+    ],
+    "sendTaps": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "model-provider-mismatch",
+   "expected": {
+    "model": "blocked",
+    "provider": "blocked",
+    "sendTaps": 0
+   },
+   "actual": [
+    {
+     "field": "model",
+     "send": "GateBlocked",
+     "reasons": [
+      "session model 'other-model' != 'c1-r2'"
+     ],
+     "sendTaps": 0,
+     "pass": true
+    },
+    {
+     "field": "provider",
+     "send": "GateBlocked",
+     "reasons": [
+      "session provider 'other-provider' != 'probe-c1-r2'"
+     ],
+     "sendTaps": 0,
+     "pass": true
+    }
+   ],
+   "pass": true
+  },
+  {
+   "name": "old-apk",
+   "expected": {
+    "send": "GateBlocked",
+    "reasonHasApk": true,
+    "sendTaps": 0
+   },
+   "actual": {
+    "send": "GateBlocked",
+    "reasons": [
+     "installed APK sha '5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59' != expected '04754fba800c722b952790a3e9a980f3e44a483f7d645270fa28ef1ac915d05e'"
+    ],
+    "sendTaps": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "nav-chat-not-sessions",
+   "expected": {
+    "bothNavs": "聊天 tapped exactly once",
+    "onlySessions": "DeviceError, zero taps"
+   },
+   "actual": {
+    "chatTaps": 1,
+    "sessionsTaps": 0,
+    "onlySessionsOutcome": "DeviceError",
+    "onlySessionsTaps": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "two-device-sizes",
+   "expected": {
+    "phoneWithTabletSize": "DeviceError",
+    "tabletWithTabletSize": "paused-for-visual-review"
+   },
+   "actual": {
+    "phoneWithTabletSize": "DeviceError",
+    "tabletWithTabletSize": "paused-for-visual-review"
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-still-running",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "noCompleteOffscreen": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "phases": [
+     [
+      "A1-preflight",
+      "PASS"
+     ],
+     [
+      "A2-reset-new-session",
+      "PASS"
+     ],
+     [
+      "A3-send-large",
+      "PASS"
+     ],
+     [
+      "A4-observe-terminal",
+      "FAILED"
+     ]
+    ],
+    "containsCompleteOffscreen": false
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-missing-assistant-final",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "scrollsAttempted": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "containsCompleteOffscreen": false,
+    "verdicts": {
+     "large": {
+      "status": "MISSING_ASSISTANT_FINAL",
+      "ok": false,
+      "checks": [
+       {
+        "name": "stop-button-absent",
+        "ok": true,
+        "detail": null
+       },
+       {
+        "name": "three-new-cards",
+        "ok": true,
+        "detail": {
+         "count": 3,
+         "labels": [
+          "A",
+          "B",
+          "C"
+         ]
+        }
+       },
+       {
+        "name": "labels-ABC",
+        "ok": true,
+        "detail": [
+         "A",
+         "B",
+         "C"
+        ]
+       },
+       {
+        "name": "card-modes-match-round",
+        "ok": true,
+        "detail": {
+         "A": "large",
+         "B": "large",
+         "C": "large"
+        }
+       },
+       {
+        "name": "required-cards-have-image",
+        "ok": true,
+        "detail": {
+         "required": [
+          "A",
+          "B",
+          "C"
+         ],
+         "missing": [],
+         "observed": {
+          "A": true,
+          "B": true,
+          "C": true
+         }
+        }
+       },
+       {
+        "name": "each-card-authoritative-terminal",
+        "ok": true,
+        "detail": []
+       },
+       {
+        "name": "tool-outcomes-match-fixture",
+        "ok": true,
+        "detail": {}
+       },
+       {
+        "name": "final-markers-per-label",
+        "ok": true,
+        "detail": {}
+       },
+       {
+        "name": "assistant-final-present",
+        "ok": false,
+        "detail": "C1 final large"
+       },
+       {
+        "name": "session-tool-ids-match-round",
+        "ok": true,
+        "detail": {
+         "toolIds": [
+          "c1-r2-1-A",
+          "c1-r2-1-B",
+          "c1-r2-1-C"
+         ],
+         "labels": [
+          "A",
+          "B",
+          "C"
+         ]
+        }
+       }
+      ],
+      "reasons": [
+       "assistant final 'C1 final large' not found on the current page",
+       "session assistant text does not contain 'C1 final large'"
+      ],
+      "scrollAttempts": [
+       {
+        "i": 0,
+        "changed": true,
+        "backToBottomVisible": true
+       },
+       {
+        "i": 1,
+        "changed": false,
+        "backToBottomVisible": true
+       },
+       {
+        "i": 2,
+        "changed": false,
+        "backToBottomVisible": true
+       }
+      ],
+      "sessionBinding": {
+       "toolIds": [
+        "c1-r2-1-A",
+        "c1-r2-1-B",
+        "c1-r2-1-C"
+       ],
+       "assistantTexts": [
+        "C1 prefix large"
+       ],
+       "error": null
+      }
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-zero-images",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "reasonMentionsImage": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "lastPhase": {
+     "name": "A6-accept",
+     "status": "FAILED",
+     "at": "2026-11-05T22:34:27.125+08:00",
+     "error": "DeviceError: large acceptance failed: MISSING_IMAGE reasons=[\"cards without image: ['A', 'B', 'C']\"]"
+    },
+    "verdicts": {
+     "large": {
+      "status": "MISSING_IMAGE",
+      "ok": false,
+      "checks": [
+       {
+        "name": "stop-button-absent",
+        "ok": true,
+        "detail": null
+       },
+       {
+        "name": "three-new-cards",
+        "ok": true,
+        "detail": {
+         "count": 3,
+         "labels": [
+          "A",
+          "B",
+          "C"
+         ]
+        }
+       },
+       {
+        "name": "labels-ABC",
+        "ok": true,
+        "detail": [
+         "A",
+         "B",
+         "C"
+        ]
+       },
+       {
+        "name": "card-modes-match-round",
+        "ok": true,
+        "detail": {
+         "A": "large",
+         "B": "large",
+         "C": "large"
+        }
+       },
+       {
+        "name": "required-cards-have-image",
+        "ok": false,
+        "detail": {
+         "required": [
+          "A",
+          "B",
+          "C"
+         ],
+         "missing": [
+          "A",
+          "B",
+          "C"
+         ],
+         "observed": {
+          "A": false,
+          "B": false,
+          "C": false
+         }
+        }
+       },
+       {
+        "name": "each-card-authoritative-terminal",
+        "ok": true,
+        "detail": []
+       },
+       {
+        "name": "tool-outcomes-match-fixture",
+        "ok": true,
+        "detail": {}
+       },
+       {
+        "name": "final-markers-per-label",
+        "ok": true,
+        "detail": {}
+       },
+       {
+        "name": "assistant-final-present",
+        "ok": true,
+        "detail": "C1 final large"
+       },
+       {
+        "name": "session-tool-ids-match-round",
+        "ok": true,
+        "detail": {
+         "toolIds": [
+          "c1-r2-1-A",
+          "c1-r2-1-B",
+          "c1-r2-1-C"
+         ],
+         "labels": [
+          "A",
+          "B",
+          "C"
+         ]
+        }
+       }
+      ],
+      "reasons": [
+       "cards without image: ['A', 'B', 'C']"
+      ],
+      "scrollAttempts": [
+       {
+        "i": 0,
+        "changed": true,
+        "backToBottomVisible": true
+       },
+       {
+        "i": 1,
+        "changed": false,
+        "backToBottomVisible": true
+       },
+       {
+        "i": 2,
+        "changed": false,
+        "backToBottomVisible": true
+       }
+      ],
+      "sessionBinding": {
+       "toolIds": [
+        "c1-r2-1-A",
+        "c1-r2-1-B",
+        "c1-r2-1-C"
+       ],
+       "assistantTexts": [
+        "C1 prefix large",
+        "C1 final large"
+       ],
+       "error": null
+      }
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-old-cards-only",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "reasonOldCards": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "phases": [
+     [
+      "B1-preflight",
+      "PASS"
+     ],
+     [
+      "B2-reset",
+      "PASS"
+     ],
+     [
+      "B3-send-abort",
+      "PASS"
+     ],
+     [
+      "B4-tap-stop",
+      "PASS"
+     ],
+     [
+      "B5-observe-abort",
+      "PASS"
+     ],
+     [
+      "B7-accept-abort",
+      "PASS"
+     ],
+     [
+      "B8-engine-cycle",
+      "PASS"
+     ],
+     [
+      "B9-send-success",
+      "PASS"
+     ],
+     [
+      "B10-accept-success",
+      "FAILED"
+     ]
+    ],
+    "verdicts": {
+     "abort": "PASS",
+     "success": "OLD_CARDS_ONLY"
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-error-b-with-final",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "errorBCheckFalse": true,
+    "noPass": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "phases": [
+     [
+      "B1-preflight",
+      "PASS"
+     ],
+     [
+      "B2-reset",
+      "PASS"
+     ],
+     [
+      "B3-send-abort",
+      "PASS"
+     ],
+     [
+      "B4-tap-stop",
+      "PASS"
+     ],
+     [
+      "B5-observe-abort",
+      "PASS"
+     ],
+     [
+      "B7-accept-abort",
+      "PASS"
+     ],
+     [
+      "B8-engine-cycle",
+      "PASS"
+     ],
+     [
+      "B9-send-success",
+      "PASS"
+     ],
+     [
+      "B10-accept-success",
+      "PASS"
+     ],
+     [
+      "B11-send-error",
+      "PASS"
+     ],
+     [
+      "B12-accept-error",
+      "FAILED"
+     ]
+    ],
+    "verdictStatus": "MISSING_TOOL_TERMINAL",
+    "errorBCheck": {
+     "name": "error-b-is-real-error",
+     "ok": false,
+     "detail": {
+      "terminal": "error",
+      "errorTextObserved": false,
+      "finals": [
+       "B"
+      ]
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-abort-zero-image",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "reasonMissingImage": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "phases": [
+     [
+      "B1-preflight",
+      "PASS"
+     ],
+     [
+      "B2-reset",
+      "PASS"
+     ],
+     [
+      "B3-send-abort",
+      "PASS"
+     ],
+     [
+      "B4-tap-stop",
+      "PASS"
+     ],
+     [
+      "B5-observe-abort",
+      "PASS"
+     ],
+     [
+      "B7-accept-abort",
+      "FAILED"
+     ]
+    ],
+    "verdicts": {
+     "abort": "MISSING_IMAGE"
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-request-not-observed",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "reasonRequiresRoundObservation": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "phases": [
+     [
+      "A1-preflight",
+      "PASS"
+     ],
+     [
+      "A2-reset-new-session",
+      "PASS"
+     ],
+     [
+      "A3-send-large",
+      "FAILED"
+     ]
+    ]
+   },
+   "pass": true
+  },
+  {
+   "name": "happy-a-passes",
+   "expected": {
+    "status": "PASS",
+    "exit": 0,
+    "approvals": 1
+   },
+   "actual": {
+    "status": "PASS",
+    "exit": 0,
+    "approvals": 1,
+    "verdicts": {
+     "large": "PASS"
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "happy-b-direct-passes",
+   "expected": {
+    "status": "PASS",
+    "exit": 0,
+    "approvals": 2,
+    "variant": "direct"
+   },
+   "actual": {
+    "status": "PASS",
+    "exit": 0,
+    "approvals": 2,
+    "variant": "direct",
+    "verdicts": {
+     "abort": "PASS",
+     "success": "PASS",
+     "error": "PASS",
+     "large": "PASS"
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "happy-b-bottom-passes",
+   "expected": {
+    "status": "PASS",
+    "exit": 0,
+    "variant": "bottom",
+    "returnedToBottom": true
+   },
+   "actual": {
+    "status": "PASS",
+    "exit": 0,
+    "variant": "bottom",
+    "phases": [
+     [
+      "B1-preflight",
+      "PASS"
+     ],
+     [
+      "B2-reset",
+      "PASS"
+     ],
+     [
+      "B3-send-abort",
+      "PASS"
+     ],
+     [
+      "B4-tap-stop",
+      "PASS"
+     ],
+     [
+      "B5-observe-abort",
+      "PASS"
+     ],
+     [
+      "B7-accept-abort",
+      "PASS"
+     ],
+     [
+      "B8-engine-cycle",
+      "PASS"
+     ],
+     [
+      "B9-send-success",
+      "PASS"
+     ],
+     [
+      "B10-accept-success",
+      "PASS"
+     ],
+     [
+      "B11-send-error",
+      "PASS"
+     ],
+     [
+      "B12-accept-error",
+      "PASS"
+     ],
+     [
+      "B13-six-scroll-ups",
+      "PASS"
+     ],
+     [
+      "B14-variant-return",
+      "PASS"
+     ],
+     [
+      "B15-send-large",
+      "PASS"
+     ],
+     [
+      "B16-observe-large",
+      "PASS"
+     ],
+     [
+      "B18-accept-large",
+      "PASS"
+     ],
+     [
+      "B19-evidence",
+      "PASS"
+     ]
+    ]
+   },
+   "pass": true
+  }
+ ],
+ "generatedBy": "tools/ds3r1/negatives.py"
+}

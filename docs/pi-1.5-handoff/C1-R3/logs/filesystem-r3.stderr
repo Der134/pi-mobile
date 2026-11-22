@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /1- one\rtwo/. Input:
+
+'lone-cr.txt-1- onetwo\nlone-cr.txt:2: needle42\nlone-cr.txt-3- last'
+
+    at file:///C:/Users/12648/AppData/Local/Temp/pipocket-C1-R3-f118c53630d24889b61e17a0a48a89fa/filesystem-r3.mjs:5:97 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'lone-cr.txt-1- onetwo\nlone-cr.txt:2: needle42\nlone-cr.txt-3- last',
+  expected: /1- one\rtwo/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

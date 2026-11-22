@@ -1,0 +1,86 @@
+{
+  "scope": "Static/script logic review using actual archived nodes plus explicitly simulated subprocess/UI control flow; zero device actions; these are rejection witnesses, not product pass evidence",
+  "workRoot": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-review-ds3-m66wwb7o",
+  "scriptSources": {
+    "device_gate.py": "614397d417cc793123f9fda78efdc64c15c1d0297ab756c1ed59c4130fe58a4a",
+    "ds3_device.py": "71c7e14c010a841fddaa54a939ec4b0d58b1a01e5512b12f3c3fe016b816eeb3",
+    "ds3_case_a.py": "af476186a389757d13c685117c01896f30410d3130c32ccbc9f4010aa857115f",
+    "ds3_case_b.py": "9675497eeef06b41168a95973d37c3af681ed5218a852a31a4b04e438a8d1c66"
+  },
+  "results": {
+    "archivedUiSnapshot": {
+      "source": "docs\\pi-1.5-handoff\\lead\\direct-fixes\\phone\\sequence-error-final.json",
+      "sourceSha256": "a5ca0ec8a0fac591f395dcfd27aa8e13697071df81694df2d53a904498311206",
+      "actualDescHasFinalTool": true,
+      "snapshotTextsHaveFinalTool": false,
+      "modelLabel": null,
+      "providerButton": "probe-c1-r2"
+    },
+    "failedLayoutStaleSendGate": {
+      "cliFailures": 2,
+      "actualLastCommand": {
+        "name": "focus",
+        "argv": [
+          "D:/Android/sdk/platform-tools/adb.exe",
+          "-s",
+          "3B1647011PA00000",
+          "shell",
+          "dumpsys",
+          "window"
+        ],
+        "exit": 0,
+        "sessionId": null,
+        "sessionFinished": true,
+        "stdoutSha256": "780f348ab3dd8e994b58c9bc60246a0b3d1e07470b8fcb1462f666ae7d32d1ba",
+        "at": "2026-11-05T19:03:47.457+08:00"
+      },
+      "gateResult": "allowed",
+      "sentToDevice": false
+    },
+    "A-no-assistant-final": {
+      "exit": 0,
+      "status": "PASS",
+      "classification": "COMPLETE_OFFSCREEN",
+      "terminal": {
+        "finals": [
+          "A",
+          "B",
+          "C"
+        ],
+        "partials": [],
+        "finalLineFound": false,
+        "stopVisible": false,
+        "classification": "COMPLETE_OFFSCREEN"
+      },
+      "abortTerminal": null,
+      "allInputsSimulated": true,
+      "deviceActions": 0
+    },
+    "B-still-running": {
+      "exit": 0,
+      "status": "PASS",
+      "classification": {
+        "B9-scroll": "FINISHED_OFFSCREEN",
+        "B10-large": "STILL_RUNNING"
+      },
+      "terminal": {
+        "gate": "allowed",
+        "finals": [],
+        "finalLine": false,
+        "classification": "STILL_RUNNING"
+      },
+      "abortTerminal": {
+        "partials": [
+          "A",
+          "B",
+          "C"
+        ],
+        "finals": [],
+        "imageHints": 0,
+        "stopVisible": false
+      },
+      "allInputsSimulated": true,
+      "deviceActions": 0
+    }
+  }
+}

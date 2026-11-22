@@ -1,0 +1,19 @@
+[2026-11-05 ~15:40 +08] 宿主 Node v24.21.0 实际执行两个 JS 入口
+(逐字)
+--- .bin file heads ---
+require('../typescript/lib/tsc.js');
+
+import('../typescript-language-server/lib/cli.mjs');
+
+--- node .bin/tsc --version ---
+Version 5.9.3
+tscExit=0
+--- node .bin/typescript-language-server --version ---
+5.3.0
+tlsExit=0
+--- node typescript/lib/tsc.js --version ---
+Version 5.9.3
+tscJsExit=0
+--- node tls lib/cli.mjs --version ---
+5.3.0
+cliMjsExit=0

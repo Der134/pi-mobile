@@ -1,0 +1,665 @@
+{
+ "classification": "FACT: real loopback runs of the FINAL16 source server and the derived controlled copy (two rounds each); identity is taken from the bytes the client received, not from a server pre-send log; metadata only, no bodies",
+ "comparedModes": [
+  "success",
+  "error",
+  "abort",
+  "large",
+  "interrupt"
+ ],
+ "pairs": [
+  {
+   "key": "success:false",
+   "present": true,
+   "originalStatus": 200,
+   "derivedStatus": 200,
+   "byteIdentical": true,
+   "originalBytes": 1419,
+   "derivedBytes": 1419,
+   "originalSha256": "b0a018f2480bce3fdf5fef833fc9678c91160858dafadab5002f4f53176f5ce6",
+   "derivedSha256": "b0a018f2480bce3fdf5fef833fc9678c91160858dafadab5002f4f53176f5ce6",
+   "originalEnded": true,
+   "derivedEnded": true
+  },
+  {
+   "key": "success:true",
+   "present": true,
+   "originalStatus": 200,
+   "derivedStatus": 200,
+   "byteIdentical": true,
+   "originalBytes": 265,
+   "derivedBytes": 265,
+   "originalSha256": "92767b1f2bab67f1e206f4b767a182c4dad4c78f302db595b5050f39269a809a",
+   "derivedSha256": "92767b1f2bab67f1e206f4b767a182c4dad4c78f302db595b5050f39269a809a",
+   "originalEnded": true,
+   "derivedEnded": true
+  },
+  {
+   "key": "error:false",
+   "present": true,
+   "originalStatus": 200,
+   "derivedStatus": 200,
+   "byteIdentical": true,
+   "originalBytes": 1411,
+   "derivedBytes": 1411,
+   "originalSha256": "9e94ba331f092ce948a28aa95bdbd7c389c053812e2ccdf0df4e875a4e6d90d4",
+   "derivedSha256": "9e94ba331f092ce948a28aa95bdbd7c389c053812e2ccdf0df4e875a4e6d90d4",
+   "originalEnded": true,
+   "derivedEnded": true
+  },
+  {
+   "key": "error:true",
+   "present": true,
+   "originalStatus": 200,
+   "derivedStatus": 200,
+   "byteIdentical": true,
+   "originalBytes": 263,
+   "derivedBytes": 263,
+   "originalSha256": "91df7ff174f162953ff4f730ece4b0cba2a503ff32f03c24865bae40a2185619",
+   "derivedSha256": "91df7ff174f162953ff4f730ece4b0cba2a503ff32f03c24865bae40a2185619",
+   "originalEnded": true,
+   "derivedEnded": true
+  },
+  {
+   "key": "abort:false",
+   "present": true,
+   "originalStatus": 200,
+   "derivedStatus": 200,
+   "byteIdentical": true,
+   "originalBytes": 1411,
+   "derivedBytes": 1411,
+   "originalSha256": "8297f5753521f9dde36c263b241d71ed715d600e0cb92f0855d5227b102852de",
+   "derivedSha256": "8297f5753521f9dde36c263b241d71ed715d600e0cb92f0855d5227b102852de",
+   "originalEnded": true,
+   "derivedEnded": true
+  },
+  {
+   "key": "abort:true",
+   "present": true,
+   "originalStatus": 200,
+   "derivedStatus": 200,
+   "byteIdentical": true,
+   "originalBytes": 263,
+   "derivedBytes": 263,
+   "originalSha256": "1a8b3f2cff0780623b9df1c85f30cadb3b878eda1acd8dc604d88a045f6cf4fe",
+   "derivedSha256": "1a8b3f2cff0780623b9df1c85f30cadb3b878eda1acd8dc604d88a045f6cf4fe",
+   "originalEnded": true,
+   "derivedEnded": true
+  },
+  {
+   "key": "large:false",
+   "present": true,
+   "originalStatus": 200,
+   "derivedStatus": 200,
+   "byteIdentical": true,
+   "originalBytes": 641425,
+   "derivedBytes": 641425,
+   "originalSha256": "ffff77e7404c9b7f204b7cc62456fbf19fadaaf85d738696bcac3fc3cd204df1",
+   "derivedSha256": "ffff77e7404c9b7f204b7cc62456fbf19fadaaf85d738696bcac3fc3cd204df1",
+   "originalEnded": true,
+   "derivedEnded": true
+  },
+  {
+   "key": "large:true",
+   "present": true,
+   "originalStatus": 200,
+   "derivedStatus": 200,
+   "byteIdentical": true,
+   "originalBytes": 263,
+   "derivedBytes": 263,
+   "originalSha256": "3fe67871630cf7260312a1d7505f5461e0715e206298971f120195078e67e195",
+   "derivedSha256": "3fe67871630cf7260312a1d7505f5461e0715e206298971f120195078e67e195",
+   "originalEnded": true,
+   "derivedEnded": true
+  },
+  {
+   "key": "interrupt:false",
+   "present": true,
+   "originalStatus": 200,
+   "derivedStatus": 200,
+   "byteIdentical": true,
+   "originalBytes": 781,
+   "derivedBytes": 781,
+   "originalSha256": "b2eea7b0c4075415604c7eb546b064b1b8aae238a190c9d0a2253bc1b0beb16a",
+   "derivedSha256": "b2eea7b0c4075415604c7eb546b064b1b8aae238a190c9d0a2253bc1b0beb16a",
+   "originalEnded": false,
+   "derivedEnded": false
+  },
+  {
+   "key": "interrupt:true",
+   "present": true,
+   "originalStatus": 200,
+   "derivedStatus": 200,
+   "byteIdentical": true,
+   "originalBytes": 267,
+   "derivedBytes": 267,
+   "originalSha256": "c1c1a6fc87e028a246f1715116c6e31b55d05b6b985d750a0d2492ef1cdfa10b",
+   "derivedSha256": "c1c1a6fc87e028a246f1715116c6e31b55d05b6b985d750a0d2492ef1cdfa10b",
+   "originalEnded": true,
+   "derivedEnded": true
+  }
+ ],
+ "rounds": {
+  "originalOne": {
+   "success:false": {
+    "status": 200,
+    "bytes": 1419,
+    "sha256": "b0a018f2480bce3fdf5fef833fc9678c91160858dafadab5002f4f53176f5ce6",
+    "ended": true
+   },
+   "success:true": {
+    "status": 200,
+    "bytes": 265,
+    "sha256": "92767b1f2bab67f1e206f4b767a182c4dad4c78f302db595b5050f39269a809a",
+    "ended": true
+   },
+   "error:false": {
+    "status": 200,
+    "bytes": 1411,
+    "sha256": "9e94ba331f092ce948a28aa95bdbd7c389c053812e2ccdf0df4e875a4e6d90d4",
+    "ended": true
+   },
+   "error:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "91df7ff174f162953ff4f730ece4b0cba2a503ff32f03c24865bae40a2185619",
+    "ended": true
+   },
+   "abort:false": {
+    "status": 200,
+    "bytes": 1411,
+    "sha256": "8297f5753521f9dde36c263b241d71ed715d600e0cb92f0855d5227b102852de",
+    "ended": true
+   },
+   "abort:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "1a8b3f2cff0780623b9df1c85f30cadb3b878eda1acd8dc604d88a045f6cf4fe",
+    "ended": true
+   },
+   "large:false": {
+    "status": 200,
+    "bytes": 641425,
+    "sha256": "ffff77e7404c9b7f204b7cc62456fbf19fadaaf85d738696bcac3fc3cd204df1",
+    "ended": true
+   },
+   "large:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "3fe67871630cf7260312a1d7505f5461e0715e206298971f120195078e67e195",
+    "ended": true
+   },
+   "interrupt:false": {
+    "status": 200,
+    "bytes": 781,
+    "sha256": "b2eea7b0c4075415604c7eb546b064b1b8aae238a190c9d0a2253bc1b0beb16a",
+    "ended": false
+   },
+   "interrupt:true": {
+    "status": 200,
+    "bytes": 267,
+    "sha256": "c1c1a6fc87e028a246f1715116c6e31b55d05b6b985d750a0d2492ef1cdfa10b",
+    "ended": true
+   }
+  },
+  "originalTwo": {
+   "success:false": {
+    "status": 200,
+    "bytes": 1419,
+    "sha256": "b0a018f2480bce3fdf5fef833fc9678c91160858dafadab5002f4f53176f5ce6",
+    "ended": true
+   },
+   "success:true": {
+    "status": 200,
+    "bytes": 265,
+    "sha256": "92767b1f2bab67f1e206f4b767a182c4dad4c78f302db595b5050f39269a809a",
+    "ended": true
+   },
+   "error:false": {
+    "status": 200,
+    "bytes": 1411,
+    "sha256": "9e94ba331f092ce948a28aa95bdbd7c389c053812e2ccdf0df4e875a4e6d90d4",
+    "ended": true
+   },
+   "error:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "91df7ff174f162953ff4f730ece4b0cba2a503ff32f03c24865bae40a2185619",
+    "ended": true
+   },
+   "abort:false": {
+    "status": 200,
+    "bytes": 1411,
+    "sha256": "8297f5753521f9dde36c263b241d71ed715d600e0cb92f0855d5227b102852de",
+    "ended": true
+   },
+   "abort:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "1a8b3f2cff0780623b9df1c85f30cadb3b878eda1acd8dc604d88a045f6cf4fe",
+    "ended": true
+   },
+   "large:false": {
+    "status": 200,
+    "bytes": 641425,
+    "sha256": "ffff77e7404c9b7f204b7cc62456fbf19fadaaf85d738696bcac3fc3cd204df1",
+    "ended": true
+   },
+   "large:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "3fe67871630cf7260312a1d7505f5461e0715e206298971f120195078e67e195",
+    "ended": true
+   },
+   "interrupt:false": {
+    "status": 200,
+    "bytes": 781,
+    "sha256": "b2eea7b0c4075415604c7eb546b064b1b8aae238a190c9d0a2253bc1b0beb16a",
+    "ended": false
+   },
+   "interrupt:true": {
+    "status": 200,
+    "bytes": 267,
+    "sha256": "c1c1a6fc87e028a246f1715116c6e31b55d05b6b985d750a0d2492ef1cdfa10b",
+    "ended": true
+   }
+  },
+  "derivedOne": {
+   "success:false": {
+    "status": 200,
+    "bytes": 1419,
+    "sha256": "b0a018f2480bce3fdf5fef833fc9678c91160858dafadab5002f4f53176f5ce6",
+    "ended": true
+   },
+   "success:true": {
+    "status": 200,
+    "bytes": 265,
+    "sha256": "92767b1f2bab67f1e206f4b767a182c4dad4c78f302db595b5050f39269a809a",
+    "ended": true
+   },
+   "error:false": {
+    "status": 200,
+    "bytes": 1411,
+    "sha256": "9e94ba331f092ce948a28aa95bdbd7c389c053812e2ccdf0df4e875a4e6d90d4",
+    "ended": true
+   },
+   "error:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "91df7ff174f162953ff4f730ece4b0cba2a503ff32f03c24865bae40a2185619",
+    "ended": true
+   },
+   "abort:false": {
+    "status": 200,
+    "bytes": 1411,
+    "sha256": "8297f5753521f9dde36c263b241d71ed715d600e0cb92f0855d5227b102852de",
+    "ended": true
+   },
+   "abort:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "1a8b3f2cff0780623b9df1c85f30cadb3b878eda1acd8dc604d88a045f6cf4fe",
+    "ended": true
+   },
+   "large:false": {
+    "status": 200,
+    "bytes": 641425,
+    "sha256": "ffff77e7404c9b7f204b7cc62456fbf19fadaaf85d738696bcac3fc3cd204df1",
+    "ended": true
+   },
+   "large:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "3fe67871630cf7260312a1d7505f5461e0715e206298971f120195078e67e195",
+    "ended": true
+   },
+   "interrupt:false": {
+    "status": 200,
+    "bytes": 781,
+    "sha256": "b2eea7b0c4075415604c7eb546b064b1b8aae238a190c9d0a2253bc1b0beb16a",
+    "ended": false
+   },
+   "interrupt:true": {
+    "status": 200,
+    "bytes": 267,
+    "sha256": "c1c1a6fc87e028a246f1715116c6e31b55d05b6b985d750a0d2492ef1cdfa10b",
+    "ended": true
+   }
+  },
+  "derivedTwo": {
+   "success:false": {
+    "status": 200,
+    "bytes": 1419,
+    "sha256": "b0a018f2480bce3fdf5fef833fc9678c91160858dafadab5002f4f53176f5ce6",
+    "ended": true
+   },
+   "success:true": {
+    "status": 200,
+    "bytes": 265,
+    "sha256": "92767b1f2bab67f1e206f4b767a182c4dad4c78f302db595b5050f39269a809a",
+    "ended": true
+   },
+   "error:false": {
+    "status": 200,
+    "bytes": 1411,
+    "sha256": "9e94ba331f092ce948a28aa95bdbd7c389c053812e2ccdf0df4e875a4e6d90d4",
+    "ended": true
+   },
+   "error:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "91df7ff174f162953ff4f730ece4b0cba2a503ff32f03c24865bae40a2185619",
+    "ended": true
+   },
+   "abort:false": {
+    "status": 200,
+    "bytes": 1411,
+    "sha256": "8297f5753521f9dde36c263b241d71ed715d600e0cb92f0855d5227b102852de",
+    "ended": true
+   },
+   "abort:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "1a8b3f2cff0780623b9df1c85f30cadb3b878eda1acd8dc604d88a045f6cf4fe",
+    "ended": true
+   },
+   "large:false": {
+    "status": 200,
+    "bytes": 641425,
+    "sha256": "ffff77e7404c9b7f204b7cc62456fbf19fadaaf85d738696bcac3fc3cd204df1",
+    "ended": true
+   },
+   "large:true": {
+    "status": 200,
+    "bytes": 263,
+    "sha256": "3fe67871630cf7260312a1d7505f5461e0715e206298971f120195078e67e195",
+    "ended": true
+   },
+   "interrupt:false": {
+    "status": 200,
+    "bytes": 781,
+    "sha256": "b2eea7b0c4075415604c7eb546b064b1b8aae238a190c9d0a2253bc1b0beb16a",
+    "ended": false
+   },
+   "interrupt:true": {
+    "status": 200,
+    "bytes": 267,
+    "sha256": "c1c1a6fc87e028a246f1715116c6e31b55d05b6b985d750a0d2492ef1cdfa10b",
+    "ended": true
+   }
+  }
+ },
+ "roundStable": true,
+ "negatives": [
+  {
+   "name": "both-sides-500",
+   "rejected": true,
+   "failedChecks": [
+    "success:false-client-byte-pair",
+    "success:true-client-byte-pair",
+    "error:false-client-byte-pair",
+    "error:true-client-byte-pair"
+   ]
+  },
+  {
+   "name": "single-side-wrong-body",
+   "rejected": true,
+   "failedChecks": [
+    "success:false-client-byte-pair"
+   ]
+  },
+  {
+   "name": "single-side-wrong-end-marker",
+   "rejected": true,
+   "failedChecks": [
+    "interrupt:false-client-byte-pair"
+   ]
+  },
+  {
+   "name": "missing-pair",
+   "rejected": true,
+   "failedChecks": [
+    "ten-mode-pairs",
+    "error:true-client-byte-pair"
+   ]
+  }
+ ],
+ "weakGateComparison": {
+  "sample": "the same ten real loopback pairs produced by this run",
+  "injectedFault": "both servers return HTTP 500 with identical bodies; explicit fault injection, the real pairs of this run are unchanged",
+  "oldWeakGate": {
+   "description": "R2 gate: per-pair status equality + response text equality",
+   "pairs": 10,
+   "pass": true,
+   "failed": []
+  },
+  "newClientGate": {
+   "description": "R3 gate: both 200 + client byte/hash/end equality + ten pairs",
+   "pass": false,
+   "failed": [
+    "success:false-client-byte-pair",
+    "success:true-client-byte-pair",
+    "error:false-client-byte-pair",
+    "error:true-client-byte-pair",
+    "abort:false-client-byte-pair",
+    "abort:true-client-byte-pair",
+    "large:false-client-byte-pair",
+    "large:true-client-byte-pair",
+    "interrupt:false-client-byte-pair",
+    "interrupt:true-client-byte-pair"
+   ]
+  }
+ },
+ "checks": [
+  {
+   "name": "ten-mode-pairs",
+   "ok": true,
+   "detail": {
+    "original": 10,
+    "derived": 10
+   }
+  },
+  {
+   "name": "success:false-client-byte-pair",
+   "ok": true,
+   "detail": {
+    "present": true,
+    "originalStatus": 200,
+    "derivedStatus": 200,
+    "byteIdentical": true,
+    "originalBytes": 1419,
+    "derivedBytes": 1419,
+    "originalEnded": true,
+    "derivedEnded": true
+   }
+  },
+  {
+   "name": "success:true-client-byte-pair",
+   "ok": true,
+   "detail": {
+    "present": true,
+    "originalStatus": 200,
+    "derivedStatus": 200,
+    "byteIdentical": true,
+    "originalBytes": 265,
+    "derivedBytes": 265,
+    "originalEnded": true,
+    "derivedEnded": true
+   }
+  },
+  {
+   "name": "error:false-client-byte-pair",
+   "ok": true,
+   "detail": {
+    "present": true,
+    "originalStatus": 200,
+    "derivedStatus": 200,
+    "byteIdentical": true,
+    "originalBytes": 1411,
+    "derivedBytes": 1411,
+    "originalEnded": true,
+    "derivedEnded": true
+   }
+  },
+  {
+   "name": "error:true-client-byte-pair",
+   "ok": true,
+   "detail": {
+    "present": true,
+    "originalStatus": 200,
+    "derivedStatus": 200,
+    "byteIdentical": true,
+    "originalBytes": 263,
+    "derivedBytes": 263,
+    "originalEnded": true,
+    "derivedEnded": true
+   }
+  },
+  {
+   "name": "abort:false-client-byte-pair",
+   "ok": true,
+   "detail": {
+    "present": true,
+    "originalStatus": 200,
+    "derivedStatus": 200,
+    "byteIdentical": true,
+    "originalBytes": 1411,
+    "derivedBytes": 1411,
+    "originalEnded": true,
+    "derivedEnded": true
+   }
+  },
+  {
+   "name": "abort:true-client-byte-pair",
+   "ok": true,
+   "detail": {
+    "present": true,
+    "originalStatus": 200,
+    "derivedStatus": 200,
+    "byteIdentical": true,
+    "originalBytes": 263,
+    "derivedBytes": 263,
+    "originalEnded": true,
+    "derivedEnded": true
+   }
+  },
+  {
+   "name": "large:false-client-byte-pair",
+   "ok": true,
+   "detail": {
+    "present": true,
+    "originalStatus": 200,
+    "derivedStatus": 200,
+    "byteIdentical": true,
+    "originalBytes": 641425,
+    "derivedBytes": 641425,
+    "originalEnded": true,
+    "derivedEnded": true
+   }
+  },
+  {
+   "name": "large:true-client-byte-pair",
+   "ok": true,
+   "detail": {
+    "present": true,
+    "originalStatus": 200,
+    "derivedStatus": 200,
+    "byteIdentical": true,
+    "originalBytes": 263,
+    "derivedBytes": 263,
+    "originalEnded": true,
+    "derivedEnded": true
+   }
+  },
+  {
+   "name": "interrupt:false-client-byte-pair",
+   "ok": true,
+   "detail": {
+    "present": true,
+    "originalStatus": 200,
+    "derivedStatus": 200,
+    "byteIdentical": true,
+    "originalBytes": 781,
+    "derivedBytes": 781,
+    "originalEnded": false,
+    "derivedEnded": false
+   }
+  },
+  {
+   "name": "interrupt:true-client-byte-pair",
+   "ok": true,
+   "detail": {
+    "present": true,
+    "originalStatus": 200,
+    "derivedStatus": 200,
+    "byteIdentical": true,
+    "originalBytes": 267,
+    "derivedBytes": 267,
+    "originalEnded": true,
+    "derivedEnded": true
+   }
+  },
+  {
+   "name": "two-rounds-identical",
+   "ok": true,
+   "detail": {
+    "originalRoundStable": true,
+    "derivedRoundStable": true
+   }
+  },
+  {
+   "name": "negative-both-sides-500",
+   "ok": true,
+   "detail": {
+    "failedChecks": [
+     "success:false-client-byte-pair",
+     "success:true-client-byte-pair",
+     "error:false-client-byte-pair",
+     "error:true-client-byte-pair"
+    ]
+   }
+  },
+  {
+   "name": "negative-single-side-wrong-body",
+   "ok": true,
+   "detail": {
+    "failedChecks": [
+     "success:false-client-byte-pair"
+    ]
+   }
+  },
+  {
+   "name": "negative-single-side-wrong-end-marker",
+   "ok": true,
+   "detail": {
+    "failedChecks": [
+     "interrupt:false-client-byte-pair"
+    ]
+   }
+  },
+  {
+   "name": "negative-missing-pair",
+   "ok": true,
+   "detail": {
+    "failedChecks": [
+     "ten-mode-pairs",
+     "error:true-client-byte-pair"
+    ]
+   }
+  },
+  {
+   "name": "weak-gate-passes-both-500",
+   "ok": true,
+   "detail": {
+    "oldPass": true,
+    "newPass": false
+   }
+  }
+ ],
+ "summary": {
+  "checks": 17,
+  "passed": 17,
+  "failed": []
+ },
+ "allPassed": true
+}

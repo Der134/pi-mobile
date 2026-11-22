@@ -1,0 +1,144 @@
+--- a/app/lib/engine_asset_transaction.dart
++++ b/app/lib/engine_asset_transaction.dart
+@@ -133,6 +133,7 @@
+     void Function(int)? onProgress,
+     void Function()? beforeMarker,
+     void Function()? beforeCommit,
++    void Function(Directory)? validateStage,
+   }) async {
+     if (version <= 0) throw StateError('引擎资产清单版本无效');
+     final dest = Directory('${support.path}/$name');
+@@ -173,6 +174,7 @@
+         onProgress: onProgress,
+       );
+       beforeMarker?.call();
++      validateStage?.call(stage);
+       if (dest.existsSync()) {
+         await dest.rename(backup.path);
+         oldMoved = true;
+--- /dev/null
++++ b/app/lib/lens_assets.dart
+@@ -0,0 +1,50 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++import 'engine_asset_transaction.dart';
++
++class LensAssets {
++  LensAssets(this._installer);
++
++  final EngineAssetTransaction _installer;
++  static const name = 'pipocket-lens-assets';
++  static const version = 1;
++
++  Future<void> ensure(Directory support, List<int> archive, String manifestText) async {
++    final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
++    if (sha256.convert(archive).toString() != manifest['archiveSha256']) {
++      throw const FormatException('lens 资产归档校验失败');
++    }
++    final files = (manifest['files'] as Map<String, dynamic>).cast<String, String>();
++    final dest = Directory('${support.path}/$name');
++    if (FileSystemEntity.typeSync(dest.path, followLinks: false) == FileSystemEntityType.link) {
++      throw const FileSystemException('lens 资产目录是符号链接');
++    }
++    if (_installer.isInstalled(support, name, version, const []) && _matches(dest, files)) return;
++    await _installer.install(support, name, archive, version, files.keys.toList(),
++      validateStage: (stage) {
++        if (!_matches(stage, files)) throw const FormatException('lens 资产内容校验失败');
++      });
++    if (!_matches(dest, files)) throw const FormatException('lens 资产安装后校验失败');
++  }
++
++  bool _matches(Directory root, Map<String, String> files) {
++    if (FileSystemEntity.typeSync(root.path, followLinks: false) != FileSystemEntityType.directory) return false;
++    for (final entry in files.entries) {
++      final parts = entry.key.split('/');
++      if (parts.any((part) => part.isEmpty || part == '.' || part == '..' || part.contains('\\'))) {
++        throw const FormatException('lens 资产清单路径无效');
++      }
++      var path = root.path;
++      for (var i = 0; i < parts.length; i++) {
++        path = '$path/${parts[i]}';
++        final expected = i == parts.length - 1 ? FileSystemEntityType.file : FileSystemEntityType.directory;
++        if (FileSystemEntity.typeSync(path, followLinks: false) != expected) return false;
++      }
++      if (sha256.convert(File(path).readAsBytesSync()).toString() != entry.value) return false;
++    }
++    return true;
++  }
++}
+--- a/app/pubspec.yaml
++++ b/app/pubspec.yaml
+@@ -36,6 +36,7 @@
+   flutter_mermaid: ^0.1.0
+   shared_preferences: ^2.5.5
+   archive: ^4.3.0
++  crypto: ^3.0.7
+ 
+ dev_dependencies:
+   flutter_test:
+--- a/app/pubspec.lock
++++ b/app/pubspec.lock
+@@ -66,7 +66,7 @@
+     source: hosted
+     version: "1.19.1"
+   crypto:
+-    dependency: transitive
++    dependency: "direct main"
+     description:
+       name: crypto
+       sha256: c8ea0233063ba03258fbcf2ca4d6dadfefe14f02fab57702265467a19f27fadf
+--- /dev/null
++++ b/app/tool/c2_lens_assets_test.dart
+@@ -0,0 +1,49 @@
++import 'dart:convert';
++import 'dart:io';
++
++import '../lib/engine_asset_transaction.dart';
++import '../lib/lens_assets.dart';
++
++Future<void> main() async {
++  final archive = await File('assets/engine/lens-assets.tgz').readAsBytes();
++  final manifest = await File('assets/engine/lens-assets-manifest.json').readAsString();
++  final root = await Directory.systemTemp.createTemp('pipocket-c2-asset-test-');
++  final assets = LensAssets(EngineAssetTransaction());
++  final dest = Directory('${root.path}/${LensAssets.name}');
++  final grammar = File('${dest.path}/npm/node_modules/pi-lens/grammars/tree-sitter-typescript.wasm');
++  final user = File('${root.path}/user-data.txt');
++  try {
++    await user.writeAsString('keep user data');
++    await assets.ensure(root, archive, manifest);
++    if (!grammar.existsSync()) throw StateError('clean installation missing grammar');
++    print('clean installation verified');
++    await assets.ensure(root, archive, manifest);
++    print('restart verified');
++    await grammar.delete();
++    await assets.ensure(root, archive, manifest);
++    if (!grammar.existsSync()) throw StateError('missing grammar not restored');
++    print('missing grammar recovered');
++    await grammar.writeAsBytes([0, 1, 2]);
++    await assets.ensure(root, archive, manifest);
++    if (grammar.lengthSync() <= 3) throw StateError('corrupt grammar not restored');
++    print('corrupt grammar recovered');
++    final marker = File('${dest.path}/.installed');
++    final data = jsonDecode(await marker.readAsString()) as Map<String, dynamic>;
++    data['assetVersion'] = 0;
++    await marker.writeAsString(jsonEncode(data));
++    await assets.ensure(root, archive, manifest);
++    if ((jsonDecode(await marker.readAsString()) as Map)['assetVersion'] != LensAssets.version) {
++      throw StateError('version switch failed');
++    }
++    print('version switch verified');
++    final broken = List<int>.of(archive)..[0] ^= 1;
++    var rejected = false;
++    try { await assets.ensure(root, broken, manifest); } on FormatException { rejected = true; }
++    if (!rejected || !grammar.existsSync() || await user.readAsString() != 'keep user data') {
++      throw StateError('bad archive changed active assets or user data');
++    }
++    print('corrupt archive rejected; user data preserved');
++  } finally {
++    await root.delete(recursive: true);
++  }
++}

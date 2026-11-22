@@ -1,0 +1,30 @@
+{
+  "path": "pi-apk/dist/core/settings-manager.js",
+  "beforeSha256": "66edb495ff9767e7f2ce0d2f4e2d102532e4b396ad7bc7c3c648c7c12c0fe71d",
+  "afterSha256": "a9ea96ba987c10a3e78e8c5f664f22609e353188371e8072673cd503e7720e21",
+  "patchSha256": "fdb6d9ab9d2f857e8b51ec551fcffef18fdc88f2c84f3f2ef9b620523f5079aa",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS1\\engine-settings-first-create.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS1\\engine-settings-first-create.patch"
+      ],
+      "exit": 0
+    }
+  ],
+  "scope": "Actual unbundled engine FileSettingsStorage module; root must also patch/rebuild the actual CLI bundle copy before device acceptance"
+}

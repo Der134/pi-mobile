@@ -1,0 +1,6 @@
+Terminal evidence excerpt transcribed from the first init/install tool result (aggregate exit 1):
+python docs/pi-1.5-handoff/W3/run.py init
+PermissionError: [WinError 5] 拒绝访问。: 'C:\Users\12648\AppData\Local\Packages\sandbox.{bad77403-c13a-4ef7-9230-b410377df34d}\AC\Temp\pi-w3-150-4e54xx31\clean'
+python docs/pi-1.5-handoff/W3/run.py install
+NotADirectoryError: [WinError 267] 目录名称无效。
+The dependent install should not have been attempted after init failed. No npm install happened in this attempt. The subsequently approved init/install used a new system temporary directory and succeeded; commands.jsonl records that successful npm process.

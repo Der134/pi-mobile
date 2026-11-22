@@ -1,0 +1,45 @@
+--- a/app/lib/workspace_paths.dart
++++ b/app/lib/workspace_paths.dart
+@@ -5,6 +5,7 @@
+ /// verify-workspace.dart 只能抄实现（抄写体必然漂移）。
+ library;
+ 
++import 'dart:io';
+ import 'dart:math';
+ 
+ /// 复刻 pi 的 `getDefaultSessionDirPath` 的 slug 部分：
+@@ -15,6 +16,34 @@
+ String sessionSlug(String cwd) {
+   final stripped = cwd.replaceFirst(RegExp(r'^[/\\]'), '');
+   return '--${stripped.replaceAll(RegExp(r'[/\\:]'), '-')}--';
++}
++
++/// 把 **App 自有目录** 的既有前缀解析成真实路径，再把不存在的尾段原样拼回。
++///
++/// 为什么需要：Android 应用命名空间里 `/data/user/0` 等是系统别名链接；
++/// 安全校验（safe_paths.canonicalNoLinks）会逐级拒绝符号链接，于是像
++/// `<data>/pihome/sessions` 这种 App 自己的路径也会被误拒，导致 /cd 永远失败
++/// （真实错误："不允许符号链接：/data/user/0"）。这里只用于 App 自己拥有的
++/// 目录（pihome/sessions）；用户提供的路径仍走 canonicalNoLinks + requireWithin
++/// 的严格校验，不用本函数放松安全门。
++String canonicalizeOwnedPath(String path) {
++  var absolute = File(path).absolute.uri.normalizePath().toFilePath();
++  final missing = <String>[];
++  var cursor = absolute;
++  while (FileSystemEntity.typeSync(cursor, followLinks: false) ==
++      FileSystemEntityType.notFound) {
++    missing.add(File(cursor).uri.pathSegments.last);
++    final parent = File(cursor).parent.path;
++    if (parent == cursor) throw ArgumentError('路径无法解析');
++    cursor = parent;
++  }
++  var resolved = FileSystemEntity.isDirectorySync(cursor)
++      ? Directory(cursor).resolveSymbolicLinksSync()
++      : File(cursor).resolveSymbolicLinksSync();
++  for (final part in missing.reversed) {
++    resolved = '$resolved${Platform.pathSeparator}$part';
++  }
++  return resolved;
+ }
+ 
+ /// uuidv7 形状（48bit 毫秒时间戳 + 版本/variant 位）。

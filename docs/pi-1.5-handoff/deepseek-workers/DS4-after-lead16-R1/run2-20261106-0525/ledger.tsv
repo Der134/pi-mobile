@@ -1,0 +1,14 @@
+ts	phase	decision	why	evidence	result
+2026-11-06T05:10:00+08:00	goal	本轮目标：独立复跑并交付 schemaDocuments 完整消费链窄增量到 DS4-after-lead16-R1/run2-20261106-0525	派发要求实现+真实bundle证据；前序交付不可覆盖	PLAN.md	open
+2026-11-06T05:12:00+08:00	inputs	candidate zip/内部资产/官方源码/双仓已核	先红后修先要固定输入	checks/inputs-verify.json sha 7deca59b…9659; pi 0b38…; npm cb73…; manifest 31df…; official 1015146c…	pass
+2026-11-06T05:14:00+08:00	delivery	发现前序完整交付，改用唯一新子目录 run2-20261106-0525	不覆盖旧证据	F: DS4-after-lead16-R1 171 文件 mtime 04:06-04:51	decided
+2026-11-06T05:17:00+08:00	build	确认官方重建输入=解包 pi-apk + F:/Pi/node_modules/esbuild 0.28.2，脚本来自 BUNDLE-V2	前序 OPERATIONS/BASELINE-BUILD 82/82	BUNDLE-V2/build-current-runtime-bundle.mjs	decided
+2026-11-06T06:05:00+08:00	red	未修 shipped asset16 bundle 红例复现	executions=0/faux=2 isError expected>=10	checks/REGISTRY-RED.json; cli e79626f2...	pass
+2026-11-06T06:06:00+08:00	build	基线重建 82/82 与资产16逐字节一致；修后 8 changed/5 removed	证明重建可信且变更仅来自补丁	checks/BASELINE-BUILD.json; PATCHED-BUILD.json	pass
+2026-11-06T06:08:00+08:00	patch	2 运行模块 + 4 源码文件窄补丁；apply/regen 均可复现	最小接口按 SCHEMA-DECISION	checks/PATCH-APPLY.json; patches/*.patch	pass
+2026-11-06T06:10:00+08:00	green	重建 bundle 上 12 工具/13 faux 全过；执行次数 1/0 精确	原 1/2/3 文档可达与隔离	checks/REGISTRY-GREEN.json	pass
+2026-11-06T06:12:00+08:00	module	缓存/投影/不修改/legacy/不泄漏 7/7	模块级隔离	checks/MODULE-CHECKS.json	pass
+2026-11-06T06:15:00+08:00	types	tsc ai exit0；coding-agent baseline 96(5 schemaDocs)->patched 91(0;added0)	字段类型贯通且无新增错误	checks/TSC-SUMMARY.json	pass
+2026-11-06T06:18:00+08:00	regress	11/11 CLI、六包 34/44、ask/todo/dialogs、powerline 矩阵	受影响面回归	checks/SCHEMA-MAIN-CLI-rebuilt.json; P2/P4/P8	pass
+2026-11-06T06:21:00+08:00	assemble	patches/after-images/82 成员 archive/tests 汇编	交付独立可复核	checks/ASSEMBLY.json; bundles/BUNDLE-DELIVERY.json	pass
+2026-11-06T06:25:00+08:00	seal	计划完成、账本收尾、双读哈希与终检（下一步执行）	交付完整性	DELIVERY-VALIDATION.json; FINAL-CHECKS.json	done

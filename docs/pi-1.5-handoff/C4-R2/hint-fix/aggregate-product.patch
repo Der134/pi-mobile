@@ -1,0 +1,90 @@
+--- a/app/lib/ui/providers_page.dart
++++ b/app/lib/ui/providers_page.dart
+@@ -268,6 +268,7 @@
+     var advanced = false;
+     var saving = false;
+     var obscure = true;
++    ModalRoute<void>? sheetRoute;
+ 
+     await showModalBottomSheet<void>(
+       context: context,
+@@ -276,7 +277,9 @@
+       shape: const RoundedRectangleBorder(
+         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+       ),
+-      builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) {
++      builder: (ctx) {
++        sheetRoute = ModalRoute.of<void>(ctx);
++        return StatefulBuilder(builder: (ctx, setSt) {
+         Future<void> save() async {
+           final key = keyCtrl.text.trim();
+           if (key.isEmpty) return;
+@@ -414,8 +417,10 @@
+             ),
+           ),
+         );
+-      }),
+-    );
++        });
++      },
++    );
++    await sheetRoute?.completed;
+     keyCtrl.dispose();
+     baseCtrl.dispose();
+     for (final c in envCtrls.values) {
+--- a/app/lib/chat_page.dart
++++ b/app/lib/chat_page.dart
+@@ -684,11 +684,14 @@
+     // pi 1.3.0 / OpenRouter 按 key 列表：同一分组内加搜索，避免上百条模型翻找。
+     final t = PiTokens.of(context);
+     final searchCtrl = TextEditingController();
++    ModalRoute<void>? sheetRoute;
+     try {
+       await showModalBottomSheet<void>(
+         context: context,
+         isScrollControlled: true,
+-        builder: (ctx) => StatefulBuilder(
++        builder: (ctx) {
++          sheetRoute = ModalRoute.of<void>(ctx);
++          return StatefulBuilder(
+           builder: (ctx, setSheetState) {
+             final groups = groupModels(filterModels(models, searchCtrl.text));
+             return SafeArea(
+@@ -830,8 +833,10 @@
+               ),
+             );
+           },
+-        ),
++          );
++        },
+       );
++      await sheetRoute?.completed;
+     } finally {
+       searchCtrl.dispose();
+     }
+--- a/app/lib/local_commands.dart
++++ b/app/lib/local_commands.dart
+@@ -122,9 +122,8 @@
+ 
+ /// W4：pi-web-access 0.46.0 的 Android 降级判定（纯函数，可离线断言）。
+ ///
+-/// 依据（固定包/版本源码 + W4-PACKAGES §3.1/§5）：只对 **/websearch** 提示——它打开
+-/// 终端 curator 搜索界面（RPC 下 custom() 返回 undefined ⇒ App 不可用），且非 win32/
+-/// darwin 分支会 spawn xdg-open（Android 无此通道）。
++/// 依据（固定包/版本源码 + C4-R2 实测）：/websearch 启动本地 curator 浏览器页面，
++/// Android 的 xdg-open 启动失败；命令仍转发，可能触发模型回复。
+ /// 注意：/curator 是 workflow 配置读写（pi-web-access index.ts:2573-2613：saveConfig +
+ /// sendMessage），无浏览器/TUI 依赖 ⇒ 不降级；它与 web_search 的 curator 浏览器视图
+ /// 不是同一路径（W1:108 的过度外推已由 W4-PACKAGES 纠正）。
+@@ -138,8 +137,7 @@
+   final path = commandPath ?? '';
+   if (!path.contains('pi-web-access')) return null;
+   if (commandName != 'websearch') return null;
+-  return 'Android 降级提示：本机没有系统浏览器/终端交互通道（pi-web-access 0.46.0 的 '
+-      '/websearch 打开终端 curator 搜索界面，非桌面分支用 xdg-open/open/cmd），'
+-      '/websearch 的终端界面在 App 内不可用；联网检索请让模型直接调用 web_search / '
+-      'fetch_content 工具。命令仍会转发给引擎。';
++  return 'Android 提示：pi-web-access 0.46.0 的 /websearch 会启动本地 curator 浏览器页面，'
++      'App 尚未提供自动打开入口；命令仍会转发给引擎，可能触发模型回复。'
++      '直接检索可让模型调用 web_search / fetch_content。';
+ }

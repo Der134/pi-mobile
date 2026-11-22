@@ -1,0 +1,17 @@
+--- reused/P8_run_ask_todo_dialogs.py
++++ scripts/P8_run_ask_todo_dialogs.py
+@@ -5,12 +5,12 @@
+ fixture, and rpiv-todo create/list/update/delete on the fixed pi 1.5.0 engine."""
+ import hashlib, json, os, subprocess, sys, time
+ 
+-T = 'D:\\PiAndroidTemp\\workspaces\\pipocket-ds4-r1-20261106-b6ea8742'
++T = 'D:\\PiAndroidTemp\\workspaces\\DS4-after-lead16-R1-20261106-0510'
+ ROOT = os.path.join(T, "root")
+ SC = os.path.join(T, "tools", "scenarios")
+ NODE = r"D:\Programs\nodejs\node.exe"
+ CLI = os.path.join(ROOT, "runtime", "pi-apk", "dist", "bundle", "cli.js")
+-OUT = 'F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS4-after-lead16-R1\\checks'
++OUT = 'F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS4-after-lead16-R1\\run2-20261106-0525\\checks'
+ os.makedirs(OUT, exist_ok=True)
+ 
+ def sha(p):

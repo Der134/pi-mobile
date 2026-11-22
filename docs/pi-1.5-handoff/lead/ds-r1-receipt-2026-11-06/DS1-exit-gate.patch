@@ -1,0 +1,49 @@
+--- a/entry/Run-IsolatedHostCase.ps1
++++ b/entry/Run-IsolatedHostCase.ps1
+@@ -22,6 +22,7 @@
+   [string]$ResultDir = ''
+ )
+ $ErrorActionPreference = 'Stop'
++if ([string]::IsNullOrWhiteSpace($NamePattern)) { throw 'An exact nonempty case name is required; whole-file execution is refused' }
+ $flutter = 'F:\flutter-sdk\bin\flutter.bat'
+ if (-not (Test-Path -LiteralPath $flutter)) { throw "flutter not found: $flutter" }
+ if (-not (Test-Path -LiteralPath $AppDir)) { throw "app dir not found: $AppDir" }
+@@ -33,7 +34,7 @@
+ if ($IsoRoot -ne '') { $env:DS1_ISO_ROOT = $IsoRoot }
+ $env:DS1_ISO_PHASE = $Phase
+ $argv = @('test','--no-pub','--machine','--concurrency=1', $TestFile)
+-if ($NamePattern -ne '') { $argv += @('--plain-name', $NamePattern) }
++if ($NamePattern -ne '') { $argv += @('--name', ('^' + [regex]::Escape($NamePattern) + '$')) }
+ $before = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match 'flutter_tester|^dart$' } | ForEach-Object { $_.Id }
+ $sw = [Diagnostics.Stopwatch]::StartNew()
+ # Quote any argument that contains whitespace: Start-Process joins the list with spaces.
+@@ -61,12 +62,12 @@
+ $cases = @()
+ foreach ($e in $events) {
+   if ($e.type -eq 'testStart' -and $e.test) {
+-    $cases += [ordered]@{ id = $e.test.id; name = $e.test.name; startMs = $e.time; result = $null; doneMs = $null }
++    $cases += [ordered]@{ id = $e.test.id; name = $e.test.name; startMs = $e.time; result = $null; doneMs = $null; hidden = $false }
+   }
+ }
+ foreach ($e in $events) {
+   if ($e.type -eq 'testDone') {
+-    foreach ($c in $cases) { if ($c.id -eq $e.testID) { $c.result = $e.result; $c.doneMs = $e.time } }
++    foreach ($c in $cases) { if ($c.id -eq $e.testID) { $c.result = $e.result; $c.doneMs = $e.time; $c.hidden = [bool]$e.hidden } }
+   }
+ }
+ $success = $false
+@@ -92,4 +93,14 @@
+   stderrLog = $errLog
+   env = [ordered]@{ DS1_ISO_ROOT = $env:DS1_ISO_ROOT; DS1_ISO_PHASE = $env:DS1_ISO_PHASE }
+ }
+-$summary | ConvertTo-Json -Depth 6 -Compress+$visibleCases = @($cases | Where-Object { -not $_.hidden })
++$singleCase = $visibleCases.Count -eq 1 -and $visibleCases[0].name -ceq $NamePattern
++$casePassed = $singleCase -and $visibleCases[0].result -eq 'success' -and $null -ne $visibleCases[0].doneMs
++$passed = -not $timedOut -and $p.ExitCode -eq 0 -and $success -and $casePassed -and $leaked.Count -eq 0
++$summary['exactlyOneRequestedCase'] = $singleCase
++$summary['passed'] = $passed
++$summary['processScope'] = 'Global new Dart PID observations are not proof of owned descendant termination; that audit gate remains open'
++$summary | ConvertTo-Json -Depth 6 -Compress
++if ($timedOut) { exit 124 }
++if (-not $passed) { exit 1 }
++exit 0

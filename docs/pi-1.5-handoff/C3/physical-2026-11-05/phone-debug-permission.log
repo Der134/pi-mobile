@@ -1,0 +1,23 @@
+
+Exception occurred while executing 'grant':
+java.lang.SecurityException: grantRuntimePermission: Neither user 2000 nor current process has android.permission.GRANT_RUNTIME_PERMISSIONS.
+	at android.app.ContextImpl.enforce(ContextImpl.java:2638)
+	at android.app.ContextImpl.enforceCallingOrSelfPermission(ContextImpl.java:2669)
+	at com.android.server.permission.access.permission.PermissionService.setRuntimePermissionGranted(PermissionService.kt:883)
+	at com.android.server.permission.access.permission.PermissionService.setRuntimePermissionGranted$default(PermissionService.kt:832)
+	at com.android.server.permission.access.permission.PermissionService.grantRuntimePermission(PermissionService.kt:794)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:633)
+	at android.permission.PermissionManager.grantRuntimePermissionInternal(PermissionManager.java:670)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:633)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2826)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:330)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:39)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:7655)
+	at android.os.Binder.shellCommand(Binder.java:1105)
+	at android.os.Binder.onTransact(Binder.java:959)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4786)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:7639)
+	at android.os.Binder.execTransactInternal(Binder.java:1391)
+	at android.os.Binder.execTransact(Binder.java:1340)
+exit=255

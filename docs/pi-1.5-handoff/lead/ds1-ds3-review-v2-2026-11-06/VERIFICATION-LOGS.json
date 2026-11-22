@@ -1,0 +1,47 @@
+{
+  "cwd": "F:/workspace/pi-mobile",
+  "runs": [
+    {
+      "argv": ["python", "-B", "docs/pi-1.5-handoff/lead/ds1-ds3-review-v2-2026-11-06/build-test-patches.py"],
+      "attempt": 1,
+      "exitCode": 1,
+      "stderr": "ValueError: Hunk counts mismatch",
+      "cause": "Review-only in-memory patch checker incorrectly treated a context blank line as end of hunk; fixed to distinguish a prefixed context line. No product or input file changed."
+    },
+    {
+      "argv": ["python", "-B", "docs/pi-1.5-handoff/lead/ds1-ds3-review-v2-2026-11-06/build-test-patches.py"],
+      "attempt": 2,
+      "exitCode": 0,
+      "resultFile": "TEST-PATCH-VERIFY.json"
+    },
+    {
+      "argv": ["python", "-B", "docs/pi-1.5-handoff/lead/ds1-ds3-review-v2-2026-11-06/repro-ds3-new.py"],
+      "exitCode": 0,
+      "stdout": [
+        {"observed": "BLOCKED", "reasons": ["case-id 'TAG-success' already used"], "test": "CaseD-duplicate-case-id"},
+        {"observed": "BLOCKED", "reasons": ["case-id 'TAG-success' already used"], "test": "CaseE-duplicate-case-id"},
+        {"observed": "PASS", "reasons": [], "test": "wrong-tool-name-and-arguments"},
+        {"observed": "PASS", "reasons": [], "test": "foreign-FINAL-on-every-card"},
+        {"observed": {"started": true, "stopped": true}, "storedProcess": {"known": false, "reason": "ps unavailable"}, "test": "engine-cycle-with-unknown-process"},
+        {"cardsNow": 7, "observed": "PASS", "oldHashesStillPresent": true, "test": "round-two-with-duplicate-old-card"}
+      ],
+      "interpretation": "Old predicates accepted controlled counterexamples or blocked a required second round. This is not a device run."
+    },
+    {
+      "argv": ["python", "-B", "docs/pi-1.5-handoff/lead/ds1-ds3-review-v2-2026-11-06/verify-and-seal.py", "--negative-self-test"],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "stderr": "SHA256 mismatch: F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS1-after-lead16\\REPORT.md; expected=0000000000000000000000000000000000000000000000000000000000000000; actual=37248f6c75f15b5ca80e77cbbb4eed1ca70da85f08c91d53c0285869f4199dff",
+      "scope": "Tests actual verification function rejection with deliberately wrong expected hash; original file not mutated."
+    }
+  ],
+  "progressUpdate": {
+    "argv": ["python", "-B", "docs/pi-1.5-handoff/lead/ds1-ds3-review-v2-2026-11-06/update-progress.py"],
+    "attempt1ExitCode": 1,
+    "attempt1Error": "ValueError: Missing or ambiguous insertion marker: CHANGELOG.md",
+    "cause": "Mixed line endings; initial script assumed one newline style for the whole document. Failed before writing. Revised to use the insertion marker's actual newline.",
+    "attempt2ExitCode": 0,
+    "resultFile": "PROGRESS-CHANGES.json"
+  },
+  "notRun": ["device matrix", "full App suites on final combined bytes", "Dart or git apply for the comment-only v2 patches"]
+}

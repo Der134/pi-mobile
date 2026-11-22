@@ -1,0 +1,62 @@
+cases type: list len 16
+  STRAY OUTPUT: r3-real-victim             exit=0    expected=0    match=True   exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone
+r3-real-victim             exit=0    exp=0    match=True   reason=exactly one requested case ran in its own process, passed, and the job-owned tree was veri
+    job: {"requested": true, "created": true, "assigned": true, "handshake": true, "terminated": false, "activeAfterTerminate": null, "activeAfterRun": 0, "leftoverTerminated": null, "activeAfterLeftoverCleanup": null, "error": null}
+    controlScope: job-object | unproven: 0 | cleanupVerified: True | rootExit: 0
+    cases(events): [('loading D:/PiAndroidTemp/works', 'success'), ('first save fails closed if bun', 'success'), ('(tearDownAll)', 'success')]
+  STRAY OUTPUT: r3-root-exit-99            exit=6    expected=6    match=True   the root process exit was missing or nonzero despite successful machine events
+r3-root-exit-99            exit=6    exp=6    match=True   reason=the root process exit was missing or nonzero despite successful machine events
+    job: {"requested": true, "created": true, "assigned": true, "handshake": true, "terminated": false, "activeAfterTerminate": null, "activeAfterRun": 0, "leftoverTerminated": null, "activeAfterLeftoverCleanup": null, "error": null}
+    controlScope: job-object | unproven: 0 | cleanupVerified: True | rootExit: 99
+    cases(events): [('r3 controlled case', 'success')]
+  STRAY OUTPUT: r3-root-exit-0             exit=0    expected=0    match=True   exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone
+r3-root-exit-0             exit=0    exp=0    match=True   reason=exactly one requested case ran in its own process, passed, and the job-owned tree was veri
+    job: {"requested": true, "created": true, "assigned": true, "handshake": true, "terminated": false, "activeAfterTerminate": null, "activeAfterRun": 0, "leftoverTerminated": null, "activeAfterLeftoverCleanup": null, "error": null}
+    controlScope: job-object | unproven: 0 | cleanupVerified: True | rootExit: 0
+    cases(events): [('r3 controlled case', 'success')]
+  STRAY OUTPUT: r3-cleanup-fault           exit=7    expected=7    match=True   owned processes still alive or not observable after cleanup; unproven=0
+r3-cleanup-fault           exit=7    exp=7    match=True   reason=owned processes still alive or not observable after cleanup; unproven=0
+    job: {"requested": true, "created": true, "assigned": true, "handshake": true, "terminated": false, "activeAfterTerminate": null, "activeAfterRun": 0, "leftoverTerminated": null, "activeAfterLeftoverCleanup": null, "error": null}
+    controlScope: job-object | unproven: 0 | cleanupVerified: False | rootExit: 0
+    cases(events): [('r3 controlled case', 'success')]
+  STRAY OUTPUT: r3-process-query-fault     exit=1    expected=8    match=False  NO_SUMMARY
+r3-process-query-fault     exit=1    exp=8    match=False  reason=
+    job: {"requested": null, "created": null, "assigned": null, "handshake": null, "terminated": null, "activeAfterTerminate": null, "activeAfterRun": null, "leftoverTerminated": null, "activeAfterLeftoverCleanup": null, "error": null}
+    controlScope: None | unproven: 0 | cleanupVerified: None | rootExit: None
+    cases(events): []
+  STRAY OUTPUT: r3-leftover-leak           exit=0    expected=0    match=True   exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone
+r3-leftover-leak           exit=0    exp=0    match=True   reason=exactly one requested case ran in its own process, passed, and the job-owned tree was veri
+    job: {"requested": true, "created": true, "assigned": true, "handshake": true, "terminated": false, "activeAfterTerminate": null, "activeAfterRun": 1, "leftoverTerminated": true, "activeAfterLeftoverCleanup": 0, "error": null}
+    controlScope: job-object | unproven: 0 | cleanupVerified: True | rootExit: 0
+    cases(events): [('r3 controlled case', 'success')]
+  STRAY OUTPUT: r3-shortparent-job         exit=124  expected=124  match=True   hard timeout after 4 s; controlScope=job-object
+r3-shortparent-job         exit=124  exp=124  match=True   reason=hard timeout after 4 s; controlScope=job-object
+    job: {"requested": true, "created": true, "assigned": true, "handshake": true, "terminated": true, "activeAfterTerminate": 0, "activeAfterRun": null, "leftoverTerminated": null, "activeAfterLeftoverCleanup": null, "error": null}
+    controlScope: job-object | unproven: 0 | cleanupVerified: True | rootExit: 124
+    cases(events): []
+  STRAY OUTPUT: r3-shortparent-treeonly    exit=124  expected=9    match=False  hard timeout after 4 s; controlScope=tree-only
+r3-shortparent-treeonly    exit=124  exp=9    match=False  reason=hard timeout after 4 s; controlScope=tree-only
+    job: {"requested": false, "created": false, "assigned": false, "handshake": true, "terminated": false, "activeAfterTerminate": null, "activeAfterRun": null, "leftoverTerminated": null, "activeAfterLeftoverCleanup": null, "error": null}
+    controlScope: tree-only | unproven: 0 | cleanupVerified: True | rootExit: 0
+    cases(events): []
+
+leaf obs: {
+ "shortparentJob": {
+  "log": "D:\\PiAndroidTemp\\workspaces\\DS1-after-lead16-R3-20261106-113548\\checks\\leaf\\r3-shortparent-job.log",
+  "pid": 35636,
+  "aliveAfter": false,
+  "atExit": "A093696093E2D8A413B36EBF8EE6C251AF20F964FF4D1C81C60921757978D99C|2453",
+  "plus8s": "A093696093E2D8A413B36EBF8EE6C251AF20F964FF4D1C81C60921757978D99C|2453",
+  "noWritesAfter": true,
+  "sampledAtExit": "2026-11-06T11:43:38.4856180+08:00"
+ },
+ "shortparentTreeOnly": {
+  "log": "D:\\PiAndroidTemp\\workspaces\\DS1-after-lead16-R3-20261106-113548\\checks\\leaf\\r3-shortparent-treeonly.log",
+  "pid": 43116,
+  "aliveAfter": false
+ }
+}
+-- checks/leaf/r3-shortparent-job.log exists= True
+   lines= 57 first= pid=35636 creation=2026-11-06T11:43:21.9553744+08:00 last= tick 56 2026-11-06T11:43:28.9046245+08:00
+-- checks/leaf/r3-shortparent-treeonly.log exists= True
+   lines= 62 first= pid=43116 creation=2026-11-06T11:43:39.7916190+08:00 last= tick 61 2026-11-06T11:43:47.2617003+08:00

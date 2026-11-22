@@ -1,0 +1,39 @@
+{
+ "probe": "P-C",
+ "cases": [
+  {
+   "case": "stdio-connect",
+   "startSuccess": true,
+   "initializeSeen": true,
+   "methods": [
+    "initialize",
+    "notifications/initialized",
+    "tools/list"
+   ]
+  },
+  {
+   "case": "bom-mcp-json",
+   "startSuccess": true,
+   "initializeSeen": true,
+   "methods": [
+    "initialize",
+    "notifications/initialized",
+    "tools/list"
+   ]
+  },
+  {
+   "case": "invalid-file-url",
+   "startSuccess": true,
+   "validServerStillStarts": true,
+   "stderrLines": 0,
+   "note": "引擎启动未崩溃；evil 的拒绝文本见 case3.json stderr（若为空则错误仅内部记录 = 观测边界）"
+  },
+  {
+   "case": "untrusted-project-mcp",
+   "startSuccess": true,
+   "projectServerStarted": false,
+   "note": "无 trust 时项目 mcp.json 应被忽略（引擎 docs/mcp.md + config.js:108-109）"
+  }
+ ],
+ "errors": []
+}

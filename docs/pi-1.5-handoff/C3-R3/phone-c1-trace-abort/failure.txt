@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R3\phone_c1_trace_abort.py", line 261, in <module>
+    try:main()
+        ~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R3\phone_c1_trace_abort.py", line 240, in main
+    tap('引擎');tap('停止引擎');waitlabel('启动引擎',120)
+    ~~~^^^^^^^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R3\phone_c1_trace_abort.py", line 91, in tap
+    if len(matches)!=1:raise RuntimeError('tap target not unique '+str((label,cls,len(matches))))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: tap target not unique ('引擎', None, 0)

@@ -1,0 +1,46 @@
+{
+  "taskRoot": "D:\\PiAndroidTemp\\workspaces\\lead-ds5-review-6078a66b6c3d444c9781cf9f62769fe1",
+  "scope": "host plan correction; real APK identity queries, no device or signing-secret reads",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds5-phase-a-review-2026-11-06\\patches\\recovery-plan.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds5-phase-a-review-2026-11-06\\patches\\recovery-plan.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/ds5-phase-a-review-2026-11-06/patches/recovery-plan.patch:194: trailing whitespace.\n#!/usr/bin/env python\nF:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/ds5-phase-a-review-2026-11-06/patches/recovery-plan.patch:195: trailing whitespace.\n\"\"\"Recovery readiness skeleton (Phase A, no device): read-only release identity checks,\nF:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/ds5-phase-a-review-2026-11-06/patches/recovery-plan.patch:196: trailing whitespace.\nversion/assetVersion mapping, and an executable dry-run for the formal upgrade/recovery pairing.\nF:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/ds5-phase-a-review-2026-11-06/patches/recovery-plan.patch:197: trailing whitespace.\n\nF:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/ds5-phase-a-review-2026-11-06/patches/recovery-plan.patch:198: trailing whitespace.\nNever installs, never touches a device, never reads user auth/config contents.\nwarning: squelched 193 whitespace errors\nwarning: 198 lines add whitespace errors.\n"
+    }
+  ],
+  "wrongReleaseRejected": true,
+  "patchApplyAndPostImage": true,
+  "actualPlanChecks": true,
+  "realSigningMaterialsRead": false,
+  "deviceCommands": 0,
+  "productsChanged": 0,
+  "afterSha256": "9a2847a19d5cb87a127a82fce91c13a8ddfb2682026328dcf953d304918d23d0",
+  "cleanup": {
+    "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds5-review-6078a66b6c3d444c9781cf9f62769fe1",
+    "logicalFiles": 21,
+    "logicalBytes": 52634,
+    "absent": true,
+    "method": "Python native shutil.rmtree, same shell/process, exact verified own path"
+  },
+  "pass": true
+}

@@ -1,0 +1,48 @@
+PASS real v1 to v2 upgrade changed marker version
+PASS v2 LSP entry present
+PASS valid dest + crash residue cleaned by ensure
+PASS damaged manifest file repaired byte-exact
+PASS missing LSP entry repaired
+PASS managed dir symlink refused
+PASS reset recovered managed-dir symlink and reinstalled
+PASS tool dir symlink refused
+PASS reset recovered tool-dir symlink and rebuilt native link
+PASS occupied tool entry refused
+PASS reset recovered occupied tool entry
+PASS user canary preserved: pihome/settings.json
+PASS user canary preserved: pihome/sessions/s1.jsonl
+PASS user canary preserved: .pi-lens/state/canary
+PASS user canary preserved: user-extensions/local.ts
+PASS foreign non-lens entry preserved
+PASS ambiguous two-backup + missing dest still refuses
+PASS ambiguous two-backup + missing dest still refuses (error mentions 旧资产恢复状态不明)
+PASS reset created quarantine directory
+PASS reset quarantined both old trees instead of deleting them
+PASS old trees no longer block the install path
+PASS user canary preserved: pihome/settings.json
+PASS user canary preserved: pihome/sessions/s1.jsonl
+PASS user canary preserved: .pi-lens/state/canary
+PASS user canary preserved: user-extensions/local.ts
+PASS foreign non-lens entry preserved
+PASS lens reinstalled after reset (marker version)
+PASS lens reinstall file count matches manifest
+PASS user canary preserved: pihome/settings.json
+PASS user canary preserved: pihome/sessions/s1.jsonl
+PASS user canary preserved: .pi-lens/state/canary
+PASS user canary preserved: user-extensions/local.ts
+PASS foreign non-lens entry preserved
+PASS failed commit refused (old tree preserved)
+PASS failed commit kept previous active tree
+PASS user canary preserved: pihome/settings.json
+PASS user canary preserved: pihome/sessions/s1.jsonl
+PASS user canary preserved: .pi-lens/state/canary
+PASS user canary preserved: user-extensions/local.ts
+PASS foreign non-lens entry preserved
+PASS concurrent ensure calls merged into one install
+PASS concurrent ensure returned the same managed root
+PASS reset waits for in-flight ensure (no interleaved quarantine)
+Unhandled exception:
+Bad state: CHECK FAILED: in-flight staging dir is not reclaimed
+#0      check (file:///root/ds2r1/proj/test/asset/lens_reset_recovery_test.dart:16:15)
+#1      main (file:///root/ds2r1/proj/test/asset/lens_reset_recovery_test.dart:276:5)
+<asynchronous suspension>

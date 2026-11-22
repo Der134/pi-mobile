@@ -1,0 +1,1288 @@
+{
+  "source": "D:\\PiAndroidTemp\\workspaces\\codex-integration-58e79cf5bd8447fa\\source\\app\\assets\\engine\\npm.tgz",
+  "files": 734,
+  "hits": [
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/workflows/host-command.js",
+      "line": 164,
+      "lines": [
+        "            shell: true,",
+        "            stdio: [\"ignore\", \"pipe\", \"pipe\"],",
+        "            windowsHide: true,",
+        "            detached: process.platform !== \"win32\",",
+        "        });",
+        "        const processTree = typeof child.pid === \"number\" ? createOwnedProcessTreeController(child.pid, { termGraceMs: 1_000 }) : undefined;",
+        "        let termination;",
+        "        const terminate = (reason) => {"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/tui/render.js",
+      "line": 866,
+      "lines": [
+        "function resultPresentation(result, output, running = isResultRunning(result), seed = progressRunningSeed(result.progress ?? result.progressSummary), frame) {",
+        "    return semanticResultPresentation({",
+        "        running,",
+        "        detached: result.detached,",
+        "        stopped: result.stopped,",
+        "        interrupted: result.interrupted,",
+        "        failed: result.exitCode !== 0,",
+        "        completedWithoutOutput: hasEmptyTextOutputWithoutOutputTarget(result.task, output),"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/tui/render.js",
+      "line": 3227,
+      "lines": [
+        "}",
+        "function renderMultiCompact(d, theme, layout, frame) {",
+        "    const hasRunning = detailsHaveRunningResult(d);",
+        "    const detached = d.results.some((r) => r.detached)",
+        "        || workflowGraphHasStatus(d, [\"detached\"]);",
+        "    const stopped = d.results.some((r) => r.stopped)",
+        "        || workflowGraphHasStatus(d, [\"stopped\"]);",
+        "    const failed = d.results.some((r) => !hasTerminalResultFlag(r) && r.exitCode !== 0 && !isResultRunning(r))"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/tui/render.js",
+      "line": 3518,
+      "lines": [
+        "    if (!expanded)",
+        "        return compact(renderMultiCompact(d, theme, layout, frame));",
+        "    const hasRunning = detailsHaveRunningResult(d);",
+        "    const detached = d.results.some((r) => r.detached)",
+        "        || workflowGraphHasStatus(d, [\"detached\"]);",
+        "    const stopped = d.results.some((r) => r.stopped)",
+        "        || workflowGraphHasStatus(d, [\"stopped\"]);",
+        "    const failed = d.results.some((r) => !hasTerminalResultFlag(r) && r.exitCode !== 0 && !isResultRunning(r))"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/shared/file-lease.js",
+      "line": 33,
+      "lines": [
+        "    if (owner.hostname !== os.hostname())",
+        "        return false;",
+        "    try {",
+        "        process.kill(owner.pid, 0);",
+        "    }",
+        "    catch (error) {",
+        "        return error.code === \"ESRCH\";",
+        "    }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/agent-contract.js",
+      "line": 6,
+      "lines": [
+        "}",
+        "export function buildExecutionProjection(result) {",
+        "    if (result.detached) {",
+        "        return { status: \"detached\", success: false, exitCode: result.exitCode, detached: true, ...(result.error ? { error: result.error } : {}) };",
+        "    }",
+        "    if (result.stopped) {",
+        "        return { status: \"stopped\", success: false, exitCode: result.exitCode, stopped: true, ...(result.error ? { error: result.error } : {}) };",
+        "    }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/background-process-options.d.ts",
+      "line": 2,
+      "lines": [
+        "export declare function backgroundProcessOptions(platform?: NodeJS.Platform): {",
+        "    detached: boolean;",
+        "    windowsHide: true;",
+        "};"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/background-process-options.js",
+      "line": 3,
+      "lines": [
+        "export function backgroundProcessOptions(platform = process.platform) {",
+        "    return {",
+        "        detached: platform !== \"win32\",",
+        "        windowsHide: true,",
+        "    };",
+        "}"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/external-cli-runner.js",
+      "line": 313,
+      "lines": [
+        "            stdio: [\"pipe\", \"pipe\", \"pipe\"],",
+        "            shell: false,",
+        "            windowsHide: true,",
+        "            detached: process.platform !== \"win32\",",
+        "        });",
+        "        if (typeof child.pid === \"number\") {",
+        "            processPid = child.pid;",
+        "            processTree = createOwnedProcessTreeController(child.pid, { termGraceMs: 2_000 });"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/external-job-bridge.js",
+      "line": 88,
+      "lines": [
+        "}",
+        "function processIsAlive(pid) {",
+        "    try {",
+        "        process.kill(pid, 0);",
+        "        return true;",
+        "    }",
+        "    catch (error) {",
+        "        const code = error.code;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/orca-progress-tabs.js",
+      "line": 264,
+      "lines": [
+        "function scheduleCleanup(nodeExecutable, paths) {",
+        "    try {",
+        "        const watchdog = spawn(nodeExecutable, [\"-e\", ORCA_CLEANUP_WATCHDOG_SCRIPT, String(CLEANUP_DELAY_MS), ...paths], {",
+        "            detached: true,",
+        "            stdio: \"ignore\",",
+        "            windowsHide: true,",
+        "        });",
+        "        watchdog.once(\"error\", () => { });"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/orca-progress-tabs.js",
+      "line": 412,
+      "lines": [
+        "            \"--json\",",
+        "        ], {",
+        "            cwd,",
+        "            detached: true,",
+        "            stdio: \"ignore\",",
+        "            windowsHide: true,",
+        "            env: input.env ?? process.env,",
+        "        });"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/placement-host.js",
+      "line": 18,
+      "lines": [
+        "} assertPrivateDir(directory); return directory; }",
+        "function allocationLockRoot() { const agentDir = getAgentDir(); fs.mkdirSync(agentDir, { recursive: true, mode: 0o700 }); assertPrivateDir(agentDir); const packageDir = ensurePrivateChild(agentDir, \"pi-subagents\"); return ensurePrivateChild(packageDir, \"herdr-allocation-locks\"); }",
+        "function livePid(pid) { try {",
+        "    process.kill(pid, 0);",
+        "    return true;",
+        "}",
+        "catch (error) {",
+        "    return error.code === \"EPERM\";"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/run-fanout-budget.js",
+      "line": 120,
+      "lines": [
+        "    const owner = readAdmissionLockOwner(lockPath);",
+        "    if (owner) {",
+        "        try {",
+        "            process.kill(owner.pid, 0);",
+        "            return false;",
+        "        }",
+        "        catch (error) {",
+        "            return error.code !== \"EPERM\";"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/session-lease.js",
+      "line": 35,
+      "lines": [
+        "}",
+        "function processIsAlive(pid) {",
+        "    try {",
+        "        process.kill(pid, 0);",
+        "        return true;",
+        "    }",
+        "    catch (error) {",
+        "        const code = error.code;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/shared/worktree-setup-command.js",
+      "line": 65,
+      "lines": [
+        "            env: options.env ? { ...process.env, ...options.env } : process.env,",
+        "            stdio: \"pipe\", shell: false, windowsHide: true,",
+        "            // Isolated owned POSIX group, never unref'd or fire-and-forget.",
+        "            detached: process.platform !== \"win32\",",
+        "        });",
+        "    }",
+        "    catch (error) {",
+        "        result.error = error instanceof Error ? error : new Error(String(error));"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/execution.js",
+      "line": 481,
+      "lines": [
+        "        let unsubscribe;",
+        "        let sessionSettled = false;",
+        "        let lifecycleFinished = false;",
+        "        let detached = false;",
+        "        let hostStopReason;",
+        "        let intercomStarted = false;",
+        "        let assistantError;",
+        "        let removeAbortListener;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/execution.js",
+      "line": 519,
+      "lines": [
+        "            receiptProgress.durationMs = Date.now() - startTime;",
+        "            const receipt = snapshotResult(result, receiptProgress);",
+        "            receipt.exitCode = -2;",
+        "            receipt.detached = true;",
+        "            receipt.detachedReason = reason;",
+        "            receipt.finalOutput = reason === \"intercom coordination\"",
+        "                ? \"Detached for intercom coordination before task completion.\"",
+        "                : reason === \"user request\""
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/execution.js",
+      "line": 549,
+      "lines": [
+        "            }",
+        "            if (!accepted)",
+        "                return false;",
+        "            detached = true;",
+        "            if (session)",
+        "                session.detached = true;",
+        "            return true;",
+        "        };"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/execution.js",
+      "line": 551,
+      "lines": [
+        "                return false;",
+        "            detached = true;",
+        "            if (session)",
+        "                session.detached = true;",
+        "            return true;",
+        "        };",
+        "        // If the child emits a terminal assistant stop but its run never settles",
+        "        // (a hook is stuck), abort it after a short grace period and then finish"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/execution.js",
+      "line": 1415,
+      "lines": [
+        "                        queuedDrainHold = true;",
+        "                    return followUp(text);",
+        "                };",
+        "                created.detached = detached;",
+        "                unsubscribe = created.subscribe((event) => processEvent(event));",
+        "                if (abortedBySignal || interruptedByControl || result.timedOut) {",
+        "                    abortChild();",
+        "                }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/execution.js",
+      "line": 2191,
+      "lines": [
+        "            };",
+        "        const failedResult = redactResultPrompt({",
+        "            ...publishedReceipt,",
+        "            detached: undefined,",
+        "            detachedReason,",
+        "            exitCode: 1,",
+        "            error: failureMessage,",
+        "            finalOutput: failureMessage,"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/execution.js",
+      "line": 2231,
+      "lines": [
+        "        if (!detachedReason || terminalCallbackInvoked)",
+        "            return;",
+        "        terminalCallbackInvoked = true;",
+        "        terminalResult.detached = undefined;",
+        "        terminalResult.detachedReason = detachedReason;",
+        "        try {",
+        "            await options.onDetachedExit?.(terminalResult);",
+        "        }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/subagent-executor.js",
+      "line": 490,
+      "lines": [
+        "            const child = rememberedForegroundChild(input, result, index, resolveSubagentResultStatus(omitUndefinedProperties({",
+        "                exitCode: result.exitCode,",
+        "                interrupted: result.interrupted,",
+        "                detached: result.detached,",
+        "                processSignal: result.processSignal,",
+        "                timedOut: result.timedOut,",
+        "                stopped: result.stopped,",
+        "                turnBudgetExceeded: result.turnBudgetExceeded,"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/subagent-executor.js",
+      "line": 563,
+      "lines": [
+        "        exitCode: input.result.exitCode,",
+        "        ...(input.result.acceptance?.status === \"rejected\" ? { success: false } : {}),",
+        "        interrupted: input.result.interrupted,",
+        "        detached: false,",
+        "        processSignal: input.result.processSignal,",
+        "        timedOut: input.result.timedOut,",
+        "        stopped: input.result.stopped,",
+        "        turnBudgetExceeded: input.result.turnBudgetExceeded,"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/subagent-executor.js",
+      "line": 2143,
+      "lines": [
+        "        exitCode: result.exitCode,",
+        "        ...(result.acceptance?.status === \"rejected\" ? { success: false } : {}),",
+        "        interrupted: result.interrupted,",
+        "        detached: result.detached,",
+        "        processSignal: result.processSignal,",
+        "        timedOut: result.timedOut,",
+        "        stopped: result.stopped,",
+        "        turnBudgetExceeded: result.turnBudgetExceeded,"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/subagent-executor.js",
+      "line": 3499,
+      "lines": [
+        "                        status: resolveSubagentResultStatus(omitUndefinedProperties({",
+        "                            exitCode: input.result.exitCode,",
+        "                            interrupted: input.result.interrupted,",
+        "                            detached: input.result.detached,",
+        "                            state: input.result.stopped ? \"stopped\" : undefined,",
+        "                            processSignal: input.result.processSignal,",
+        "                            timedOut: input.result.timedOut,",
+        "                            stopped: input.result.stopped,"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/subagent-executor.js",
+      "line": 3921,
+      "lines": [
+        "            foregroundControl.stopForRuntimeReplacement = () => {",
+        "                // The detach receipt predates the session file that resume needs.",
+        "                const sessionFile = childSessionFile && fs.existsSync(childSessionFile) ? childSessionFile : undefined;",
+        "                const stopped = { ...launched, detached: undefined, stopped: true, exitCode: 1, error: RUNTIME_REPLACED_STOP_ERROR, finalOutput: RUNTIME_REPLACED_STOP_ERROR, sessionFile };",
+        "                rememberForegroundRun(deps.state, { modelResponseAliases, runId, mode: \"single\", cwd: singleCwd, sessionId: data.parentSessionId, results: [stopped], params, effectiveOutput, effectiveOutputMode, extensionBindings: params.extensionBindings, requiredExtensions });",
+        "                // A child detached during creation has no controls yet; stop it as soon as they arrive.",
+        "                if (childSessionControls)",
+        "                    childSessionControls.stop(RUNTIME_REPLACED_STOP_ERROR);"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/subagent-executor.js",
+      "line": 4145,
+      "lines": [
+        "        .filter((savedOutputPath) => !failureErrorBase.includes(savedOutputPath))",
+        "        .map((savedOutputPath) => `Saved output: ${savedOutputPath}`);",
+        "    const failureError = [failureErrorBase, ...savedOutputEvidence].join(\"\\n\");",
+        "    const detached = result.details.results.some((child) => child.detached);",
+        "    const interrupted = result.details.results.some((child) => child.interrupted);",
+        "    const terminalOutcome = forcedTerminalOutcome",
+        "        ?? (result.details.results.some((child) => child.timedOut)",
+        "            ? { state: \"partial\", reason: \"timeout\" }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/subagent-executor.js",
+      "line": 4215,
+      "lines": [
+        "        ...(runId ? { runId } : {}),",
+        "        output,",
+        "        ...(!ok && !running ? { error: failureError } : {}),",
+        "        ...(detached ? { detached: true } : {}),",
+        "        ...(interrupted ? { interrupted: true } : {}),",
+        "        ...(stopped ? { stopped: true } : {}),",
+        "        ...(structured.length === 1 ? { structuredOutput: structured[0] } : structured.length > 1 ? { structuredOutput: structured } : {}),",
+        "        ...(requestedContext ? { requestedContext } : {}),"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/subagent-executor.js",
+      "line": 4250,
+      "lines": [
+        "function workflowResultChildren(children, status, includeFailureFields) {",
+        "    return withWorkflowRevivals(DIRS.async, status.runId, children).map((child) => {",
+        "        const sessionName = status.steps?.find((step) => step.workflowKey === child.key)?.sessionName;",
+        "        return { workflowKey: child.key, ...(child.agent ? { agent: child.agent } : {}), ...(child.runId ? { runId: child.runId } : {}), ...(child.revival ? { revival: formatWorkflowKeyRevival(child.revival) } : {}), ...(sessionName ? { sessionName } : {}), ...workflowChildAccountingFields(child), output: child.output, outputState: child.output.trim() || child.structuredOutput !== undefined ? \"present\" : \"absent\", structuredOutput: child.structuredOutput, ...(child.state === \"running\" ? { state: \"running\" } : { success: child.ok }), ...(!child.ok && child.error ? { error: child.error } : {}), ...(child.asyncDir ? { asyncDir: child.asyncDir } : {}), ...(child.outputReference ? { outputReference: child.outputReference } : {}), ...(includeFailureFields && child.terminalOutcome ? { terminalOutcome: child.terminalOutcome } : {}), ...(child.outputPathMapping ? { outputPathMapping: child.outputPathMapping } : {}), ...(child.stopped ? { stopped: true } : {}), ...(child.interrupted ? { interrupted: true } : {}), ...(includeFailureFields && child.detached && status.state !== \"complete\" ? { detached: true } : {}), ...(child.outputArtifactPath || child.outputReference ? { artifactPaths: { outputPath: child.outputArtifactPath ?? child.outputReference } } : {}) };",
+        "    });",
+        "}",
+        "function workflowOutputPathMappingSummary(children) {",
+        "    const mappings = children.flatMap((child) => child.outputPathMapping"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/foreground/workflow-detach-reconcile.js",
+      "line": 42,
+      "lines": [
+        "                success: result.exitCode === 0 && !result.error && !result.interrupted,",
+        "                output,",
+        "                outputState: output.trim() ? \"present\" : \"absent\",",
+        "                detached: undefined,",
+        "                ...(usage ? { usage } : {}),",
+        "                ...(outputReference ? { outputReference } : {}),",
+        "                ...(outputPathMapping ? { outputPathMapping } : {}),",
+        "                ...(result.interrupted || result.stopped ? { interrupted: true } : {}),"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/async-execution.js",
+      "line": 260,
+      "lines": [
+        "}",
+        "function runnerIsAlive(pid) {",
+        "    try {",
+        "        process.kill(pid, 0);",
+        "        return true;",
+        "    }",
+        "    catch (error) {",
+        "        return error.code === \"EPERM\";"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/async-execution.js",
+      "line": 278,
+      "lines": [
+        "        if (!runnerIsAlive(pid))",
+        "            return true;",
+        "        try {",
+        "            process.kill(pid, signal);",
+        "        }",
+        "        catch {",
+        "            if (!runnerIsAlive(pid))",
+        "                return true;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/async-execution.js",
+      "line": 295,
+      "lines": [
+        "        if (proc.pid === undefined || !runnerIsAlive(proc.pid))",
+        "            return true;",
+        "        try {",
+        "            process.kill(proc.pid, signal);",
+        "        }",
+        "        catch {",
+        "            if (proc.pid === undefined || !runnerIsAlive(proc.pid))",
+        "                return true;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/async-retention.js",
+      "line": 307,
+      "lines": [
+        "}",
+        "function processIsAlive(pid) {",
+        "    try {",
+        "        process.kill(pid, 0);",
+        "        return true;",
+        "    }",
+        "    catch (error) {",
+        "        const code = error.code;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/control-channel.d.ts",
+      "line": 6,
+      "lines": [
+        " *",
+        " * Background runs use a detached runner process. Unix detaches it from the parent process.",
+        " * The original control path delivered an interrupt with",
+        " * `process.kill(pid, SIGUSR2|SIGBREAK)`, but Windows cannot",
+        " * deliver those signals cross-process via `process.kill` and throws `ENOSYS`,",
+        " * which left async runs uninterruptible (no stop, no live steer) on Windows.",
+        " *",
+        " * This module adds a portable, file-based control inbox inside the run directory."
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/control-channel.d.ts",
+      "line": 7,
+      "lines": [
+        " * Background runs use a detached runner process. Unix detaches it from the parent process.",
+        " * The original control path delivered an interrupt with",
+        " * `process.kill(pid, SIGUSR2|SIGBREAK)`, but Windows cannot",
+        " * deliver those signals cross-process via `process.kill` and throws `ENOSYS`,",
+        " * which left async runs uninterruptible (no stop, no live steer) on Windows.",
+        " *",
+        " * This module adds a portable, file-based control inbox inside the run directory.",
+        " * The parent drops an interrupt request file; the runner watches the inbox and"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/control-channel.js",
+      "line": 6,
+      "lines": [
+        " *",
+        " * Background runs use a detached runner process. Unix detaches it from the parent process.",
+        " * The original control path delivered an interrupt with",
+        " * `process.kill(pid, SIGUSR2|SIGBREAK)`, but Windows cannot",
+        " * deliver those signals cross-process via `process.kill` and throws `ENOSYS`,",
+        " * which left async runs uninterruptible (no stop, no live steer) on Windows.",
+        " *",
+        " * This module adds a portable, file-based control inbox inside the run directory."
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/control-channel.js",
+      "line": 7,
+      "lines": [
+        " * Background runs use a detached runner process. Unix detaches it from the parent process.",
+        " * The original control path delivered an interrupt with",
+        " * `process.kill(pid, SIGUSR2|SIGBREAK)`, but Windows cannot",
+        " * deliver those signals cross-process via `process.kill` and throws `ENOSYS`,",
+        " * which left async runs uninterruptible (no stop, no live steer) on Windows.",
+        " *",
+        " * This module adds a portable, file-based control inbox inside the run directory.",
+        " * The parent drops an interrupt request file; the runner watches the inbox and"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/notify.js",
+      "line": 87,
+      "lines": [
+        "        success: child.success,",
+        "        state: child.state ?? (child.success === undefined ? workflowState : undefined),",
+        "        interrupted: child.interrupted,",
+        "        detached: child.detached,",
+        "        processSignal: child.processSignal,",
+        "        timedOut: child.timedOut,",
+        "        stopped: child.stopped,",
+        "        turnBudgetExceeded: child.turnBudgetExceeded,"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/owned-process-tree.js",
+      "line": 10,
+      "lines": [
+        "}",
+        "function signalProcess(id, signal) {",
+        "    try {",
+        "        process.kill(id, signal);",
+        "        return \"sent\";",
+        "    }",
+        "    catch (error) {",
+        "        if (error.code === \"ESRCH\")"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/owned-process-tree.js",
+      "line": 92,
+      "lines": [
+        "                signalProcess(target, \"SIGTERM\");",
+        "                return { state: \"unknown\", reason: \"unsupported-platform\" };",
+        "            }",
+        "            const detached = knownDetachedDescendants(pid);",
+        "            const term = signalProcess(target, \"SIGTERM\");",
+        "            if (term !== \"sent\" && term !== \"absent\") {",
+        "                return { state: \"unknown\", reason: \"signal-failed\", diagnostic: term.diagnostic };",
+        "            }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/run-status.js",
+      "line": 206,
+      "lines": [
+        "        const parts = [",
+        "            `${child.index + 1}. ${child.sessionName?.trim() || child.agent} ${foregroundChildStateLabel(run, child)}`,",
+        "            child.exitCode !== undefined ? `exit ${child.exitCode}` : undefined,",
+        "            child.detachedReason ? `detached: ${child.detachedReason}` : undefined,",
+        "            child.acceptance ? `acceptance: ${child.acceptance.status}` : undefined,",
+        "            child.error ? `error: ${child.error}` : undefined,",
+        "            output ? `output: ${output.slice(0, 160)}` : undefined,",
+        "        ].filter(Boolean);"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/run-status.js",
+      "line": 230,
+      "lines": [
+        "        lines.push(`Transcript: subagent({ action: \"status\", id: \"${run.runId}\", options: { view: \"transcript\" } })`);",
+        "    else",
+        "        lines.push(`Transcript: subagent({ action: \"status\", id: \"${run.runId}\", options: { index: 0, view: \"transcript\" } })`);",
+        "    const detached = run.children.some((child) => child.status === \"detached\");",
+        "    const resumable = run.children.find((child) => hasExistingSessionFile(child.sessionFile));",
+        "    if (detached) {",
+        "        lines.push(`Recovery: reply to the supervisor request first, then wait with bg_wait({ id: \"${run.runId}\" }); do not resume or launch a replacement while any child remains detached.`);",
+        "    }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/stale-run-reconciler.js",
+      "line": 377,
+      "lines": [
+        "        });",
+        "    }",
+        "}",
+        "export function checkPidLiveness(pid, kill = process.kill, probeZombie = false) {",
+        "    try {",
+        "        kill(pid, 0);",
+        "        if (probeZombie && process.platform === \"linux\") {",
+        "            try {"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/subagent-runner-bootstrap.js",
+      "line": 238,
+      "lines": [
+        "    }",
+        "    const check = () => {",
+        "        try {",
+        "            process.kill(parentPid, 0);",
+        "        }",
+        "        catch {",
+        "            process.exit(1);",
+        "        }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/runs/background/wait-subscriptions.js",
+      "line": 193,
+      "lines": [
+        "                settle(record, \"could not be reconciled\", \"The remembered foreground run disappeared before completion was confirmed.\");",
+        "                return;",
+        "            }",
+        "            const detached = run.children.filter((child) => child.status === \"detached\");",
+        "            if (detached.some((child) => child.activityState === \"needs_attention\" && child.currentTool === \"contact_supervisor\")) {",
+        "                settle(record, \"needs attention\", \"Reply to the pending supervisor request or inspect the run status.\");",
+        "                return;",
+        "            }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/missions/workflow-state.js",
+      "line": 17,
+      "lines": [
+        "}",
+        "function isProcessAlive(pid) {",
+        "    try {",
+        "        process.kill(pid, 0);",
+        "        return true;",
+        "    }",
+        "    catch (error) {",
+        "        return error.code === \"EPERM\";"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/src/intercom/result-intercom.js",
+      "line": 35,
+      "lines": [
+        "        failed: 0,",
+        "        paused: 0,",
+        "        stopped: 0,",
+        "        detached: 0,",
+        "    };",
+        "    for (const child of children) {",
+        "        counts[child.status] += 1;",
+        "    }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-235AWJUQ.js",
+      "line": 1444,
+      "lines": [
+        "}",
+        "function processIsAlive(pid) {",
+        "  try {",
+        "    process.kill(pid, 0);",
+        "    return true;",
+        "  } catch (error) {",
+        "    const code = error.code;",
+        "    if (code === \"ESRCH\") return false;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-AKOIVLA5.js",
+      "line": 822,
+      "lines": [
+        "function resultPresentation(result, output, running = isResultRunning(result), seed = progressRunningSeed(result.progress ?? result.progressSummary), frame) {",
+        "  return semanticResultPresentation({",
+        "    running,",
+        "    detached: result.detached,",
+        "    stopped: result.stopped,",
+        "    interrupted: result.interrupted,",
+        "    failed: result.exitCode !== 0,",
+        "    completedWithoutOutput: hasEmptyTextOutputWithoutOutputTarget(result.task, output),"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-AKOIVLA5.js",
+      "line": 2773,
+      "lines": [
+        "}",
+        "function renderMultiCompact(d, theme, layout, frame) {",
+        "  const hasRunning = detailsHaveRunningResult(d);",
+        "  const detached = d.results.some((r) => r.detached) || workflowGraphHasStatus(d, [\"detached\"]);",
+        "  const stopped = d.results.some((r) => r.stopped) || workflowGraphHasStatus(d, [\"stopped\"]);",
+        "  const failed = d.results.some((r) => !hasTerminalResultFlag(r) && r.exitCode !== 0 && !isResultRunning(r)) || workflowGraphHasStatus(d, [\"failed\"]);",
+        "  const paused = d.results.some((r) => r.interrupted) || workflowGraphHasStatus(d, [\"paused\"]);",
+        "  const partial = workflowGraphHasStatus(d, [\"partial\"]);"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-AKOIVLA5.js",
+      "line": 3024,
+      "lines": [
+        "  }",
+        "  if (!expanded) return compact(renderMultiCompact(d, theme, layout, frame));",
+        "  const hasRunning = detailsHaveRunningResult(d);",
+        "  const detached = d.results.some((r) => r.detached) || workflowGraphHasStatus(d, [\"detached\"]);",
+        "  const stopped = d.results.some((r) => r.stopped) || workflowGraphHasStatus(d, [\"stopped\"]);",
+        "  const failed = d.results.some((r) => !hasTerminalResultFlag(r) && r.exitCode !== 0 && !isResultRunning(r)) || workflowGraphHasStatus(d, [\"failed\"]);",
+        "  const paused = d.results.some((r) => r.interrupted) || workflowGraphHasStatus(d, [\"paused\"]);",
+        "  const partial = workflowGraphHasStatus(d, [\"partial\"]);"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-CGN2TVE7.js",
+      "line": 1908,
+      "lines": [
+        "      shell: true,",
+        "      stdio: [\"ignore\", \"pipe\", \"pipe\"],",
+        "      windowsHide: true,",
+        "      detached: process.platform !== \"win32\"",
+        "    });",
+        "    const processTree = typeof child.pid === \"number\" ? createOwnedProcessTreeController(child.pid, { termGraceMs: 1e3 }) : void 0;",
+        "    let termination;",
+        "    const terminate = (reason) => {"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-CGN2TVE7.js",
+      "line": 3790,
+      "lines": [
+        "}",
+        "function isProcessAlive(pid) {",
+        "  try {",
+        "    process.kill(pid, 0);",
+        "    return true;",
+        "  } catch (error) {",
+        "    return error.code === \"EPERM\";",
+        "  }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-CGN2TVE7.js",
+      "line": 5648,
+      "lines": [
+        "    });",
+        "  }",
+        "}",
+        "function checkPidLiveness(pid, kill = process.kill, probeZombie = false) {",
+        "  try {",
+        "    kill(pid, 0);",
+        "    if (probeZombie && process.platform === \"linux\") {",
+        "      try {"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-CGN2TVE7.js",
+      "line": 5851,
+      "lines": [
+        "      shell: false,",
+        "      windowsHide: true,",
+        "      // Isolated owned POSIX group, never unref'd or fire-and-forget.",
+        "      detached: process.platform !== \"win32\"",
+        "    });",
+        "  } catch (error) {",
+        "    result.error = error instanceof Error ? error : new Error(String(error));",
+        "    return result;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-DZDETGRJ.js",
+      "line": 1043,
+      "lines": [
+        "    failed: 0,",
+        "    paused: 0,",
+        "    stopped: 0,",
+        "    detached: 0",
+        "  };",
+        "  for (const child of children) {",
+        "    counts[child.status] += 1;",
+        "  }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-DZDETGRJ.js",
+      "line": 5467,
+      "lines": [
+        "    success: child.success,",
+        "    state: child.state ?? (child.success === void 0 ? workflowState : void 0),",
+        "    interrupted: child.interrupted,",
+        "    detached: child.detached,",
+        "    processSignal: child.processSignal,",
+        "    timedOut: child.timedOut,",
+        "    stopped: child.stopped,",
+        "    turnBudgetExceeded: child.turnBudgetExceeded,"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-DZDETGRJ.js",
+      "line": 6717,
+      "lines": [
+        "        settle(record, \"could not be reconciled\", \"The remembered foreground run disappeared before completion was confirmed.\");",
+        "        return;",
+        "      }",
+        "      const detached = run2.children.filter((child) => child.status === \"detached\");",
+        "      if (detached.some((child) => child.activityState === \"needs_attention\" && child.currentTool === \"contact_supervisor\")) {",
+        "        settle(record, \"needs attention\", \"Reply to the pending supervisor request or inspect the run status.\");",
+        "        return;",
+        "      }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-DZDETGRJ.js",
+      "line": 8153,
+      "lines": [
+        "}",
+        "function processIsAlive(pid) {",
+        "  try {",
+        "    process.kill(pid, 0);",
+        "    return true;",
+        "  } catch (error2) {",
+        "    const code = error2.code;",
+        "    if (code === \"ESRCH\") return false;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-J5YL7LYR.js",
+      "line": 224,
+      "lines": [
+        "}",
+        "function livePid(pid) {",
+        "  try {",
+        "    process.kill(pid, 0);",
+        "    return true;",
+        "  } catch (error) {",
+        "    return error.code === \"EPERM\";",
+        "  }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 812,
+      "lines": [
+        "// src/runs/shared/background-process-options.ts",
+        "function backgroundProcessOptions(platform = process.platform) {",
+        "  return {",
+        "    detached: platform !== \"win32\",",
+        "    windowsHide: true",
+        "  };",
+        "}",
+        ""
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 1740,
+      "lines": [
+        "}",
+        "function runnerIsAlive(pid) {",
+        "  try {",
+        "    process.kill(pid, 0);",
+        "    return true;",
+        "  } catch (error) {",
+        "    return error.code === \"EPERM\";",
+        "  }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 1755,
+      "lines": [
+        "  for (const signal of [\"SIGTERM\", \"SIGKILL\"]) {",
+        "    if (!runnerIsAlive(pid)) return true;",
+        "    try {",
+        "      process.kill(pid, signal);",
+        "    } catch {",
+        "      if (!runnerIsAlive(pid)) return true;",
+        "    }",
+        "    const deadline = Date.now() + 1e3;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 1768,
+      "lines": [
+        "  for (const signal of [\"SIGTERM\", \"SIGKILL\"]) {",
+        "    if (proc.pid === void 0 || !runnerIsAlive(proc.pid)) return true;",
+        "    try {",
+        "      process.kill(proc.pid, signal);",
+        "    } catch {",
+        "      if (proc.pid === void 0 || !runnerIsAlive(proc.pid)) return true;",
+        "    }",
+        "    const exited = await Promise.race([processClosed.then(() => true), waitForStartupInterval(1e3).then(() => false)]);"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 4403,
+      "lines": [
+        "function scheduleCleanup(nodeExecutable, paths) {",
+        "  try {",
+        "    const watchdog = spawn2(nodeExecutable, [\"-e\", ORCA_CLEANUP_WATCHDOG_SCRIPT, String(CLEANUP_DELAY_MS), ...paths], {",
+        "      detached: true,",
+        "      stdio: \"ignore\",",
+        "      windowsHide: true",
+        "    });",
+        "    watchdog.once(\"error\", () => {"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 4547,
+      "lines": [
+        "      \"--json\"",
+        "    ], {",
+        "      cwd,",
+        "      detached: true,",
+        "      stdio: \"ignore\",",
+        "      windowsHide: true,",
+        "      env: input.env ?? process.env",
+        "    });"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 5459,
+      "lines": [
+        "    let unsubscribe;",
+        "    let sessionSettled = false;",
+        "    let lifecycleFinished = false;",
+        "    let detached = false;",
+        "    let hostStopReason;",
+        "    let intercomStarted = false;",
+        "    let assistantError;",
+        "    let removeAbortListener;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 5493,
+      "lines": [
+        "      receiptProgress.durationMs = Date.now() - startTime;",
+        "      const receipt = snapshotResult(result2, receiptProgress);",
+        "      receipt.exitCode = -2;",
+        "      receipt.detached = true;",
+        "      receipt.detachedReason = reason;",
+        "      receipt.finalOutput = reason === \"intercom coordination\" ? \"Detached for intercom coordination before task completion.\" : reason === \"user request\" ? \"Detached at user request before task completion.\" : `Detached for ${reason} before task completion.`;",
+        "      receipt.outputMode = options.outputMode ?? \"inline\";",
+        "      if (options.outputPath) {"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 5512,
+      "lines": [
+        "        return false;",
+        "      }",
+        "      if (!accepted) return false;",
+        "      detached = true;",
+        "      if (session) session.detached = true;",
+        "      return true;",
+        "    };",
+        "    const FINAL_STOP_GRACE_MS = 1e3;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 5513,
+      "lines": [
+        "      }",
+        "      if (!accepted) return false;",
+        "      detached = true;",
+        "      if (session) session.detached = true;",
+        "      return true;",
+        "    };",
+        "    const FINAL_STOP_GRACE_MS = 1e3;",
+        "    const HARD_FINISH_MS = 3e3;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 6256,
+      "lines": [
+        "          if (cleanTerminalAssistantStopReceived || agentSettledReceived) queuedDrainHold = true;",
+        "          return followUp(text);",
+        "        };",
+        "        created.detached = detached;",
+        "        unsubscribe = created.subscribe((event) => processEvent(event));",
+        "        if (abortedBySignal || interruptedByControl || result2.timedOut) {",
+        "          abortChild();",
+        "        }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 6956,
+      "lines": [
+        "    };",
+        "    const failedResult = redactResultPrompt({",
+        "      ...publishedReceipt,",
+        "      detached: void 0,",
+        "      detachedReason,",
+        "      exitCode: 1,",
+        "      error: failureMessage,",
+        "      finalOutput: failureMessage,"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 6989,
+      "lines": [
+        "  void authoritativeCompletion.then(async (terminalResult) => {",
+        "    if (!detachedReason || terminalCallbackInvoked) return;",
+        "    terminalCallbackInvoked = true;",
+        "    terminalResult.detached = void 0;",
+        "    terminalResult.detachedReason = detachedReason;",
+        "    try {",
+        "      await options.onDetachedExit?.(terminalResult);",
+        "    } catch {"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 7812,
+      "lines": [
+        "        success: result2.exitCode === 0 && !result2.error && !result2.interrupted,",
+        "        output,",
+        "        outputState: output.trim() ? \"present\" : \"absent\",",
+        "        detached: void 0,",
+        "        ...usage ? { usage } : {},",
+        "        ...outputReference ? { outputReference } : {},",
+        "        ...outputPathMapping ? { outputPathMapping } : {},",
+        "        ...result2.interrupted || result2.stopped ? { interrupted: true } : {},"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 8401,
+      "lines": [
+        "    const parts = [",
+        "      `${child.index + 1}. ${child.sessionName?.trim() || child.agent} ${foregroundChildStateLabel(run, child)}`,",
+        "      child.exitCode !== void 0 ? `exit ${child.exitCode}` : void 0,",
+        "      child.detachedReason ? `detached: ${child.detachedReason}` : void 0,",
+        "      child.acceptance ? `acceptance: ${child.acceptance.status}` : void 0,",
+        "      child.error ? `error: ${child.error}` : void 0,",
+        "      output ? `output: ${output.slice(0, 160)}` : void 0",
+        "    ].filter(Boolean);"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 8417,
+      "lines": [
+        "  lines.push(\"\", `Status: subagent({ action: \"status\", id: \"${run.runId}\" })`);",
+        "  if (run.children.length === 1) lines.push(`Transcript: subagent({ action: \"status\", id: \"${run.runId}\", options: { view: \"transcript\" } })`);",
+        "  else lines.push(`Transcript: subagent({ action: \"status\", id: \"${run.runId}\", options: { index: 0, view: \"transcript\" } })`);",
+        "  const detached = run.children.some((child) => child.status === \"detached\");",
+        "  const resumable = run.children.find((child) => hasExistingSessionFile(child.sessionFile));",
+        "  if (detached) {",
+        "    lines.push(`Recovery: reply to the supervisor request first, then wait with bg_wait({ id: \"${run.runId}\" }); do not resume or launch a replacement while any child remains detached.`);",
+        "  } else if (resumable) {"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 10095,
+      "lines": [
+        "      const child = rememberedForegroundChild(input, result2, index, resolveSubagentResultStatus(omitUndefinedProperties({",
+        "        exitCode: result2.exitCode,",
+        "        interrupted: result2.interrupted,",
+        "        detached: result2.detached,",
+        "        processSignal: result2.processSignal,",
+        "        timedOut: result2.timedOut,",
+        "        stopped: result2.stopped,",
+        "        turnBudgetExceeded: result2.turnBudgetExceeded"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 10160,
+      "lines": [
+        "    exitCode: input.result.exitCode,",
+        "    ...input.result.acceptance?.status === \"rejected\" ? { success: false } : {},",
+        "    interrupted: input.result.interrupted,",
+        "    detached: false,",
+        "    processSignal: input.result.processSignal,",
+        "    timedOut: input.result.timedOut,",
+        "    stopped: input.result.stopped,",
+        "    turnBudgetExceeded: input.result.turnBudgetExceeded"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 11561,
+      "lines": [
+        "    exitCode: result2.exitCode,",
+        "    ...result2.acceptance?.status === \"rejected\" ? { success: false } : {},",
+        "    interrupted: result2.interrupted,",
+        "    detached: result2.detached,",
+        "    processSignal: result2.processSignal,",
+        "    timedOut: result2.timedOut,",
+        "    stopped: result2.stopped,",
+        "    turnBudgetExceeded: result2.turnBudgetExceeded"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 12769,
+      "lines": [
+        "          status: resolveSubagentResultStatus(omitUndefinedProperties({",
+        "            exitCode: input.result.exitCode,",
+        "            interrupted: input.result.interrupted,",
+        "            detached: input.result.detached,",
+        "            state: input.result.stopped ? \"stopped\" : void 0,",
+        "            processSignal: input.result.processSignal,",
+        "            timedOut: input.result.timedOut,",
+        "            stopped: input.result.stopped,"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 13223,
+      "lines": [
+        "    if (launched.detached && foregroundControl) {",
+        "      foregroundControl.stopForRuntimeReplacement = () => {",
+        "        const sessionFile = childSessionFile && fs20.existsSync(childSessionFile) ? childSessionFile : void 0;",
+        "        const stopped = { ...launched, detached: void 0, stopped: true, exitCode: 1, error: RUNTIME_REPLACED_STOP_ERROR, finalOutput: RUNTIME_REPLACED_STOP_ERROR, sessionFile };",
+        "        rememberForegroundRun(deps.state, { modelResponseAliases, runId, mode: \"single\", cwd: singleCwd, sessionId: data.parentSessionId, results: [stopped], params, effectiveOutput, effectiveOutputMode, extensionBindings: params.extensionBindings, requiredExtensions });",
+        "        if (childSessionControls) childSessionControls.stop(RUNTIME_REPLACED_STOP_ERROR);",
+        "        else pendingRuntimeStop = RUNTIME_REPLACED_STOP_ERROR;",
+        "      };"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 13408,
+      "lines": [
+        "${receiptOutput}` : childError || receiptOutput || output || \"Child run failed.\";",
+        "  const savedOutputEvidence = [...new Set(result2.details.results.map((child) => child.savedOutputPath).filter((value) => Boolean(value)))].filter((savedOutputPath) => !failureErrorBase.includes(savedOutputPath)).map((savedOutputPath) => `Saved output: ${savedOutputPath}`);",
+        "  const failureError = [failureErrorBase, ...savedOutputEvidence].join(\"\\n\");",
+        "  const detached = result2.details.results.some((child) => child.detached);",
+        "  const interrupted = result2.details.results.some((child) => child.interrupted);",
+        "  const terminalOutcome = forcedTerminalOutcome ?? (result2.details.results.some((child) => child.timedOut) ? { state: \"partial\", reason: \"timeout\" } : result2.details.usageBudget?.exhausted || result2.details.results.some((child) => child.turnBudgetExceeded || child.toolBudgetBlocked) ? { state: \"partial\", reason: \"budget_exhausted\" } : void 0);",
+        "  const acceptanceRecovery = result2.details.results.find((child) => child.acceptance?.recovery)?.acceptance?.recovery;",
+        "  const ok = result2.isError !== true && !running && !detached && !interrupted && !stopped && acceptanceRecovery === void 0;"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 13461,
+      "lines": [
+        "    ...runId ? { runId } : {},",
+        "    output,",
+        "    ...!ok && !running ? { error: failureError } : {},",
+        "    ...detached ? { detached: true } : {},",
+        "    ...interrupted ? { interrupted: true } : {},",
+        "    ...stopped ? { stopped: true } : {},",
+        "    ...structured.length === 1 ? { structuredOutput: structured[0] } : structured.length > 1 ? { structuredOutput: structured } : {},",
+        "    ...requestedContext ? { requestedContext } : {},"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-JG4QKI5M.js",
+      "line": 13495,
+      "lines": [
+        "function workflowResultChildren2(children, status, includeFailureFields) {",
+        "  return withWorkflowRevivals(DIRS.async, status.runId, children).map((child) => {",
+        "    const sessionName = status.steps?.find((step) => step.workflowKey === child.key)?.sessionName;",
+        "    return { workflowKey: child.key, ...child.agent ? { agent: child.agent } : {}, ...child.runId ? { runId: child.runId } : {}, ...child.revival ? { revival: formatWorkflowKeyRevival(child.revival) } : {}, ...sessionName ? { sessionName } : {}, ...workflowChildAccountingFields(child), output: child.output, outputState: child.output.trim() || child.structuredOutput !== void 0 ? \"present\" : \"absent\", structuredOutput: child.structuredOutput, ...child.state === \"running\" ? { state: \"running\" } : { success: child.ok }, ...!child.ok && child.error ? { error: child.error } : {}, ...child.asyncDir ? { asyncDir: child.asyncDir } : {}, ...child.outputReference ? { outputReference: child.outputReference } : {}, ...includeFailureFields && child.terminalOutcome ? { terminalOutcome: child.terminalOutcome } : {}, ...child.outputPathMapping ? { outputPathMapping: child.outputPathMapping } : {}, ...child.stopped ? { stopped: true } : {}, ...child.interrupted ? { interrupted: true } : {}, ...includeFailureFields && child.detached && status.state !== \"complete\" ? { detached: true } : {}, ...child.outputArtifactPath || child.outputReference ? { artifactPaths: { outputPath: child.outputArtifactPath ?? child.outputReference } } : {} };",
+        "  });",
+        "}",
+        "function workflowOutputPathMappingSummary2(children) {",
+        "  const mappings = children.flatMap((child) => child.outputPathMapping ? [`'${child.key}': requested ${child.outputPathMapping.requestedPath} -> saved ${child.outputPathMapping.savedPath}`] : []);"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-L3WFKBEI.js",
+      "line": 386,
+      "lines": [
+        "  const owner = readAdmissionLockOwner(lockPath);",
+        "  if (owner) {",
+        "    try {",
+        "      process.kill(owner.pid, 0);",
+        "      return false;",
+        "    } catch (error) {",
+        "      return error.code !== \"EPERM\";",
+        "    }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-LNRJCP2Y.js",
+      "line": 443,
+      "lines": [
+        "function deadOwner(owner) {",
+        "  if (owner.hostname !== os.hostname()) return false;",
+        "  try {",
+        "    process.kill(owner.pid, 0);",
+        "  } catch (error) {",
+        "    return error.code === \"ESRCH\";",
+        "  }",
+        "  const current = startIdentity(owner.pid);"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-LNRJCP2Y.js",
+      "line": 536,
+      "lines": [
+        "}",
+        "function signalProcess(id, signal) {",
+        "  try {",
+        "    process.kill(id, signal);",
+        "    return \"sent\";",
+        "  } catch (error) {",
+        "    if (error.code === \"ESRCH\") return \"absent\";",
+        "    return { diagnostic: diagnostic(error) };"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-LNRJCP2Y.js",
+      "line": 607,
+      "lines": [
+        "        signalProcess(target, \"SIGTERM\");",
+        "        return { state: \"unknown\", reason: \"unsupported-platform\" };",
+        "      }",
+        "      const detached = knownDetachedDescendants(pid);",
+        "      const term = signalProcess(target, \"SIGTERM\");",
+        "      if (term !== \"sent\" && term !== \"absent\") {",
+        "        return { state: \"unknown\", reason: \"signal-failed\", diagnostic: term.diagnostic };",
+        "      }"
+      ]
+    },
+    {
+      "file": "npm/pipocket-extensions/node_modules/pi-subagents/bundle/chunk-LNRJCP2Y.js",
+      "line": 2195,
+      "lines": [
+        "}",
+        "function buildExecutionProjection(result) {",
+        "  if (result.detached) {",
+        "    return { status: \"detached\", success: false, exitCode: result.exitCode, detached: true, ...result.error ? { error: result.error } : {} };",
+        "  }",
+        "  if (result.stopped) {",
+        "    return { status: \"stopped\", success: false, exitCode: result.exitCode, stopped: true, ...result.error ? { error: result.error } : {} };",
+        "  }"
+      ]
+    }
+  ]
+}

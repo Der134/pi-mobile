@@ -1,0 +1,105 @@
+{
+  "originalLensSha256": "59e40189c1b4c00b5bd928ee93f474762b9df8530debca90eb363d5ab2c1749c",
+  "patches": [
+    {
+      "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C2-R4\\resume-20261105\\lens-android-lsp2.patch",
+      "sha256": "f159344244daeb2f1e1f74dc79cc6daf0c32c22fc36fe916fca0a920dba4c9aa"
+    },
+    {
+      "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C2-R5\\lens-android-realpath.patch",
+      "sha256": "2860736576d7b1862367b192969123a077f294d4aef68a1f90fbfd2d89c1d6b5"
+    },
+    {
+      "path": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C2-R5\\lens-android-lsp-cold-cache.patch",
+      "sha256": "583451fe2d10e6c24c9c83b9fff3dad9b226f446f87a8f297df36484bff7a25a"
+    }
+  ],
+  "commands": [
+    {
+      "patch": "lens-android-lsp2.patch",
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C2-R4\\resume-20261105\\lens-android-lsp2.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "patch": "lens-android-lsp2.patch",
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C2-R4\\resume-20261105\\lens-android-lsp2.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "patch": "lens-android-realpath.patch",
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C2-R5\\lens-android-realpath.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "patch": "lens-android-realpath.patch",
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C2-R5\\lens-android-realpath.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "patch": "lens-android-lsp-cold-cache.patch",
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C2-R5\\lens-android-lsp-cold-cache.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "patch": "lens-android-lsp-cold-cache.patch",
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C2-R5\\lens-android-lsp-cold-cache.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Programs/nodejs/node.exe",
+        "--check",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-c2-accept-review-1k97lcxn\\lens\\dist\\index.js"
+      ],
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "finalMatchesCandidateBytes": true,
+  "scope": "syntax and byte applicability only; not Android functional acceptance"
+}

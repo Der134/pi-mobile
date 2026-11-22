@@ -1,0 +1,22 @@
+--- a/app/lib/engine_runtime_deps.dart
++++ b/app/lib/engine_runtime_deps.dart
+@@ -75,6 +75,19 @@
+   Future<String> nativeLibraryDir() async =>
+       await const MethodChannel('pipocket/native')
+           .invokeMethod<String>('nativeLibraryDir') ?? '';
++
++  /// 设备物理内存（MB），只用于引擎子进程的默认堆预算；读不到时返回 null。
++  /// 生产走 /proc/meminfo，测试通过覆写本方法提供受控值。
++  Future<int?> deviceTotalMemoryMb() async {
++    try {
++      final info = File('/proc/meminfo').readAsLinesSync();
++      final total = info.firstWhere((l) => l.startsWith('MemTotal:'));
++      final kb = int.parse(RegExp(r'(\d+)').firstMatch(total)!.group(1)!);
++      return kb ~/ 1024;
++    } catch (_) {
++      return null;
++    }
++  }
+   Future<void> startForeground() async {
+     final ok = await const MethodChannel('pipocket/engine_fg')
+         .invokeMethod<bool>('startForeground');

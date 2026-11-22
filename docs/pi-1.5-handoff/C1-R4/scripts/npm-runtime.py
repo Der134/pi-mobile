@@ -1,0 +1,2 @@
+import pathlib,sys,tarfile,json,hashlib
+r=pathlib.Path(sys.argv[1]);a=r/'repro/baseline/app/assets/engine/npm.tgz';t=tarfile.open(a);t.extractall(r/'npm-runtime',filter='data');(r/'evidence/npm-runtime.json').write_text(json.dumps({'source':str(a),'sha256':hashlib.sha256(a.read_bytes()).hexdigest(),'entries':len(t.getnames()),'cli':[x for x in t.getnames() if x.endswith('/bin/npm-cli.js')]}));print([x for x in t.getnames() if x.endswith('/bin/npm-cli.js')])

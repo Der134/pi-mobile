@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\PiAndroidTemp\workspaces\DS3-r2-20261106-1055\work\tools\ds3r1\cli_lifecycle.py", line 79, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "D:\PiAndroidTemp\workspaces\DS3-r2-20261106-1055\work\tools\ds3r1\cli_lifecycle.py", line 75, in main
+    return _run_case(CASES[cmd], [cmd] + rest)
+  File "D:\PiAndroidTemp\workspaces\DS3-r2-20261106-1055\work\tools\ds3r1\cli_lifecycle.py", line 62, in _run_case
+    result = case.execute(visual_approval=args.approve_visual if args.resume else None)
+  File "D:\PiAndroidTemp\workspaces\DS3-r2-20261106-1055\work\tools\ds3r1\cases.py", line 374, in execute
+    detail = fn()
+  File "D:\PiAndroidTemp\workspaces\DS3-r2-20261106-1055\work\tools\ds3r1\lifecycle_extra.py", line 453, in c_screenshot
+    self._screenshot_bound(tag, self.run_state["earlyRoundId"])
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PiAndroidTemp\workspaces\DS3-r2-20261106-1055\work\tools\ds3r1\lifecycle_extra.py", line 268, in _screenshot_bound
+    "roundCardHashes": sorted(new_cards(snap, record.get("baselineCardHashes") or []))}
+                       ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '<' not supported between instances of 'Card' and 'Card'

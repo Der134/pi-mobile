@@ -1,0 +1,48 @@
+00:00 +0: loading D:/PiAndroidTemp/workspaces/lead-r8-verify-20261107-7f3a9b/host-app/test/runtime/r8_recheck_cleanup_test.dart
+00:00 +0: a failed post-stop observation is retried before reset succeeds
+00:00 +0 -1: a failed post-stop observation is retried before reset succeeds [E]
+  Expected: false
+    Actual: <true>
+  reset must retry the unconfirmed child cleanup
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\r8_recheck_cleanup_test.dart 54:7      main.<fn>
+  
+00:00 +0 -1: a missing pre-stop snapshot cannot become a successful reset
+00:00 +0 -2: a missing pre-stop snapshot cannot become a successful reset [E]
+  Expected: not null
+    Actual: <null>
+  an exited root cannot recreate a lost ownership snapshot
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\r8_recheck_cleanup_test.dart 68:7      main.<fn>
+  
+00:00 +0 -2: a missing root in the pre-stop snapshot cannot report a clean stop
+00:01 +0 -3: a missing root in the pre-stop snapshot cannot report a clean stop [E]
+  Expected: not null
+    Actual: <null>
+  the snapshot cannot attribute descendants without the root identity
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\r8_recheck_cleanup_test.dart 83:7      main.<fn>
+  
+00:01 +0 -3: a changed root generation cannot report a clean stop
+00:01 +0 -4: a changed root generation cannot report a clean stop [E]
+  Expected: not null
+    Actual: <null>
+  a different root generation cannot prove the original cleanup
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\r8_recheck_cleanup_test.dart 98:7      main.<fn>
+  
+00:01 +0 -4: Some tests failed.
+
+Failing tests:
+  D:/PiAndroidTemp/workspaces/lead-r8-verify-20261107-7f3a9b/host-app/test/runtime/r8_recheck_cleanup_test.dart: a changed root generation cannot report a clean stop
+  D:/PiAndroidTemp/workspaces/lead-r8-verify-20261107-7f3a9b/host-app/test/runtime/r8_recheck_cleanup_test.dart: a failed post-stop observation is retried before reset succeeds
+  D:/PiAndroidTemp/workspaces/lead-r8-verify-20261107-7f3a9b/host-app/test/runtime/r8_recheck_cleanup_test.dart: a missing pre-stop snapshot cannot become a successful reset
+  D:/PiAndroidTemp/workspaces/lead-r8-verify-20261107-7f3a9b/host-app/test/runtime/r8_recheck_cleanup_test.dart: a missing root in the pre-stop snapshot cannot report a clean stop

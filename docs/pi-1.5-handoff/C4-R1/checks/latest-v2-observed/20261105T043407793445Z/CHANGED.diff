@@ -1,0 +1,62 @@
+--- old/app/lib/chat_reducer.dart
++++ final-v2/app/lib/chat_reducer.dart
+@@ -247,6 +247,7 @@
+ 
+   /// 工具调用起始时刻（按 toolCallId；`tool_execution_start → end` 得工具用时）。
+   final Map<String, DateTime> _toolStartedAt = {};
++  final Set<String> _toolTerminatedIds = {};
+ 
+   /// 当前会话实时统计快照：轮/步/工具数**从渲染层消息数出**（单一事实源，不双计）。
+   LiveStats get liveStats {
+@@ -274,6 +275,7 @@
+     _assistantStartedAt = null;
+     _firstDeltaAt = null;
+     _toolStartedAt.clear();
++    _toolTerminatedIds.clear();
+     _abortIntent = null;
+     _toolAbortConfirmed = false;
+   }
+@@ -726,6 +728,7 @@
+       // `pi-agent-core/dist/types.d.ts:485-491`）⇒ 优先用引擎值；
+       // 旧引擎没有该字段 ⇒ 回落到 App 自算的 start→end 差值。
+       final tid = (e['toolCallId'] as String?) ?? '';
++      if (tid.isNotEmpty && !_toolTerminatedIds.add(tid)) return o;
+       final durMs = (e['durationMs'] as num?)?.toDouble();
+       final tStarted = _toolStartedAt.remove(tid);
+       final toolDur = durMs != null && durMs >= 0
+@@ -771,6 +774,7 @@
+     if (type == 'agent_start') {
+       o.streamStarted = true;
+       o.ticker = true;
++      _toolTerminatedIds.clear();
+       _toolAbortConfirmed = false;
+       return o;
+     }
+--- old/app/test/runtime/c3_abort_wiring_test.dart
++++ final-v2/app/test/runtime/c3_abort_wiring_test.dart
+@@ -60,6 +60,7 @@
+       expect(card.aborted, isFalse);
+       expect(card.isError, isTrue);
+     }
++    final previousDuration = reducer.liveStats.toolSeconds ?? 0;
+     await sessions.runPrompt({'type': 'prompt', 'message': 'C1_R2 success'});
+     final success = File(path.replaceAll('trace-abort', 'trace-success')).readAsLinesSync();
+     for (final line in success) {
+@@ -69,6 +70,7 @@
+       if (frame['type'] == 'response') continue;
+       process.emit(frame); await tick(2);
+     }
++    expect(reducer.liveStats.toolSeconds, greaterThan(previousDuration));
+     final finalCards = reducer.msgs.expand((m) => m.blocks).where((b) => b.kind == 'tool').toList();
+     for (final label in ['A', 'B', 'C']) {
+       final fresh = finalCards.lastWhere((b) => b.id == 'c1-r2-1-$label');
+@@ -142,7 +144,9 @@
+       if (frame['type'] == 'response') continue;
+       process.emit(frame); await tick(2);
+       if (!duplicated && frame['type'] == 'tool_execution_end') {
++        final before = reducer.liveStats.toolSeconds;
+         process.emit(frame); await tick(2); duplicated = true;
++        expect(reducer.liveStats.toolSeconds, before);
+       }
+     }
+     final cards = reducer.msgs.expand((m) => m.blocks).where((b) => b.kind == 'tool').toList();

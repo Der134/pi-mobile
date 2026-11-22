@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "D:\PiAndroidTemp\workspaces\DS2-20261106-1247k3m9\session-run.py", line 155, in <module>
+    main()
+    ~~~~^^
+  File "D:\PiAndroidTemp\workspaces\DS2-20261106-1247k3m9\session-run.py", line 75, in main
+    rec("truncate-events", sh(": > %s && echo done" % EVENTS))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PiAndroidTemp\workspaces\DS2-20261106-1247k3m9\session-run.py", line 70, in rec
+    out["steps"].append({"name": name, "exit": r.get("exit"),
+                                               ^^^^^
+AttributeError: 'str' object has no attribute 'get'

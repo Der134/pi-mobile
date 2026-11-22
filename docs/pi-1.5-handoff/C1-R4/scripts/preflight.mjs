@@ -1,0 +1,4 @@
+import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';import {spawnSync} from 'node:child_process';import http from 'node:http';import assert from 'node:assert/strict';
+const root=path.dirname(path.dirname(pathToFileURL(import.meta.url).pathname.replace(/^\//,''))); const r=process.argv[2];
+const result={node:process.version,platform:process.platform,arch:process.arch,child:spawnSync(process.execPath,['-e','console.log("child-ok")'],{encoding:'utf8'})};
+await new Promise((resolve,reject)=>{const s=http.createServer((q,p)=>p.end('loopback-ok'));s.on('error',reject);s.listen(0,'127.0.0.1',async()=>{try{result.loopback=await(await fetch('http://127.0.0.1:'+s.address().port)).text();}catch(e){result.loopbackError=String(e);}finally{s.close(resolve);}})});fs.writeFileSync(path.join(r,'evidence/PREFLIGHT.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));

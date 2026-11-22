@@ -1,0 +1,239 @@
+{
+ "stderr": "",
+ "exit": {
+  "code": 0,
+  "signal": null
+ },
+ "transcript": [
+  {
+   "t": 1793907508911,
+   "dir": "in",
+   "obj": {
+    "id": "w4-req-1",
+    "type": "get_commands"
+   }
+  },
+  {
+   "t": 1793907509274,
+   "dir": "out",
+   "obj": {
+    "id": "w4-req-1",
+    "type": "response",
+    "command": "get_commands",
+    "success": true,
+    "data": {
+     "commands": [
+      {
+       "name": "ds4-dialogs",
+       "description": "DS4 dialog probe fixture",
+       "source": "extension",
+       "sourceInfo": {
+        "path": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\tools\\ds4-dialog-probe.ts",
+        "source": "local",
+        "scope": "user",
+        "origin": "top-level"
+       }
+      },
+      {
+       "name": "llama",
+       "description": "Manage llama.cpp router models",
+       "source": "extension",
+       "sourceInfo": {
+        "path": "builtin:llama.cpp",
+        "source": "builtin",
+        "scope": "temporary",
+        "origin": "top-level"
+       }
+      },
+      {
+       "name": "mcp",
+       "description": "Manage MCP servers: sign in, reconnect, enable or disable, and change exposure",
+       "source": "extension",
+       "sourceInfo": {
+        "path": "builtin:mcp",
+        "source": "builtin",
+        "scope": "temporary",
+        "origin": "top-level"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": 1793907509275,
+   "dir": "in",
+   "obj": {
+    "id": "w4-req-2",
+    "type": "prompt",
+    "message": "/ds4-dialogs"
+   }
+  },
+  {
+   "t": 1793907509276,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "797515b2-22a0-46fb-be83-622bd88165ca",
+    "method": "select",
+    "title": "DS4 select probe",
+    "options": [
+     "Alpha",
+     "Beta"
+    ]
+   }
+  },
+  {
+   "t": 1793907509279,
+   "dir": "in",
+   "obj": {
+    "type": "extension_ui_response",
+    "id": "797515b2-22a0-46fb-be83-622bd88165ca",
+    "value": "Beta"
+   }
+  },
+  {
+   "t": 1793907509279,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "bc02ce5c-c7c1-457d-bf95-7dff6a15c972",
+    "method": "confirm",
+    "title": "DS4 confirm probe",
+    "message": "Proceed with DS4 confirm probe?"
+   }
+  },
+  {
+   "t": 1793907509294,
+   "dir": "in",
+   "obj": {
+    "type": "extension_ui_response",
+    "id": "bc02ce5c-c7c1-457d-bf95-7dff6a15c972",
+    "confirmed": true
+   }
+  },
+  {
+   "t": 1793907509295,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "35e12b8e-3b2b-488f-92e0-4e5cc4889038",
+    "method": "input",
+    "title": "DS4 input probe",
+    "placeholder": "type ds4 input"
+   }
+  },
+  {
+   "t": 1793907509309,
+   "dir": "in",
+   "obj": {
+    "type": "extension_ui_response",
+    "id": "35e12b8e-3b2b-488f-92e0-4e5cc4889038",
+    "value": "ds4-input"
+   }
+  },
+  {
+   "t": 1793907509310,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "5ce65fce-54f3-404f-babf-f6b9cb072e47",
+    "method": "editor",
+    "title": "DS4 editor probe",
+    "prefill": "prefill-ds4"
+   }
+  },
+  {
+   "t": 1793907509325,
+   "dir": "in",
+   "obj": {
+    "type": "extension_ui_response",
+    "id": "5ce65fce-54f3-404f-babf-f6b9cb072e47",
+    "value": "edited-ds4"
+   }
+  },
+  {
+   "t": 1793907509325,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "522d46ac-3373-4261-aa5f-a53b94db6b86",
+    "method": "select",
+    "title": "DS4 concurrent select",
+    "options": [
+     "One",
+     "Two"
+    ]
+   }
+  },
+  {
+   "t": 1793907509325,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "db752b9b-7e0b-4d70-a672-d36d83f784a3",
+    "method": "confirm",
+    "title": "DS4 concurrent confirm",
+    "message": "concurrent confirm?"
+   }
+  },
+  {
+   "t": 1793907509340,
+   "dir": "in",
+   "obj": {
+    "type": "extension_ui_response",
+    "id": "522d46ac-3373-4261-aa5f-a53b94db6b86",
+    "value": "Two"
+   }
+  },
+  {
+   "t": 1793907509341,
+   "dir": "in",
+   "obj": {
+    "type": "extension_ui_response",
+    "id": "db752b9b-7e0b-4d70-a672-d36d83f784a3",
+    "confirmed": false
+   }
+  },
+  {
+   "t": 1793907509341,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "1b5a561c-ffe5-43da-b1ed-3b5bc8fc1634",
+    "method": "select",
+    "title": "DS4 timeout select",
+    "options": [
+     "X",
+     "Y"
+    ],
+    "timeout": 600
+   }
+  },
+  {
+   "t": 1793907509947,
+   "dir": "out",
+   "obj": {
+    "type": "extension_ui_request",
+    "id": "9a1bb928-9b4f-4ba2-b665-a47bcb4969b5",
+    "method": "notify",
+    "message": "DS4 dialogs probe done",
+    "notifyType": "info"
+   },
+   "_seen": true
+  },
+  {
+   "t": 1793907509947,
+   "dir": "out",
+   "obj": {
+    "id": "w4-req-2",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+     "disposition": "handled"
+    }
+   }
+  }
+ ]
+}

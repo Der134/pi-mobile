@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\deepseek-workers\DS3\tools\cleanup-temp.py", line 39, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\deepseek-workers\DS3\tools\cleanup-temp.py", line 27, in main
+    shutil.rmtree(resolved)
+    ~~~~~~~~~~~~~^^^^^^^^^^
+  File "F:\Program Files\Python314\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Program Files\Python314\Lib\shutil.py", line 697, in _rmtree_unsafe
+    onexc(os.rmdir, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Program Files\Python314\Lib\shutil.py", line 693, in _rmtree_unsafe
+    os.rmdir(fullname)
+    ~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-20261105-150917\\src\\app'

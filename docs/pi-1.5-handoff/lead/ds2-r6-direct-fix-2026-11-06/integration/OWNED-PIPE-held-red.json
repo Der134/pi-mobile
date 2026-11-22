@@ -1,0 +1,12 @@
+{
+  "args": [
+    "F:/flutter-sdk/bin/flutter.bat",
+    "test",
+    "--no-pub",
+    "test/runtime/held_pipe_stop_test.dart",
+    "--reporter",
+    "expanded"
+  ],
+  "exit": 1,
+  "stdout": "00:00 +0: loading D:/PiAndroidTemp/workspaces/codex-integration-58e79cf5bd8447fa/source/app/test/runtime/held_pipe_stop_test.dart\n00:00 +0: stop remains unconfirmed while output is held and retries after closure\nHELD_PIPE error=null status=EngineStatus.stopped listener=false\n00:01 +0 -1: stop remains unconfirmed while output is held and retries after closure [E]\n  Expected: <Instance of 'RpcException'>\n    Actual: <null>\n     Which: is not an instance of 'RpcException'\n  \n  package:matcher                                     expect\n  package:flutter_test/src/widget_tester.dart 473:18  expect\n  test\\runtime\\held_pipe_stop_test.dart 14:7          main.<fn>\n  \n00:01 +0 -1: Some tests failed.\n\nFailing tests:\n  D:/PiAndroidTemp/workspaces/codex-integration-58e79cf5bd8447fa/source/app/test/runtime/held_pipe_stop_test.dart: stop remains unconfirmed while output is held and retries after closure\n"
+}

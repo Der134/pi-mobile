@@ -1,0 +1,81 @@
+== gate-empty-name exit= 2 expected= 2 match= True
+   reason: refused before launch: an exact nonempty case name is required (whole-file execution is refused)
+   gates: {"preflight": {"namePatternNonEmpty": false, "flutterPresent": true, "appDirPresent": true, "testFilePresent": true, "hardTimeoutPositive": true}, "caseCount": null, "exactlyOneRequestedCase": null}
+   hardTimeoutHit: False cleanupVerified: None cleanupGraceSec: None cleanupWaitSeconds: None
+   rootProcess: null
+   ownedProcesses(0): []
+   killAttempts(0): []
+   stillAliveAfterCleanup: []
+   cases: []
+
+== gate-wrong-name exit= 3 expected= 3 match= True
+   reason: no test matched the exact name; nothing was verified
+   gates: {"preflight": {"namePatternNonEmpty": true, "flutterPresent": true, "appDirPresent": true, "testFilePresent": true, "hardTimeoutPositive": true}, "caseCount": 0, "exactlyOneRequestedCase": false}
+   hardTimeoutHit: False cleanupVerified: True cleanupGraceSec: 20 cleanupWaitSeconds: 0.001
+   rootProcess: {"pid": 40244, "creation": "11/06/2026 10:54:14"}
+   ownedProcesses(10): [(43128, 'dartvm.exe', 26136), (33356, 'conhost.exe', 41500), (12440, 'dartaotruntime.exe', 43128), (35032, 'conhost.exe', 12440), (39808, 'pwsh.exe', 40244), (9952, 'conhost.exe', 35328), (26136, 'dart.exe', 40244), (40244, 'root', 0)]
+   killAttempts(0): []
+   stillAliveAfterCleanup: []
+   cases: [('loading D:/PiAndroidTemp/workspaces/DS1-', 'success', 2476)]
+
+== gate-duplicate exit= 4 expected= 4 match= True
+   reason: the exact name matched 2 tests; refusing an ambiguous run
+   gates: {"preflight": {"namePatternNonEmpty": true, "flutterPresent": true, "appDirPresent": true, "testFilePresent": true, "hardTimeoutPositive": true}, "caseCount": 2, "exactlyOneRequestedCase": false}
+   hardTimeoutHit: False cleanupVerified: True cleanupGraceSec: 20 cleanupWaitSeconds: 0.001
+   rootProcess: {"pid": 42396, "creation": "11/06/2026 10:54:21"}
+   ownedProcesses(8): [(42396, 'root', 0), (15296, 'pwsh.exe', 42396), (38396, 'conhost.exe', 33816), (29164, 'dartvm.exe', 39788), (39788, 'dart.exe', 42396), (26552, 'conhost.exe', 40932), (33816, 'flutter_tester.exe', 29164), (40932, 'dartaotruntime.exe', 29164)]
+   killAttempts(0): []
+   stillAliveAfterCleanup: []
+   cases: [('loading D:/PiAndroidTemp/workspaces/DS1-', 'success', 2296), ('gate probe duplicate name', 'success', 2320), ('gate probe duplicate name', 'success', 2325)]
+
+== gate-failure exit= 1 expected= 1 match= True
+   reason: the case did not pass: failure
+   gates: {"preflight": {"namePatternNonEmpty": true, "flutterPresent": true, "appDirPresent": true, "testFilePresent": true, "hardTimeoutPositive": true}, "caseCount": 1, "exactlyOneRequestedCase": true}
+   hardTimeoutHit: False cleanupVerified: True cleanupGraceSec: 20 cleanupWaitSeconds: 0.001
+   rootProcess: {"pid": 32024, "creation": "11/06/2026 10:54:28"}
+   ownedProcesses(9): [(43536, 'dart.exe', 32024), (32024, 'root', 0), (42988, 'flutter_tester.exe', 8068), (8068, 'dartvm.exe', 43536), (34808, 'conhost.exe', 29888), (43340, 'vswhere.exe', 8068), (38436, 'conhost.exe', 43340), (29888, 'dartaotruntime.exe', 8068)]
+   killAttempts(0): []
+   stillAliveAfterCleanup: []
+   cases: [('loading D:/PiAndroidTemp/workspaces/DS1-', 'success', 1930), ('gate probe failing case', 'failure', 1979)]
+
+== gate-exit-inside-test exit= 1 expected= 1 match= True
+   reason: the case did not pass: error
+   gates: {"preflight": {"namePatternNonEmpty": true, "flutterPresent": true, "appDirPresent": true, "testFilePresent": true, "hardTimeoutPositive": true}, "caseCount": 1, "exactlyOneRequestedCase": true}
+   hardTimeoutHit: False cleanupVerified: True cleanupGraceSec: 20 cleanupWaitSeconds: 0.001
+   rootProcess: {"pid": 15804, "creation": "11/06/2026 10:54:35"}
+   ownedProcesses(8): [(15804, 'root', 0), (39824, 'conhost.exe', 40052), (23808, 'dart.exe', 15804), (38360, 'dartvm.exe', 23808), (38396, 'conhost.exe', 35824), (35824, 'flutter_tester.exe', 38360), (34004, 'pwsh.exe', 15804), (40052, 'dartaotruntime.exe', 38360)]
+   killAttempts(0): []
+   stillAliveAfterCleanup: []
+   cases: [('loading D:/PiAndroidTemp/workspaces/DS1-', 'success', 2041), ('gate probe missing terminal state', 'error', 2270)]
+
+== gate-success-victim exit= 0 expected= 0 match= True
+   reason: exactly one requested case ran in its own process, passed, and the owned tree was verified gone
+   gates: {"preflight": {"namePatternNonEmpty": true, "flutterPresent": true, "appDirPresent": true, "testFilePresent": true, "hardTimeoutPositive": true}, "caseCount": 1, "exactlyOneRequestedCase": true}
+   hardTimeoutHit: False cleanupVerified: True cleanupGraceSec: 20 cleanupWaitSeconds: 0.001
+   rootProcess: {"pid": 41748, "creation": "11/06/2026 10:54:42"}
+   ownedProcesses(8): [(35408, 'flutter_tester.exe', 38256), (5556, 'dartaotruntime.exe', 38256), (41748, 'root', 0), (41404, 'pwsh.exe', 41748), (36048, 'dart.exe', 41748), (30232, 'conhost.exe', 35408), (38256, 'dartvm.exe', 36048), (42896, 'conhost.exe', 5556)]
+   killAttempts(0): []
+   stillAliveAfterCleanup: []
+   cases: [('loading D:/PiAndroidTemp/workspaces/DS1-', 'success', 2017), ('first save fails closed if bundled runti', 'success', 2259), ('(tearDownAll)', 'success', 2263)]
+
+== gate-external-kill exit= 6 expected= 6 match= True
+   reason: the case started but produced no testDone event (missing terminal state)
+   gates: {"preflight": {"namePatternNonEmpty": true, "flutterPresent": true, "appDirPresent": true, "testFilePresent": true, "hardTimeoutPositive": true}, "caseCount": 1, "exactlyOneRequestedCase": true}
+   hardTimeoutHit: False cleanupVerified: True cleanupGraceSec: 20 cleanupWaitSeconds: 0.001
+   rootProcess: {"pid": 42792, "creation": "11/06/2026 10:54:49"}
+   ownedProcesses(8): [(40412, 'dartvm.exe', 32288), (31852, 'conhost.exe', 32320), (32320, 'flutter_tester.exe', 40412), (25608, 'pwsh.exe', 42792), (32288, 'dart.exe', 42792), (40480, 'dartaotruntime.exe', 40412), (42792, 'root', 0), (35412, 'conhost.exe', 40480)]
+   killAttempts(0): []
+   stillAliveAfterCleanup: []
+   cases: [('loading D:/PiAndroidTemp/workspaces/DS1-', 'success', 1823), ('gate probe outlives hard timeout', None, None)]
+
+== gate-hard-timeout exit= 124 expected= 124 match= True
+   reason: hard timeout after 3 s; owned tree kill attempted, see killAttempts
+   gates: {"preflight": {"namePatternNonEmpty": true, "flutterPresent": true, "appDirPresent": true, "testFilePresent": true, "hardTimeoutPositive": true}, "caseCount": 1, "exactlyOneRequestedCase": true}
+   hardTimeoutHit: True cleanupVerified: True cleanupGraceSec: 20 cleanupWaitSeconds: 0.0
+   rootProcess: {"pid": 27704, "creation": "11/06/2026 10:54:55"}
+   ownedProcesses(6): [(22948, 'dartaotruntime.exe', 35288), (35288, 'dartvm.exe', 30160), (27704, 'root', 0), (19184, 'conhost.exe', 22948), (30724, 'pwsh.exe', 27704), (30160, 'dart.exe', 27704)]
+   killAttempts(6): [(35288, 'taskkill', 0, ''), (30724, 'already-gone', None, ''), (30160, 'already-gone', None, ''), (27704, 'already-gone', None, ''), (22948, 'already-gone', None, ''), (19184, 'already-gone', None, '')]
+   stillAliveAfterCleanup: []
+   cases: [('loading D:/PiAndroidTemp/workspaces/DS1-', 'success', 2097), ('gate probe outlives hard timeout', None, None)]
+
+hardTimeout block: {"exit": 124, "sentinel": {"pid": 39284, "aliveAfter": true, "sameStartTime": true}, "progressAfterKill": "76C2A66DB0980DB3FA2D21F93465D1983DBDEA65E16F5607548157114C3CEB3B|63", "progressPlus8s": "76C2A66DB0980DB3FA2D21F93465D1983DBDEA65E16F5607548157114C3CEB3B|63", "noWritesAfterKill": true}

@@ -1,0 +1,47 @@
+{
+  "sourceManifestSha256": "ef202e20dc78d6654f387db4e888a9f7e9ab7d8ce3b2b23ecdeab1617e8dd43a",
+  "sealedOriginalsChanged": false,
+  "overrides": [
+    {
+      "id": "Q1-RESTORE-EVIDENCE",
+      "source": "checks/P10-mark-late.json",
+      "classification": "UNKNOWN",
+      "supersedesForAcceptance": [
+        "status: restore path GREEN",
+        "triggerFACT",
+        "restoredFACT",
+        "fixtureFinalFACT",
+        "restoreAndFinalEqual"
+      ],
+      "reason": "The referenced 47965-byte raw stream is unavailable. These are retained historical reported summaries, not independently re-verifiable runtime proof. The file's evidenceGap already acknowledges this.",
+      "closeWhen": "Recover original raw stream or obtain a new run with unique attempt/run/session identity, full input/results and restored/final hashes archived before further attempts."
+    },
+    {
+      "id": "Q2-LIFECYCLE-CAUSE",
+      "source": "REPORT.md:26",
+      "classification": "UNKNOWN",
+      "observableFact": "Archived UI shows an unconfirmed-stop barrier; EngineService after-image contains the exact timeout and foreground-error strings.",
+      "reason": "The current record does not isolate product, native foreground-service channel, emulator, test sequence or host-resource causes. Do not exclude product defects or classify the observations as environment-only.",
+      "closeWhen": "Capture generation/stopIntent/queue/effect/native FGS completion and PID/child states under fixed bytes, fixture and workload; use a discriminating controlled comparison."
+    },
+    {
+      "id": "Q3-DEVICE-LABEL",
+      "classification": "FACT",
+      "serial": "02888C1205441540",
+      "archivedIdentity": "physical tablet, model 25053RP5CC",
+      "source": "lead/ds6-r1-review-2026-11-06/DEVICE-RESULT.md and its archived identity samples",
+      "scope": "Historical identity only; no live device command in this review. R6 labels physical phone do not create phone-test evidence."
+    },
+    {
+      "id": "Q4-TIME",
+      "classification": "UNKNOWN",
+      "source": "checks/R6-STATUS-D1-D8.json.generatedAt",
+      "reason": "19:xx is an explicit placeholder, not a parseable actual timestamp. Use the original operation logs for time ordering."
+    },
+    {
+      "id": "Q5-RECEIPT-VS-CLEANUP",
+      "classification": "INFERENCE",
+      "reason": "Accepting the sealed files does not close D1/D2/D3/D5/D6 or independently establish that the task root has no unique material. No cleanup approval or deletion is performed by this review."
+    }
+  ]
+}

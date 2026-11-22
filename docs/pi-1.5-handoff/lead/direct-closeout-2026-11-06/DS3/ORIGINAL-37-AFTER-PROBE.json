@@ -1,0 +1,1365 @@
+{
+ "classification": "SIMULATED no-device script-logic suite; zero real device actions; not product/device evidence",
+ "tests": 37,
+ "passed": 31,
+ "realSubprocessCalls": 0,
+ "groups": {
+  "original18": [
+   "archived-shape-authority",
+   "stale-layout-then-focus-success",
+   "preparation-unfinished-session",
+   "exact-text-mismatch",
+   "model-provider-mismatch",
+   "old-apk",
+   "nav-chat-not-sessions",
+   "two-device-sizes",
+   "accept-still-running",
+   "accept-missing-assistant-final",
+   "accept-zero-images",
+   "accept-old-cards-only",
+   "accept-error-b-with-final",
+   "accept-abort-zero-image",
+   "accept-request-not-observed",
+   "happy-a-passes",
+   "happy-b-direct-passes",
+   "happy-b-bottom-passes"
+  ],
+  "runIdentity": [
+   "state-completed-cross-identity-blocked",
+   "state-case-variant-swap-blocked",
+   "state-config-fixture-change-blocked",
+   "state-terminal-failed-reuse-blocked",
+   "state-unfinished-new-run-blocked",
+   "resume-no-state-blocked"
+  ],
+  "resumeReverify": [
+   "resume-same-run-positive",
+   "resume-identity-diff-blocked",
+   "resume-apk-replaced-blocked",
+   "resume-apk-cache-not-trusted",
+   "resume-foreground-package-blocked",
+   "visual-approval-tampered-blocked"
+  ],
+  "sessionBranchFocus": [
+   "session-visible-provider-mismatch-blocked",
+   "session-newest-decoy-not-used",
+   "session-concurrent-write-blocked",
+   "session-branch-model-change",
+   "session-resume-recheck-blocked",
+   "focus-exact-and-collisions",
+   "session-snapshot-fallback"
+  ]
+ },
+ "results": [
+  {
+   "name": "archived-shape-authority",
+   "expected": "all archived shape facts true",
+   "actual": {
+    "errorAssistantText": true,
+    "errorCardParsed": true,
+    "abortCardPartials": true,
+    "successAssistantText": true,
+    "bothNavs": true,
+    "onlyChatLabelSelectable": true,
+    "scrollViewPresent": true,
+    "engineStopAction": true,
+    "providerButton": true
+   },
+   "pass": true
+  },
+  {
+   "name": "stale-layout-then-focus-success",
+   "expected": {
+    "first": "LatchFailed",
+    "layoutsOnFirstFailure": 2,
+    "focusSuccessMaskingSend": "blocked",
+    "sendTapsAfterFailures": 0,
+    "recoveryPrepare": "ok",
+    "recoveredSend": "allowed"
+   },
+   "actual": {
+    "first": "LatchFailed",
+    "layoutsOnFirstFailure": 2,
+    "maskingFocusExit0": true,
+    "focusReturns": true,
+    "sendAfterFocusSuccess": "GateBlocked",
+    "sendTapsAfterFailures": 1,
+    "recoveryPrepare": "ok",
+    "recoveredSend": "allowed",
+    "recoveredSendObserved": true
+   },
+   "pass": false
+  },
+  {
+   "name": "preparation-unfinished-session",
+   "expected": {
+    "send": "GateBlocked",
+    "reasonHasUnfinishedSession": true,
+    "sendTaps": 0
+   },
+   "actual": {
+    "send": "GateBlocked",
+    "reasons": [
+     "previous command layout-first still has unfinished session_id cli-session-1"
+    ],
+    "sendTaps": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "exact-text-mismatch",
+   "expected": {
+    "send": "GateBlocked",
+    "reasonHasComposerMismatch": true,
+    "sendTaps": 0
+   },
+   "actual": {
+    "send": "GateBlocked",
+    "reasons": [
+     "composer text 'C1R2 largeX' != exact prompt 'C1R2 large'"
+    ],
+    "sendTaps": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "model-provider-mismatch",
+   "expected": {
+    "providerVisibleBlocked": true,
+    "modelWideChipBlocked": true,
+    "modelNarrowNotVisibleBlocksLater": true
+   },
+   "actual": {
+    "checks": {
+     "providerVisibleBlocked": true,
+     "modelWideChipBlocked": true,
+     "modelNarrowNotVisibleBlocksLater": false
+    },
+    "attempts": [
+     {
+      "case": "provider-visible-mismatch",
+      "send": "GateBlocked",
+      "reasons": [
+       "visible provider chip ['probe-other-provider'] is not an exact expected label ['probe-c1-r2', 'probe-c1-r2 · c1-r2']",
+       "expected exactly one visible provider chip from ['probe-c1-r2', 'probe-c1-r2 · c1-r2'], got ['probe-other-provider']"
+      ],
+      "sendTaps": 0,
+      "binding": null,
+      "blockedBeforeTap": true,
+      "needle": "visible provider chip",
+      "needleSeen": true
+     },
+     {
+      "case": "model-wide-chip-mismatch",
+      "send": "GateBlocked",
+      "reasons": [
+       "visible provider chip ['probe-c1-r2 @u00b7 other-model'] is not an exact expected label ['probe-c1-r2', 'probe-c1-r2 · c1-r2']",
+       "expected exactly one visible provider chip from ['probe-c1-r2', 'probe-c1-r2 · c1-r2'], got ['probe-c1-r2 @u00b7 other-model']"
+      ],
+      "sendTaps": 0,
+      "binding": null,
+      "blockedBeforeTap": true,
+      "needle": "visible provider chip",
+      "needleSeen": true
+     },
+     {
+      "case": "model-narrow-only",
+      "send": "GateBlocked",
+      "reasons": [
+       "App current model/provider differs from the dedicated faux model"
+      ],
+      "sendTaps": 1,
+      "binding": null,
+      "blockedBeforeTap": false,
+      "needle": "active branch model",
+      "needleSeen": false
+     }
+    ]
+   },
+   "pass": false
+  },
+  {
+   "name": "old-apk",
+   "expected": {
+    "send": "GateBlocked",
+    "reasonHasApk": true,
+    "sendTaps": 0
+   },
+   "actual": {
+    "send": "GateBlocked",
+    "reasons": [
+     "installed APK sha '5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59' != expected '04754fba800c722b952790a3e9a980f3e44a483f7d645270fa28ef1ac915d05e'"
+    ],
+    "sendTaps": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "nav-chat-not-sessions",
+   "expected": {
+    "bothNavs": "聊天 tapped exactly once",
+    "onlySessions": "DeviceError, zero taps"
+   },
+   "actual": {
+    "chatTaps": 1,
+    "sessionsTaps": 0,
+    "onlySessionsOutcome": "DeviceError",
+    "onlySessionsTaps": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "two-device-sizes",
+   "expected": {
+    "phoneWithTabletSize": "DeviceError",
+    "tabletWithTabletSize": "paused-for-visual-review"
+   },
+   "actual": {
+    "phoneWithTabletSize": "DeviceError",
+    "tabletWithTabletSize": "paused-for-visual-review"
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-still-running",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "noCompleteOffscreen": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "phases": [
+     [
+      "A1-preflight",
+      "PASS"
+     ],
+     [
+      "A2-reset-new-session",
+      "PASS"
+     ],
+     [
+      "A3-send-large",
+      "PASS"
+     ],
+     [
+      "A4-observe-terminal",
+      "FAILED"
+     ]
+    ],
+    "containsCompleteOffscreen": false
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-missing-assistant-final",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "scrollsAttempted": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "containsCompleteOffscreen": false,
+    "verdicts": {
+     "large": {
+      "status": "MISSING_ASSISTANT_FINAL",
+      "ok": false,
+      "checks": [
+       {
+        "name": "stop-button-absent",
+        "ok": true,
+        "detail": null
+       },
+       {
+        "name": "three-new-cards",
+        "ok": true,
+        "detail": {
+         "count": 3,
+         "labels": [
+          "A",
+          "B",
+          "C"
+         ]
+        }
+       },
+       {
+        "name": "labels-ABC",
+        "ok": true,
+        "detail": [
+         "A",
+         "B",
+         "C"
+        ]
+       },
+       {
+        "name": "card-modes-match-round",
+        "ok": true,
+        "detail": {
+         "A": "large",
+         "B": "large",
+         "C": "large"
+        }
+       },
+       {
+        "name": "required-cards-have-image",
+        "ok": true,
+        "detail": {
+         "required": [
+          "A",
+          "B",
+          "C"
+         ],
+         "missing": [],
+         "observed": {
+          "A": true,
+          "B": true,
+          "C": true
+         }
+        }
+       },
+       {
+        "name": "each-card-authoritative-terminal",
+        "ok": true,
+        "detail": []
+       },
+       {
+        "name": "tool-outcomes-match-fixture",
+        "ok": true,
+        "detail": {}
+       },
+       {
+        "name": "final-markers-per-label",
+        "ok": true,
+        "detail": {}
+       },
+       {
+        "name": "assistant-final-present",
+        "ok": false,
+        "detail": "C1 final large"
+       },
+       {
+        "name": "session-tool-ids-match-round",
+        "ok": true,
+        "detail": {
+         "toolIds": [
+          "c1-r2-1-A",
+          "c1-r2-1-B",
+          "c1-r2-1-C"
+         ],
+         "labels": [
+          "A",
+          "B",
+          "C"
+         ]
+        }
+       }
+      ],
+      "reasons": [
+       "assistant final 'C1 final large' not found on the current page",
+       "session assistant text does not contain 'C1 final large'"
+      ],
+      "scrollAttempts": [
+       {
+        "i": 0,
+        "changed": true,
+        "backToBottomVisible": true
+       },
+       {
+        "i": 1,
+        "changed": false,
+        "backToBottomVisible": true
+       },
+       {
+        "i": 2,
+        "changed": false,
+        "backToBottomVisible": true
+       }
+      ],
+      "sessionBinding": {
+       "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+       "sha256": "a0dbaec7d2c33ade0f0fda75df9a92a09411b69289a0ed93926042f3599383a8",
+       "toolIds": [
+        "c1-r2-1-A",
+        "c1-r2-1-B",
+        "c1-r2-1-C"
+       ],
+       "assistantTexts": [
+        "C1 prefix large"
+       ],
+       "error": null
+      }
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-zero-images",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "reasonMentionsImage": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "lastPhase": {
+     "name": "A6-accept",
+     "status": "FAILED",
+     "at": "2026-11-06T00:38:41.299+08:00",
+     "error": "DeviceError: large acceptance failed: MISSING_IMAGE reasons=[\"cards without image: ['A', 'B', 'C']\"]"
+    },
+    "verdicts": {
+     "large": {
+      "status": "MISSING_IMAGE",
+      "ok": false,
+      "checks": [
+       {
+        "name": "stop-button-absent",
+        "ok": true,
+        "detail": null
+       },
+       {
+        "name": "three-new-cards",
+        "ok": true,
+        "detail": {
+         "count": 3,
+         "labels": [
+          "A",
+          "B",
+          "C"
+         ]
+        }
+       },
+       {
+        "name": "labels-ABC",
+        "ok": true,
+        "detail": [
+         "A",
+         "B",
+         "C"
+        ]
+       },
+       {
+        "name": "card-modes-match-round",
+        "ok": true,
+        "detail": {
+         "A": "large",
+         "B": "large",
+         "C": "large"
+        }
+       },
+       {
+        "name": "required-cards-have-image",
+        "ok": false,
+        "detail": {
+         "required": [
+          "A",
+          "B",
+          "C"
+         ],
+         "missing": [
+          "A",
+          "B",
+          "C"
+         ],
+         "observed": {
+          "A": false,
+          "B": false,
+          "C": false
+         }
+        }
+       },
+       {
+        "name": "each-card-authoritative-terminal",
+        "ok": true,
+        "detail": []
+       },
+       {
+        "name": "tool-outcomes-match-fixture",
+        "ok": true,
+        "detail": {}
+       },
+       {
+        "name": "final-markers-per-label",
+        "ok": true,
+        "detail": {}
+       },
+       {
+        "name": "assistant-final-present",
+        "ok": true,
+        "detail": "C1 final large"
+       },
+       {
+        "name": "session-tool-ids-match-round",
+        "ok": true,
+        "detail": {
+         "toolIds": [
+          "c1-r2-1-A",
+          "c1-r2-1-B",
+          "c1-r2-1-C"
+         ],
+         "labels": [
+          "A",
+          "B",
+          "C"
+         ]
+        }
+       }
+      ],
+      "reasons": [
+       "cards without image: ['A', 'B', 'C']"
+      ],
+      "scrollAttempts": [
+       {
+        "i": 0,
+        "changed": true,
+        "backToBottomVisible": true
+       },
+       {
+        "i": 1,
+        "changed": false,
+        "backToBottomVisible": true
+       },
+       {
+        "i": 2,
+        "changed": false,
+        "backToBottomVisible": true
+       }
+      ],
+      "sessionBinding": {
+       "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+       "sha256": "71fa24357bcd9829fe2374e51d0508eea2d617694dbe3ce62ab23e6844804414",
+       "toolIds": [
+        "c1-r2-1-A",
+        "c1-r2-1-B",
+        "c1-r2-1-C"
+       ],
+       "assistantTexts": [
+        "C1 prefix large",
+        "C1 final large"
+       ],
+       "error": null
+      }
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-old-cards-only",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "reasonOldCards": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "phases": [
+     [
+      "B1-preflight",
+      "PASS"
+     ],
+     [
+      "B2-reset",
+      "PASS"
+     ],
+     [
+      "B3-send-abort",
+      "PASS"
+     ],
+     [
+      "B4-tap-stop",
+      "PASS"
+     ],
+     [
+      "B5-observe-abort",
+      "PASS"
+     ],
+     [
+      "B7-accept-abort",
+      "PASS"
+     ],
+     [
+      "B8-engine-cycle",
+      "PASS"
+     ],
+     [
+      "B9-send-success",
+      "PASS"
+     ],
+     [
+      "B10-accept-success",
+      "FAILED"
+     ]
+    ],
+    "verdicts": {
+     "abort": "PASS",
+     "success": "OLD_CARDS_ONLY"
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-error-b-with-final",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "errorBCheckFalse": true,
+    "noPass": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "phases": [
+     [
+      "B1-preflight",
+      "PASS"
+     ],
+     [
+      "B2-reset",
+      "PASS"
+     ],
+     [
+      "B3-send-abort",
+      "PASS"
+     ],
+     [
+      "B4-tap-stop",
+      "PASS"
+     ],
+     [
+      "B5-observe-abort",
+      "PASS"
+     ],
+     [
+      "B7-accept-abort",
+      "PASS"
+     ],
+     [
+      "B8-engine-cycle",
+      "PASS"
+     ],
+     [
+      "B9-send-success",
+      "PASS"
+     ],
+     [
+      "B10-accept-success",
+      "PASS"
+     ],
+     [
+      "B11-send-error",
+      "PASS"
+     ],
+     [
+      "B12-accept-error",
+      "FAILED"
+     ]
+    ],
+    "verdictStatus": "MISSING_TOOL_TERMINAL",
+    "errorBCheck": {
+     "name": "error-b-is-real-error",
+     "ok": false,
+     "detail": {
+      "terminal": "error",
+      "errorTextObserved": false,
+      "finals": [
+       "B"
+      ]
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-abort-zero-image",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "reasonMissingImage": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "phases": [
+     [
+      "B1-preflight",
+      "PASS"
+     ],
+     [
+      "B2-reset",
+      "PASS"
+     ],
+     [
+      "B3-send-abort",
+      "PASS"
+     ],
+     [
+      "B4-tap-stop",
+      "PASS"
+     ],
+     [
+      "B5-observe-abort",
+      "PASS"
+     ],
+     [
+      "B7-accept-abort",
+      "FAILED"
+     ]
+    ],
+    "verdicts": {
+     "abort": "MISSING_IMAGE"
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "accept-request-not-observed",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "reasonRequiresRoundObservation": true
+   },
+   "actual": {
+    "status": "FAILED",
+    "exit": 1,
+    "phases": [
+     [
+      "A1-preflight",
+      "PASS"
+     ],
+     [
+      "A2-reset-new-session",
+      "PASS"
+     ],
+     [
+      "A3-send-large",
+      "FAILED"
+     ]
+    ]
+   },
+   "pass": true
+  },
+  {
+   "name": "happy-a-passes",
+   "expected": {
+    "status": "PASS",
+    "exit": 0,
+    "approvals": 1,
+    "sessionBound": true,
+    "oneSend": true
+   },
+   "actual": {
+    "status": "PASS",
+    "exit": 0,
+    "approvals": 1,
+    "boundPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionFiles": [
+     "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl"
+    ],
+    "userEntryId": "u0",
+    "roundToolIds": [
+     "c1-r2-1-A",
+     "c1-r2-1-B",
+     "c1-r2-1-C"
+    ],
+    "userCount": 1,
+    "sendTaps": 2,
+    "verdicts": {
+     "large": "PASS"
+    }
+   },
+   "pass": false
+  },
+  {
+   "name": "happy-b-direct-passes",
+   "expected": {
+    "status": "PASS",
+    "exit": 0,
+    "approvals": 2,
+    "variant": "direct"
+   },
+   "actual": {
+    "status": "PASS",
+    "exit": 0,
+    "approvals": 2,
+    "variant": "direct",
+    "sendTaps": 9,
+    "verdicts": {
+     "abort": "PASS",
+     "success": "PASS",
+     "error": "PASS",
+     "large": "PASS"
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "happy-b-bottom-passes",
+   "expected": {
+    "status": "PASS",
+    "exit": 0,
+    "variant": "bottom",
+    "returnedToBottom": true
+   },
+   "actual": {
+    "status": "PASS",
+    "exit": 0,
+    "variant": "bottom",
+    "approvals": 2,
+    "phases": [
+     [
+      "B1-preflight",
+      "PASS"
+     ],
+     [
+      "B2-reset",
+      "PASS"
+     ],
+     [
+      "B3-send-abort",
+      "PASS"
+     ],
+     [
+      "B4-tap-stop",
+      "PASS"
+     ],
+     [
+      "B5-observe-abort",
+      "PASS"
+     ],
+     [
+      "B7-accept-abort",
+      "PASS"
+     ],
+     [
+      "B8-engine-cycle",
+      "PASS"
+     ],
+     [
+      "B9-send-success",
+      "PASS"
+     ],
+     [
+      "B10-accept-success",
+      "PASS"
+     ],
+     [
+      "B11-send-error",
+      "PASS"
+     ],
+     [
+      "B12-accept-error",
+      "PASS"
+     ],
+     [
+      "B13-six-scroll-ups",
+      "PASS"
+     ],
+     [
+      "B14-variant-return",
+      "PASS"
+     ],
+     [
+      "B15-send-large",
+      "PASS"
+     ],
+     [
+      "B16-observe-large",
+      "PASS"
+     ],
+     [
+      "B18-accept-large",
+      "PASS"
+     ],
+     [
+      "B19-evidence",
+      "PASS"
+     ]
+    ]
+   },
+   "pass": true
+  },
+  {
+   "name": "state-completed-cross-identity-blocked",
+   "expected": {
+    "first": "PASS",
+    "second": "BLOCKED",
+    "secondTransportCalls": 0,
+    "secondSends": 0,
+    "savedTagUnchanged": true
+   },
+   "actual": {
+    "first": "PASS",
+    "second": "BLOCKED",
+    "secondExit": 4,
+    "secondReason": [
+     "existing run state at 'C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-ds3-closeout-ycspod_a\\\\tests-temp\\\\state-reuse-a2eqntq6\\\\gate' belongs to a different identity: tag: saved='LEGITIMATE-FIRST-CASE' current='NEW-CASE-NEW-DEVICE'; deviceSerial: saved='3B1647011PA00000' current='DIFFERENT-SERIAL'; expectedApkSha256: saved='5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59' current='6bd1040065e86be117dddb78b9f413af2b51804626886111f581448cfc85f652'; configSha256: saved='bc6bf51fad95bdbe666db4f4dff558762243a215ad7656c1dbc07632a1c3a0e6' current='ba7c9d2cad44d3dada65157fdb1166b405bc9624bcfe53c34ee77d256290de85'; evidenceRoot: saved='C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-ds3-closeout-ycspod_a\\\\tests-temp\\\\state-reuse-a2eqntq6\\\\evidence' current='C:\\\\Users\\\\12648\\\\AppData\\\\Local\\\\Temp\\\\pipocket-ds3-closeout-ycspod_a\\\\tests-temp\\\\state-reuse-a2eqntq6\\\\evidence2'"
+    ],
+    "secondTransportCalls": 0,
+    "secondSends": 0,
+    "savedTag": "LEGITIMATE-FIRST-CASE"
+   },
+   "pass": true
+  },
+  {
+   "name": "state-case-variant-swap-blocked",
+   "expected": {
+    "completedA": "PASS",
+    "caseSwapBlocked": true,
+    "variantSwapBlocked": true,
+    "caseASwapBlocked": true,
+    "zeroCalls": true
+   },
+   "actual": {
+    "completedA": "PASS",
+    "caseSwap": "BLOCKED",
+    "caseSwapCalls": 0,
+    "completedB": "PASS",
+    "variantSwap": "BLOCKED",
+    "variantSwapCalls": 0,
+    "caseASwap": "BLOCKED",
+    "caseASwapCalls": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "state-config-fixture-change-blocked",
+   "expected": {
+    "completed": "PASS",
+    "configChangeBlocked": true,
+    "fixturePrefixChangeBlocked": true,
+    "zeroCalls": true
+   },
+   "actual": {
+    "completed": "PASS",
+    "configChange": "BLOCKED",
+    "configChangeCalls": 0,
+    "fixtureResume": "BLOCKED",
+    "fixtureResumeExit": 4,
+    "fixtureResumeReasons": [
+     "cannot resume: fixture identity changed: fixture log prefix changed: recorded sha 'c51bc261c26f77163479d0a279bdbf9e12003b4fe160037e96e2ba788597e3e2' != current prefix sha '6e39db5cd87c209b65c61028b81d602a94f15d30b9119f33af995c70559297ae'"
+    ],
+    "fixtureResumeCalls": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "state-terminal-failed-reuse-blocked",
+   "expected": {
+    "failedStatus": "FAILED",
+    "sameTagBlocked": true,
+    "newTagBlocked": true,
+    "zeroCalls": true,
+    "savedStatusUnchanged": "FAILED"
+   },
+   "actual": {
+    "failedStatus": "FAILED",
+    "sameTag": "BLOCKED",
+    "sameTagCalls": 0,
+    "newTag": "BLOCKED",
+    "newTagCalls": 0,
+    "savedStatus": "FAILED"
+   },
+   "pass": true
+  },
+  {
+   "name": "state-unfinished-new-run-blocked",
+   "expected": {
+    "paused": "PAUSED_FOR_VISUAL_REVIEW",
+    "freshSameIdentityBlocked": true,
+    "zeroCalls": true,
+    "noAutoResume": true
+   },
+   "actual": {
+    "paused": "PAUSED_FOR_VISUAL_REVIEW",
+    "fresh": "BLOCKED",
+    "freshExit": 4,
+    "freshCalls": 0,
+    "savedPending": true
+   },
+   "pass": true
+  },
+  {
+   "name": "resume-no-state-blocked",
+   "expected": {
+    "status": "BLOCKED",
+    "exit": 4,
+    "transportCalls": 0
+   },
+   "actual": {
+    "status": "BLOCKED",
+    "exit": 4,
+    "errorClass": "RunIdentityError",
+    "transportCalls": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "resume-same-run-positive",
+   "expected": {
+    "paused": "PAUSED_FOR_VISUAL_REVIEW",
+    "resumed": "PASS",
+    "approvals": 1,
+    "totalSendTaps": 1,
+    "worldSends": 1
+   },
+   "actual": {
+    "paused": "PAUSED_FOR_VISUAL_REVIEW",
+    "resumed": "PASS",
+    "exit": 0,
+    "approvals": 1,
+    "resumeTransportCalls": 13,
+    "totalSendTaps": 2,
+    "worldSends": 1,
+    "evidenceClass": "SIMULATED",
+    "verdicts": {
+     "large": "PASS"
+    }
+   },
+   "pass": false
+  },
+  {
+   "name": "resume-identity-diff-blocked",
+   "expected": {
+    "allBlocked": true,
+    "zeroCalls": true
+   },
+   "actual": [
+    {
+     "case": "serial",
+     "status": "BLOCKED",
+     "errorClass": "RunIdentityError",
+     "transportCalls": 0
+    },
+    {
+     "case": "apk",
+     "status": "BLOCKED",
+     "errorClass": "RunIdentityError",
+     "transportCalls": 0
+    },
+    {
+     "case": "tag",
+     "status": "BLOCKED",
+     "errorClass": "RunIdentityError",
+     "transportCalls": 0
+    },
+    {
+     "case": "model",
+     "status": "BLOCKED",
+     "errorClass": "RunIdentityError",
+     "transportCalls": 0
+    },
+    {
+     "case": "provider",
+     "status": "BLOCKED",
+     "errorClass": "RunIdentityError",
+     "transportCalls": 0
+    }
+   ],
+   "pass": true
+  },
+  {
+   "name": "resume-apk-replaced-blocked",
+   "expected": {
+    "paused": "PAUSED_FOR_VISUAL_REVIEW",
+    "resumed": "BLOCKED",
+    "reasonMentionsApk": true,
+    "zeroAppInput": true
+   },
+   "actual": {
+    "paused": "PAUSED_FOR_VISUAL_REVIEW",
+    "resumed": "BLOCKED",
+    "exit": 4,
+    "reason": "installed APK sha 'd4688605d962f6f3b693a283093a6b9b0ca348d756bdc70574888410b4885332' != expected '5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59' at resume time (cache is not trusted)",
+    "phase": "resume-identity",
+    "cachedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "expectedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "appInputCommandsAfterPause": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "resume-apk-cache-not-trusted",
+   "expected": {
+    "cacheRecordClaimsExpected": true,
+    "resumed": "BLOCKED",
+    "cacheNotTrusted": true,
+    "zeroAppInput": true
+   },
+   "actual": {
+    "cacheRecordShaBeforeResume": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "cacheRecordShaAfterResume": "d477f93fad97e9badf6de13c01c636c135ada84b83583c3cab3a6ebcc579af0b",
+    "actualPulledApkSha256": "d477f93fad97e9badf6de13c01c636c135ada84b83583c3cab3a6ebcc579af0b",
+    "resumed": "BLOCKED",
+    "exit": 4,
+    "appInputCommandsAfterPause": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "resume-foreground-package-blocked",
+   "expected": {
+    "allBlocked": true,
+    "zeroAppInput": true
+   },
+   "actual": [
+    {
+     "variant": "prefix-other",
+     "status": "BLOCKED",
+     "exit": 4,
+     "appInputs": 0,
+     "reason": "[{\"name\": \"resume-identity\", \"status\": \"BLOCKED\", \"at\": \"2026-11-06T00:39:18.140+08:00\", \"error\": \"resume-foreground: foreground package 'com.pipocket.pipoc.debug.helper' is not the exact expected pac"
+    },
+    {
+     "variant": "suffix-other",
+     "status": "BLOCKED",
+     "exit": 4,
+     "appInputs": 0,
+     "reason": "[]"
+    },
+    {
+     "variant": "lockscreen",
+     "status": "BLOCKED",
+     "exit": 4,
+     "appInputs": 0,
+     "reason": "[]"
+    }
+   ],
+   "pass": true
+  },
+  {
+   "name": "visual-approval-tampered-blocked",
+   "expected": {
+    "allBlocked": true,
+    "zeroTransportCalls": true
+   },
+   "actual": [
+    {
+     "case": "png-bytes-replaced",
+     "status": "BLOCKED",
+     "exit": 4,
+     "transportCalls": 0
+    },
+    {
+     "case": "wrong-approval-sha",
+     "status": "BLOCKED",
+     "exit": 4,
+     "transportCalls": 0
+    },
+    {
+     "case": "wrong-phase",
+     "status": "BLOCKED",
+     "exit": 4,
+     "transportCalls": 0
+    },
+    {
+     "case": "other-run-identity",
+     "status": "BLOCKED",
+     "exit": 4,
+     "transportCalls": 0
+    }
+   ],
+   "pass": true
+  },
+  {
+   "name": "session-visible-provider-mismatch-blocked",
+   "expected": {
+    "status": "BLOCKED",
+    "sendTaps": 0,
+    "worldSends": 0
+   },
+   "actual": {
+    "status": "BLOCKED",
+    "exit": 4,
+    "reasons": "[{\"name\": \"A3-send-large\", \"status\": \"BLOCKED\", \"at\": \"2026-11-06T00:39:18.552+08:00\", \"error\": \"visible provider chip ['probe-other-provider'] is not an exact expected label ['probe-c1-r2', 'probe-c1-r2 \\u00b7 c1-r2']; expected exactly one visible provider chip from ['probe-c1-r2', 'probe-c1-r2 \\u00b7 c1-r2'], got ['probe-other-provider']\"}]",
+    "sendTaps": 0,
+    "worldSends": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "session-newest-decoy-not-used",
+   "expected": {
+    "status": "PASS",
+    "boundIsChangedFile": true,
+    "decoyNotBound": true,
+    "decoyUntouched": true
+   },
+   "actual": {
+    "status": "PASS",
+    "exit": 0,
+    "boundPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "currentSessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "decoyPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/9999-12-31T23-59-59-999Z_decoy.jsonl",
+    "sessionFiles": [
+     "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+     "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/9999-12-31T23-59-59-999Z_decoy.jsonl"
+    ],
+    "decoyStillPresent": true,
+    "boundProvider": "probe-c1-r2",
+    "boundModel": "c1-r2"
+   },
+   "pass": true
+  },
+  {
+   "name": "session-concurrent-write-blocked",
+   "expected": {
+    "status": "FAILED",
+    "exit": 1,
+    "bindingErrorRecorded": true,
+    "noPass": true
+   },
+   "actual": {
+    "status": "PASS",
+    "exit": 0,
+    "worldSends": 1,
+    "sendRecordKeys": [
+     "SESS-CONCURRENT-large"
+    ],
+    "bindingError": null,
+    "phases": [
+     [
+      "A1-preflight",
+      "PASS"
+     ],
+     [
+      "A2-reset-new-session",
+      "PASS"
+     ],
+     [
+      "A3-send-large",
+      "PASS"
+     ],
+     [
+      "A4-observe-terminal",
+      "PASS"
+     ],
+     [
+      "A6-accept",
+      "PASS"
+     ],
+     [
+      "A7-evidence",
+      "PASS"
+     ]
+    ]
+   },
+   "pass": false
+  },
+  {
+   "name": "session-branch-model-change",
+   "expected": {
+    "activeBranchModelUsed": [
+     "probe-c1-r2",
+     "c1-r2"
+    ],
+    "fileOrderLastModelChange": [
+     "probe-other-provider",
+     "other-model"
+    ],
+    "activeOtherBranchBlocked": true,
+    "sendTaps": 0
+   },
+   "actual": {
+    "activeBranchModelUsed": [
+     "probe-c1-r2",
+     "c1-r2"
+    ],
+    "fileOrderLastModelChange": [
+     "probe-other-provider",
+     "other-model"
+    ],
+    "badBranchProvider": "probe-other-provider",
+    "blocked": true,
+    "reasons": [
+     "bound session identity check failed: active branch provider 'probe-other-provider' != expected 'probe-c1-r2'"
+    ],
+    "sendTaps": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "session-resume-recheck-blocked",
+   "expected": {
+    "paused": "PAUSED_FOR_VISUAL_REVIEW",
+    "resumed": "BLOCKED",
+    "reasonSession": true,
+    "zeroAppInput": true
+   },
+   "actual": {
+    "paused": "PAUSED_FOR_VISUAL_REVIEW",
+    "resumed": "BLOCKED",
+    "exit": 4,
+    "reason": "bound session identity check failed at resume: bound session user count changed (2 != 1)",
+    "appInputs": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "focus-exact-and-collisions",
+   "expected": {
+    "exactPackage": "com.pipocket.pipoc.debug",
+    "allCollisionsRejected": true,
+    "zeroAppInput": true
+   },
+   "actual": {
+    "exactPackage": "com.pipocket.pipoc.debug",
+    "preflightOk": true,
+    "collisions": [
+     {
+      "variant": "prefix-other",
+      "outcome": "DeviceError",
+      "appInputs": 0
+     },
+     {
+      "variant": "suffix-other",
+      "outcome": "DeviceError",
+      "appInputs": 0
+     },
+     {
+      "variant": "lockscreen",
+      "outcome": "DeviceError",
+      "appInputs": 0
+     },
+     {
+      "variant": "null",
+      "outcome": "DeviceError",
+      "appInputs": 0
+     },
+     {
+      "variant": "unparsable",
+      "outcome": "DeviceError",
+      "appInputs": 0
+     },
+     {
+      "variant": "multiple",
+      "outcome": "DeviceError",
+      "appInputs": 0
+     }
+    ]
+   },
+   "pass": true
+  },
+  {
+   "name": "session-snapshot-fallback",
+   "expected": {
+    "status": "PASS",
+    "snapshotMethod": "cat-fallback"
+   },
+   "actual": {
+    "status": "PASS",
+    "exit": 0,
+    "snapshotMethod": "confirmed-current-file",
+    "boundPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl"
+   },
+   "pass": false
+  }
+ ],
+ "generatedBy": "tools/ds3r1/negatives.py"
+}

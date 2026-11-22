@@ -1,0 +1,2 @@
+from run import *
+p=ROOT/'c.mjs';shutil.copyfile(p,OUT/'c-v1-script.mjs');s=p.read_text(encoding='utf-8').replace("'delivery','c'","'delivery','c-v2'").replace("'runtime','c'","'runtime','c-v2'").replace('tools:[]','noTools:true');s=s.replace('save(name,result);console.log',"save(name,result);assert(result.events.some(e=>e.type==='tool_execution_end'));if(name!=='hidden-reject')assert(result.events.filter(e=>e.type==='tool_execution_end').every(e=>!e.isError),name+' failed');console.log");p.write_text(s,encoding='utf-8')

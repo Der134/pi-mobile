@@ -1,0 +1,161 @@
+{
+  "steps": [
+    {
+      "kind": "select",
+      "value": "Beta"
+    },
+    {
+      "kind": "confirm",
+      "value": true
+    },
+    {
+      "kind": "input",
+      "value": "ds4-input"
+    },
+    {
+      "kind": "editor",
+      "value": "edited-ds4"
+    },
+    {
+      "kind": "concurrent",
+      "select": "Two",
+      "confirm": false
+    },
+    {
+      "kind": "timeout",
+      "value": null,
+      "elapsedMs": 605
+    }
+  ],
+  "dialogRequests": [
+    {
+      "id": "797515b2-22a0-46fb-be83-622bd88165ca",
+      "method": "select",
+      "title": "DS4 select probe",
+      "message": null,
+      "options": [
+        "Alpha",
+        "Beta"
+      ],
+      "placeholder": null,
+      "prefill": null,
+      "timeout": null
+    },
+    {
+      "id": "bc02ce5c-c7c1-457d-bf95-7dff6a15c972",
+      "method": "confirm",
+      "title": "DS4 confirm probe",
+      "message": "Proceed with DS4 confirm probe?",
+      "options": null,
+      "placeholder": null,
+      "prefill": null,
+      "timeout": null
+    },
+    {
+      "id": "35e12b8e-3b2b-488f-92e0-4e5cc4889038",
+      "method": "input",
+      "title": "DS4 input probe",
+      "message": null,
+      "options": null,
+      "placeholder": "type ds4 input",
+      "prefill": null,
+      "timeout": null
+    },
+    {
+      "id": "5ce65fce-54f3-404f-babf-f6b9cb072e47",
+      "method": "editor",
+      "title": "DS4 editor probe",
+      "message": null,
+      "options": null,
+      "placeholder": null,
+      "prefill": "prefill-ds4",
+      "timeout": null
+    },
+    {
+      "id": "522d46ac-3373-4261-aa5f-a53b94db6b86",
+      "method": "select",
+      "title": "DS4 concurrent select",
+      "message": null,
+      "options": [
+        "One",
+        "Two"
+      ],
+      "placeholder": null,
+      "prefill": null,
+      "timeout": null
+    },
+    {
+      "id": "db752b9b-7e0b-4d70-a672-d36d83f784a3",
+      "method": "confirm",
+      "title": "DS4 concurrent confirm",
+      "message": "concurrent confirm?",
+      "options": null,
+      "placeholder": null,
+      "prefill": null,
+      "timeout": null
+    },
+    {
+      "id": "1b5a561c-ffe5-43da-b1ed-3b5bc8fc1634",
+      "method": "select",
+      "title": "DS4 timeout select",
+      "message": null,
+      "options": [
+        "X",
+        "Y"
+      ],
+      "placeholder": null,
+      "prefill": null,
+      "timeout": 600
+    }
+  ],
+  "responses": [
+    {
+      "id": "797515b2-22a0-46fb-be83-622bd88165ca",
+      "payload": {
+        "value": "Beta"
+      }
+    },
+    {
+      "id": "bc02ce5c-c7c1-457d-bf95-7dff6a15c972",
+      "payload": {
+        "confirmed": true
+      }
+    },
+    {
+      "id": "35e12b8e-3b2b-488f-92e0-4e5cc4889038",
+      "payload": {
+        "value": "ds4-input"
+      }
+    },
+    {
+      "id": "5ce65fce-54f3-404f-babf-f6b9cb072e47",
+      "payload": {
+        "value": "edited-ds4"
+      }
+    },
+    {
+      "id": "522d46ac-3373-4261-aa5f-a53b94db6b86",
+      "payload": {
+        "value": "Two"
+      }
+    },
+    {
+      "id": "db752b9b-7e0b-4d70-a672-d36d83f784a3",
+      "payload": {
+        "confirmed": false
+      }
+    }
+  ],
+  "timeoutFrame": {
+    "type": "extension_ui_request",
+    "id": "1b5a561c-ffe5-43da-b1ed-3b5bc8fc1634",
+    "method": "select",
+    "title": "DS4 timeout select",
+    "options": [
+      "X",
+      "Y"
+    ],
+    "timeout": 600
+  },
+  "config": null
+}

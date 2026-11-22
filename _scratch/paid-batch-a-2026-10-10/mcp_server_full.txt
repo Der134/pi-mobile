@@ -1,0 +1,47 @@
+MCP probe listening on http://127.0.0.1:8899/mcp
+POST /mcp << {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "probe", "version": "1"}}}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "echo_probe", "arguments": {"text": "HELLO"}}}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{}},"clientInfo":{"name":"pi","version":"1.0.4"}}}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc":"2.0","method":"notifications/initialized"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 202 -
+GET /mcp
+127.0.0.1 - "GET /mcp HTTP/1.1" 405 -
+POST /mcp << {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{}},"clientInfo":{"name":"pi","version":"1.0.4"}}}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc":"2.0","method":"notifications/initialized"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 202 -
+GET /mcp
+127.0.0.1 - "GET /mcp HTTP/1.1" 405 -
+POST /mcp << {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{}},"clientInfo":{"name":"pi","version":"1.0.4"}}}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc":"2.0","method":"notifications/initialized"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 202 -
+GET /mcp
+127.0.0.1 - "GET /mcp HTTP/1.1" 405 -
+POST /mcp << {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{}},"clientInfo":{"name":"pi","version":"1.0.4"}}}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc":"2.0","method":"notifications/initialized"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 202 -
+GET /mcp
+127.0.0.1 - "GET /mcp HTTP/1.1" 405 -
+POST /mcp << {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{}},"clientInfo":{"name":"pi","version":"1.0.4"}}}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -
+POST /mcp << {"jsonrpc":"2.0","method":"notifications/initialized"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 202 -
+GET /mcp
+127.0.0.1 - "GET /mcp HTTP/1.1" 405 -
+POST /mcp << {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+127.0.0.1 - "POST /mcp HTTP/1.1" 200 -

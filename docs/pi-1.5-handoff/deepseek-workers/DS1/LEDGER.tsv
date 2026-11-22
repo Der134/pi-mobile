@@ -1,0 +1,14 @@
+ts	phase	decision	why	evidence	result
+2026-11-05T15:15+08:00	goal	DS1 修复共同 settings 丢更新，交窄补丁+真实跨进程红绿	派发 README/DS1 提示词	docs/pi-1.5-handoff/deepseek-dispatch-2026-11-05/DS1-settings.md	in progress
+2026-11-05T15:16+08:00	baseline	解包 candidate-source.zip 到自有 TEMP，记录 600 成员哈希	COMMON.md §4 固定基线	sha256 9cba… 匹配；logs/candidate-members.sha256	ok
+2026-11-05T15:18+08:00	step1	解包真实 pi 1.5.0 资产（65fb4a06…）核对 FileSettingsStorage/proper-lockfile	需真实引擎锁语义	pi-asset/pi-apk/dist/core/settings-manager.js:117-179; node_modules/proper-lockfile/lib/lockfile.js	ok
+2026-11-05T15:20+08:00	step3	倾向纯 Dart 实现 proper-lockfile 兼容锁，先 SPIKE 双向互斥再定方案	避免 Node helper 生命周期/资产前置问题；需实测互斥	ds-plan-loop “先验证风险假设”	planned
+2026-11-05T15:25+08:00	step2	红例复跑成功（基线丢失 extension 更新）	复现真实丢更新	checks/s2-red-result.json	ok
+2026-11-05T15:35+08:00	design	放弃纯 Dart 锁：Directory.create 静默 + 无 setLastModified	实测两前提不成立	spike 探针输出（REPORT E3）	decided
+2026-11-05T15:50+08:00	impl	实现 settings_file_lock + config_store transaction + engine_service 事务 + powerline 锁 writer	最小产品补丁	work/patched/*	ok
+2026-11-05T16:00+08:00	harness	三写者同锁/真实 pi 双向/两 App/读在锁内全部通过	真实跨进程证据	checks/harness-results.json	ok
+2026-11-05T16:10+08:00	checks	analyze No issues found；host 7/7；runtime 54/54；补丁对原字节 check/apply 后像一致	验收判据	checks/*	ok
+2026-11-05T16:20+08:00	deliver	写 REPORT/DESIGN/WRITERS/INTERFACE/CHANGED/OPEN-ITEMS/SHA256 到交付目录	交 leader 审核	docs/pi-1.5-handoff/deepseek-workers/DS1/	in progress
+2026-11-05T16:12+08:00	checks	并行复跑完整逻辑 64/64（asset_bundle 308s 环境慢但通过）	排除环境干扰后的最终计数	checks/logic-suite-parallel.json	ok
+2026-11-05T16:20+08:00	checks	最终 host 9/9、runtime 54/54、harness 14/14、analyze 0	最终字节复核	checks/flutter-host-final.log; checks/flutter-runtime-final.log	ok
+2026-11-05T16:25+08:00	deliver	REPORT/DESIGN/WRITERS/INTERFACE/CHANGED/OPEN-ITEMS/SHA256 完成并双读复核	交 leader 审核	docs/pi-1.5-handoff/deepseek-workers/DS1/	done

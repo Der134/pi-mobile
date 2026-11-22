@@ -1,0 +1,71 @@
+{
+  "path": "pipocket-engine16-lead-debug.apk",
+  "sha256": "59617510bb8e5b742cbfb54b30e80d1c126766c304e96c7aa1df3f6d0c34555a",
+  "bytes": 192885617,
+  "package": "com.pipocket.pipoc.lead.debug",
+  "abi": [
+    "arm64-v8a"
+  ],
+  "versionCode": 253,
+  "versionName": "1.4.4",
+  "engineAssetVersion": 16,
+  "piVersion": "1.5.0",
+  "sourceArchive": {
+    "path": "candidate-source.zip",
+    "sha256": "7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659",
+    "bytes": 427334154,
+    "files": 622,
+    "zipTest": true,
+    "eachMemberMatchesFrozenSource": true,
+    "assetVersion": 16,
+    "piVersion": "1.5.0",
+    "scope": "Candidate source only, no build identity overlay, no release/signature acceptance; obsolete asset15 invalid remains archived separately"
+  },
+  "assetsMatchCandidate": {
+    "pi.tgz": {
+      "sha256": "0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505",
+      "bytes": 15063211
+    },
+    "npm.tgz": {
+      "sha256": "cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866",
+      "bytes": 51181628
+    },
+    "engine_manifest.json": {
+      "sha256": "31dfc95e5fae222818249f2de6f5b644784d276b7eb6c8a85b0d1bd7d79752a2",
+      "bytes": 43
+    },
+    "lens-assets.tgz": {
+      "sha256": "de3ce94678b18f97894de14c14681f32f2df848175ce8134c47344e46349a563",
+      "bytes": 13596385
+    },
+    "lens-assets-manifest.json": {
+      "sha256": "7ce8cf6a28937bf234072e6aa60285c737a1416c9f650311189100afd11d485c",
+      "bytes": 240481
+    }
+  },
+  "checks": [
+    {
+      "argv": [
+        "D:/Android/sdk/build-tools/36.0.0/aapt.exe",
+        "dump",
+        "badging",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-direct-closeout-20261106-kjhiqig5\\build-debug-v2\\app\\build\\app\\outputs\\flutter-apk\\app-debug.apk"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/build-tools/36.0.0/apksigner.bat",
+        "verify",
+        "--verbose",
+        "--print-certs",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-direct-closeout-20261106-kjhiqig5\\build-debug-v2\\app\\build\\app\\outputs\\flutter-apk\\app-debug.apk"
+      ],
+      "exit": 0
+    }
+  ],
+  "archiveZipTest": true,
+  "mirrorAndDeliveryMatch": true,
+  "differentFromInvalid15": true,
+  "scope": "Isolated debug verification package only. Final suites and device acceptance recorded separately; not a signed formal release/recovery APK."
+}

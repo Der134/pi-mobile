@@ -1,0 +1,2028 @@
+[
+  {
+    "id": "coding-agent-002",
+    "owner": "C3",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_PARTIAL",
+    "classification": "UNKNOWN",
+    "entry": "final Flutter renderer/Markdown cache",
+    "input": "final combined APK and identical streamed load",
+    "expected": "measure actual frame/render performance",
+    "counterexample": "reducer-only pass called page speed",
+    "observableResult": "NOT EXECUTED: C3 owns final rendering/performance; no device accessed",
+    "evidence": [],
+    "script": "C3",
+    "remainingAssertions": [
+      "C3 frozen final combination plus actual render/cache performance and pixel evidence"
+    ],
+    "crossTaskDependencies": "C3",
+    "executionResult": "NOT_EXECUTED",
+    "notExecutedReason": "C3 frozen final combination plus actual render/cache performance and pixel evidence",
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "**Faster streaming**: large tool calls are parsed incrementally, and code-heavy answers and tool rows reuse highlighting and rendered Markdown instead of repeating the work on every update. See [Keep rendering responsive](docs/tui.md#keep-rendering-responsive).",
+    "hitForThisRow": "NOT EXECUTED: C3 owns final rendering/performance; no device accessed",
+    "historicalR4Execution": "NOT_EXECUTED",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C3",
+      "executionResult": "DEPENDENCY_UNAVAILABLE",
+      "evidence": [],
+      "newEvidence": [],
+      "notRepeatedReason": "C3 frozen final combination plus actual render/cache performance and pixel evidence"
+    }
+  },
+  {
+    "id": "coding-agent-003",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "handlePackageCommand(update) -> real logging-only wrapper",
+    "input": "local release999.0.0/packageName; global and PI_SELF_UPDATE_COMMAND",
+    "expected": "env wins; three placeholders expand",
+    "counterexample": "global command wrongly used when env set; placeholder remains",
+    "observableResult": "two real wrapper invocations; version verification correctly warns, no package updated",
+    "evidence": [
+      "update-wrapper.json",
+      "update.command.json"
+    ],
+    "script": "update.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "**Custom self-update commands**: use `PI_SELF_UPDATE_COMMAND` or `selfUpdateCommand` to update pi through a wrapper or another package manager. See [Custom update command](docs/cli.md#custom-update-command).",
+    "hitForThisRow": "global selfUpdateCommand compared with PI_SELF_UPDATE_COMMAND; actual environment command wins",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "update-wrapper.json",
+        "update.command.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-009",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "handlePackageCommand(update) -> real logging-only wrapper",
+    "input": "local release999.0.0/packageName; global and PI_SELF_UPDATE_COMMAND",
+    "expected": "env wins; three placeholders expand",
+    "counterexample": "global command wrongly used when env set; placeholder remains",
+    "observableResult": "two real wrapper invocations; version verification correctly warns, no package updated",
+    "evidence": [
+      "update-wrapper.json",
+      "update.command.json"
+    ],
+    "script": "update.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "`pi update` can update Pi through a wrapper or another package manager. Set `PI_SELF_UPDATE_COMMAND` (for example `mise use -g npm:{packageName}@{version}`) or the global `selfUpdateCommand` setting; `pi update` runs it when pi.dev reports a newer release and fills `{packageName}`, `{version}`, and `{installSpec}` from that release. See [Custom update command](docs/cli.md#custom-update-command) ([#7756](https://github.com/earendil-works/pi/issues/7756), [#5607](https://github.com/earendil-works/pi/issues/5607))",
+    "hitForThisRow": "actual wrapper argv has all three release substitutions, not simply parsed template",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "update-wrapper.json",
+        "update.command.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-017",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "buildSystemPrompt/Sections in fixed1.3 and1.5",
+    "input": "same actual cwd/context/skill/tool resources",
+    "expected": "both contain same resource markers; compare each section",
+    "counterexample": "missing context/skill or unrecorded resource difference",
+    "observableResult": "both full prompts and sections captured",
+    "evidence": [
+      "p2-v5/prompt-loadout.json"
+    ],
+    "script": "p2-v5.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Tightened system prompt",
+    "hitForThisRow": "both full prompts and sections captured",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "p2-v5/prompt-loadout.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-018",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real managed updater via handlePackageCommand",
+    "input": "plain/BOM managed marker; release1.5.1; isolated staging",
+    "expected": "same forced-update rejection; npm ci no min-release-age",
+    "counterexample": "BOM parse failure or ci age override",
+    "observableResult": "plain/BOM exit1 preflight; normal upper update captures ci argv; process boundary replaced",
+    "evidence": [
+      "managed-bom-ci.json",
+      "managed.stdout",
+      "managed.stderr"
+    ],
+    "script": "managed.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "`pi update` for installs from the pi.dev installer no longer passes `--min-release-age=0` to `npm ci`. The release lockfile pins every package, so the flag had no effect, and security scanners that block it stopped the update ([#11262](https://github.com/earendil-works/pi/issues/11262))",
+    "hitForThisRow": "actual upper managed installer reaches intercepted npm ci; argv has no min-release-age",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "managed-bom-ci.json",
+        "managed.stdout",
+        "managed.stderr"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-020",
+    "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+    "input": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+    "expected": "http/https displayed; unsafe scheme rejected before display",
+    "counterexample": "file/search-ms/javascript/data reaches launcher",
+    "observableResult": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "evidence": [
+      "oauth/raw.json",
+      "retained/index.json"
+    ],
+    "script": "oauth.mjs",
+    "remainingAssertions": [
+      "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+    ],
+    "crossTaskDependencies": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "MCP OAuth sign-in now uses pi's Client ID Metadata Document by default when the authorization server supports it for public clients, and registers a client dynamically otherwise, like Codex, Claude Code, and opencode. Clients registered before stay in use while their redirect URI matches. The new default `oauth.clientRegistration: \"auto\"` registers when `clientName` or a non-default `callbackUrl` is set; `\"dcr\"` always registers. `pi mcp add --oauth-client-registration` sets the mode ([#11426](https://github.com/earendil-works/pi/issues/11426))",
+    "hitForThisRow": "Radius browser and device actual login URL paths; other consumers separate cases in raw.json",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "oauth/raw.json",
+        "retained/index.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-023",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual W3 minimatch11.0.3",
+    "input": "official preprocess-limits amplified30 segments,64/default100000 caps and matching controls",
+    "expected": "bounded set counts and exact matching",
+    "counterexample": "unbounded expansion, timeout, wrong match",
+    "observableResult": "cap64 and default100000 passed; default801ms maxRSS331456KiB; isolated90s/heap1024MiB",
+    "evidence": [
+      "glob-cap.json",
+      "glob-default.json",
+      "glob-source.json"
+    ],
+    "script": "glob.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Updated glob matching to prevent denial of service from amplified glob patterns.",
+    "hitForThisRow": "cap64 and default100000 passed; default801ms maxRSS331456KiB; isolated90s/heap1024MiB",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "glob-cap.json",
+        "glob-default.json",
+        "glob-source.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-030",
+    "owner": "C3 / W6-A（设备）；C1（POSIX宿主）",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "real Linux execCommand and killProcessTree",
+    "input": "SIGTERM-ignoring own child; detached shell+sleep descendant",
+    "expected": "~5s SIGKILL, no child/group remaining",
+    "counterexample": "child survives or descendant remains",
+    "observableResult": "Linux x64 child5522ms, gone; ps parent/group gone",
+    "evidence": [
+      "posix/exec-kill.json",
+      "posix/process-group.json"
+    ],
+    "script": "posix.mjs",
+    "remainingAssertions": [
+      "Android execution under final C3 app runtime and process relations still required; Linux evidence does not prove Android"
+    ],
+    "crossTaskDependencies": "C3 / W6-A（设备）；C1（POSIX宿主）",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed `pi.exec()` never returning when a command ignored SIGTERM after a timeout or abort. pi now sends SIGKILL 5 seconds later, as intended",
+    "hitForThisRow": "Linux x64 child5522ms, gone; ps parent/group gone",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C3 / W6-A（设备）；C1（POSIX宿主）",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "posix/exec-kill.json",
+        "posix/process-group.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-031",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "DefaultPackageManager install/remove -> actual bundled npm11.19.0",
+    "input": "two cycles through own directory junction, real local tarball, offline cache",
+    "expected": "canonical prefix, flat lock paths, no audit/fund advice",
+    "counterexample": "nested lock growth or junction prefix retained",
+    "observableResult": "two real installs/removes passed; argv and both locks retained",
+    "evidence": [
+      "symlink-npm.json",
+      "symlink.stdout",
+      "npm-runtime.json"
+    ],
+    "script": "symlink.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed `pi install` and `pi remove` adding ever deeper nested entries to the npm `package-lock.json` when the agent directory is reached through a symlink, such as `~/.pi` linked into a dotfiles repo. pi now passes the resolved real path to npm ([#11358](https://github.com/earendil-works/pi/issues/11358))",
+    "hitForThisRow": "two actual install/remove cycles through real junction yield canonical prefixes and flat package-lock paths",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "symlink-npm.json",
+        "symlink.stdout",
+        "npm-runtime.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-032",
+    "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+    "input": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+    "expected": "http/https displayed; unsafe scheme rejected before display",
+    "counterexample": "file/search-ms/javascript/data reaches launcher",
+    "observableResult": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "evidence": [
+      "oauth/raw.json",
+      "retained/index.json"
+    ],
+    "script": "oauth.mjs",
+    "remainingAssertions": [
+      "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+    ],
+    "crossTaskDependencies": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "MCP sign-in now rejects authorization endpoints and other OAuth metadata URLs that are not `http:` or `https:`. Before, a malicious MCP server could supply a `file:` or custom protocol URL, which pi passed to the platform URL handler.",
+    "hitForThisRow": "unsafe scheme is rejected at each tested coding/AI OAuth consumer; no external flow inferred",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "oauth/raw.json",
+        "retained/index.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-033",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "UNKNOWN",
+    "classification": "FACT",
+    "entry": "real ensureTool with controlled os/command-existence boundary",
+    "input": "linux/arm; absent fd; fetch guard",
+    "expected": "warning and package-manager advice; zero download",
+    "counterexample": "x64 URL download on ARM32",
+    "observableResult": "controlled branch passed; no real ARM32 hardware run",
+    "evidence": [
+      "arm32-and-github-ua.json"
+    ],
+    "script": "platform-v2.mjs",
+    "remainingAssertions": [
+      "run scripts/rerun-arm32.mjs on real ARM32 Linux/Android; capture OS/arch, warning and zero network; injection cannot elevate platform status"
+    ],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Automatic `fd` and `rg` downloads no longer fetch x86-64 binaries on ARM32 and other architectures without a prebuilt release. pi now warns and recommends installing the tool with the system package manager ([#11209](https://github.com/earendil-works/pi/issues/11209))",
+    "hitForThisRow": "controlled branch passed; no real ARM32 hardware run",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "arm32-and-github-ua.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-036",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual AgentSession reload/exportToHtml; real headless Chrome",
+    "input": "initial system/tools, reload v1->v2;1027 entries; CJK emphasis",
+    "expected": "system/tool updates displayed;1024 DOM entries; strong700/emitalic; errors0",
+    "counterexample": "missing reload declarations, script error, plain CJK emphasis",
+    "observableResult": "export JSON inspected;5 system entries;1024 DOM entries;1001 bold nodes; visible screenshot inspected",
+    "evidence": [
+      "session/export-data.json",
+      "session/session.html",
+      "session/1000.html",
+      "browser-v3/session.json",
+      "browser-v3/1000.json",
+      "browser-v3/session.png",
+      "browser-v3/1000.png"
+    ],
+    "script": "session.mjs + browser-v3.py",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed HTML export showing a blank page for sessions with thousands of entries ([#11225](https://github.com/earendil-works/pi/issues/11225), [#11293](https://github.com/earendil-works/pi/pull/11293))",
+    "hitForThisRow": "1027 engine session entries produce1024 locatable DOM entries and no browser script error; actual screenshot inspected",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "session/export-data.json",
+        "session/session.html",
+        "session/1000.html",
+        "browser-v3/session.json",
+        "browser-v3/1000.json",
+        "browser-v3/session.png",
+        "browser-v3/1000.png"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-037",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual AgentSession reload/exportToHtml; real headless Chrome",
+    "input": "initial system/tools, reload v1->v2;1027 entries; CJK emphasis",
+    "expected": "system/tool updates displayed;1024 DOM entries; strong700/emitalic; errors0",
+    "counterexample": "missing reload declarations, script error, plain CJK emphasis",
+    "observableResult": "export JSON inspected;5 system entries;1024 DOM entries;1001 bold nodes; visible screenshot inspected",
+    "evidence": [
+      "session/export-data.json",
+      "session/session.html",
+      "session/1000.html",
+      "browser-v3/session.json",
+      "browser-v3/1000.json",
+      "browser-v3/session.png",
+      "browser-v3/1000.png"
+    ],
+    "script": "session.mjs + browser-v3.py",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed HTML export not showing system messages: the system prompt and tools, and later section updates such as after `/reload`. `pi --export` now includes the system prompt and tools too ([#11261](https://github.com/earendil-works/pi/issues/11261), [#3464](https://github.com/earendil-works/pi/issues/3464), [#11290](https://github.com/earendil-works/pi/pull/11290))",
+    "hitForThisRow": "initial system/tools and reload tool-description v1/v2 captured in actual export data; five system entries rendered",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "session/export-data.json",
+        "session/session.html",
+        "session/1000.html",
+        "browser-v3/session.json",
+        "browser-v3/1000.json",
+        "browser-v3/session.png",
+        "browser-v3/1000.png"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-038",
+    "owner": "C1 / macOS执行者",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "UNKNOWN",
+    "classification": "UNKNOWN",
+    "entry": "macOS killProcessTree group-stop branch",
+    "input": "long_step;next_step sentinel in own detached group",
+    "expected": "abort never creates next_step; no process leftovers",
+    "counterexample": "shell wakes and executes next_step",
+    "observableResult": "NOT EXECUTED: host Windows/WSL Linux; platform guard supplied",
+    "evidence": [],
+    "script": "rerun-macos.mjs",
+    "remainingAssertions": [
+      "real macOS required; node scripts/rerun-macos.mjs <fixed pi-apk> <new temp output>; outer60s timeout; record PID/PPID/PGID/ps and sentinel"
+    ],
+    "crossTaskDependencies": "C1 / macOS执行者",
+    "executionResult": "NOT_EXECUTED",
+    "notExecutedReason": "real macOS required; node scripts/rerun-macos.mjs <fixed pi-apk> <new temp output>; outer60s timeout; record PID/PPID/PGID/ps and sentinel",
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed aborting a bash command on macOS sometimes running the next command of a list such as `long_step; next_step`. pi now stops the process group before killing it ([#11252](https://github.com/earendil-works/pi/issues/11252), [#11289](https://github.com/earendil-works/pi/pull/11289))",
+    "hitForThisRow": "NOT EXECUTED: host Windows/WSL Linux; platform guard supplied",
+    "historicalR4Execution": "NOT_EXECUTED",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1 / macOS执行者",
+      "executionResult": "DEPENDENCY_UNAVAILABLE",
+      "evidence": [],
+      "newEvidence": [],
+      "notRepeatedReason": "real macOS required; node scripts/rerun-macos.mjs <fixed pi-apk> <new temp output>; outer60s timeout; record PID/PPID/PGID/ps and sentinel"
+    }
+  },
+  {
+    "id": "coding-agent-039",
+    "owner": "C1 / C3（像素）",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "real official provider streaming/error paths and GCProfiler/WeakRef",
+    "input": "fixed official streaming-tool-arguments tests;25K/250K and dropped streams/snapshots",
+    "expected": "exact incremental result; no exposed state; allocations within test bounds; WeakRefs collected",
+    "counterexample": "retained streams or repeated full parsing",
+    "observableResult": "19 official assertions passed; does not imply global linear complexity or Flutter performance",
+    "evidence": [
+      "streaming-tool-arguments-official.json",
+      "stream-memory-v2.stdout"
+    ],
+    "script": "streaming-tool-arguments.mjs",
+    "remainingAssertions": [
+      "C3 actual Flutter render/cache speed and pixels on final combination still required; bounded local samples do not prove all workload complexity"
+    ],
+    "crossTaskDependencies": "C1 / C3（像素）",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed large streamed tool calls taking excessive CPU time and memory because every delta re-parsed the accumulated arguments. Providers and agent proxy streams now parse each delta once, grammar tools no longer copy their entire input per delta, and interactive tool renderers run at most once per frame ([#9265](https://github.com/earendil-works/pi/issues/9265))",
+    "hitForThisRow": "19 official assertions passed; does not imply global linear complexity or Flutter performance",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1 / C3（像素）",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "streaming-tool-arguments-official.json",
+        "stream-memory-v2.stdout"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-043",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real resolveExtensionSources and refreshTemporaryGitSource",
+    "input": "cached npm1.0 with registry1.1 and failed install; branch versus exact commit",
+    "expected": "cache remains usable; commit skip; moving branch refresh",
+    "counterexample": "failed refresh loses cache or exact commit unnecessarily fetches",
+    "observableResult": "actual resolver/cache behavior and git update counts captured; command boundary substituted",
+    "evidence": [
+      "p2-v5/refresh.json"
+    ],
+    "script": "p2-v5.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed `pi -e npm:<pkg>` staying on the version from the first download. On each start and `/reload`, pi now reinstalls an `-e` npm package without an exact version when the registry has a newer matching version. `pi -e git:<repo>@<branch>` likewise stayed on its first checkout and is now fetched and reset to the branch; a commit-hash ref that is already checked out is not fetched. Offline mode and failed checks keep the cached copy ([#11375](https://github.com/earendil-works/pi/issues/11375), [#11590](https://github.com/earendil-works/pi/pull/11590))",
+    "hitForThisRow": "actual resolver/cache behavior and git update counts captured; command boundary substituted",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "p2-v5/refresh.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-044",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual loadSkills, SessionManager.list and removeSourceFromSettings",
+    "input": "shared user/project skill junction; uppercase cwd/package path",
+    "expected": "one skill; same session restored; same package removed",
+    "counterexample": "duplicate skill or case-dependent identity",
+    "observableResult": "all three real path cases passed",
+    "evidence": [
+      "p2-v5/skills-dedupe.json",
+      "p2-v5/case-resume.json",
+      "update-warning-remove.json"
+    ],
+    "script": "p2-v5.mjs + update-warning.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed Windows paths being compared case-sensitively. When the working directory and home directory differed only in drive-letter casing (`c:\\Users\\me` vs `C:\\Users\\me`), skills in `~/.agents/skills` loaded twice, as project and user skills, and were reported as name collisions. The same mismatch also re-asked for saved project trust, hid sessions in a custom session directory from `--continue` and `/resume`, and stopped `pi remove` from matching configured local packages ([#10488](https://github.com/earendil-works/pi/issues/10488))",
+    "hitForThisRow": "all three real path cases passed",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "p2-v5/skills-dedupe.json",
+        "p2-v5/case-resume.json",
+        "update-warning-remove.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-047",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real update error branch under own PNPM_HOME/global-nub",
+    "input": "own unmanaged package path, controlled exec identity/PATH and local release",
+    "expected": "manual wrapper/source instruction; does not name owning pnpm manager",
+    "counterexample": "claims managed global pnpm install",
+    "observableResult": "actual update exit1 captured; no package operation ran",
+    "evidence": [
+      "pnpm-home.json"
+    ],
+    "script": "pnpm.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed `pi update` naming pnpm for installs that only live under `PNPM_HOME`, for example a wrapper under `$PNPM_HOME/global-nub/`. pi said \"not managed by a global pnpm install\"; it now names the package manager only when that manager owns the install ([#7756](https://github.com/earendil-works/pi/issues/7756))",
+    "hitForThisRow": "actual update exit1 captured; no package operation ran",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "pnpm-home.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-052",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "cleanAndInstallGitDependencies",
+    "input": "first git clean throws locked-file error; next clean succeeds",
+    "expected": "warn, install both times, preserve then remove marker",
+    "counterexample": "first failure blocks install or marker lost",
+    "observableResult": "actual upper sequencing passed with process boundary replacement",
+    "evidence": [
+      "local-v3/clean-continue.json"
+    ],
+    "script": "local-v3.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed `pi update` stopping with `git clean -fdx failed with code 1` on Windows when another pi session had a git extension's native module or executable open. Windows cannot delete such files, so the update left the new code with the old dependencies. pi now warns, installs the dependencies anyway, and retries the clean on the next update ([#11597](https://github.com/earendil-works/pi/issues/11597))",
+    "hitForThisRow": "actual upper sequencing passed with process boundary replacement",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "local-v3/clean-continue.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-055",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "DefaultPackageManager.update",
+    "input": "registry reports1.1; install boundary leaves1.0",
+    "expected": "explicit installed/expected warning",
+    "counterexample": "reports successful version upgrade",
+    "observableResult": "stale-metadata warning captured; no real update",
+    "evidence": [
+      "update-warning-remove.json"
+    ],
+    "script": "update-warning.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed `pi update --extensions` reporting success without warning when npm's stale registry metadata left a package at its old version. pi now reports the installed and expected versions ([#11536](https://github.com/earendil-works/pi/issues/11536))",
+    "hitForThisRow": "stale-metadata warning captured; no real update",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "update-warning-remove.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-056",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "DefaultResourceLoader plus real InteractiveMode.showLoadedResources",
+    "input": "actual bad SKILL.md without description, no valid same-name skill",
+    "expected": "Skill warnings label visible in render",
+    "counterexample": "warning hidden without matching loaded skill",
+    "observableResult": "actual rendered warning label passed; empty unrelated command list supplied at UI boundary",
+    "evidence": [
+      "p2-v5/skill-warning.json"
+    ],
+    "script": "p2-v5.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed skill validation warnings being labeled `[Skill conflicts]` even when there was no name collision. They are now shown under `[Skill warnings]` ([#11521](https://github.com/earendil-works/pi/issues/11521))",
+    "hitForThisRow": "actual rendered warning label passed; empty unrelated command list supplied at UI boundary",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "p2-v5/skill-warning.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-057",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual codemode describeTool and model request descriptors",
+    "input": "official union action start/list and multiline entries output schema",
+    "expected": "union discriminants summarized; multiline points to full declaration",
+    "counterexample": "inline truncation hides full type",
+    "observableResult": "request descriptions and real worker describeTool results captured",
+    "evidence": [
+      "session/descriptions.json",
+      "session/describe-results.json"
+    ],
+    "script": "session.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed codemode tool descriptions including entire union and multi-line output types in every request. Object unions now summarize their fields and discriminators; other multi-line types point to `describeTool()` for the full declaration ([#11501](https://github.com/earendil-works/pi/issues/11501))",
+    "hitForThisRow": "request descriptions and real worker describeTool results captured",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "session/descriptions.json",
+        "session/describe-results.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-059",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual CLI imported after deleting own cwd on Linux filesystem",
+    "input": "own empty cwd removed in same child process",
+    "expected": "readable change-directory message, exit1, no uv_cwd stack",
+    "counterexample": "native uv_cwd stack or hang",
+    "observableResult": "Linux staged same W3 archive, real CLI exit1 and message; initial DrvFS import timeout kept",
+    "evidence": [
+      "posix/deleted-cwd-v2.json",
+      "posix-tail-v2.stdout"
+    ],
+    "script": "posix-tail-v2.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed startup from a deleted working directory crashing with an uncaught `uv_cwd` stack trace. pi now asks the user to change to an existing directory ([#11509](https://github.com/earendil-works/pi/issues/11509))",
+    "hitForThisRow": "Linux staged same W3 archive, real CLI exit1 and message; initial DrvFS import timeout kept",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "posix/deleted-cwd-v2.json",
+        "posix-tail-v2.stdout"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-063",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "DefaultPackageManager install/remove -> actual bundled npm11.19.0",
+    "input": "two cycles through own directory junction, real local tarball, offline cache",
+    "expected": "canonical prefix, flat lock paths, no audit/fund advice",
+    "counterexample": "nested lock growth or junction prefix retained",
+    "observableResult": "two real installs/removes passed; argv and both locks retained",
+    "evidence": [
+      "symlink-npm.json",
+      "symlink.stdout",
+      "npm-runtime.json"
+    ],
+    "script": "symlink.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed package installation and removal printing npm audit and funding advice, including `npm audit fix` instructions that could install a second copy of pi into the package directory ([#11409](https://github.com/earendil-works/pi/issues/11409))",
+    "hitForThisRow": "actual npm install/remove output has no audit/fund suggestions and corresponding argv disables both",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "symlink-npm.json",
+        "symlink.stdout",
+        "npm-runtime.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-070",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual loader.reload twice and actual CLI explicit install",
+    "input": "configured missing npm; install boundary exits41",
+    "expected": "startup/reload warn and retry; explicit CLI exits1",
+    "counterexample": "silent missing package or explicit success",
+    "observableResult": "reload install attempt2; explicit upper CLI exit1, wrapper41",
+    "evidence": [
+      "local-v3/missing-package-reload.json",
+      "explicit-cli.command.json",
+      "explicit-cli.stdout",
+      "explicit-cli.stderr"
+    ],
+    "script": "local-v3.mjs + explicit.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed a configured package failing to install crashing startup. pi now skips the package, reports an extension warning, and retries on the next start or `/reload`; explicit install and update commands still fail with a nonzero exit ([#11304](https://github.com/earendil-works/pi/pull/11304) by [@Lincoln504](https://github.com/Lincoln504))",
+    "hitForThisRow": "reload install attempt2; explicit upper CLI exit1, wrapper41",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "local-v3/missing-package-reload.json",
+        "explicit-cli.command.json",
+        "explicit-cli.stdout",
+        "explicit-cli.stderr"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-071",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual fixed official todo extension loader/session/renderer",
+    "input": "todo action INVALID via actual model tool call",
+    "expected": "validation error; renderResult handles absent details",
+    "counterexample": "renderer throws or assumes successful details",
+    "observableResult": "actual error end and TUI render retained; mobile has separate consumer",
+    "evidence": [
+      "headers-todo-v3/todo.json"
+    ],
+    "script": "headers-todo-v3.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed the todo extension example crashing the TUI when a tool call failed argument validation ([#8057](https://github.com/earendil-works/pi/pull/8057) by [@cyzlmh](https://github.com/cyzlmh))",
+    "hitForThisRow": "actual error end and TUI render retained; mobile has separate consumer",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "headers-todo-v3/todo.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-072",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "locked runtime metadata plus official lock/example",
+    "input": "undici runtime and Gondolin example/lock",
+    "expected": "8.12.3 and0.14.0 exactly",
+    "counterexample": "similar library/version used instead",
+    "observableResult": "exact target versions verified; no example execution or Android claim",
+    "evidence": [
+      "source-audit/versions.json"
+    ],
+    "script": "source-audit.py",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Updated `undici` to 8.12.3 and the Gondolin extension example to 0.14.0 for security advisories",
+    "hitForThisRow": "exact target versions verified; no example execution or Android claim",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "source-audit/versions.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-086",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real getModel(kimi-coding,k3-256k)",
+    "input": "fixed catalog entry versus official KIMI_K3_COST",
+    "expected": "3/15/0.3/0 and model parameters match fixed source",
+    "counterexample": "substitute K3.1 rates",
+    "observableResult": "actual target entry captured; exact fixed official K3 constant matched",
+    "evidence": [
+      "k3-entry.json"
+    ],
+    "script": "catalog.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed Kimi K3.1 Pro models using Kimi K2 request settings on Kimi Coding, Moonshot, and OpenCode Go. They now send the correct reasoning effort, preserve earlier thinking, accept tools added mid-conversation, and use K3-family pricing",
+    "hitForThisRow": "remaining K3-256k pricing target matches KIMI_K3_COST3/15/0.3/0; old reasoning/tool assertions retained separately",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "k3-entry.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-091",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real ProcessTerminal.setTitle",
+    "input": "BEL/ESC/newline injection",
+    "expected": "only title wrapper controls remain",
+    "counterexample": "injected OSC/escape sequence survives",
+    "observableResult": "captured actual terminal write sanitized; mobile consumer remains separate",
+    "evidence": [
+      "p2-v5/terminal-title.json"
+    ],
+    "script": "p2-v5.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed terminal titles containing control characters being able to inject terminal escape sequences, and pi-messages streams accepting invalid content-block indices",
+    "hitForThisRow": "captured actual terminal write sanitized; mobile consumer remains separate",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "p2-v5/terminal-title.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-096",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "fixed official example/README and scoped App source search",
+    "input": "sandbox directory/file absent; Gondolin README replacement",
+    "expected": "removed example and documented replacement",
+    "counterexample": "obsolete sandbox example remains",
+    "observableResult": "filesystem and locked README verified; frozen app/lib search captured, no runtime sandbox claim",
+    "evidence": [
+      "source-audit/sandbox.json",
+      "source-audit/app-sandbox-search.stdout"
+    ],
+    "script": "source-audit.py + source-search.py",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Removed the native OS `sandbox/` extension example and its dependency. Use the [Gondolin example](examples/extensions/gondolin/) or the [containerization guide](docs/containerization.md).",
+    "hitForThisRow": "filesystem and locked README verified; frozen app/lib search captured, no runtime sandbox claim",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "source-audit/sandbox.json",
+        "source-audit/app-sandbox-search.stdout"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-098",
+    "owner": "C1 / C4",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "actual generated schemas + ModelConfig/Settings/Theme runtime and full guidance traversal",
+    "input": "official config-schemas tests;172 declared property paths incl containers/ref targets",
+    "expected": "generated bytes match; malformed fields rejected; list exact guidance gaps",
+    "counterexample": "schema differs from runtime or editor hints assumed from nonempty artifact",
+    "observableResult": "14 official tests passed; one path-adapter failure corrected by one theme rerun;44 fields lack direct/direct-ref descriptions under declared criterion",
+    "evidence": [
+      "config-schemas-official.json",
+      "config-theme-official.json",
+      "source-audit/model-field-guidance.json"
+    ],
+    "script": "config-schemas.mjs + config-theme.mjs",
+    "remainingAssertions": [
+      "C4 actual target editor/container/ref-following guidance consumption and page fields still required; inspect44 listed paths; engine artifacts cannot substitute for editor/page evidence"
+    ],
+    "crossTaskDependencies": "C1 / C4",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "**Models Configuration reference**: every provider, model, model override, and compatibility field of `models.json`, generated from its schema. See [Models Configuration](docs/models-configuration.md).",
+    "hitForThisRow": "generated artifact bytes and runtime field validators tested; C4 page remains unresolved",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1 / C4",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "config-schemas-official.json",
+        "config-theme-official.json",
+        "source-audit/model-field-guidance.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-107",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real createAgentSession before_provider_headers and controlled fetch; getLatestVersion",
+    "input": "NIM/OpenCode normal+null removal; Cloudflare; GitHub release; retained OpenRouter normal/remove",
+    "expected": "hooks do not see attribution; null removes; detailed pi UA; no-session OpenCode attribution",
+    "counterexample": "provider attribution exposed early or survives null",
+    "observableResult": "NIM/OpenCode2 requests each; Cloudflare2; GitHub1; OpenCode no-session official5 assertions; original OpenRouter re-sourced new0",
+    "evidence": [
+      "headers-todo-v2/nvidia.json",
+      "headers-todo-v2/opencode.json",
+      "headers-todo-v3/cloudflare-workers-ai.json",
+      "arm32-and-github-ua.json",
+      "opencode-provider-headers-official.json",
+      "retained/index.json"
+    ],
+    "script": "headers-todo-v2.mjs + headers-todo-v3.mjs + platform-v2.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Provider attribution headers now come from pi-ai's client identity. Extensions' `before_provider_headers` handlers no longer see the OpenRouter, NVIDIA NIM, and OpenCode attribution headers; returning `null` for one still removes it. Cloudflare requests send pi's detailed `User-Agent` instead of `pi-coding-agent`, as do GitHub release checks for tool downloads, and OpenCode requests send `x-opencode-client` whenever attribution is enabled, not only with a session.",
+    "hitForThisRow": "NIM/OpenCode2 requests each; Cloudflare2; GitHub1; OpenCode no-session official5 assertions; original OpenRouter re-sourced new0",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "headers-todo-v2/nvidia.json",
+        "headers-todo-v2/opencode.json",
+        "headers-todo-v3/cloudflare-workers-ai.json",
+        "arm32-and-github-ua.json",
+        "opencode-provider-headers-official.json",
+        "retained/index.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-115",
+    "owner": "C1 / C4",
+    "priority": "P2",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "actual generated schemas + ModelConfig/Settings/Theme runtime and full guidance traversal",
+    "input": "official config-schemas tests;172 declared property paths incl containers/ref targets",
+    "expected": "generated bytes match; malformed fields rejected; list exact guidance gaps",
+    "counterexample": "schema differs from runtime or editor hints assumed from nonempty artifact",
+    "observableResult": "14 official tests passed; one path-adapter failure corrected by one theme rerun;44 fields lack direct/direct-ref descriptions under declared criterion",
+    "evidence": [
+      "config-schemas-official.json",
+      "config-theme-official.json",
+      "source-audit/model-field-guidance.json"
+    ],
+    "script": "config-schemas.mjs + config-theme.mjs",
+    "remainingAssertions": [
+      "C4 actual target editor/container/ref-following guidance consumption and page fields still required; inspect44 listed paths; engine artifacts cannot substitute for editor/page evidence"
+    ],
+    "crossTaskDependencies": "C1 / C4",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed `models.schema.json` missing descriptions for provider and model fields, so editors showed no hints for them ([#10790](https://github.com/earendil-works/pi/issues/10790))",
+    "hitForThisRow": "all172 declared fields/container/ref targets enumerated;44 direct/direct-ref description gaps retained for C4",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1 / C4",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "config-schemas-official.json",
+        "config-theme-official.json",
+        "source-audit/model-field-guidance.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-116",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real managed updater via handlePackageCommand",
+    "input": "plain/BOM managed marker; release1.5.1; isolated staging",
+    "expected": "same forced-update rejection; npm ci no min-release-age",
+    "counterexample": "BOM parse failure or ci age override",
+    "observableResult": "plain/BOM exit1 preflight; normal upper update captures ci argv; process boundary replaced",
+    "evidence": [
+      "managed-bom-ci.json",
+      "managed.stdout",
+      "managed.stderr"
+    ],
+    "script": "managed.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed `pi update` failing with \"Managed install marker is missing or invalid\" when `managed-install.json` starts with a UTF-8 BOM, which Windows PowerShell 5.1 adds when it rewrites the file.",
+    "hitForThisRow": "plain and BOM managed marker traverse same force preflight rejection; no install needed",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "managed-bom-ci.json",
+        "managed.stdout",
+        "managed.stderr"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-117",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual AgentSession reload/exportToHtml; real headless Chrome",
+    "input": "initial system/tools, reload v1->v2;1027 entries; CJK emphasis",
+    "expected": "system/tool updates displayed;1024 DOM entries; strong700/emitalic; errors0",
+    "counterexample": "missing reload declarations, script error, plain CJK emphasis",
+    "observableResult": "export JSON inspected;5 system entries;1024 DOM entries;1001 bold nodes; visible screenshot inspected",
+    "evidence": [
+      "session/export-data.json",
+      "session/session.html",
+      "session/1000.html",
+      "browser-v3/session.json",
+      "browser-v3/1000.json",
+      "browser-v3/session.png",
+      "browser-v3/1000.png"
+    ],
+    "script": "session.mjs + browser-v3.py",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed HTML export showing literal asterisks for Markdown bold and italic next to CJK punctuation ([#3353](https://github.com/earendil-works/pi/issues/3353), [#10154](https://github.com/earendil-works/pi/issues/10154))",
+    "hitForThisRow": "CJK punctuation-neighbor strong/em nodes have700/italic computed styles in actual exported page",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "session/export-data.json",
+        "session/session.html",
+        "session/1000.html",
+        "browser-v3/session.json",
+        "browser-v3/1000.json",
+        "browser-v3/session.png",
+        "browser-v3/1000.png"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-124",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "prepareCompaction -> compact",
+    "input": "existing previous summary; only new content is current split turn",
+    "expected": "one prefix call;zero history calls;old summary retained",
+    "counterexample": "redundant history request or lost previous summary",
+    "observableResult": "real captured1 request; correct merged output",
+    "evidence": [
+      "split-previous.json"
+    ],
+    "script": "split.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed `/compact <instructions>` ignoring the instructions when summarizing the start of a turn that compaction splits. When the split turn was the only new content since the last compaction, the instructions were ignored entirely ([#11058](https://github.com/earendil-works/pi/issues/11058))",
+    "hitForThisRow": "real captured1 request; correct merged output",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "split-previous.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "coding-agent-134",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real tool_search/session changes plus fixed official API payload builders",
+    "input": "load, remove, later redeclare, stable followup;OpenAI/Kimi",
+    "expected": "one change at transition; stable request prefix afterwards",
+    "counterexample": "repeat rewrite on every subsequent request",
+    "observableResult": "real tool_search executed;24 official transcript cases passed; raw onPayload captures retained, no external sends",
+    "evidence": [
+      "session/tool-changes.json",
+      "transcript-official-v3.json",
+      "transcript-payloads-v3.json"
+    ],
+    "script": "session.mjs + transcript-v3.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed OpenAI Responses models losing the prompt cache on every deferred tool load after a tool was removed ([#10940](https://github.com/earendil-works/pi/issues/10940))",
+    "hitForThisRow": "actual session tool_search loads/declarations remove/redeclare/stable system-transition counts",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "session/tool-changes.json",
+        "transcript-official-v3.json",
+        "transcript-payloads-v3.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "ai-005",
+    "owner": "C1 / C3",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual LoginDialog showDeviceCode/activateDeviceCode",
+    "input": "undefined/undefined,false/false,false/true,true/false",
+    "expected": "default open+copy once; each false disables corresponding action",
+    "counterexample": "false still launches or missing flags disable default",
+    "observableResult": "4 combinations passed; real branch; browser/clipboard module boundary replaced; App does not gain OAuth support",
+    "evidence": [
+      "device-flags.json"
+    ],
+    "script": "device-flags.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1 / C3",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Added optional `openBrowserOnConfirm` and `copyCodeOnConfirm` to `device_code` auth events and `OAuthDeviceCodeInfo`. Both default to `true`; set them to `false` to stop clients from offering to open the verification page or copy the code ([#9282](https://github.com/earendil-works/pi/issues/9282), [#9301](https://github.com/earendil-works/pi/pull/9301))",
+    "hitForThisRow": "4 combinations passed; real branch; browser/clipboard module boundary replaced; App does not gain OAuth support",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1 / C3",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "device-flags.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "ai-014",
+    "owner": "C1 / C3（像素）",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "real official provider streaming/error paths and GCProfiler/WeakRef",
+    "input": "fixed official streaming-tool-arguments tests;25K/250K and dropped streams/snapshots",
+    "expected": "exact incremental result; no exposed state; allocations within test bounds; WeakRefs collected",
+    "counterexample": "retained streams or repeated full parsing",
+    "observableResult": "19 official assertions passed; does not imply global linear complexity or Flutter performance",
+    "evidence": [
+      "streaming-tool-arguments-official.json",
+      "stream-memory-v2.stdout"
+    ],
+    "script": "streaming-tool-arguments.mjs",
+    "remainingAssertions": [
+      "C3 actual Flutter render/cache speed and pixels on final combination still required; bounded local samples do not prove all workload complexity"
+    ],
+    "crossTaskDependencies": "C1 / C3（像素）",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed streamed tool-call arguments being re-parsed in full on every delta, which made CPU time and memory grow quadratically with the size of a tool call (a 90 KB `write` on Anthropic peaked at about 140 MB of heap; a 500 KB one took minutes). Every provider and the pi-messages client now read each delta once, and keep the raw argument text and their other stream state (`partialJson`, `partialArgs`, `index`, `customInput`, `streamIndex`, Bedrock's encrypted reasoning bytes) off the content blocks, so it no longer reaches partial messages or transcripts of failed streams ([#9265](https://github.com/earendil-works/pi/issues/9265))",
+    "hitForThisRow": "19 official assertions passed; does not imply global linear complexity or Flutter performance",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1 / C3（像素）",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "streaming-tool-arguments-official.json",
+        "stream-memory-v2.stdout"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "ai-016",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "actual telemetry/provider/PiMessages/Radius errors; independent GC",
+    "input": "retained span;Mistral16MiB error;Pi16MiB raw diagnostics;Radius16MiB error",
+    "expected": "bounded excerpts own their text; observe whole retained object separately",
+    "counterexample": "small excerpt still retains backing body; whole diagnostic retains unbounded fields",
+    "observableResult": "bounded paths passed; Pi whole diagnostic keeps16MiB message/stack and~18MiB extra external memory; not falsely called full-object release",
+    "evidence": [
+      "telemetry-official.json",
+      "provider-error-heap.json",
+      "error-heap-details-pi.json",
+      "pi-whole-diagnostic-heap.json",
+      "error-heap-radius.json"
+    ],
+    "script": "telemetry-official.mjs + provider-heap.mjs + error-heap-details.mjs + pi-whole-heap.mjs",
+    "remainingAssertions": [
+      "Pi full diagnostic includes unbounded error.message/stack in fixed implementation; bounded details.body independence verified, but full diagnostic retention is not closed. Need a declared full-object retention contract and corresponding upstream decision/fix before calling the entire object bounded."
+    ],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed bounded error texts (telemetry span messages, truncated provider error bodies, pi-messages diagnostics, Radius gateway errors) keeping the whole text they were cut from alive ([#9265](https://github.com/earendil-works/pi/issues/9265))",
+    "hitForThisRow": "bounded paths passed; Pi whole diagnostic keeps16MiB message/stack and~18MiB extra external memory; not falsely called full-object release",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "NEW_EXECUTION",
+      "evidence": [
+        "telemetry-official.json",
+        "provider-error-heap.json",
+        "error-heap-details-pi.json",
+        "pi-whole-diagnostic-heap.json",
+        "error-heap-radius.json"
+      ],
+      "newEvidence": [
+        "lifetime-whole/result.json",
+        "lifetime-details/result.json",
+        "lifetime-none/result.json"
+      ],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "ai-017",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real getModel(kimi-coding,k3-256k)",
+    "input": "fixed catalog entry versus official KIMI_K3_COST",
+    "expected": "3/15/0.3/0 and model parameters match fixed source",
+    "counterexample": "substitute K3.1 rates",
+    "observableResult": "actual target entry captured; exact fixed official K3 constant matched",
+    "evidence": [
+      "k3-entry.json"
+    ],
+    "script": "catalog.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed Kimi K3.1 Pro and K3.1 Pro Highspeed on Kimi Coding, Moonshot, and OpenCode Go using Kimi K2 request settings. They now send `reasoning_effort` (low/high/max), return earlier reasoning, accept tools added mid-conversation, and report Moonshot rates on Kimi Coding. Kimi Coding `k3-256k` now reports Kimi K3 rates.",
+    "hitForThisRow": "actual catalog target Kimi Coding k3-256k captured; no K3.1 price substitution",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "k3-entry.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "ai-018",
+    "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+    "input": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+    "expected": "http/https displayed; unsafe scheme rejected before display",
+    "counterexample": "file/search-ms/javascript/data reaches launcher",
+    "observableResult": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "evidence": [
+      "oauth/raw.json",
+      "retained/index.json"
+    ],
+    "script": "oauth.mjs",
+    "remainingAssertions": [
+      "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+    ],
+    "crossTaskDependencies": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed OAuth logins opening server-supplied URLs that are not `http:` or `https:` URLs. Radius now checks its browser authorization endpoint and device verification URI, and GitHub Copilot, Kimi Coding, and Meta share one check",
+    "hitForThisRow": "Copilot/Kimi/Meta actual login consumers independently exercise all six schemes; MCP results are not substituted",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "oauth/raw.json",
+        "retained/index.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "ai-020",
+    "owner": "C1 / C3",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real pi-ai CLI login meta with controlled fetch on Linux",
+    "input": "new auth file;preexisting0644 auth file;two local fake logins",
+    "expected": "stat0600 both times",
+    "counterexample": "Windows ACL/exit code substituted for mode",
+    "observableResult": "Linux real CLI exit0 twice, stat600 twice;6 intercepted requests;no external authorization",
+    "evidence": [
+      "posix/auth-mode.json",
+      "posix/system.json"
+    ],
+    "script": "posix.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1 / C3",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed `pi-ai` CLI auth file being readable by other users. It is now written with mode `0600`",
+    "hitForThisRow": "Linux real CLI exit0 twice, stat600 twice;6 intercepted requests;no external authorization",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1 / C3",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "posix/auth-mode.json",
+        "posix/system.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "ai-035",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual Bedrock SDK HTTP1 loopback and OpenRouter generateImages",
+    "input": "fake local400 Bedrock and controlled image response",
+    "expected": "both actual requests send detailed pi UA",
+    "counterexample": "text-provider result substituted for image request",
+    "observableResult": "captured one actual Bedrock wire request and one image fetch",
+    "evidence": [
+      "image-bedrock-ua.json"
+    ],
+    "script": "ua.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Bedrock, OpenRouter image generation, pi-messages, and classifier requests now send pi's `User-Agent` too.",
+    "hitForThisRow": "captured one actual Bedrock wire request and one image fetch",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "image-bedrock-ua.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "ai-037",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "fixed official telemetry real Models/lazyStream/observer",
+    "input": "setup failure,non-scalar reasoning,interleaved deltas,metric instruments,retained span GC",
+    "expected": "correct status/counts,no secret reasoning,instruments cached,bounded retained span",
+    "counterexample": "string-only or wrong per-index count",
+    "observableResult": "22 official runtime cases passed; no vendor or global performance claim",
+    "evidence": [
+      "telemetry-official.json"
+    ],
+    "script": "telemetry-official.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Added `AI_TELEMETRY_SCHEMA` and opt-in `pi.ai.request`/`pi.ai.poll` tracing around Models requests, with content-free first-event, block-size, and final usage attributes, plus duration, token, and USD cost metrics through `telemetry.metrics`.",
+    "hitForThisRow": "setup/native reasoning/interleaving plus instrument caching/usage metrics cases from22 official runtime tests",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "telemetry-official.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "ai-038",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "fixed official telemetry real Models/lazyStream/observer",
+    "input": "setup failure,non-scalar reasoning,interleaved deltas,metric instruments,retained span GC",
+    "expected": "correct status/counts,no secret reasoning,instruments cached,bounded retained span",
+    "counterexample": "string-only or wrong per-index count",
+    "observableResult": "22 official runtime cases passed; no vendor or global performance claim",
+    "evidence": [
+      "telemetry-official.json"
+    ],
+    "script": "telemetry-official.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Failed model request spans report `provider_error` status with up to 500 error-message characters; cancelled requests keep `ok` status with `stop: \"aborted\"`.",
+    "hitForThisRow": "failed request spans and bounded500-char span message plus retained-span GC checks; cancellation status cases included",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "telemetry-official.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "ai-051",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "real tool_search/session changes plus fixed official API payload builders",
+    "input": "load, remove, later redeclare, stable followup;OpenAI/Kimi",
+    "expected": "one change at transition; stable request prefix afterwards",
+    "counterexample": "repeat rewrite on every subsequent request",
+    "observableResult": "real tool_search executed;24 official transcript cases passed; raw onPayload captures retained, no external sends",
+    "evidence": [
+      "session/tool-changes.json",
+      "transcript-official-v3.json",
+      "transcript-payloads-v3.json"
+    ],
+    "script": "session.mjs + transcript-v3.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed OpenAI Responses deferred tool loads rewriting the top-level tool list, and losing the prompt cache, on every load after a tool removal. Models with `additional_tools` now declare all tools in `additional_tools` items, starting with one at the head of the input, so removals (announced as text) and redefinitions no longer rewrite the prefix. Tool search and Kimi tool messages rewrite the top-level tools once per removal or redeclaration and keep later loads anchored ([#10940](https://github.com/earendil-works/pi/issues/10940))",
+    "hitForThisRow": "OpenAI/Kimi actual API payload construction and prefix anchors across removal/later additions from24 official tests",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "session/tool-changes.json",
+        "transcript-official-v3.json",
+        "transcript-payloads-v3.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "mcp-002",
+    "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "Radius browser/device, Copilot, Kimi, Meta actual OAuth login; retained MCP metadata rejection",
+    "input": "6 URL schemes per5 consumers; MCP original file/custom rejection re-sourced",
+    "expected": "http/https displayed; unsafe scheme rejected before display",
+    "counterexample": "file/search-ms/javascript/data reaches launcher",
+    "observableResult": "30 local cases; external sends0; original MCP evidence copied and hashed with new calls0",
+    "evidence": [
+      "oauth/raw.json",
+      "retained/index.json"
+    ],
+    "script": "oauth.mjs",
+    "remainingAssertions": [
+      "external authorization URL/metadata, explicit account consent, reachable callback and protected tool still required; controlled responses do not prove vendor acceptance"
+    ],
+    "crossTaskDependencies": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "OAuth metadata parsing and `startAuthorization()` now accept only `http:` and `https:` URLs. Before, a server could supply a `file:` or custom protocol authorization endpoint (for example `search-ms:`), which the platform URL handler would launch on sign-in.",
+    "hitForThisRow": "MCP own original metadata reject-file/reject-custom and permitted auto-cimd bytes were re-sourced; new other-consumer tests do not count as MCP calls",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1（受控URL路径）/用户授权服务（外部）/C3-W6（回调页面）",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "oauth/raw.json",
+        "retained/index.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "mcp-003",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual StreamableHttpTransport.start/send error",
+    "input": "32MiB HTTP500 body; retain McpHttpError through4 GC turns",
+    "expected": "8192-char copied body;small post-GC heap",
+    "counterexample": "excerpt slice keeps entire body",
+    "observableResult": "real send error retained;heap delta~2.3MiB;raw request/error/memory recorded",
+    "evidence": [
+      "mcp-heap.json"
+    ],
+    "script": "mcp-heap.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Fixed the excerpt of an HTTP error body in Streamable HTTP errors keeping the whole response body alive ([#9265](https://github.com/earendil-works/pi/issues/9265))",
+    "hitForThisRow": "real send error retained;heap delta~2.3MiB;raw request/error/memory recorded",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "mcp-heap.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "schema-001",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_PARTIAL",
+    "classification": "FACT",
+    "entry": "actual pi-schema compile/check/errors/coerce/parse",
+    "input": "fixed vendored2020-12/draft7 suite and official45 coercion cases",
+    "expected": "check/errors agree; coercion path sharing and nested rules",
+    "counterexample": "all-success fake fixtures or mutations of unchanged objects",
+    "observableResult": "8426 checks including9 official known-failure expectations;45 runtime coercion cases;type-only assertions not treated as type proof",
+    "evidence": [
+      "conformance-official.json",
+      "coerce-official.json"
+    ],
+    "script": "conformance.mjs + coerce-official.mjs",
+    "remainingAssertions": [
+      "Official fixed suite still declares9 known specification failures; all8426 expectations ran, but this is not zero-failure full standards conformance. Need upstream fixes or explicit supported-scope acceptance for those9 cases."
+    ],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "Initial release: `compile(schema, options)` validates JSON Schema drafts 2020-12 and 7 without `eval` or `new Function`, compiling a schema once into plain closures. `Validator.check` is the boolean check (a type guard for schemas built with the builders), `Validator.errors` reports each failure with a JSON Pointer path. Format checks are in the optional `@earendil-works/pi-schema/formats` entry point.",
+    "hitForThisRow": "8426 draft2020-12/draft7 check/errors expectations including9 declared failures; full conformance remains partial",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "NEW_EXECUTION",
+      "evidence": [
+        "conformance-official.json",
+        "coerce-official.json"
+      ],
+      "newEvidence": [
+        "schema-boundaries/result.json"
+      ],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "schema-003",
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "FACT_PARTIAL",
+    "status": "FACT_LOCAL",
+    "classification": "FACT",
+    "entry": "actual pi-schema compile/check/errors/coerce/parse",
+    "input": "fixed vendored2020-12/draft7 suite and official45 coercion cases",
+    "expected": "check/errors agree; coercion path sharing and nested rules",
+    "counterexample": "all-success fake fixtures or mutations of unchanged objects",
+    "observableResult": "8426 checks including9 official known-failure expectations;45 runtime coercion cases;type-only assertions not treated as type proof",
+    "evidence": [
+      "conformance-official.json",
+      "coerce-official.json"
+    ],
+    "script": "conformance.mjs + coerce-official.mjs",
+    "remainingAssertions": [],
+    "crossTaskDependencies": "C1",
+    "executionResult": "EXECUTED_LOCAL",
+    "notExecutedReason": null,
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "`compile(schema, { coerce: true })` adds `coerce(value)` and `parse(value)` for loosely typed input such as a model's tool call arguments: optional `null`s dropped, TypeBox 1.3.27's `Value.Convert` rules keyed on JSON Schema keywords (numeric strings, `\"true\"`, single values to arrays, `const`/`enum` members, union branches), then Ajv-style primitive coercion by `type`. `coerce` copies only the paths it changes and returns the input itself when nothing changes; `parse` coerces, then checks. Validators compiled without the option have neither; the README lists every rule.",
+    "hitForThisRow": "45 official coercion tests hit nested transformations/copy identity/parse and omitted coerce methods; type-only assertions are not type evidence",
+    "historicalR4Execution": "EXECUTED_LOCAL",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "REUSED_R4_EXECUTION",
+      "evidence": [
+        "conformance-official.json",
+        "coerce-official.json"
+      ],
+      "newEvidence": [],
+      "notRepeatedReason": "code and inputs unchanged; existing482-item R4 manifest verified"
+    }
+  },
+  {
+    "id": "schema-007",
+    "owner": "C1",
+    "priority": "P2",
+    "priorStatus": "UNKNOWN",
+    "status": "UNKNOWN",
+    "classification": "UNKNOWN",
+    "entry": "official schema npm run bench",
+    "input": "fixed machine/comparator lock and complete comparison dependencies",
+    "expected": "valid reproducible baseline before performance claim",
+    "counterexample": "invented benchmark or samples called global complexity",
+    "observableResult": "NOT EXECUTED per user instruction; no reliable full comparator baseline",
+    "evidence": [],
+    "script": "official benchmark",
+    "remainingAssertions": [
+      "fixed comparator dependencies and machine baseline needed; run official packages/schema npm run bench; record all versions/resources; no results fabricated"
+    ],
+    "crossTaskDependencies": "C1",
+    "executionResult": "NOT_EXECUTED",
+    "notExecutedReason": "fixed comparator dependencies and machine baseline needed; run official packages/schema npm run bench; record all versions/resources; no results fabricated",
+    "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+    "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+    "requiredAssertion": "`npm run bench` compares conformance, speed (with and without eval), setup cost, memory and bundle size with ata-validator (generated code and its interpreter), Ajv, Zod (native schemas, and `z.fromJSONSchema` for the test suite), TypeBox, @cfworker/json-schema and omptype.",
+    "hitForThisRow": "NOT EXECUTED per user instruction; no reliable full comparator baseline",
+    "historicalR4Execution": "NOT_EXECUTED",
+    "followupReview": {
+      "classification": "FACT",
+      "owner": "C1",
+      "executionResult": "DEPENDENCY_UNAVAILABLE",
+      "evidence": [],
+      "newEvidence": [],
+      "notRepeatedReason": "fixed comparator dependencies and machine baseline needed; run official packages/schema npm run bench; record all versions/resources; no results fabricated"
+    }
+  }
+]

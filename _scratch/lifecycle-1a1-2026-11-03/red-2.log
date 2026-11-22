@@ -1,0 +1,75 @@
+COMMAND: F:/flutter-sdk/bin/flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime/engine_lifecycle_test.dart --plain-name hardening
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-6ixcq39_/test/runtime/engine_lifecycle_test.dart
+00:00 +0: hardening process_exits_before_current_publish
+00:00 +0 -1: hardening process_exits_before_current_publish [E]
+  Expected: null
+    Actual: <Instance of 'LaunchSpec'>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 537:5       main.<fn>
+  
+00:00 +0 -1: hardening hung_effect_then_force_reset
+00:02 +0 -2: hardening hung_effect_then_force_reset [E]
+  Expected: true
+    Actual: <false>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 544:5       main.<fn>
+  
+00:02 +0 -2: hardening force_reset_does_not_start_second_cleanup
+00:05 +0 -3: hardening force_reset_does_not_start_second_cleanup [E]
+  Expected: <1>
+    Actual: <2>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 556:24      main.<fn>
+  
+00:05 +0 -3: hardening hung_preparation_is_visible_and_recoverable
+00:05 +0 -4: hardening hung_preparation_is_visible_and_recoverable [E]
+  Expected: 'stopping'
+    Actual: 'stopped'
+     Which: is different.
+            Expected: stopping
+              Actual: stopped
+                           ^
+             Differ at offset 5
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 563:5       main.<fn>
+  
+00:05 +0 -4: hardening failed_resume_support_does_not_wedge_stop
+00:05 +0 -5: hardening failed_resume_support_does_not_wedge_stop [E]
+  Expected: null
+    Actual: RpcException:<清理未完成：Bad state: support lookup failed>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 571:5       main.<fn>
+  
+00:05 +0 -5: hardening auto_restart_keeps_spawn_cwd
+00:07 +0 -6: hardening auto_restart_keeps_spawn_cwd [E]
+  Expected: 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-c827e8bf/A'
+    Actual: 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lifecycle-case-c827e8bf/B'
+     Which: is different.
+            Expected: ... -c827e8bf/A
+              Actual: ... -c827e8bf/B
+                                    ^
+             Differ at offset 73
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 585:5       main.<fn>
+  
+00:08 +0 -6: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-6ixcq39_/test/runtime/engine_lifecycle_test.dart: hardening auto_restart_keeps_spawn_cwd
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-6ixcq39_/test/runtime/engine_lifecycle_test.dart: hardening failed_resume_support_does_not_wedge_stop
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-6ixcq39_/test/runtime/engine_lifecycle_test.dart: hardening force_reset_does_not_start_second_cleanup
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-6ixcq39_/test/runtime/engine_lifecycle_test.dart: hardening hung_effect_then_force_reset
+  ... and 2 more
+TEMP_CLEANED

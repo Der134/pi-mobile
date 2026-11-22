@@ -1,0 +1,4040 @@
+{
+  "entry": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\entry\\Run-IsolatedHostCase-R4.ps1",
+  "entrySha256": "7923a87f195505de8e3b29baa39adde884f758f0f33d56ed872276be0b90ba80",
+  "startedAt": "2026-11-06T14:30:17.5800180+08:00",
+  "finishedAt": "2026-11-06T14:32:06.9947869+08:00",
+  "elapsedSeconds": 109.4098083,
+  "cases": [
+    {
+      "id": "r4-job-create-fault",
+      "expected": 9,
+      "exit": 9,
+      "wallSeconds": 1.237,
+      "reason": "job object could not be created before launch; refusing to run without provable process control: injected CreateJobObject failure (DS1_R4_FAULT=job_create)",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-job-create-fault.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-job-create-fault.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-job-create-fault-r4-job-create-fault.cmd",
+      "runNonce": "c28866fdbd57",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\jobcreate-20261106-143018-c28866fdbd57",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\jobcreate-20261106-143018-c28866fdbd57\\jobcreate-20261106-143018-c28866fdbd57.machine.jsonl",
+      "machineLogBytes": 0,
+      "machineEventLines": 0,
+      "injectedFault": "job_create",
+      "injectedFaults": "job_create",
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": false,
+        "createReturn": 0,
+        "createWin32": 0,
+        "limitsReturn": null,
+        "limitsWin32": null,
+        "killOnCloseLimitRequested": null,
+        "killOnClose": null,
+        "killOnCloseFlags": null,
+        "assignReturn": null,
+        "assignWin32": null,
+        "assigned": false,
+        "handshake": false,
+        "handshakeWaitSec": null,
+        "terminated": false,
+        "terminateWin32": null,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [],
+        "activeAfterRun": null,
+        "activeAfterRunSamples": [],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": null,
+        "safetyTerminateWin32": null,
+        "safetyWait": null,
+        "handleClosed": false,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": "injected CreateJobObject failure (DS1_R4_FAULT=job_create)"
+      },
+      "cleanupVerified": null,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": null,
+      "killAttempts": null,
+      "handles": {
+        "start": 524,
+        "atExit": 524,
+        "jobHandleOpened": false,
+        "processHandlesOpened": 0,
+        "processHandlesClosed": 0
+      },
+      "caseResult": null,
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "jobcreate",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:30:18.4154407+08:00",
+        "finishedAt": "2026-11-06T14:30:18.6641845+08:00",
+        "seconds": null,
+        "exit": null,
+        "exitCode": 9,
+        "passed": false,
+        "reason": "job object could not be created before launch; refusing to run without provable process control: injected CreateJobObject failure (DS1_R4_FAULT=job_create)",
+        "runNonce": "c28866fdbd57",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\jobcreate-20261106-143018-c28866fdbd57",
+        "faultRequested": "job_create",
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": null,
+          "exactlyOneRequestedCase": null,
+          "observation": null,
+          "controlScope": null,
+          "jobGates": false,
+          "handshakePassed": false
+        },
+        "argv": [],
+        "hardTimeoutSec": 60,
+        "hardTimeoutHit": false,
+        "rootProcess": null,
+        "ownedProcesses": [],
+        "protectedProcesses": [],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": null,
+        "cleanupGraceSec": null,
+        "cleanupWaitSeconds": null,
+        "runInfo": null,
+        "launcher": null,
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": false,
+          "createReturn": 0,
+          "createWin32": 0,
+          "limitsReturn": null,
+          "limitsWin32": null,
+          "killOnCloseLimitRequested": null,
+          "killOnClose": null,
+          "killOnCloseFlags": null,
+          "assignReturn": null,
+          "assignWin32": null,
+          "assigned": false,
+          "handshake": false,
+          "handshakeWaitSec": null,
+          "terminated": false,
+          "terminateWin32": null,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [],
+          "activeAfterRun": null,
+          "activeAfterRunSamples": [],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": null,
+          "safetyTerminateWin32": null,
+          "safetyWait": null,
+          "handleClosed": false,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": "injected CreateJobObject failure (DS1_R4_FAULT=job_create)"
+        },
+        "handles": {
+          "start": 524,
+          "atExit": 524,
+          "jobHandleOpened": false,
+          "processHandlesOpened": 0,
+          "processHandlesClosed": 0
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": "job_create",
+        "injectedFaults": [
+          "job_create"
+        ],
+        "unexpectedError": null,
+        "cases": [],
+        "machineSuccess": null,
+        "machineDoneSeen": false,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\jobcreate-20261106-143018-c28866fdbd57\\jobcreate-20261106-143018-c28866fdbd57.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\jobcreate-20261106-143018-c28866fdbd57\\jobcreate-20261106-143018-c28866fdbd57.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-job-limits-fault",
+      "expected": 9,
+      "exit": 9,
+      "wallSeconds": 1.219,
+      "reason": "job kill-on-close configuration failed before launch; refusing to run: SetInformationJobObject(JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE) returned false, win32=5",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-job-limits-fault.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-job-limits-fault.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-job-limits-fault-r4-job-limits-fault.cmd",
+      "runNonce": "fc20fb75fc62",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\joblimits-20261106-143019-fc20fb75fc62",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\joblimits-20261106-143019-fc20fb75fc62\\joblimits-20261106-143019-fc20fb75fc62.machine.jsonl",
+      "machineLogBytes": 0,
+      "machineEventLines": 0,
+      "injectedFault": "job_limits",
+      "injectedFaults": "job_limits",
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 1480,
+        "createWin32": 0,
+        "limitsReturn": false,
+        "limitsWin32": 5,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": null,
+        "killOnCloseFlags": null,
+        "assignReturn": null,
+        "assignWin32": null,
+        "assigned": false,
+        "handshake": false,
+        "handshakeWaitSec": null,
+        "terminated": false,
+        "terminateWin32": null,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [],
+        "activeAfterRun": null,
+        "activeAfterRunSamples": [],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": null,
+        "safetyTerminateWin32": null,
+        "safetyWait": null,
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": "SetInformationJobObject(JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE) returned false, win32=5",
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": null,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": null,
+      "killAttempts": null,
+      "handles": {
+        "start": 521,
+        "atExit": 521,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 0,
+        "processHandlesClosed": 0
+      },
+      "caseResult": null,
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "joblimits",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:30:19.6886638+08:00",
+        "finishedAt": "2026-11-06T14:30:19.9595403+08:00",
+        "seconds": null,
+        "exit": null,
+        "exitCode": 9,
+        "passed": false,
+        "reason": "job kill-on-close configuration failed before launch; refusing to run: SetInformationJobObject(JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE) returned false, win32=5",
+        "runNonce": "fc20fb75fc62",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\joblimits-20261106-143019-fc20fb75fc62",
+        "faultRequested": "job_limits",
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": null,
+          "exactlyOneRequestedCase": null,
+          "observation": null,
+          "controlScope": null,
+          "jobGates": false,
+          "handshakePassed": false
+        },
+        "argv": [],
+        "hardTimeoutSec": 60,
+        "hardTimeoutHit": false,
+        "rootProcess": null,
+        "ownedProcesses": [],
+        "protectedProcesses": [],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": null,
+        "cleanupGraceSec": null,
+        "cleanupWaitSeconds": null,
+        "runInfo": null,
+        "launcher": null,
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 1480,
+          "createWin32": 0,
+          "limitsReturn": false,
+          "limitsWin32": 5,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": null,
+          "killOnCloseFlags": null,
+          "assignReturn": null,
+          "assignWin32": null,
+          "assigned": false,
+          "handshake": false,
+          "handshakeWaitSec": null,
+          "terminated": false,
+          "terminateWin32": null,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [],
+          "activeAfterRun": null,
+          "activeAfterRunSamples": [],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": null,
+          "safetyTerminateWin32": null,
+          "safetyWait": null,
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": "SetInformationJobObject(JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE) returned false, win32=5",
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 521,
+          "atExit": 521,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 0,
+          "processHandlesClosed": 0
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": "job_limits",
+        "injectedFaults": [
+          "job_limits"
+        ],
+        "unexpectedError": null,
+        "cases": [],
+        "machineSuccess": null,
+        "machineDoneSeen": false,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\joblimits-20261106-143019-fc20fb75fc62\\joblimits-20261106-143019-fc20fb75fc62.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\joblimits-20261106-143019-fc20fb75fc62\\joblimits-20261106-143019-fc20fb75fc62.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-ready-missing",
+      "expected": 9,
+      "exit": 9,
+      "wallSeconds": 17.417,
+      "reason": "launch handshake failed: ready signal not observed within 15 s; business was not started (assigned=True)",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-ready-missing.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-ready-missing.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-ready-missing-r4-ready-missing.cmd",
+      "runNonce": "7ff026e83b55",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readymiss-20261106-143020-7ff026e83b55",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readymiss-20261106-143020-7ff026e83b55\\readymiss-20261106-143020-7ff026e83b55.machine.jsonl",
+      "machineLogBytes": 0,
+      "machineEventLines": 0,
+      "injectedFault": null,
+      "injectedFaults": null,
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 2172,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": true,
+        "assignWin32": 0,
+        "assigned": true,
+        "handshake": false,
+        "handshakeWaitSec": 15.029,
+        "terminated": false,
+        "terminateWin32": null,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [],
+        "activeAfterRun": null,
+        "activeAfterRunSamples": [],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": true,
+        "safetyTerminateWin32": 0,
+        "safetyWait": {
+          "ok": true,
+          "active": 0,
+          "seconds": 0.013,
+          "error": null,
+          "reason": "handshake-failed"
+        },
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": null,
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 9224,
+        "creation": "11/06/2026 14:30:21"
+      },
+      "killAttempts": null,
+      "handles": {
+        "start": 518,
+        "atExit": 566,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 1,
+        "processHandlesClosed": 2
+      },
+      "caseResult": null,
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "readymiss",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:30:20.9913793+08:00",
+        "finishedAt": "2026-11-06T14:30:37.2659412+08:00",
+        "seconds": null,
+        "exit": null,
+        "exitCode": 9,
+        "passed": false,
+        "reason": "launch handshake failed: ready signal not observed within 15 s; business was not started (assigned=True)",
+        "runNonce": "7ff026e83b55",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readymiss-20261106-143020-7ff026e83b55",
+        "faultRequested": "ready_missing",
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": null,
+          "exactlyOneRequestedCase": null,
+          "observation": null,
+          "controlScope": null,
+          "jobGates": true,
+          "handshakePassed": false
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 60,
+        "hardTimeoutHit": false,
+        "rootProcess": {
+          "pid": 9224,
+          "creation": "11/06/2026 14:30:21"
+        },
+        "ownedProcesses": [],
+        "protectedProcesses": [],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": null,
+        "cleanupWaitSeconds": 0.287,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readymiss-20261106-143020-7ff026e83b55\\readymiss-20261106-143020-7ff026e83b55.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readymiss-20261106-143020-7ff026e83b55\\readymiss-20261106-143020-7ff026e83b55.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 2172,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": true,
+          "assignWin32": 0,
+          "assigned": true,
+          "handshake": false,
+          "handshakeWaitSec": 15.029,
+          "terminated": false,
+          "terminateWin32": null,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [],
+          "activeAfterRun": null,
+          "activeAfterRunSamples": [],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": true,
+          "safetyTerminateWin32": 0,
+          "safetyWait": {
+            "ok": true,
+            "active": 0,
+            "seconds": 0.013,
+            "error": null,
+            "reason": "handshake-failed"
+          },
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": null,
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 518,
+          "atExit": 566,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 1,
+          "processHandlesClosed": 2
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": null,
+        "injectedFaults": [],
+        "unexpectedError": null,
+        "cases": [],
+        "machineSuccess": null,
+        "machineDoneSeen": false,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readymiss-20261106-143020-7ff026e83b55\\readymiss-20261106-143020-7ff026e83b55.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readymiss-20261106-143020-7ff026e83b55\\readymiss-20261106-143020-7ff026e83b55.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-ready-late",
+      "expected": 9,
+      "exit": 9,
+      "wallSeconds": 22.941,
+      "reason": "launch handshake failed: ready signal not observed within 15 s; business was not started (assigned=True)",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-ready-late.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-ready-late.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-ready-late-r4-ready-late.cmd",
+      "runNonce": "077cd65f93e3",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readylate-20261106-143038-077cd65f93e3",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readylate-20261106-143038-077cd65f93e3\\readylate-20261106-143038-077cd65f93e3.machine.jsonl",
+      "machineLogBytes": 0,
+      "machineEventLines": 0,
+      "injectedFault": null,
+      "injectedFaults": null,
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 1580,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": true,
+        "assignWin32": 0,
+        "assigned": true,
+        "handshake": false,
+        "handshakeWaitSec": 15.04,
+        "terminated": false,
+        "terminateWin32": null,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [],
+        "activeAfterRun": null,
+        "activeAfterRunSamples": [],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": true,
+        "safetyTerminateWin32": 0,
+        "safetyWait": {
+          "ok": true,
+          "active": 0,
+          "seconds": 0.008,
+          "error": null,
+          "reason": "handshake-failed"
+        },
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": null,
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 20440,
+        "creation": "11/06/2026 14:30:39"
+      },
+      "killAttempts": null,
+      "handles": {
+        "start": 524,
+        "atExit": 564,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 1,
+        "processHandlesClosed": 2
+      },
+      "caseResult": null,
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "readylate",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:30:38.8544045+08:00",
+        "finishedAt": "2026-11-06T14:30:55.0822316+08:00",
+        "seconds": null,
+        "exit": null,
+        "exitCode": 9,
+        "passed": false,
+        "reason": "launch handshake failed: ready signal not observed within 15 s; business was not started (assigned=True)",
+        "runNonce": "077cd65f93e3",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readylate-20261106-143038-077cd65f93e3",
+        "faultRequested": "ready_late",
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": null,
+          "exactlyOneRequestedCase": null,
+          "observation": null,
+          "controlScope": null,
+          "jobGates": true,
+          "handshakePassed": false
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 60,
+        "hardTimeoutHit": false,
+        "rootProcess": {
+          "pid": 20440,
+          "creation": "11/06/2026 14:30:39"
+        },
+        "ownedProcesses": [],
+        "protectedProcesses": [],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": null,
+        "cleanupWaitSeconds": 0.153,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readylate-20261106-143038-077cd65f93e3\\readylate-20261106-143038-077cd65f93e3.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readylate-20261106-143038-077cd65f93e3\\readylate-20261106-143038-077cd65f93e3.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 1580,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": true,
+          "assignWin32": 0,
+          "assigned": true,
+          "handshake": false,
+          "handshakeWaitSec": 15.04,
+          "terminated": false,
+          "terminateWin32": null,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [],
+          "activeAfterRun": null,
+          "activeAfterRunSamples": [],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": true,
+          "safetyTerminateWin32": 0,
+          "safetyWait": {
+            "ok": true,
+            "active": 0,
+            "seconds": 0.008,
+            "error": null,
+            "reason": "handshake-failed"
+          },
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": null,
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 524,
+          "atExit": 564,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 1,
+          "processHandlesClosed": 2
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": null,
+        "injectedFaults": [],
+        "unexpectedError": null,
+        "cases": [],
+        "machineSuccess": null,
+        "machineDoneSeen": false,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readylate-20261106-143038-077cd65f93e3\\readylate-20261106-143038-077cd65f93e3.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\readylate-20261106-143038-077cd65f93e3\\readylate-20261106-143038-077cd65f93e3.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-assign-fault",
+      "expected": 9,
+      "exit": 9,
+      "wallSeconds": 2.624,
+      "reason": "job object could not be assigned to the root process; refusing to run without provable control: injected AssignProcessToJobObject failure (DS1_R4_FAULT=assign)",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-assign-fault.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-assign-fault.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-assign-fault-r4-assign-fault.cmd",
+      "runNonce": "906199913c28",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\assignfail-20261106-143101-906199913c28",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\assignfail-20261106-143101-906199913c28\\assignfail-20261106-143101-906199913c28.machine.jsonl",
+      "machineLogBytes": 0,
+      "machineEventLines": 0,
+      "injectedFault": "assign",
+      "injectedFaults": "assign",
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 2208,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": false,
+        "assignWin32": 5,
+        "assigned": false,
+        "handshake": false,
+        "handshakeWaitSec": null,
+        "terminated": false,
+        "terminateWin32": null,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [],
+        "activeAfterRun": null,
+        "activeAfterRunSamples": [],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": null,
+        "safetyTerminateWin32": null,
+        "safetyWait": null,
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": "injected AssignProcessToJobObject failure (DS1_R4_FAULT=assign)",
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 11312,
+        "creation": "11/06/2026 14:31:01"
+      },
+      "killAttempts": {
+        "pid": 11312,
+        "action": "taskkill",
+        "exit": 0,
+        "stdout": "SUCCESS: The process with PID 11312 has been terminated.",
+        "stderr": ""
+      },
+      "handles": {
+        "start": 530,
+        "atExit": 575,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 0,
+        "processHandlesClosed": 1
+      },
+      "caseResult": null,
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "assignfail",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:31:01.2505381+08:00",
+        "finishedAt": "2026-11-06T14:31:03.0021635+08:00",
+        "seconds": null,
+        "exit": null,
+        "exitCode": 9,
+        "passed": false,
+        "reason": "job object could not be assigned to the root process; refusing to run without provable control: injected AssignProcessToJobObject failure (DS1_R4_FAULT=assign)",
+        "runNonce": "906199913c28",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\assignfail-20261106-143101-906199913c28",
+        "faultRequested": "assign",
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": null,
+          "exactlyOneRequestedCase": null,
+          "observation": null,
+          "controlScope": null,
+          "jobGates": true,
+          "handshakePassed": false
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 60,
+        "hardTimeoutHit": false,
+        "rootProcess": {
+          "pid": 11312,
+          "creation": "11/06/2026 14:31:01"
+        },
+        "ownedProcesses": [],
+        "protectedProcesses": [],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [
+          {
+            "pid": 11312,
+            "action": "taskkill",
+            "exit": 0,
+            "stdout": "SUCCESS: The process with PID 11312 has been terminated.",
+            "stderr": ""
+          }
+        ],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": null,
+        "cleanupWaitSeconds": 0.749,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\assignfail-20261106-143101-906199913c28\\assignfail-20261106-143101-906199913c28.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\assignfail-20261106-143101-906199913c28\\assignfail-20261106-143101-906199913c28.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 2208,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": false,
+          "assignWin32": 5,
+          "assigned": false,
+          "handshake": false,
+          "handshakeWaitSec": null,
+          "terminated": false,
+          "terminateWin32": null,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [],
+          "activeAfterRun": null,
+          "activeAfterRunSamples": [],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": null,
+          "safetyTerminateWin32": null,
+          "safetyWait": null,
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": "injected AssignProcessToJobObject failure (DS1_R4_FAULT=assign)",
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 530,
+          "atExit": 575,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 0,
+          "processHandlesClosed": 1
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": "assign",
+        "injectedFaults": [
+          "assign"
+        ],
+        "unexpectedError": null,
+        "cases": [],
+        "machineSuccess": null,
+        "machineDoneSeen": false,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\assignfail-20261106-143101-906199913c28\\assignfail-20261106-143101-906199913c28.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\assignfail-20261106-143101-906199913c28\\assignfail-20261106-143101-906199913c28.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-job-query-null",
+      "expected": 8,
+      "exit": 8,
+      "wallSeconds": 2.943,
+      "reason": "final job active-process query was unavailable",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-job-query-null.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-job-query-null.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-job-query-null-r4-job-query-null.cmd",
+      "runNonce": "3249471c9e80",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\querynull-20261106-143103-3249471c9e80",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\querynull-20261106-143103-3249471c9e80\\querynull-20261106-143103-3249471c9e80.machine.jsonl",
+      "machineLogBytes": 408,
+      "machineEventLines": 5,
+      "injectedFault": "job_query",
+      "injectedFaults": "job_query",
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 2072,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": true,
+        "assignWin32": 0,
+        "assigned": true,
+        "handshake": true,
+        "handshakeWaitSec": 0.003,
+        "terminated": false,
+        "terminateWin32": null,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [],
+        "activeAfterRun": null,
+        "activeAfterRunSamples": [
+          {
+            "at": "2026-11-06T14:31:05.9291122+08:00",
+            "active": null
+          }
+        ],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": null,
+        "safetyTerminateWin32": null,
+        "safetyWait": null,
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": "job_query",
+        "error": "final job active-process query was unavailable after the root exited",
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 33100,
+        "creation": "11/06/2026 14:31:04"
+      },
+      "killAttempts": null,
+      "handles": {
+        "start": 524,
+        "atExit": 577,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 1,
+        "processHandlesClosed": 2
+      },
+      "caseResult": {
+        "id": 3,
+        "name": "r4 controlled case",
+        "startMs": 10,
+        "result": "success",
+        "doneMs": 20,
+        "hidden": false
+      },
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "querynull",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:31:03.9512848+08:00",
+        "finishedAt": "2026-11-06T14:31:06.1067924+08:00",
+        "seconds": 1.635,
+        "exit": 0,
+        "exitCode": 8,
+        "passed": false,
+        "reason": "final job active-process query was unavailable",
+        "runNonce": "3249471c9e80",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\querynull-20261106-143103-3249471c9e80",
+        "faultRequested": "job_query",
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": 1,
+          "exactlyOneRequestedCase": true,
+          "observation": "ok",
+          "controlScope": "job-object",
+          "jobGates": true,
+          "handshakePassed": true
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 60,
+        "hardTimeoutHit": false,
+        "rootProcess": {
+          "pid": 33100,
+          "creation": "11/06/2026 14:31:04"
+        },
+        "ownedProcesses": [
+          {
+            "pid": 33100,
+            "parent": 0,
+            "name": "root",
+            "creation": "11/06/2026 14:31:04"
+          }
+        ],
+        "protectedProcesses": [
+          {
+            "pid": 26892,
+            "role": "ancestor"
+          },
+          {
+            "pid": 33520,
+            "role": "self"
+          },
+          {
+            "pid": 10944,
+            "role": "ancestor"
+          },
+          {
+            "pid": 30816,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28484,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16736,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28312,
+            "role": "ancestor"
+          },
+          {
+            "pid": 31420,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16680,
+            "role": "ancestor"
+          },
+          {
+            "pid": 26828,
+            "role": "ancestor"
+          },
+          {
+            "pid": 25228,
+            "role": "ancestor"
+          }
+        ],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": 5,
+        "cleanupWaitSeconds": 0.128,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\querynull-20261106-143103-3249471c9e80\\querynull-20261106-143103-3249471c9e80.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\querynull-20261106-143103-3249471c9e80\\querynull-20261106-143103-3249471c9e80.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 2072,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": true,
+          "assignWin32": 0,
+          "assigned": true,
+          "handshake": true,
+          "handshakeWaitSec": 0.003,
+          "terminated": false,
+          "terminateWin32": null,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [],
+          "activeAfterRun": null,
+          "activeAfterRunSamples": [
+            {
+              "at": "2026-11-06T14:31:05.9291122+08:00",
+              "active": null
+            }
+          ],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": null,
+          "safetyTerminateWin32": null,
+          "safetyWait": null,
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": "job_query",
+          "error": "final job active-process query was unavailable after the root exited",
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 524,
+          "atExit": 577,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 1,
+          "processHandlesClosed": 2
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": "job_query",
+        "injectedFaults": [
+          "job_query"
+        ],
+        "unexpectedError": null,
+        "cases": [
+          {
+            "id": 3,
+            "name": "r4 controlled case",
+            "startMs": 10,
+            "result": "success",
+            "doneMs": 20,
+            "hidden": false
+          }
+        ],
+        "machineSuccess": true,
+        "machineDoneSeen": true,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\querynull-20261106-143103-3249471c9e80\\querynull-20261106-143103-3249471c9e80.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\querynull-20261106-143103-3249471c9e80\\querynull-20261106-143103-3249471c9e80.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-job-query-timeout",
+      "expected": 7,
+      "exit": 7,
+      "wallSeconds": 5.927,
+      "reason": "hard-timeout cleanup was not confirmed by successful job termination, zero active processes and owned-process verification",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-job-query-timeout.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-job-query-timeout.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-job-query-timeout-r4-job-query-timeout.cmd",
+      "runNonce": "560abac8bc82",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\queryto-20261106-143106-560abac8bc82",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\queryto-20261106-143106-560abac8bc82\\queryto-20261106-143106-560abac8bc82.machine.jsonl",
+      "machineLogBytes": 408,
+      "machineEventLines": 5,
+      "injectedFault": "job_query_timeout",
+      "injectedFaults": "job_query_timeout",
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 1516,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": true,
+        "assignWin32": 0,
+        "assigned": true,
+        "handshake": true,
+        "handshakeWaitSec": 0.003,
+        "terminated": true,
+        "terminateWin32": 0,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [
+          {
+            "at": "2026-11-06T14:31:11.859582+08:00",
+            "active": null
+          }
+        ],
+        "activeAfterRun": null,
+        "activeAfterRunSamples": [],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": null,
+        "safetyTerminateWin32": null,
+        "safetyWait": null,
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": "job_query_timeout",
+        "error": null,
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 31212,
+        "creation": "11/06/2026 14:31:07"
+      },
+      "killAttempts": null,
+      "handles": {
+        "start": 526,
+        "atExit": 572,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 1,
+        "processHandlesClosed": 2
+      },
+      "caseResult": {
+        "id": 3,
+        "name": "r4 controlled case",
+        "startMs": 10,
+        "result": "success",
+        "doneMs": 20,
+        "hidden": false
+      },
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "queryto",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:31:06.8708638+08:00",
+        "finishedAt": "2026-11-06T14:31:12.0412275+08:00",
+        "seconds": 4.676,
+        "exit": 124,
+        "exitCode": 7,
+        "passed": false,
+        "reason": "hard-timeout cleanup was not confirmed by successful job termination, zero active processes and owned-process verification",
+        "runNonce": "560abac8bc82",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\queryto-20261106-143106-560abac8bc82",
+        "faultRequested": "job_query_timeout",
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": 1,
+          "exactlyOneRequestedCase": true,
+          "observation": "ok",
+          "controlScope": "job-object",
+          "jobGates": true,
+          "handshakePassed": true
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 3,
+        "hardTimeoutHit": true,
+        "rootProcess": {
+          "pid": 31212,
+          "creation": "11/06/2026 14:31:07"
+        },
+        "ownedProcesses": [
+          {
+            "pid": 28028,
+            "parent": 31212,
+            "name": "PING.EXE",
+            "creation": "11/06/2026 14:31:08"
+          },
+          {
+            "pid": 31212,
+            "parent": 0,
+            "name": "root",
+            "creation": "11/06/2026 14:31:07"
+          }
+        ],
+        "protectedProcesses": [
+          {
+            "pid": 26892,
+            "role": "ancestor"
+          },
+          {
+            "pid": 31804,
+            "role": "self"
+          },
+          {
+            "pid": 10944,
+            "role": "ancestor"
+          },
+          {
+            "pid": 30816,
+            "role": "ancestor"
+          },
+          {
+            "pid": 26828,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28484,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16736,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28312,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16680,
+            "role": "ancestor"
+          },
+          {
+            "pid": 11664,
+            "role": "ancestor"
+          },
+          {
+            "pid": 25228,
+            "role": "ancestor"
+          }
+        ],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": 5,
+        "cleanupWaitSeconds": 0.119,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\queryto-20261106-143106-560abac8bc82\\queryto-20261106-143106-560abac8bc82.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\queryto-20261106-143106-560abac8bc82\\queryto-20261106-143106-560abac8bc82.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 1516,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": true,
+          "assignWin32": 0,
+          "assigned": true,
+          "handshake": true,
+          "handshakeWaitSec": 0.003,
+          "terminated": true,
+          "terminateWin32": 0,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [
+            {
+              "at": "2026-11-06T14:31:11.859582+08:00",
+              "active": null
+            }
+          ],
+          "activeAfterRun": null,
+          "activeAfterRunSamples": [],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": null,
+          "safetyTerminateWin32": null,
+          "safetyWait": null,
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": "job_query_timeout",
+          "error": null,
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 526,
+          "atExit": 572,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 1,
+          "processHandlesClosed": 2
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": "job_query_timeout",
+        "injectedFaults": [
+          "job_query_timeout"
+        ],
+        "unexpectedError": null,
+        "cases": [
+          {
+            "id": 3,
+            "name": "r4 controlled case",
+            "startMs": 10,
+            "result": "success",
+            "doneMs": 20,
+            "hidden": false
+          }
+        ],
+        "machineSuccess": true,
+        "machineDoneSeen": true,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\queryto-20261106-143106-560abac8bc82\\queryto-20261106-143106-560abac8bc82.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\queryto-20261106-143106-560abac8bc82\\queryto-20261106-143106-560abac8bc82.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-terminate-false",
+      "expected": 7,
+      "exit": 7,
+      "wallSeconds": 21.706,
+      "reason": "hard-timeout cleanup was not confirmed by successful job termination, zero active processes and owned-process verification",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-terminate-false.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-terminate-false.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-terminate-false-r4-terminate-false.cmd",
+      "runNonce": "fdf3cd6c9d89",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termfalse-20261106-143112-fdf3cd6c9d89",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termfalse-20261106-143112-fdf3cd6c9d89\\termfalse-20261106-143112-fdf3cd6c9d89.machine.jsonl",
+      "machineLogBytes": 408,
+      "machineEventLines": 5,
+      "injectedFault": "terminate",
+      "injectedFaults": "terminate",
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 2164,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": true,
+        "assignWin32": 0,
+        "assigned": true,
+        "handshake": true,
+        "handshakeWaitSec": 0.003,
+        "terminated": false,
+        "terminateWin32": 5,
+        "activeAfterTerminate": 2,
+        "activeAfterTerminateSamples": [
+          {
+            "at": "2026-11-06T14:31:17.8523284+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:18.0731148+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:18.2742782+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:18.4809414+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:18.6808657+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:18.9086976+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:19.118555+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:19.3426968+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:19.5560578+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:19.7726193+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:19.9727061+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:20.1734637+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:20.3734086+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:20.5738869+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:20.7802561+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:20.9804511+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:21.1813297+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:21.4067203+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:21.6093554+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:21.8223343+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:22.0236931+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:22.2391672+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:22.4396807+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:22.6401269+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:22.8402844+08:00",
+            "active": 2
+          },
+          {
+            "at": "2026-11-06T14:31:23.0426245+08:00",
+            "active": 2
+          }
+        ],
+        "activeAfterRun": null,
+        "activeAfterRunSamples": [],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": true,
+        "safetyTerminateWin32": 0,
+        "safetyWait": {
+          "ok": true,
+          "active": 0,
+          "seconds": 0.0,
+          "error": null,
+          "reason": "timeout-terminate-failed"
+        },
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": null,
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 31328,
+        "creation": "11/06/2026 14:31:13"
+      },
+      "killAttempts": null,
+      "handles": {
+        "start": 524,
+        "atExit": 567,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 1,
+        "processHandlesClosed": 2
+      },
+      "caseResult": {
+        "id": 3,
+        "name": "r4 controlled case",
+        "startMs": 10,
+        "result": "success",
+        "doneMs": 20,
+        "hidden": false
+      },
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "termfalse",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:31:12.7649708+08:00",
+        "finishedAt": "2026-11-06T14:31:33.8395657+08:00",
+        "seconds": 4.732,
+        "exit": 0,
+        "exitCode": 7,
+        "passed": false,
+        "reason": "hard-timeout cleanup was not confirmed by successful job termination, zero active processes and owned-process verification",
+        "runNonce": "fdf3cd6c9d89",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termfalse-20261106-143112-fdf3cd6c9d89",
+        "faultRequested": "terminate",
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": 1,
+          "exactlyOneRequestedCase": true,
+          "observation": "ok",
+          "controlScope": "job-object",
+          "jobGates": true,
+          "handshakePassed": true
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 3,
+        "hardTimeoutHit": true,
+        "rootProcess": {
+          "pid": 31328,
+          "creation": "11/06/2026 14:31:13"
+        },
+        "ownedProcesses": [
+          {
+            "pid": 31328,
+            "parent": 0,
+            "name": "root",
+            "creation": "11/06/2026 14:31:13"
+          },
+          {
+            "pid": 18268,
+            "parent": 31328,
+            "name": "PING.EXE",
+            "creation": "11/06/2026 14:31:14"
+          }
+        ],
+        "protectedProcesses": [
+          {
+            "pid": 26892,
+            "role": "ancestor"
+          },
+          {
+            "pid": 10944,
+            "role": "ancestor"
+          },
+          {
+            "pid": 30816,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28484,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16736,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28312,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16680,
+            "role": "ancestor"
+          },
+          {
+            "pid": 31760,
+            "role": "self"
+          },
+          {
+            "pid": 13620,
+            "role": "ancestor"
+          },
+          {
+            "pid": 26828,
+            "role": "ancestor"
+          },
+          {
+            "pid": 25228,
+            "role": "ancestor"
+          }
+        ],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": 5,
+        "cleanupWaitSeconds": 0.155,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termfalse-20261106-143112-fdf3cd6c9d89\\termfalse-20261106-143112-fdf3cd6c9d89.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termfalse-20261106-143112-fdf3cd6c9d89\\termfalse-20261106-143112-fdf3cd6c9d89.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 2164,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": true,
+          "assignWin32": 0,
+          "assigned": true,
+          "handshake": true,
+          "handshakeWaitSec": 0.003,
+          "terminated": false,
+          "terminateWin32": 5,
+          "activeAfterTerminate": 2,
+          "activeAfterTerminateSamples": [
+            {
+              "at": "2026-11-06T14:31:17.8523284+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:18.0731148+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:18.2742782+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:18.4809414+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:18.6808657+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:18.9086976+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:19.118555+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:19.3426968+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:19.5560578+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:19.7726193+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:19.9727061+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:20.1734637+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:20.3734086+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:20.5738869+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:20.7802561+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:20.9804511+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:21.1813297+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:21.4067203+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:21.6093554+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:21.8223343+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:22.0236931+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:22.2391672+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:22.4396807+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:22.6401269+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:22.8402844+08:00",
+              "active": 2
+            },
+            {
+              "at": "2026-11-06T14:31:23.0426245+08:00",
+              "active": 2
+            }
+          ],
+          "activeAfterRun": null,
+          "activeAfterRunSamples": [],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": true,
+          "safetyTerminateWin32": 0,
+          "safetyWait": {
+            "ok": true,
+            "active": 0,
+            "seconds": 0.0,
+            "error": null,
+            "reason": "timeout-terminate-failed"
+          },
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": null,
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 524,
+          "atExit": 567,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 1,
+          "processHandlesClosed": 2
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": "terminate",
+        "injectedFaults": [
+          "terminate"
+        ],
+        "unexpectedError": null,
+        "cases": [
+          {
+            "id": 3,
+            "name": "r4 controlled case",
+            "startMs": 10,
+            "result": "success",
+            "doneMs": 20,
+            "hidden": false
+          }
+        ],
+        "machineSuccess": true,
+        "machineDoneSeen": true,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termfalse-20261106-143112-fdf3cd6c9d89\\termfalse-20261106-143112-fdf3cd6c9d89.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termfalse-20261106-143112-fdf3cd6c9d89\\termfalse-20261106-143112-fdf3cd6c9d89.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-terminate-alive",
+      "expected": 7,
+      "exit": 7,
+      "wallSeconds": 9.584,
+      "reason": "hard-timeout cleanup was not confirmed by successful job termination, zero active processes and owned-process verification",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-terminate-alive.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-terminate-alive.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-terminate-alive-r4-terminate-alive.cmd",
+      "runNonce": "4d003b2e0593",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termalive-20261106-143134-4d003b2e0593",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termalive-20261106-143134-4d003b2e0593\\termalive-20261106-143134-4d003b2e0593.machine.jsonl",
+      "machineLogBytes": 408,
+      "machineEventLines": 5,
+      "injectedFault": "terminate_alive",
+      "injectedFaults": "terminate_alive",
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 2184,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": true,
+        "assignWin32": 0,
+        "assigned": true,
+        "handshake": true,
+        "handshakeWaitSec": 0.003,
+        "terminated": true,
+        "terminateWin32": 0,
+        "activeAfterTerminate": 1,
+        "activeAfterTerminateSamples": [
+          {
+            "at": "2026-11-06T14:31:40.0451665+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:40.263253+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:40.4645394+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:40.6664758+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:40.8708253+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:41.0772915+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:41.2817936+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:41.4883575+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:41.6937249+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:41.9001512+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:42.1123522+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:42.3164741+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:42.5168027+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:42.7171641+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:42.918316+08:00",
+            "active": 0
+          },
+          {
+            "at": "2026-11-06T14:31:43.1221265+08:00",
+            "active": 0
+          }
+        ],
+        "activeAfterRun": null,
+        "activeAfterRunSamples": [],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": null,
+        "safetyTerminateWin32": null,
+        "safetyWait": null,
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": null,
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 30032,
+        "creation": "11/06/2026 14:31:34"
+      },
+      "killAttempts": null,
+      "handles": {
+        "start": 524,
+        "atExit": 569,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 1,
+        "processHandlesClosed": 2
+      },
+      "caseResult": {
+        "id": 3,
+        "name": "r4 controlled case",
+        "startMs": 10,
+        "result": "success",
+        "doneMs": 20,
+        "hidden": false
+      },
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "termalive",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:31:34.5938655+08:00",
+        "finishedAt": "2026-11-06T14:31:43.3248243+08:00",
+        "seconds": 5.03,
+        "exit": 124,
+        "exitCode": 7,
+        "passed": false,
+        "reason": "hard-timeout cleanup was not confirmed by successful job termination, zero active processes and owned-process verification",
+        "runNonce": "4d003b2e0593",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termalive-20261106-143134-4d003b2e0593",
+        "faultRequested": "terminate_alive",
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": 1,
+          "exactlyOneRequestedCase": true,
+          "observation": "ok",
+          "controlScope": "job-object",
+          "jobGates": true,
+          "handshakePassed": true
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 3,
+        "hardTimeoutHit": true,
+        "rootProcess": {
+          "pid": 30032,
+          "creation": "11/06/2026 14:31:34"
+        },
+        "ownedProcesses": [
+          {
+            "pid": 30032,
+            "parent": 0,
+            "name": "root",
+            "creation": "11/06/2026 14:31:34"
+          },
+          {
+            "pid": 31324,
+            "parent": 30032,
+            "name": "PING.EXE",
+            "creation": "11/06/2026 14:31:36"
+          }
+        ],
+        "protectedProcesses": [
+          {
+            "pid": 26892,
+            "role": "ancestor"
+          },
+          {
+            "pid": 10944,
+            "role": "ancestor"
+          },
+          {
+            "pid": 30816,
+            "role": "ancestor"
+          },
+          {
+            "pid": 25884,
+            "role": "self"
+          },
+          {
+            "pid": 28484,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16736,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28312,
+            "role": "ancestor"
+          },
+          {
+            "pid": 27868,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16680,
+            "role": "ancestor"
+          },
+          {
+            "pid": 26828,
+            "role": "ancestor"
+          },
+          {
+            "pid": 25228,
+            "role": "ancestor"
+          }
+        ],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": 3,
+        "cleanupWaitSeconds": 0.134,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termalive-20261106-143134-4d003b2e0593\\termalive-20261106-143134-4d003b2e0593.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termalive-20261106-143134-4d003b2e0593\\termalive-20261106-143134-4d003b2e0593.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 2184,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": true,
+          "assignWin32": 0,
+          "assigned": true,
+          "handshake": true,
+          "handshakeWaitSec": 0.003,
+          "terminated": true,
+          "terminateWin32": 0,
+          "activeAfterTerminate": 1,
+          "activeAfterTerminateSamples": [
+            {
+              "at": "2026-11-06T14:31:40.0451665+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:40.263253+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:40.4645394+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:40.6664758+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:40.8708253+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:41.0772915+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:41.2817936+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:41.4883575+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:41.6937249+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:41.9001512+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:42.1123522+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:42.3164741+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:42.5168027+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:42.7171641+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:42.918316+08:00",
+              "active": 0
+            },
+            {
+              "at": "2026-11-06T14:31:43.1221265+08:00",
+              "active": 0
+            }
+          ],
+          "activeAfterRun": null,
+          "activeAfterRunSamples": [],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": null,
+          "safetyTerminateWin32": null,
+          "safetyWait": null,
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": null,
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 524,
+          "atExit": 569,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 1,
+          "processHandlesClosed": 2
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": "terminate_alive",
+        "injectedFaults": [
+          "terminate_alive"
+        ],
+        "unexpectedError": null,
+        "cases": [
+          {
+            "id": 3,
+            "name": "r4 controlled case",
+            "startMs": 10,
+            "result": "success",
+            "doneMs": 20,
+            "hidden": false
+          }
+        ],
+        "machineSuccess": true,
+        "machineDoneSeen": true,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termalive-20261106-143134-4d003b2e0593\\termalive-20261106-143134-4d003b2e0593.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\termalive-20261106-143134-4d003b2e0593\\termalive-20261106-143134-4d003b2e0593.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-leftover-terminate-false",
+      "expected": 7,
+      "exit": 7,
+      "wallSeconds": 9.304,
+      "reason": "leftover job processes were not confirmed terminated and absent",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-leftover-terminate-false.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-leftover-terminate-false.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-leftover-terminate-false-r4-leftover-terminate-false.cmd",
+      "runNonce": "622552fed39d",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\leftofterm-20261106-143144-622552fed39d",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\leftofterm-20261106-143144-622552fed39d\\leftofterm-20261106-143144-622552fed39d.machine.jsonl",
+      "machineLogBytes": 408,
+      "machineEventLines": 5,
+      "injectedFault": "leftover_terminate",
+      "injectedFaults": "leftover_terminate",
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 1488,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": true,
+        "assignWin32": 0,
+        "assigned": true,
+        "handshake": true,
+        "handshakeWaitSec": 0.004,
+        "terminated": false,
+        "terminateWin32": null,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [],
+        "activeAfterRun": 1,
+        "activeAfterRunSamples": [
+          {
+            "at": "2026-11-06T14:31:46.898601+08:00",
+            "active": 1
+          }
+        ],
+        "leftoverTerminated": false,
+        "leftoverWin32": 5,
+        "activeAfterLeftoverCleanup": 1,
+        "leftoverCleanupSamples": [
+          {
+            "at": "2026-11-06T14:31:46.9087567+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:47.129424+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:47.3448603+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:47.5501626+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:47.753874+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:47.9541317+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:48.1550455+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:48.3593211+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:48.5598789+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:48.7600717+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:48.9763552+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:49.1820929+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:49.3945656+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:49.6056807+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:49.8090978+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:50.0123736+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:50.2133651+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:50.4172179+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:50.6213665+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:50.822277+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:51.0264941+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:51.2268085+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:51.4485463+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:51.6490856+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:51.8720038+08:00",
+            "active": 1
+          },
+          {
+            "at": "2026-11-06T14:31:52.0752362+08:00",
+            "active": 1
+          }
+        ],
+        "safetyTerminate": true,
+        "safetyTerminateWin32": 0,
+        "safetyWait": {
+          "ok": true,
+          "active": 0,
+          "seconds": 0.0,
+          "error": null,
+          "reason": "leftover-terminate-failed"
+        },
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": null,
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 21188,
+        "creation": "11/06/2026 14:31:44"
+      },
+      "killAttempts": null,
+      "handles": {
+        "start": 528,
+        "atExit": 577,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 1,
+        "processHandlesClosed": 2
+      },
+      "caseResult": {
+        "id": 3,
+        "name": "r4 controlled case",
+        "startMs": 10,
+        "result": "success",
+        "doneMs": 20,
+        "hidden": false
+      },
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "leftofterm",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:31:44.1326195+08:00",
+        "finishedAt": "2026-11-06T14:31:52.6091823+08:00",
+        "seconds": 2.108,
+        "exit": 0,
+        "exitCode": 7,
+        "passed": false,
+        "reason": "leftover job processes were not confirmed terminated and absent",
+        "runNonce": "622552fed39d",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\leftofterm-20261106-143144-622552fed39d",
+        "faultRequested": "leftover_terminate",
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": 1,
+          "exactlyOneRequestedCase": true,
+          "observation": "ok",
+          "controlScope": "job-object",
+          "jobGates": true,
+          "handshakePassed": true
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 60,
+        "hardTimeoutHit": false,
+        "rootProcess": {
+          "pid": 21188,
+          "creation": "11/06/2026 14:31:44"
+        },
+        "ownedProcesses": [
+          {
+            "pid": 21188,
+            "parent": 0,
+            "name": "root",
+            "creation": "11/06/2026 14:31:44"
+          }
+        ],
+        "protectedProcesses": [
+          {
+            "pid": 28312,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28116,
+            "role": "self"
+          },
+          {
+            "pid": 10944,
+            "role": "ancestor"
+          },
+          {
+            "pid": 30816,
+            "role": "ancestor"
+          },
+          {
+            "pid": 32532,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28484,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16736,
+            "role": "ancestor"
+          },
+          {
+            "pid": 26892,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16680,
+            "role": "ancestor"
+          },
+          {
+            "pid": 26828,
+            "role": "ancestor"
+          },
+          {
+            "pid": 25228,
+            "role": "ancestor"
+          }
+        ],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": 5,
+        "cleanupWaitSeconds": 0.144,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\leftofterm-20261106-143144-622552fed39d\\leftofterm-20261106-143144-622552fed39d.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\leftofterm-20261106-143144-622552fed39d\\leftofterm-20261106-143144-622552fed39d.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 1488,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": true,
+          "assignWin32": 0,
+          "assigned": true,
+          "handshake": true,
+          "handshakeWaitSec": 0.004,
+          "terminated": false,
+          "terminateWin32": null,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [],
+          "activeAfterRun": 1,
+          "activeAfterRunSamples": [
+            {
+              "at": "2026-11-06T14:31:46.898601+08:00",
+              "active": 1
+            }
+          ],
+          "leftoverTerminated": false,
+          "leftoverWin32": 5,
+          "activeAfterLeftoverCleanup": 1,
+          "leftoverCleanupSamples": [
+            {
+              "at": "2026-11-06T14:31:46.9087567+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:47.129424+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:47.3448603+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:47.5501626+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:47.753874+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:47.9541317+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:48.1550455+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:48.3593211+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:48.5598789+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:48.7600717+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:48.9763552+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:49.1820929+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:49.3945656+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:49.6056807+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:49.8090978+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:50.0123736+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:50.2133651+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:50.4172179+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:50.6213665+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:50.822277+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:51.0264941+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:51.2268085+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:51.4485463+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:51.6490856+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:51.8720038+08:00",
+              "active": 1
+            },
+            {
+              "at": "2026-11-06T14:31:52.0752362+08:00",
+              "active": 1
+            }
+          ],
+          "safetyTerminate": true,
+          "safetyTerminateWin32": 0,
+          "safetyWait": {
+            "ok": true,
+            "active": 0,
+            "seconds": 0.0,
+            "error": null,
+            "reason": "leftover-terminate-failed"
+          },
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": null,
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 528,
+          "atExit": 577,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 1,
+          "processHandlesClosed": 2
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": "leftover_terminate",
+        "injectedFaults": [
+          "leftover_terminate"
+        ],
+        "unexpectedError": null,
+        "cases": [
+          {
+            "id": 3,
+            "name": "r4 controlled case",
+            "startMs": 10,
+            "result": "success",
+            "doneMs": 20,
+            "hidden": false
+          }
+        ],
+        "machineSuccess": true,
+        "machineDoneSeen": true,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\leftofterm-20261106-143144-622552fed39d\\leftofterm-20261106-143144-622552fed39d.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\leftofterm-20261106-143144-622552fed39d\\leftofterm-20261106-143144-622552fed39d.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-nonce-seq-1",
+      "expected": 0,
+      "exit": 0,
+      "wallSeconds": 3.406,
+      "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-nonce-seq-1.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-nonce-seq-1.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-nonce-seq-1-r4-nonce-seq-1.cmd",
+      "runNonce": "bfea3d0a7d24",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143153-bfea3d0a7d24",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143153-bfea3d0a7d24\\nonceseq-20261106-143153-bfea3d0a7d24.machine.jsonl",
+      "machineLogBytes": 408,
+      "machineEventLines": 5,
+      "injectedFault": null,
+      "injectedFaults": null,
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 1672,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": true,
+        "assignWin32": 0,
+        "assigned": true,
+        "handshake": true,
+        "handshakeWaitSec": 0.003,
+        "terminated": false,
+        "terminateWin32": null,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [],
+        "activeAfterRun": 0,
+        "activeAfterRunSamples": [
+          {
+            "at": "2026-11-06T14:31:55.8250969+08:00",
+            "active": 0
+          }
+        ],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": null,
+        "safetyTerminateWin32": null,
+        "safetyWait": null,
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": null,
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 32140,
+        "creation": "11/06/2026 14:31:53"
+      },
+      "killAttempts": null,
+      "handles": {
+        "start": 523,
+        "atExit": 568,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 1,
+        "processHandlesClosed": 2
+      },
+      "caseResult": {
+        "id": 3,
+        "name": "r4 controlled case",
+        "startMs": 10,
+        "result": "success",
+        "doneMs": 20,
+        "hidden": false
+      },
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "nonceseq",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:31:53.4663958+08:00",
+        "finishedAt": "2026-11-06T14:31:56.0342081+08:00",
+        "seconds": 1.998,
+        "exit": 0,
+        "exitCode": 0,
+        "passed": true,
+        "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+        "runNonce": "bfea3d0a7d24",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143153-bfea3d0a7d24",
+        "faultRequested": null,
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": 1,
+          "exactlyOneRequestedCase": true,
+          "observation": "ok",
+          "controlScope": "job-object",
+          "jobGates": true,
+          "handshakePassed": true
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 60,
+        "hardTimeoutHit": false,
+        "rootProcess": {
+          "pid": 32140,
+          "creation": "11/06/2026 14:31:53"
+        },
+        "ownedProcesses": [
+          {
+            "pid": 32140,
+            "parent": 0,
+            "name": "root",
+            "creation": "11/06/2026 14:31:53"
+          }
+        ],
+        "protectedProcesses": [
+          {
+            "pid": 26892,
+            "role": "ancestor"
+          },
+          {
+            "pid": 10944,
+            "role": "ancestor"
+          },
+          {
+            "pid": 30816,
+            "role": "ancestor"
+          },
+          {
+            "pid": 27960,
+            "role": "self"
+          },
+          {
+            "pid": 28484,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16736,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28312,
+            "role": "ancestor"
+          },
+          {
+            "pid": 30844,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16680,
+            "role": "ancestor"
+          },
+          {
+            "pid": 26828,
+            "role": "ancestor"
+          },
+          {
+            "pid": 25228,
+            "role": "ancestor"
+          }
+        ],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": 5,
+        "cleanupWaitSeconds": 0.152,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143153-bfea3d0a7d24\\nonceseq-20261106-143153-bfea3d0a7d24.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143153-bfea3d0a7d24\\nonceseq-20261106-143153-bfea3d0a7d24.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 1672,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": true,
+          "assignWin32": 0,
+          "assigned": true,
+          "handshake": true,
+          "handshakeWaitSec": 0.003,
+          "terminated": false,
+          "terminateWin32": null,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [],
+          "activeAfterRun": 0,
+          "activeAfterRunSamples": [
+            {
+              "at": "2026-11-06T14:31:55.8250969+08:00",
+              "active": 0
+            }
+          ],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": null,
+          "safetyTerminateWin32": null,
+          "safetyWait": null,
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": null,
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 523,
+          "atExit": 568,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 1,
+          "processHandlesClosed": 2
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": null,
+        "injectedFaults": [],
+        "unexpectedError": null,
+        "cases": [
+          {
+            "id": 3,
+            "name": "r4 controlled case",
+            "startMs": 10,
+            "result": "success",
+            "doneMs": 20,
+            "hidden": false
+          }
+        ],
+        "machineSuccess": true,
+        "machineDoneSeen": true,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143153-bfea3d0a7d24\\nonceseq-20261106-143153-bfea3d0a7d24.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143153-bfea3d0a7d24\\nonceseq-20261106-143153-bfea3d0a7d24.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-nonce-seq-2",
+      "expected": 0,
+      "exit": 0,
+      "wallSeconds": 2.891,
+      "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-nonce-seq-2.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-nonce-seq-2.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-nonce-seq-2-r4-nonce-seq-2.cmd",
+      "runNonce": "39cd19209af8",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143156-39cd19209af8",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143156-39cd19209af8\\nonceseq-20261106-143156-39cd19209af8.machine.jsonl",
+      "machineLogBytes": 408,
+      "machineEventLines": 5,
+      "injectedFault": null,
+      "injectedFaults": null,
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 2168,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": true,
+        "assignWin32": 0,
+        "assigned": true,
+        "handshake": true,
+        "handshakeWaitSec": 0.003,
+        "terminated": false,
+        "terminateWin32": null,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [],
+        "activeAfterRun": 0,
+        "activeAfterRunSamples": [
+          {
+            "at": "2026-11-06T14:31:58.801703+08:00",
+            "active": 0
+          }
+        ],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": null,
+        "safetyTerminateWin32": null,
+        "safetyWait": null,
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": null,
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 25396,
+        "creation": "11/06/2026 14:31:57"
+      },
+      "killAttempts": null,
+      "handles": {
+        "start": 523,
+        "atExit": 568,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 1,
+        "processHandlesClosed": 2
+      },
+      "caseResult": {
+        "id": 3,
+        "name": "r4 controlled case",
+        "startMs": 10,
+        "result": "success",
+        "doneMs": 20,
+        "hidden": false
+      },
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "nonceseq",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:31:56.8242978+08:00",
+        "finishedAt": "2026-11-06T14:31:58.9553615+08:00",
+        "seconds": 1.662,
+        "exit": 0,
+        "exitCode": 0,
+        "passed": true,
+        "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+        "runNonce": "39cd19209af8",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143156-39cd19209af8",
+        "faultRequested": null,
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": 1,
+          "exactlyOneRequestedCase": true,
+          "observation": "ok",
+          "controlScope": "job-object",
+          "jobGates": true,
+          "handshakePassed": true
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 60,
+        "hardTimeoutHit": false,
+        "rootProcess": {
+          "pid": 25396,
+          "creation": "11/06/2026 14:31:57"
+        },
+        "ownedProcesses": [
+          {
+            "pid": 25396,
+            "parent": 0,
+            "name": "root",
+            "creation": "11/06/2026 14:31:57"
+          }
+        ],
+        "protectedProcesses": [
+          {
+            "pid": 32860,
+            "role": "ancestor"
+          },
+          {
+            "pid": 26892,
+            "role": "ancestor"
+          },
+          {
+            "pid": 10944,
+            "role": "ancestor"
+          },
+          {
+            "pid": 30816,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16736,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28484,
+            "role": "ancestor"
+          },
+          {
+            "pid": 31288,
+            "role": "self"
+          },
+          {
+            "pid": 28312,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16680,
+            "role": "ancestor"
+          },
+          {
+            "pid": 26828,
+            "role": "ancestor"
+          },
+          {
+            "pid": 25228,
+            "role": "ancestor"
+          }
+        ],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": 5,
+        "cleanupWaitSeconds": 0.107,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143156-39cd19209af8\\nonceseq-20261106-143156-39cd19209af8.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143156-39cd19209af8\\nonceseq-20261106-143156-39cd19209af8.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 2168,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": true,
+          "assignWin32": 0,
+          "assigned": true,
+          "handshake": true,
+          "handshakeWaitSec": 0.003,
+          "terminated": false,
+          "terminateWin32": null,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [],
+          "activeAfterRun": 0,
+          "activeAfterRunSamples": [
+            {
+              "at": "2026-11-06T14:31:58.801703+08:00",
+              "active": 0
+            }
+          ],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": null,
+          "safetyTerminateWin32": null,
+          "safetyWait": null,
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": null,
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 523,
+          "atExit": 568,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 1,
+          "processHandlesClosed": 2
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": null,
+        "injectedFaults": [],
+        "unexpectedError": null,
+        "cases": [
+          {
+            "id": 3,
+            "name": "r4 controlled case",
+            "startMs": 10,
+            "result": "success",
+            "doneMs": 20,
+            "hidden": false
+          }
+        ],
+        "machineSuccess": true,
+        "machineDoneSeen": true,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143156-39cd19209af8\\nonceseq-20261106-143156-39cd19209af8.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\seq\\nonceseq-20261106-143156-39cd19209af8\\nonceseq-20261106-143156-39cd19209af8.stderr.txt",
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "r4-nonce-par-a",
+      "exit": 0,
+      "runNonce": "127abcfb09cc",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\par\\noncepar-20261106-143159-127abcfb09cc",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\par\\noncepar-20261106-143159-127abcfb09cc\\noncepar-20261106-143159-127abcfb09cc.machine.jsonl",
+      "machineLogBytes": 408,
+      "machineEventLines": 5,
+      "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-nonce-par-a.summary.json",
+      "expected": 0
+    },
+    {
+      "id": "r4-nonce-par-b",
+      "exit": 0,
+      "runNonce": "489dc8b8b9b8",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\par\\noncepar-20261106-143159-489dc8b8b9b8",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\par\\noncepar-20261106-143159-489dc8b8b9b8\\noncepar-20261106-143159-489dc8b8b9b8.machine.jsonl",
+      "machineLogBytes": 408,
+      "machineEventLines": 5,
+      "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-nonce-par-b.summary.json",
+      "expected": 0
+    },
+    {
+      "id": "r4-planted-go",
+      "expected": 0,
+      "exit": 0,
+      "wallSeconds": 3.009,
+      "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+      "summaryPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-planted-go.summary.json",
+      "stderrPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\gates-fault\\r4-planted-go.entry-stderr.txt",
+      "cmdPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\ops\\fault-r4-planted-go-r4-planted-go.cmd",
+      "runNonce": "d060ac7b51f2",
+      "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\planted-20261106-143204-d060ac7b51f2",
+      "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\planted-20261106-143204-d060ac7b51f2\\planted-20261106-143204-d060ac7b51f2.machine.jsonl",
+      "machineLogBytes": 408,
+      "machineEventLines": 5,
+      "injectedFault": null,
+      "injectedFaults": null,
+      "job": {
+        "requested": true,
+        "disabledBy": null,
+        "created": true,
+        "createReturn": 1916,
+        "createWin32": 0,
+        "limitsReturn": true,
+        "limitsWin32": 0,
+        "killOnCloseLimitRequested": 8192,
+        "killOnClose": true,
+        "killOnCloseFlags": 8192,
+        "assignReturn": true,
+        "assignWin32": 0,
+        "assigned": true,
+        "handshake": true,
+        "handshakeWaitSec": 0.002,
+        "terminated": false,
+        "terminateWin32": null,
+        "activeAfterTerminate": null,
+        "activeAfterTerminateSamples": [],
+        "activeAfterRun": 0,
+        "activeAfterRunSamples": [
+          {
+            "at": "2026-11-06T14:32:06.3823312+08:00",
+            "active": 0
+          }
+        ],
+        "leftoverTerminated": null,
+        "leftoverWin32": null,
+        "activeAfterLeftoverCleanup": null,
+        "leftoverCleanupSamples": [],
+        "safetyTerminate": null,
+        "safetyTerminateWin32": null,
+        "safetyWait": null,
+        "handleClosed": true,
+        "allowTreeOnly": false,
+        "queryFault": null,
+        "error": null,
+        "limitsStructFlags": 8192
+      },
+      "cleanupVerified": true,
+      "observationFailed": false,
+      "identityFailure": false,
+      "rootProcess": {
+        "pid": 29348,
+        "creation": "11/06/2026 14:32:04"
+      },
+      "killAttempts": null,
+      "handles": {
+        "start": 523,
+        "atExit": 577,
+        "jobHandleOpened": true,
+        "processHandlesOpened": 1,
+        "processHandlesClosed": 2
+      },
+      "caseResult": {
+        "id": 3,
+        "name": "r4 controlled case",
+        "startMs": 10,
+        "result": "success",
+        "doneMs": 20,
+        "hidden": false
+      },
+      "summary": {
+        "tool": "Run-IsolatedHostCase.ps1",
+        "toolVersion": "R4",
+        "phase": "planted",
+        "appDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\repo\\app",
+        "testFile": "test/host/leader_settings_closeout_test.dart",
+        "namePattern": "r4 controlled case",
+        "runnerPath": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+        "startedAt": "2026-11-06T14:32:04.3950332+08:00",
+        "finishedAt": "2026-11-06T14:32:06.5698735+08:00",
+        "seconds": 1.69,
+        "exit": 0,
+        "exitCode": 0,
+        "passed": true,
+        "reason": "exactly one requested case ran in its own process, passed, and the job-owned tree was verified gone",
+        "runNonce": "d060ac7b51f2",
+        "runDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\planted-20261106-143204-d060ac7b51f2",
+        "faultRequested": null,
+        "gates": {
+          "preflight": {
+            "namePatternNonEmpty": true,
+            "appDirPresent": true,
+            "testFilePresent": true,
+            "runnerPresent": true,
+            "hardTimeoutPositive": true
+          },
+          "caseCount": 1,
+          "exactlyOneRequestedCase": true,
+          "observation": "ok",
+          "controlScope": "job-object",
+          "jobGates": true,
+          "handshakePassed": true
+        },
+        "argv": [
+          "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\probes\\stub-events.cmd",
+          "test",
+          "--no-pub",
+          "--machine",
+          "--concurrency=1",
+          "test/host/leader_settings_closeout_test.dart",
+          "--name",
+          "^r4\\ controlled\\ case$"
+        ],
+        "hardTimeoutSec": 60,
+        "hardTimeoutHit": false,
+        "rootProcess": {
+          "pid": 29348,
+          "creation": "11/06/2026 14:32:04"
+        },
+        "ownedProcesses": [
+          {
+            "pid": 29348,
+            "parent": 0,
+            "name": "root",
+            "creation": "11/06/2026 14:32:04"
+          }
+        ],
+        "protectedProcesses": [
+          {
+            "pid": 21436,
+            "role": "self"
+          },
+          {
+            "pid": 26892,
+            "role": "ancestor"
+          },
+          {
+            "pid": 10944,
+            "role": "ancestor"
+          },
+          {
+            "pid": 12372,
+            "role": "ancestor"
+          },
+          {
+            "pid": 30816,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28484,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16736,
+            "role": "ancestor"
+          },
+          {
+            "pid": 28312,
+            "role": "ancestor"
+          },
+          {
+            "pid": 16680,
+            "role": "ancestor"
+          },
+          {
+            "pid": 26828,
+            "role": "ancestor"
+          },
+          {
+            "pid": 25228,
+            "role": "ancestor"
+          }
+        ],
+        "unprovenDescendants": [],
+        "rejectedReusedParents": [],
+        "killAttempts": [],
+        "stillAliveAfterCleanup": [],
+        "cleanupVerified": true,
+        "cleanupGraceSec": 5,
+        "cleanupWaitSeconds": 0.137,
+        "runInfo": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\planted-20261106-143204-d060ac7b51f2\\planted-20261106-143204-d060ac7b51f2.run-info.json",
+        "launcher": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\planted-20261106-143204-d060ac7b51f2\\planted-20261106-143204-d060ac7b51f2.launcher.cmd",
+        "job": {
+          "requested": true,
+          "disabledBy": null,
+          "created": true,
+          "createReturn": 1916,
+          "createWin32": 0,
+          "limitsReturn": true,
+          "limitsWin32": 0,
+          "killOnCloseLimitRequested": 8192,
+          "killOnClose": true,
+          "killOnCloseFlags": 8192,
+          "assignReturn": true,
+          "assignWin32": 0,
+          "assigned": true,
+          "handshake": true,
+          "handshakeWaitSec": 0.002,
+          "terminated": false,
+          "terminateWin32": null,
+          "activeAfterTerminate": null,
+          "activeAfterTerminateSamples": [],
+          "activeAfterRun": 0,
+          "activeAfterRunSamples": [
+            {
+              "at": "2026-11-06T14:32:06.3823312+08:00",
+              "active": 0
+            }
+          ],
+          "leftoverTerminated": null,
+          "leftoverWin32": null,
+          "activeAfterLeftoverCleanup": null,
+          "leftoverCleanupSamples": [],
+          "safetyTerminate": null,
+          "safetyTerminateWin32": null,
+          "safetyWait": null,
+          "handleClosed": true,
+          "allowTreeOnly": false,
+          "queryFault": null,
+          "error": null,
+          "limitsStructFlags": 8192
+        },
+        "handles": {
+          "start": 523,
+          "atExit": 577,
+          "jobHandleOpened": true,
+          "processHandlesOpened": 1,
+          "processHandlesClosed": 2
+        },
+        "observationFailed": false,
+        "observationError": null,
+        "identityFailure": false,
+        "injectedFault": null,
+        "injectedFaults": [],
+        "unexpectedError": null,
+        "cases": [
+          {
+            "id": 3,
+            "name": "r4 controlled case",
+            "startMs": 10,
+            "result": "success",
+            "doneMs": 20,
+            "hidden": false
+          }
+        ],
+        "machineSuccess": true,
+        "machineDoneSeen": true,
+        "processScope": "ownership = job object when available, plus generation-checked descendants of the root this entry started; no system-wide dart diff",
+        "machineLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\planted-20261106-143204-d060ac7b51f2\\planted-20261106-143204-d060ac7b51f2.machine.jsonl",
+        "stderrLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\planted-20261106-143204-d060ac7b51f2\\planted-20261106-143204-d060ac7b51f2.stderr.txt",
+        "stderrTail": null
+      },
+      "plantedFiles": [
+        {
+          "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\planted-go.go",
+          "sha256": "82f856d50d18bd01a8288255510daa751c3089f7822e6be0c32df295b1fa72ac",
+          "bytes": 4
+        },
+        {
+          "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\nonceseq-20261106-000000.go.go",
+          "sha256": "82f856d50d18bd01a8288255510daa751c3089f7822e6be0c32df295b1fa72ac",
+          "bytes": 4
+        },
+        {
+          "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\victim-20261106-000000.go.go",
+          "sha256": "82f856d50d18bd01a8288255510daa751c3089f7822e6be0c32df295b1fa72ac",
+          "bytes": 4
+        },
+        {
+          "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds1r4-d38230d371\\checks\\nonce\\planted\\planted-20261106-999999-aaaaaaaaaaaa.go.go",
+          "sha256": "82f856d50d18bd01a8288255510daa751c3089f7822e6be0c32df295b1fa72ac",
+          "bytes": 4
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "case": "r4-job-create-fault",
+      "check": "exit==9",
+      "ok": true,
+      "detail": "exit=9"
+    },
+    {
+      "case": "r4-job-create-fault",
+      "check": "job not created, raw return recorded",
+      "ok": true,
+      "detail": "createReturn=0"
+    },
+    {
+      "case": "r4-job-create-fault",
+      "check": "injectedFault labelled",
+      "ok": true,
+      "detail": "job_create"
+    },
+    {
+      "case": "r4-job-create-fault",
+      "check": "zero business machine events",
+      "ok": true,
+      "detail": "bytes=0 lines=0"
+    },
+    {
+      "case": "r4-job-create-fault",
+      "check": "reason names the pre-launch create failure",
+      "ok": true,
+      "detail": "job object could not be created before launch; refusing to run without provable process control: injected CreateJobObject failure (DS1_R4_FAULT=job_create)"
+    },
+    {
+      "case": "r4-job-limits-fault",
+      "check": "exit==9",
+      "ok": true,
+      "detail": "exit=9"
+    },
+    {
+      "case": "r4-job-limits-fault",
+      "check": "limits set returned false with win32 recorded",
+      "ok": true,
+      "detail": "limitsReturn=False win32=5"
+    },
+    {
+      "case": "r4-job-limits-fault",
+      "check": "injectedFault labelled",
+      "ok": true,
+      "detail": "job_limits"
+    },
+    {
+      "case": "r4-job-limits-fault",
+      "check": "zero business machine events",
+      "ok": true,
+      "detail": "bytes=0 lines=0"
+    },
+    {
+      "case": "r4-job-limits-fault",
+      "check": "reason names the kill-on-close configuration failure",
+      "ok": true,
+      "detail": "job kill-on-close configuration failed before launch; refusing to run: SetInformationJobObject(JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE) returned false, win32=5"
+    },
+    {
+      "case": "r4-ready-missing",
+      "check": "exit==9",
+      "ok": true,
+      "detail": "exit=9"
+    },
+    {
+      "case": "r4-ready-missing",
+      "check": "handshake not established",
+      "ok": true,
+      "detail": "handshake=False"
+    },
+    {
+      "case": "r4-ready-missing",
+      "check": "root had been assigned before the wait",
+      "ok": true,
+      "detail": "assigned=True"
+    },
+    {
+      "case": "r4-ready-missing",
+      "check": "zero business machine events",
+      "ok": true,
+      "detail": "bytes=0 lines=0"
+    },
+    {
+      "case": "r4-ready-missing",
+      "check": "refusal reason names the missing ready signal",
+      "ok": true,
+      "detail": "launch handshake failed: ready signal not observed within 15 s; business was not started (assigned=True)"
+    },
+    {
+      "case": "r4-ready-missing",
+      "check": "owned tree cleaned and handle closed",
+      "ok": true,
+      "detail": "cleanupVerified=True handleClosed=True"
+    },
+    {
+      "case": "r4-ready-missing",
+      "check": "waited the bounded handshake window before refusing",
+      "ok": true,
+      "detail": "handshakeWaitSec=15.029"
+    },
+    {
+      "case": "r4-ready-late",
+      "check": "exit==9",
+      "ok": true,
+      "detail": "exit=9"
+    },
+    {
+      "case": "r4-ready-late",
+      "check": "handshake not established",
+      "ok": true,
+      "detail": "handshake=False"
+    },
+    {
+      "case": "r4-ready-late",
+      "check": "zero business machine events",
+      "ok": true,
+      "detail": "bytes=0 lines=0"
+    },
+    {
+      "case": "r4-ready-late",
+      "check": "ready seen only after the entry had already refused",
+      "ok": true,
+      "detail": "launch handshake failed: ready signal not observed within 15 s; business was not started (assigned=True)"
+    },
+    {
+      "case": "r4-assign-fault",
+      "check": "exit==9",
+      "ok": true,
+      "detail": "exit=9"
+    },
+    {
+      "case": "r4-assign-fault",
+      "check": "Assign returned false, win32 recorded",
+      "ok": true,
+      "detail": "assignReturn=False win32=5"
+    },
+    {
+      "case": "r4-assign-fault",
+      "check": "injectedFault labelled",
+      "ok": true,
+      "detail": "assign"
+    },
+    {
+      "case": "r4-assign-fault",
+      "check": "zero business machine events",
+      "ok": true,
+      "detail": "bytes=0 lines=0"
+    },
+    {
+      "case": "r4-assign-fault",
+      "check": "launched root was generation-checked killed",
+      "ok": true,
+      "detail": "rootAlive=False killAttempts=1"
+    },
+    {
+      "case": "r4-assign-fault",
+      "check": "refusal reason names the Assign failure",
+      "ok": true,
+      "detail": "job object could not be assigned to the root process; refusing to run without provable control: injected AssignProcessToJobObject failure (DS1_R4_FAULT=assign)"
+    },
+    {
+      "case": "r4-job-query-null",
+      "check": "exit==8",
+      "ok": true,
+      "detail": "exit=8"
+    },
+    {
+      "case": "r4-job-query-null",
+      "check": "final activeAfterRun is null",
+      "ok": true,
+      "detail": "activeAfterRun="
+    },
+    {
+      "case": "r4-job-query-null",
+      "check": "injectedFault labelled",
+      "ok": true,
+      "detail": "job_query"
+    },
+    {
+      "case": "r4-job-query-null",
+      "check": "refusal reason names the unavailable final query",
+      "ok": true,
+      "detail": "final job active-process query was unavailable"
+    },
+    {
+      "case": "r4-job-query-null",
+      "check": "handle closed so the job tree cannot leak",
+      "ok": true,
+      "detail": "handleClosed=True"
+    },
+    {
+      "case": "r4-job-query-timeout",
+      "check": "exit==7",
+      "ok": true,
+      "detail": "exit=7"
+    },
+    {
+      "case": "r4-job-query-timeout",
+      "check": "terminate succeeded but count query null",
+      "ok": true,
+      "detail": "terminated=True active="
+    },
+    {
+      "case": "r4-job-query-timeout",
+      "check": "refusal reason names the unconfirmed timeout cleanup",
+      "ok": true,
+      "detail": "hard-timeout cleanup was not confirmed by successful job termination, zero active processes and owned-process verification"
+    },
+    {
+      "case": "r4-terminate-false",
+      "check": "exit==7",
+      "ok": true,
+      "detail": "exit=7"
+    },
+    {
+      "case": "r4-terminate-false",
+      "check": "terminated recorded false",
+      "ok": true,
+      "detail": "terminated=False"
+    },
+    {
+      "case": "r4-terminate-false",
+      "check": "safety cleanup then terminated the real job",
+      "ok": true,
+      "detail": "safetyTerminate=True"
+    },
+    {
+      "case": "r4-terminate-false",
+      "check": "no owned process left alive",
+      "ok": true,
+      "detail": "cleanupVerified=True"
+    },
+    {
+      "case": "r4-terminate-false",
+      "check": "refusal reason names the unconfirmed timeout cleanup",
+      "ok": true,
+      "detail": "hard-timeout cleanup was not confirmed by successful job termination, zero active processes and owned-process verification"
+    },
+    {
+      "case": "r4-terminate-alive",
+      "check": "exit==7",
+      "ok": true,
+      "detail": "exit=7"
+    },
+    {
+      "case": "r4-terminate-alive",
+      "check": "terminated true but activeAfterTerminate != 0",
+      "ok": true,
+      "detail": "terminated=True active=1"
+    },
+    {
+      "case": "r4-terminate-alive",
+      "check": "injectedFault labelled",
+      "ok": true,
+      "detail": "terminate_alive"
+    },
+    {
+      "case": "r4-leftover-terminate-false",
+      "check": "exit==7",
+      "ok": true,
+      "detail": "exit=7"
+    },
+    {
+      "case": "r4-leftover-terminate-false",
+      "check": "leftover observed but not terminated",
+      "ok": true,
+      "detail": "activeAfterRun=1 leftoverTerminated=False"
+    },
+    {
+      "case": "r4-leftover-terminate-false",
+      "check": "injectedFault labelled",
+      "ok": true,
+      "detail": "leftover_terminate"
+    },
+    {
+      "case": "r4-leftover-terminate-false",
+      "check": "refusal reason names the unconfirmed leftover cleanup",
+      "ok": true,
+      "detail": "leftover job processes were not confirmed terminated and absent"
+    },
+    {
+      "case": "r4-nonce-seq",
+      "check": "both sequential runs passed",
+      "ok": true,
+      "detail": "exit1=0 exit2=0"
+    },
+    {
+      "case": "r4-nonce-seq",
+      "check": "distinct run nonces and dirs for the same Phase/ResultDir",
+      "ok": true,
+      "detail": "nonce1=bfea3d0a7d24 nonce2=39cd19209af8"
+    },
+    {
+      "case": "r4-nonce-seq",
+      "check": "each run has its own machine events",
+      "ok": true,
+      "detail": "lines1=5 lines2=5"
+    },
+    {
+      "case": "r4-nonce-parallel",
+      "check": "both concurrent runs passed",
+      "ok": true,
+      "detail": "exitA=0 exitB=0"
+    },
+    {
+      "case": "r4-nonce-parallel",
+      "check": "distinct run nonces and dirs",
+      "ok": true,
+      "detail": "nonceA=127abcfb09cc nonceB=489dc8b8b9b8"
+    },
+    {
+      "case": "r4-nonce-parallel",
+      "check": "each concurrent run wrote its own machine events",
+      "ok": true,
+      "detail": "linesA=5 linesB=5"
+    },
+    {
+      "case": "r4-nonce-parallel",
+      "check": "no run consumed the other run's go file",
+      "ok": true,
+      "detail": "logs distinct"
+    },
+    {
+      "case": "r4-planted-go",
+      "check": "exit==0 (stale go files did not break the run)",
+      "ok": true,
+      "detail": "exit=0"
+    },
+    {
+      "case": "r4-planted-go",
+      "check": "pre-planted go files untouched",
+      "ok": true,
+      "detail": "plantedIntact=True preCount=4 postCount=4 ownGoInRunDir=True"
+    },
+    {
+      "case": "r4-planted-go",
+      "check": "business ran exactly once from the real handshake",
+      "ok": true,
+      "detail": "machineLines=5"
+    },
+    {
+      "case": "suite",
+      "check": "every run has a unique nonce run dir",
+      "ok": true,
+      "detail": "runDirs=15 unique=15"
+    },
+    {
+      "case": "suite",
+      "check": "no own stub process leaked (D-path command lines) after the suite",
+      "ok": true,
+      "detail": "before=0 killed=0 after=0"
+    }
+  ],
+  "failures": [],
+  "ok": true,
+  "injectedFaultsUsed": [
+    "job_create",
+    "job_limits",
+    "assign",
+    "job_query",
+    "job_query_timeout",
+    "terminate",
+    "terminate_alive",
+    "leftover_terminate"
+  ],
+  "residualOwnProcesses": {
+    "beforeCleanup": [],
+    "kills": [],
+    "afterCleanup": [],
+    "scope": "observation-only candidates; no inferred ownership or scan-driven kill"
+  },
+  "scope": "controlled injected faults and adversarial nonce runs with a stub runner; injections are labelled in each summary; real-process evidence is in RUN-GATES-REAL-R4.json and the kill-on-close test"
+}

@@ -1,0 +1,37 @@
+00:00 +0: loading D:/PiAndroidTemp/workspaces/leader-r7-review-e0651418491e40659b309652c54741b8/app/test/runtime/orphan_review_test.dart
+00:00 +0: refused descendant kill cannot report clean stop
+00:00 +0 -1: refused descendant kill cannot report clean stop [E]
+  Expected: not null
+    Actual: <null>
+  cleanup failure must be visible rather than a successful clean stop
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\orphan_review_test.dart 40:9           main.<fn>
+  
+00:00 +0 -1: process observation failure cannot report clean stop
+00:00 +0 -2: process observation failure cannot report clean stop [E]
+  Expected: not null
+    Actual: <null>
+  cleanup failure must be visible rather than a successful clean stop
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\orphan_review_test.dart 40:9           main.<fn>
+  
+00:00 +0 -2: pre-stop parent generation cannot adopt an older child row
+00:00 +0 -3: pre-stop parent generation cannot adopt an older child row [E]
+  Expected: empty
+    Actual: [201]
+  a child created before its observed parent generation is not owned by that generation
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\orphan_review_test.dart 50:5           main.<fn>
+  
+00:00 +0 -3: Some tests failed.
+
+Failing tests:
+  D:/PiAndroidTemp/workspaces/leader-r7-review-e0651418491e40659b309652c54741b8/app/test/runtime/orphan_review_test.dart: pre-stop parent generation cannot adopt an older child row
+  D:/PiAndroidTemp/workspaces/leader-r7-review-e0651418491e40659b309652c54741b8/app/test/runtime/orphan_review_test.dart: process observation failure cannot report clean stop
+  D:/PiAndroidTemp/workspaces/leader-r7-review-e0651418491e40659b309652c54741b8/app/test/runtime/orphan_review_test.dart: refused descendant kill cannot report clean stop

@@ -1,0 +1,52 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {beginSession} from './w4-rpc.mjs';
+const root = process.env.W4_ROOT;
+const require = createRequire(import.meta.url);
+const {createJiti} = require(path.join(root,'runtime/npm/node_modules/jiti'));
+process.env.PI_CODING_AGENT_DIR = path.join(root,'agent');
+const {PowerlineQueueStore} = await createJiti(import.meta.url).import(path.join(root,'runtime/npm/node_modules/pi-powerline-footer/queue/store.ts'));
+const store = new PowerlineQueueStore();
+for (const item of store.list()) store.clear(item.id);
+const session = beginSession();
+let item;
+let afterSwitchFrames;
+try {
+  await session.request({type:'get_commands'},60000);
+  const state = await session.request({type:'get_state'},10000);
+  assert(state.data.sessionId);
+  item = store.add({text:'probe-C4-old-session-queue',intent:'follow-up',target:{kind:'current-session'},source:{cwd:path.join(root,'cwd'),sessionId:state.data.sessionId}});
+  const queue = session.request({type:'prompt',message:'/queue'},10000);
+  const select = await session.waitFor(f=>f.type==='extension_ui_request' && f.method==='select',10000);
+  assert(select);
+  session.respond(select.id,{cancelled:true});
+  assert((await queue).success);
+  assert.equal(store.get(item.id).status,'queued');
+  const marker = session.transcript.length;
+  const switched = await session.request({type:'new_session'},10000);
+  assert(switched.success,JSON.stringify(switched));
+  const nextState = await session.request({type:'get_state'},10000);
+  assert.notEqual(state.data.sessionId,nextState.data.sessionId);
+  const nextQueue = await session.request({type:'prompt',message:'/queue'},10000);
+  assert(nextQueue.success);
+  afterSwitchFrames = session.transcript.slice(marker).filter(e=>e.dir==='out').map(e=>e.obj);
+  assert(!afterSwitchFrames.some(f=>f.method==='select'));
+  assert(afterSwitchFrames.some(f=>f.method==='notify' && f.message==='No queued items'));
+  assert(afterSwitchFrames.some(f=>f.method==='setWidget' && f.widgetKey==='powerline-queue-preview' && !f.widgetLines));
+  fs.writeFileSync(path.join(root,'logs/queue-boundary-result.json'),JSON.stringify({state,nextState,item,cancelledItem:store.get(item.id),afterSwitchFrames},null,2));
+} finally { await session.finish(path.join(root,'logs/queue-boundary-raw.json'),{killAfterMs:2000}); }
+const restarted = beginSession();
+try {
+  await restarted.request({type:'get_commands'},60000);
+  assert((await restarted.request({type:'prompt',message:'/queue'},10000)).success);
+  const frames = restarted.transcript.filter(e=>e.dir==='out').map(e=>e.obj);
+  assert(!frames.some(f=>f.method==='select'));
+  assert(frames.some(f=>f.method==='notify' && f.message==='No queued items'));
+  assert(!frames.some(f=>f.widgetLines?.some(line=>line.includes('probe-C4-old-session-queue'))));
+} finally { await restarted.finish(path.join(root,'logs/queue-restart-raw.json'),{killAfterMs:2000}); }
+store.clear(item.id);
+assert(store.list().every(entry=>entry.status==='sent'));
+fs.writeFileSync(path.join(root,'logs/queue-fixture-cleanup.json'),JSON.stringify({allInactive:store.list().every(entry=>entry.status==='sent'),items:store.list()},null,2));
+console.log('actual RPC cancel, session switch, restart, per-key clear, and fixture cleanup verified');

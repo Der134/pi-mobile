@@ -1,0 +1,32 @@
+{
+  "unknown": {
+    "keep": "MCP"
+  },
+  "mcpServers": {
+    "remote": {
+      "url": "http://127.0.0.1:1/mcp",
+      "env": {
+        "C1_FAKE": "yes"
+      },
+      "headers": {
+        "X-Probe": "fake"
+      },
+      "other": "retain",
+      "exposure": "deferred"
+    },
+    "command": {
+      "command": "C1-FAKE-COMMAND",
+      "args": [
+        "fixed"
+      ],
+      "env": {
+        "C1_FAKE": "yes"
+      },
+      "other": "retain"
+    },
+    "override": {
+      "exposure": "direct",
+      "other": "retain"
+    }
+  }
+}

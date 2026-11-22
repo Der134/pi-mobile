@@ -1,0 +1,6 @@
+push f3probe2.jsonl rc=0
+push f5session.jsonl rc=0
+F3 /tree 回执 = ['会话树概览（只读，零模型调用）：\n  • 在册条目：11 条（含所有分支）\n  • 分支端点：1 个；分叉点：0 个\n  • 当前分支（根→当前叶）：11 条\n  • 当前位置：当前分支之外没有其它条目\n\n还没有分支。长按任意用户消息 → 「分叉」可以开一条新分支。\n说明：TUI 的 `/tree` 就地切分支走 pi 内部 API（`navigateTree`），该 API 只对扩展开放、不在 RPC 命令表里 ⇒ App 侧只能「只读概览 + fork 新建分支」（ISSUE-083 §4）。\n']
+F3 /import 回执 = ['F3 跨工作区导入验证：header.cwd = /storage/emulated/0/Download', '0% · $0.00 · 1条', '会话树概览（只读，零模型调用）：\n  • 在册条目：11 条（含所有分支）\n  • 分支端点：1 个；分叉点：0 个\n  • 当前分支（根→当前叶）：11 条\n  • 当前位置：当前分支之外没有其它条目\n\n还没有分支。长按任意用户消息 → 「分叉」可以开一条新分支。\n说明：TUI 的 `/tree` 就地切分支走 pi 内部 API（`navigateTree`），该 API 只对扩展开放、不在 RPC 命令表里 ⇒ App 侧只能「只读概览 + fork 新建分支」（ISSUE-083 §4）。\n', '正在导入：/sdcard/Download/f3probe2.jsonl', '✔ 已导入并切换：01a120ce-1111-7094-8833-aaaabbbbcccc\n工作区：/storage/emulated/0/Download（已同步）\n已复制到会话目录：/data/user/0/com.pipocket.pipoc/files/pihome/sessions/--storage-emulated-0-Download--/f3probe2.jsonl']
+F5 /import 回执 = ['0% · $0.00 · 5条', '会话树概览（只读，零模型调用）：\n  • 在册条目：11 条（含所有分支）\n  • 分支端点：1 个；分叉点：0 个\n  • 当前分支（根→当前叶）：11 条\n  • 当前位置：当前分支之外没有其它条目\n\n还没有分支。长按任意用户消息 → 「分叉」可以开一条新分支。\n说明：TUI 的 `/tree` 就地切分支走 pi 内部 API（`navigateTree`），该 API 只对扩展开放、不在 RPC 命令表里 ⇒ App 侧只能「只读概览 + fork 新建分支」（ISSUE-083 §4）。\n']
+F5 会话首屏文本样例 = ['新会话', '…/0/Download', '团队\n3', '复制最后回复', '更多', 'deepseek', '思考 关', '0% · $0.00 · 0条', '引擎已就绪：deepseek-v4-pro · off\n输入问题开始对话。', '添加附件']

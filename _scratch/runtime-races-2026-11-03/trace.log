@@ -1,0 +1,794 @@
+=== serial_control repeat=1 exit=0 ===
+CASE serial_control
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-ba8c7951
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+ASSERT_OK CONTROL ordinary stop
+TRACE status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-ba8c7951
+TRACE status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK CONTROL ordinary restart
+TRACE status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== serial_control repeat=2 exit=0 ===
+CASE serial_control
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-ded163fe
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+ASSERT_OK CONTROL ordinary stop
+TRACE status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-ded163fe
+TRACE status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK CONTROL ordinary restart
+TRACE status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== serial_control repeat=3 exit=0 ===
+CASE serial_control
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-e39deeb6
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+ASSERT_OK CONTROL ordinary stop
+TRACE status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-e39deeb6
+TRACE status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK CONTROL ordinary restart
+TRACE status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== serial_control repeat=4 exit=0 ===
+CASE serial_control
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-4be86fdc
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+ASSERT_OK CONTROL ordinary stop
+TRACE status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-4be86fdc
+TRACE status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK CONTROL ordinary restart
+TRACE status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== serial_control repeat=5 exit=0 ===
+CASE serial_control
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-f5987eaf
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+ASSERT_OK CONTROL ordinary stop
+TRACE status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-f5987eaf
+TRACE status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK CONTROL ordinary restart
+TRACE status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== stop_during_start repeat=1 exit=0 ===
+CASE stop_during_start
+TRACE status=starting
+ASSERT_OK start suspended before spawn
+OBS stop returned status=starting processes=0
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-46e9d700
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+ASSERT_OK REPRO R04: process starts after stop returned
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== stop_during_start repeat=2 exit=0 ===
+CASE stop_during_start
+TRACE status=starting
+ASSERT_OK start suspended before spawn
+OBS stop returned status=starting processes=0
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-37c46d99
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+ASSERT_OK REPRO R04: process starts after stop returned
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== stop_during_start repeat=3 exit=0 ===
+CASE stop_during_start
+TRACE status=starting
+ASSERT_OK start suspended before spawn
+OBS stop returned status=starting processes=0
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-b59d69f8
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+ASSERT_OK REPRO R04: process starts after stop returned
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== stop_during_start repeat=4 exit=0 ===
+CASE stop_during_start
+TRACE status=starting
+ASSERT_OK start suspended before spawn
+OBS stop returned status=starting processes=0
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-752d22ab
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+ASSERT_OK REPRO R04: process starts after stop returned
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== stop_during_start repeat=5 exit=0 ===
+CASE stop_during_start
+TRACE status=starting
+ASSERT_OK start suspended before spawn
+OBS stop returned status=starting processes=0
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-249811ee
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+ASSERT_OK REPRO R04: process starts after stop returned
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== old_exit_after_restart repeat=1 exit=0 ===
+CASE old_exit_after_restart
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-10ea91f3
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+ASSERT_OK old process has not reported exit after kill request
+TRACE status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-10ea91f3
+TRACE status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+TRACE stdin pid=1001 type=hold id=r3
+TRACE exit pid=1000
+TRACE status=crashed
+OBS old=1000 current=1001 currentAlive=true rpc=引擎已退出 foreground=false
+ASSERT_OK REPRO R04: old exit invalidates live new process and its pending RPC
+TRACE status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== old_exit_after_restart repeat=2 exit=0 ===
+CASE old_exit_after_restart
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-8fc04f06
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+ASSERT_OK old process has not reported exit after kill request
+TRACE status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-8fc04f06
+TRACE status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+TRACE stdin pid=1001 type=hold id=r3
+TRACE exit pid=1000
+TRACE status=crashed
+OBS old=1000 current=1001 currentAlive=true rpc=引擎已退出 foreground=false
+ASSERT_OK REPRO R04: old exit invalidates live new process and its pending RPC
+TRACE status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== old_exit_after_restart repeat=3 exit=0 ===
+CASE old_exit_after_restart
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-601c2142
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+ASSERT_OK old process has not reported exit after kill request
+TRACE status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-601c2142
+TRACE status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+TRACE stdin pid=1001 type=hold id=r3
+TRACE exit pid=1000
+TRACE status=crashed
+OBS old=1000 current=1001 currentAlive=true rpc=引擎已退出 foreground=false
+ASSERT_OK REPRO R04: old exit invalidates live new process and its pending RPC
+TRACE status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== old_exit_after_restart repeat=4 exit=0 ===
+CASE old_exit_after_restart
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-a29bedf2
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+ASSERT_OK old process has not reported exit after kill request
+TRACE status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-a29bedf2
+TRACE status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+TRACE stdin pid=1001 type=hold id=r3
+TRACE exit pid=1000
+TRACE status=crashed
+OBS old=1000 current=1001 currentAlive=true rpc=引擎已退出 foreground=false
+ASSERT_OK REPRO R04: old exit invalidates live new process and its pending RPC
+TRACE status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== old_exit_after_restart repeat=5 exit=0 ===
+CASE old_exit_after_restart
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-ad3054ef
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+ASSERT_OK old process has not reported exit after kill request
+TRACE status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-ad3054ef
+TRACE status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+TRACE stdin pid=1001 type=hold id=r3
+TRACE exit pid=1000
+TRACE status=crashed
+OBS old=1000 current=1001 currentAlive=true rpc=引擎已退出 foreground=false
+ASSERT_OK REPRO R04: old exit invalidates live new process and its pending RPC
+TRACE status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== session_serial repeat=1 exit=0 ===
+CASE session_serial
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-35cc0a30
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE stdin pid=1000 type=switch_session id=r2
+TRACE stdin pid=1000 type=get_state id=r3
+TRACE stdin pid=1000 type=switch_session id=r4
+TRACE stdin pid=1000 type=get_state id=r5
+OBS engineSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-35cc0a30/B/session.jsonl engineCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-35cc0a30/B appSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-35cc0a30/B/session.jsonl storedCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-35cc0a30/B override=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-35cc0a30/B entered=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-35cc0a30/B
+ASSERT_OK CONTROL serialized sessions remain consistent
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== session_serial repeat=2 exit=0 ===
+CASE session_serial
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-74256df9
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE stdin pid=1000 type=switch_session id=r2
+TRACE stdin pid=1000 type=get_state id=r3
+TRACE stdin pid=1000 type=switch_session id=r4
+TRACE stdin pid=1000 type=get_state id=r5
+OBS engineSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-74256df9/B/session.jsonl engineCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-74256df9/B appSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-74256df9/B/session.jsonl storedCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-74256df9/B override=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-74256df9/B entered=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-74256df9/B
+ASSERT_OK CONTROL serialized sessions remain consistent
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== session_serial repeat=3 exit=0 ===
+CASE session_serial
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-66784b1b
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE stdin pid=1000 type=switch_session id=r2
+TRACE stdin pid=1000 type=get_state id=r3
+TRACE stdin pid=1000 type=switch_session id=r4
+TRACE stdin pid=1000 type=get_state id=r5
+OBS engineSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-66784b1b/B/session.jsonl engineCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-66784b1b/B appSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-66784b1b/B/session.jsonl storedCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-66784b1b/B override=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-66784b1b/B entered=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-66784b1b/B
+ASSERT_OK CONTROL serialized sessions remain consistent
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== session_serial repeat=4 exit=0 ===
+CASE session_serial
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-cb24ef76
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE stdin pid=1000 type=switch_session id=r2
+TRACE stdin pid=1000 type=get_state id=r3
+TRACE stdin pid=1000 type=switch_session id=r4
+TRACE stdin pid=1000 type=get_state id=r5
+OBS engineSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-cb24ef76/B/session.jsonl engineCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-cb24ef76/B appSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-cb24ef76/B/session.jsonl storedCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-cb24ef76/B override=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-cb24ef76/B entered=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-cb24ef76/B
+ASSERT_OK CONTROL serialized sessions remain consistent
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== session_serial repeat=5 exit=0 ===
+CASE session_serial
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-bac4c8ce
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE stdin pid=1000 type=switch_session id=r2
+TRACE stdin pid=1000 type=get_state id=r3
+TRACE stdin pid=1000 type=switch_session id=r4
+TRACE stdin pid=1000 type=get_state id=r5
+OBS engineSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-bac4c8ce/B/session.jsonl engineCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-bac4c8ce/B appSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-bac4c8ce/B/session.jsonl storedCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-bac4c8ce/B override=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-bac4c8ce/B entered=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-bac4c8ce/B
+ASSERT_OK CONTROL serialized sessions remain consistent
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== session_interleave repeat=1 exit=0 ===
+CASE session_interleave
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-a08accf7
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE stdin pid=1000 type=switch_session id=r2
+TRACE stdin pid=1000 type=get_state id=r3
+TRACE A suspended reading real session header, before cwd synchronization
+TRACE stdin pid=1000 type=switch_session id=r4
+TRACE stdin pid=1000 type=get_state id=r5
+TRACE B complete; release A header read
+OBS engineSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-a08accf7/B/session.jsonl engineCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-a08accf7/B appSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-a08accf7/B/session.jsonl storedCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-a08accf7/A override=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-a08accf7/A entered=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-a08accf7/A
+ASSERT_OK REPRO R05: engine/session B but persisted cwd/override A
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== session_interleave repeat=2 exit=0 ===
+CASE session_interleave
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-18bf5a11
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE stdin pid=1000 type=switch_session id=r2
+TRACE stdin pid=1000 type=get_state id=r3
+TRACE A suspended reading real session header, before cwd synchronization
+TRACE stdin pid=1000 type=switch_session id=r4
+TRACE stdin pid=1000 type=get_state id=r5
+TRACE B complete; release A header read
+OBS engineSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-18bf5a11/B/session.jsonl engineCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-18bf5a11/B appSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-18bf5a11/B/session.jsonl storedCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-18bf5a11/A override=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-18bf5a11/A entered=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-18bf5a11/A
+ASSERT_OK REPRO R05: engine/session B but persisted cwd/override A
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== session_interleave repeat=3 exit=0 ===
+CASE session_interleave
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-4378573a
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE stdin pid=1000 type=switch_session id=r2
+TRACE stdin pid=1000 type=get_state id=r3
+TRACE A suspended reading real session header, before cwd synchronization
+TRACE stdin pid=1000 type=switch_session id=r4
+TRACE stdin pid=1000 type=get_state id=r5
+TRACE B complete; release A header read
+OBS engineSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-4378573a/B/session.jsonl engineCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-4378573a/B appSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-4378573a/B/session.jsonl storedCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-4378573a/A override=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-4378573a/A entered=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-4378573a/A
+ASSERT_OK REPRO R05: engine/session B but persisted cwd/override A
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== session_interleave repeat=4 exit=0 ===
+CASE session_interleave
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-b75e3e9c
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE stdin pid=1000 type=switch_session id=r2
+TRACE stdin pid=1000 type=get_state id=r3
+TRACE A suspended reading real session header, before cwd synchronization
+TRACE stdin pid=1000 type=switch_session id=r4
+TRACE stdin pid=1000 type=get_state id=r5
+TRACE B complete; release A header read
+OBS engineSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-b75e3e9c/B/session.jsonl engineCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-b75e3e9c/B appSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-b75e3e9c/B/session.jsonl storedCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-b75e3e9c/A override=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-b75e3e9c/A entered=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-b75e3e9c/A
+ASSERT_OK REPRO R05: engine/session B but persisted cwd/override A
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== session_interleave repeat=5 exit=0 ===
+CASE session_interleave
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-f7fa91c
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE stdin pid=1000 type=switch_session id=r2
+TRACE stdin pid=1000 type=get_state id=r3
+TRACE A suspended reading real session header, before cwd synchronization
+TRACE stdin pid=1000 type=switch_session id=r4
+TRACE stdin pid=1000 type=get_state id=r5
+TRACE B complete; release A header read
+OBS engineSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-f7fa91c/B/session.jsonl engineCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-f7fa91c/B appSession=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-f7fa91c/B/session.jsonl storedCwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-f7fa91c/A override=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-f7fa91c/A entered=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-f7fa91c/A
+ASSERT_OK REPRO R05: engine/session B but persisted cwd/override A
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== framing_control repeat=1 exit=0 ===
+CASE framing_control
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-d5f73577
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+ASSERT_OK CONTROL real Utf8Decoder/LineSplitter preserve split bytes, CRLF, coalesced lines, EOF tail
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== framing_control repeat=2 exit=0 ===
+CASE framing_control
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-7ff380d8
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+ASSERT_OK CONTROL real Utf8Decoder/LineSplitter preserve split bytes, CRLF, coalesced lines, EOF tail
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== framing_control repeat=3 exit=0 ===
+CASE framing_control
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-36f35945
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+ASSERT_OK CONTROL real Utf8Decoder/LineSplitter preserve split bytes, CRLF, coalesced lines, EOF tail
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== framing_control repeat=4 exit=0 ===
+CASE framing_control
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-101fbbdd
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+ASSERT_OK CONTROL real Utf8Decoder/LineSplitter preserve split bytes, CRLF, coalesced lines, EOF tail
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== framing_control repeat=5 exit=0 ===
+CASE framing_control
+TRACE status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-5e79de37
+TRACE status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+ASSERT_OK CONTROL real Utf8Decoder/LineSplitter preserve split bytes, CRLF, coalesced lines, EOF tail
+TRACE status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_normal repeat=1 exit=0 ===
+CASE tail_normal
+TRACE status=starting
+TRACE process.start pid=35668 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-8231b537
+TRACE status=running
+TRACE real stdout pid=35668 bytes=68 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+
+TRACE real stdout pid=35668 bytes=79 text={"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+TRACE status=crashed
+OBS rpc=FINAL-RESPONSE childExit=0
+ASSERT_OK CONTROL real process EOF tail resolves pending RPC
+TRACE status=stopped
+TRACE kill pid=35668
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_normal repeat=2 exit=0 ===
+CASE tail_normal
+TRACE status=starting
+TRACE process.start pid=19632 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-c567ba0e
+TRACE status=running
+TRACE real stdout pid=19632 bytes=68 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+
+TRACE real stdout pid=19632 bytes=79 text={"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+TRACE status=crashed
+OBS rpc=FINAL-RESPONSE childExit=0
+ASSERT_OK CONTROL real process EOF tail resolves pending RPC
+TRACE status=stopped
+TRACE kill pid=19632
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_normal repeat=3 exit=0 ===
+CASE tail_normal
+TRACE status=starting
+TRACE process.start pid=38116 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-29661d10
+TRACE status=running
+TRACE real stdout pid=38116 bytes=68 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+
+TRACE real stdout pid=38116 bytes=79 text={"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+TRACE status=crashed
+OBS rpc=FINAL-RESPONSE childExit=0
+ASSERT_OK CONTROL real process EOF tail resolves pending RPC
+TRACE status=stopped
+TRACE kill pid=38116
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_normal repeat=4 exit=0 ===
+CASE tail_normal
+TRACE status=starting
+TRACE process.start pid=22424 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-8cd5bb8d
+TRACE status=running
+TRACE real stdout pid=22424 bytes=68 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+
+TRACE real stdout pid=22424 bytes=79 text={"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+TRACE status=crashed
+OBS rpc=FINAL-RESPONSE childExit=0
+ASSERT_OK CONTROL real process EOF tail resolves pending RPC
+TRACE status=stopped
+TRACE kill pid=22424
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_normal repeat=5 exit=0 ===
+CASE tail_normal
+TRACE status=starting
+TRACE process.start pid=38560 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-23789f28
+TRACE status=running
+TRACE real stdout pid=38560 bytes=68 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+
+TRACE real stdout pid=38560 bytes=79 text={"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+TRACE status=crashed
+OBS rpc=FINAL-RESPONSE childExit=0
+ASSERT_OK CONTROL real process EOF tail resolves pending RPC
+TRACE status=stopped
+TRACE kill pid=38560
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_before_listener repeat=1 exit=0 ===
+CASE tail_before_listener
+TRACE status=starting
+TRACE process.start pid=2952 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-cee2d477
+TRACE status=running
+TRACE real child exited before stdout listener installed
+TRACE status=crashed
+TRACE real stdout pid=2952 bytes=147 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+{"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+OBS rpc=引擎已退出 childExit=0
+ASSERT_OK REPRO tail response loses to exit cleanup before stdout drain
+TRACE status=stopped
+TRACE kill pid=2952
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_before_listener repeat=2 exit=0 ===
+CASE tail_before_listener
+TRACE status=starting
+TRACE process.start pid=20088 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-80987083
+TRACE status=running
+TRACE real child exited before stdout listener installed
+TRACE status=crashed
+TRACE real stdout pid=20088 bytes=147 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+{"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+OBS rpc=引擎已退出 childExit=0
+ASSERT_OK REPRO tail response loses to exit cleanup before stdout drain
+TRACE status=stopped
+TRACE kill pid=20088
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_before_listener repeat=3 exit=0 ===
+CASE tail_before_listener
+TRACE status=starting
+TRACE process.start pid=36744 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-fdab9fd2
+TRACE status=running
+TRACE real child exited before stdout listener installed
+TRACE status=crashed
+TRACE real stdout pid=36744 bytes=147 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+{"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+OBS rpc=引擎已退出 childExit=0
+ASSERT_OK REPRO tail response loses to exit cleanup before stdout drain
+TRACE status=stopped
+TRACE kill pid=36744
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_before_listener repeat=4 exit=0 ===
+CASE tail_before_listener
+TRACE status=starting
+TRACE process.start pid=25792 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-b216cf9
+TRACE status=running
+TRACE real child exited before stdout listener installed
+TRACE status=crashed
+TRACE real stdout pid=25792 bytes=147 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+{"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+OBS rpc=引擎已退出 childExit=0
+ASSERT_OK REPRO tail response loses to exit cleanup before stdout drain
+TRACE status=stopped
+TRACE kill pid=25792
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_before_listener repeat=5 exit=0 ===
+CASE tail_before_listener
+TRACE status=starting
+TRACE process.start pid=23876 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-6bb75302
+TRACE status=running
+TRACE real child exited before stdout listener installed
+TRACE status=crashed
+TRACE real stdout pid=23876 bytes=147 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+{"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+OBS rpc=引擎已退出 childExit=0
+ASSERT_OK REPRO tail response loses to exit cleanup before stdout drain
+TRACE status=stopped
+TRACE kill pid=23876
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_newline_before_listener repeat=1 exit=0 ===
+CASE tail_newline_before_listener
+TRACE status=starting
+TRACE process.start pid=37688 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-2fc13e8a
+TRACE status=running
+TRACE real child exited before stdout listener installed
+TRACE status=crashed
+TRACE real stdout pid=37688 bytes=148 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+{"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+
+OBS rpc=引擎已退出 childExit=0
+ASSERT_OK REPRO tail response loses to exit cleanup before stdout drain
+TRACE status=stopped
+TRACE kill pid=37688
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_newline_before_listener repeat=2 exit=0 ===
+CASE tail_newline_before_listener
+TRACE status=starting
+TRACE process.start pid=36092 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-c66559f1
+TRACE status=running
+TRACE real child exited before stdout listener installed
+TRACE status=crashed
+TRACE real stdout pid=36092 bytes=148 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+{"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+
+OBS rpc=引擎已退出 childExit=0
+ASSERT_OK REPRO tail response loses to exit cleanup before stdout drain
+TRACE status=stopped
+TRACE kill pid=36092
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_newline_before_listener repeat=3 exit=0 ===
+CASE tail_newline_before_listener
+TRACE status=starting
+TRACE process.start pid=22076 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-f1442c45
+TRACE status=running
+TRACE real child exited before stdout listener installed
+TRACE status=crashed
+TRACE real stdout pid=22076 bytes=148 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+{"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+
+OBS rpc=引擎已退出 childExit=0
+ASSERT_OK REPRO tail response loses to exit cleanup before stdout drain
+TRACE status=stopped
+TRACE kill pid=22076
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_newline_before_listener repeat=4 exit=0 ===
+CASE tail_newline_before_listener
+TRACE status=starting
+TRACE process.start pid=39096 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-fa72bec9
+TRACE status=running
+TRACE real child exited before stdout listener installed
+TRACE status=crashed
+TRACE real stdout pid=39096 bytes=148 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+{"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+
+OBS rpc=引擎已退出 childExit=0
+ASSERT_OK REPRO tail response loses to exit cleanup before stdout drain
+TRACE status=stopped
+TRACE kill pid=39096
+CLEANUP case directory removed; all child processes terminated
+
+=== tail_newline_before_listener repeat=5 exit=0 ===
+CASE tail_newline_before_listener
+TRACE status=starting
+TRACE process.start pid=35804 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-_koq2n4p/case-4d5f9c30
+TRACE status=running
+TRACE real child exited before stdout listener installed
+TRACE status=crashed
+TRACE real stdout pid=35804 bytes=148 text={"type":"response","id":"r1","success":true,"data":{"commands":[]}}
+{"type":"response","id":"r2","success":true,"data":{"marker":"FINAL-RESPONSE"}}
+
+OBS rpc=引擎已退出 childExit=0
+ASSERT_OK REPRO tail response loses to exit cleanup before stdout drain
+TRACE status=stopped
+TRACE kill pid=35804
+CLEANUP case directory removed; all child processes terminated

@@ -1,0 +1,9 @@
+--- a/app/test/logic/c1_stream_replay.dart
++++ b/app/test/logic/c1_stream_replay.dart
+@@ -56,5 +56,6 @@
+       print('PASS ${file.uri.pathSegments.last} ${reversed ? "captured-terminal-pair-reversed" : "actual-order"}');
+     }
+   }
++  require(runs > 0, '${folder.path}: no RPC replay cases found');
+   print('replay cases=$runs');
+ }

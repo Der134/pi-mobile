@@ -1,0 +1,93 @@
+--- a/npm/node_modules/pi-powerline-footer/index.ts
++++ b/npm/node_modules/pi-powerline-footer/index.ts
+@@ -1293,6 +1293,7 @@
+   } | null = null;
+   let postCompactionDelivery: { generation: number; context: QueueContext } | null = null;
+   let queueDeliveryTimer: ReturnType<typeof setTimeout> | null = null;
++  let rpcGitUpdatesUnsubscribe: (() => void) | null = null;
+   const pendingQueueDeliveries = new Map<string, { text: string; timer: ReturnType<typeof setTimeout> }>();
+ 
+   // Cache for the top and secondary powerline widgets.
+@@ -1318,6 +1319,7 @@
+       return;
+     }
+ 
++    publishRpcState(currentCtx);
+     tuiRef?.requestRender();
+   }, STATUS_RENDER_DEBOUNCE_MS);
+ 
+@@ -1466,6 +1468,11 @@
+     items: SelectItem[],
+     maxVisible: number,
+   ): Promise<SelectItem | null> {
++    if (ctx.mode === "rpc") {
++      const options = items.map((item, index) => `${index + 1}. ${item.label}${item.description ? ` · ${item.description}` : ""}`);
++      const selected = await ctx.ui.select(title, options);
++      return items[options.indexOf(selected)] ?? null;
++    }
+     return ctx.ui.custom(
+       (tui: any, theme: Theme, _keybindings: any, done: (result: SelectItem | null) => void) => {
+         const selectList = new SelectList(items, maxVisible, overlaySelectListTheme(theme));
+@@ -1546,8 +1553,31 @@
+     return summary;
+   }
+ 
++  function publishRpcState(ctx: any): void {
++    if (ctx?.mode !== "rpc" || !enabled || !editorPerf.options.widgets) return;
++    const state = buildSegmentContext(ctx, ctx.ui.theme, ["model", "context_pct", "cost", "path", "git", "queue"]);
++    const model = state.model ? `${state.model.provider}/${state.model.id}` : "unavailable";
++    const usage = state.contextTokens === null ? "unknown" : `${state.contextApproximate ? "~" : ""}${state.contextTokens}/${state.contextWindow}`;
++    const git = state.git.branch === null ? "unavailable" : `${state.git.branch} staged=${state.git.staged} unstaged=${state.git.unstaged} untracked=${state.git.untracked}`;
++    ctx.ui.setWidget("powerline-status", [
++      `model ${model} · thinking ${state.thinkingLevel}`,
++      `context ${usage} · cost $${state.usageStats.cost} · subagents $${state.usageStats.subagentCost}`,
++      `cwd ${state.cwd}`,
++      `git ${git}`,
++    ], { placement: "aboveEditor" });
++  }
++
++  function publishRpcQueue(ctx: any): void {
++    if (ctx?.mode !== "rpc" || !enabled || !editorPerf.options.widgets) return;
++    const items = queueStore.activeItems(getQueueContext(ctx));
++    ctx.ui.setWidget("powerline-queue-preview", items.length
++      ? items.map((item) => `${queueItemLabel(item)} · ${queueItemDescription(item)}`)
++      : undefined, { placement: "belowEditor" });
++  }
++
+   function requestQueueRender(): void {
+     queueSummaryCache = null;
++    publishRpcQueue(currentCtx);
+     requestImmediateStatusRender({ deferDuringTyping: false });
+   }
+ 
+@@ -1815,6 +1845,7 @@
+   }
+ 
+   async function openQueuePicker(ctx: any): Promise<void> {
++    publishRpcQueue(ctx);
+     const active = queueStore.activeItems(getQueueContext(ctx));
+     if (active.length === 0) {
+       ctx.ui.notify("No queued items", "info");
+@@ -1942,6 +1973,8 @@
+     }
+     restorePendingSend();
+     statusRenderScheduler.cancel();
++    rpcGitUpdatesUnsubscribe?.();
++    rpcGitUpdatesUnsubscribe = null;
+     restoreFooterStatusRepaintHook?.();
+     restoreFooterStatusRepaintHook = null;
+     stashShortcutInputUnsubscribe?.();
+@@ -3166,6 +3199,13 @@
+ 
+   function installPowerlineWidgets(ctx: any) {
+     if (!editorPerf.options.widgets) return;
++    if (ctx.mode === "rpc") {
++      rpcGitUpdatesUnsubscribe?.();
++      rpcGitUpdatesUnsubscribe = subscribeGitUpdates(() => requestStatusRender());
++      publishRpcState(ctx);
++      publishRpcQueue(ctx);
++      return;
++    }
+ 
+     // Web frontends such as pi-web bind extensions in "rpc" mode, render widget
+     // factories themselves, and show every widget as a panel even when it renders

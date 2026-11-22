@@ -1,0 +1,72 @@
+{
+  "file": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-lead-c1r3-4s22v1ga\\runtime\\local-r3\\2026-11-04T21-01-02-937Z_01a1a85d-8259-74aa-8fcd-9265964f1fc0.jsonl",
+  "first": "5616357f",
+  "second": "459179c3",
+  "writes": 1,
+  "error": {
+    "message": "C1-R3 controlled disk write failure",
+    "code": "EIO",
+    "stack": "Error: C1-R3 controlled disk write failure\n    at fs.appendFileSync (file:///C:/Users/12648/AppData/Local/Temp/pipocket-lead-c1r3-4s22v1ga/local-r3.mjs:25:88)\n    at SessionManager._persist (file:///C:/Users/12648/AppData/Local/Temp/pipocket-lead-c1r3-4s22v1ga/engine150/pi-apk/dist/core/session-manager.js:813:13)\n    at SessionManager._appendEntry (file:///C:/Users/12648/AppData/Local/Temp/pipocket-lead-c1r3-4s22v1ga/engine150/pi-apk/dist/core/session-manager.js:822:18)\n    at SessionManager.appendMessage (file:///C:/Users/12648/AppData/Local/Temp/pipocket-lead-c1r3-4s22v1ga/engine150/pi-apk/dist/core/session-manager.js:847:14)\n    at file:///C:/Users/12648/AppData/Local/Temp/pipocket-lead-c1r3-4s22v1ga/local-r3.mjs:26:8"
+  },
+  "beforeEntries": [
+    {
+      "type": "message",
+      "id": "5616357f",
+      "parentId": null,
+      "timestamp": "2026-11-04T21:01:02.938Z",
+      "message": {
+        "role": "user",
+        "content": "first",
+        "timestamp": 1
+      }
+    }
+  ],
+  "after": [
+    {
+      "type": "message",
+      "id": "5616357f",
+      "parentId": null,
+      "timestamp": "2026-11-04T21:01:02.938Z",
+      "message": {
+        "role": "user",
+        "content": "first",
+        "timestamp": 1
+      }
+    },
+    {
+      "type": "message",
+      "id": "459179c3",
+      "parentId": "5616357f",
+      "timestamp": "2026-11-04T21:01:02.945Z",
+      "message": {
+        "role": "user",
+        "content": "after-recovery",
+        "timestamp": 3
+      }
+    }
+  ],
+  "reopened": [
+    {
+      "type": "message",
+      "id": "5616357f",
+      "parentId": null,
+      "timestamp": "2026-11-04T21:01:02.938Z",
+      "message": {
+        "role": "user",
+        "content": "first",
+        "timestamp": 1
+      }
+    },
+    {
+      "type": "message",
+      "id": "459179c3",
+      "parentId": "5616357f",
+      "timestamp": "2026-11-04T21:01:02.945Z",
+      "message": {
+        "role": "user",
+        "content": "after-recovery",
+        "timestamp": 3
+      }
+    }
+  ]
+}

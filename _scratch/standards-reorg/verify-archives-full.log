@@ -1,0 +1,62 @@
+==============================================================================
+_scratch 归档全量校验
+==============================================================================
+基准 plan.tsv 总路径      = 30029
+  其中「保持解包」         = 9
+      KEEP: README.md
+      KEEP: standards-reorg/00-SPEC.md
+      KEEP: standards-reorg/VERIFY-FINAL.md
+      KEEP: standards-reorg/VERIFY-STALE-ADDENDUM.md
+      KEEP: standards-reorg/VERIFY-STALE.md
+      KEEP: standards-reorg/notes-audit.md
+      KEEP: standards-reorg/notes-scribe-core.md
+      KEEP: standards-reorg/notes-scribe-plan.md
+      KEEP: standards-reorg/notes-scribe-runbooks.md
+  期望进入归档             = 30020
+------------------------------------------------------------------------------
+A. 逐包 CRC 全量校验（testzip 读全每个条目）
+------------------------------------------------------------------------------
+  evidence-packs.zip           entries=  1329  CRC=OK
+  extracted-trees.zip          entries= 26826  CRC=OK
+  loose-binaries.zip           entries=    32  CRC=OK
+  loose-logs.zip               entries=   260  CRC=OK
+  loose-misc.zip               entries=    31  CRC=OK
+  loose-notes.zip              entries=    24  CRC=OK
+  loose-probes.zip             entries=    81  CRC=OK
+  loose-screenshots.zip        entries=  1149  CRC=OK
+  loose-ui-dumps.zip           entries=   288  CRC=OK
+
+  归档文件条目合计 = 30020
+  CRC 失败条目     = 0
+------------------------------------------------------------------------------
+B. 完备性对账（归档成员集合 vs 打包前普查）
+------------------------------------------------------------------------------
+  期望 30020  实际 30020
+  缺失（在普查里、不在归档里） = 0
+  多出（在归档里、不在普查里） = 0
+------------------------------------------------------------------------------
+C. 分区分账（*.pre-pack.list vs 对应归档包）
+------------------------------------------------------------------------------
+  evidence-packs       list=  1329 zip=  1329  OK
+  loose-screenshots    list=  1149 zip=  1149  OK
+  loose-binaries       list=    32 zip=    32  OK
+  loose-logs           list=   260 zip=   260  OK
+  loose-ui-dumps       list=   288 zip=   288  OK
+  loose-probes         list=    81 zip=    81  OK
+  loose-misc           list=    31 zip=    31  OK
+  loose-notes          list=    24 zip=    24  OK
+------------------------------------------------------------------------------
+D. 成员名唯一性（撞名会让解压互相覆盖）
+------------------------------------------------------------------------------
+  包内撞名 = 0
+  跨包同名（同一路径出现在多包）= 0
+==============================================================================
+判定:
+  CRC 全量校验         : PASS (30020 条目)
+  完备性（对账普查）   : PASS
+  分区分账             : PASS
+  成员名唯一性         : PASS
+  条目数守恒           : PASS (30020/30020)
+
+  FULL VERIFICATION: PASS
+==============================================================================

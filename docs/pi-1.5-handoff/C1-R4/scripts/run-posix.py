@@ -1,0 +1,2 @@
+import pathlib,subprocess,json,sys
+r=pathlib.Path(sys.argv[1]);p='/mnt/'+r.drive[0].lower()+r.as_posix()[2:];args=['wsl','-d','Ubuntu-26.04','--',p+'/linux-node/node-v24.21.0-linux-x64/bin/node',p+'/posix.mjs',p];x=subprocess.run(args,capture_output=True,timeout=60);(r/'evidence/posix.stdout').write_bytes(x.stdout);(r/'evidence/posix.stderr').write_bytes(x.stderr);(r/'evidence/posix.command.json').write_text(json.dumps({'args':args,'exitCode':x.returncode}));print(x.returncode);print(x.stdout.decode(errors='replace')[-600:]);print(x.stderr.decode(errors='replace')[-1500:])

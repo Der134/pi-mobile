@@ -1,0 +1,107 @@
+--- a/tools/ds3r1/session_probe.py
++++ b/tools/ds3r1/session_probe.py
+@@ -47,7 +47,9 @@
+ 
+     @staticmethod
+     def _ts_ms(value):
+-        if not value:
++        if isinstance(value, int) and not isinstance(value, bool):
++            return value
++        if not isinstance(value, str) or not value:
+             return None
+         try:
+             if value.endswith("Z"):
+--- a/tools/ds3r1/archived_probe.py
++++ b/tools/ds3r1/archived_probe.py
+@@ -14,7 +14,7 @@
+ from . import layout as L
+ 
+ PROJECT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "..", ".."))
+-PHONE = os.path.join(PROJECT, "docs", "pi-1.5-handoff", "lead", "direct-fixes", "phone")
++PHONE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "fixtures"))
+ ENGINE_BEFORE = "sequence-engine-before-stop.json"
+ ANTI = os.path.join(PROJECT, "docs", "pi-1.5-handoff", "lead", "deepseek-review-2026-11-05", "DS3-SCRIPT-PROBES.json")
+ 
+@@ -36,7 +36,7 @@
+ 
+ 
+ def probe_file(name):
+-    path = os.path.join(PHONE, name)
++    path = os.path.join(PHONE, "archived-" + name)
+     data, nodes = nodes_of(path)
+     snap = L.Snapshot("archived-" + name, "archived", nodes, sha(path), os.path.getsize(path))
+     return {"file": name, "sha256": sha(path), "bytes": os.path.getsize(path),
+--- a/tools/ds3r1/negatives.py
++++ b/tools/ds3r1/negatives.py
+@@ -116,7 +116,7 @@
+     from .archived_probe import probe_file, PHONE
+     error = probe_file("sequence-error-final.json")
+     success = probe_file("sequence-success-final.json")
+-    abort_file = os.path.join(PHONE, "abort-cards-a-b.json")
++    abort_file = os.path.join(PHONE, "archived-abort-cards-a-b.json")
+     abort_data, abort_nodes = probe_file.__globals__["nodes_of"](abort_file)
+     abort_cards = [c for c in (expectations.L.parse_card(n.get("content-desc") or "") for n in abort_nodes) if c]
+     engine = probe_file("sequence-engine-before-stop.json")
+--- a/tools/run-ds3r1-cases.ps1
++++ b/tools/run-ds3r1-cases.ps1
+@@ -1,6 +1,6 @@
+ # DS3-R1 single entry for DS6. Run from this directory.
+-#   .\tools\run-ds3r1-cases.ps1 -Action negatives
+-#   .\tools\run-ds3r1-cases.ps1 -Action archived-probe
++#   .\tools\run-ds3r1-cases.ps1 -Action negatives -OutPath C:\own-temp\NEGATIVES.json
++#   .\tools\run-ds3r1-cases.ps1 -Action archived-probe -OutPath C:\own-temp\ARCHIVED-UI-SHAPES.json
+ #   .\tools\run-ds3r1-cases.ps1 -Action case-a -Config .\device-config.json -Tag A-YYYYMMDD-01
+ #   .\tools\run-ds3r1-cases.ps1 -Action case-b -Variant direct -Config .\device-config.json -Tag B1-YYYYMMDD-01
+ #   .\tools\run-ds3r1-cases.ps1 -Action case-b -Variant bottom -Config .\device-config.json -Tag B2-YYYYMMDD-01
+@@ -9,6 +9,7 @@
+ param(
+   [Parameter(Mandatory=$true)][ValidateSet('negatives','archived-probe','case-a','case-b')][string]$Action,
+   [string]$Config = 'device-config.json',
++  [string]$OutPath = '',
+   [ValidateSet('direct','bottom')][string]$Variant = 'direct',
+   [string]$Tag = '',
+   [switch]$Resume,
+@@ -16,12 +17,21 @@
+ )
+ $ErrorActionPreference = 'Stop'
+ $toolDir = Split-Path -Parent $PSScriptRoot
+-Set-Location $toolDir
++if ($Action -in @('negatives','archived-probe')) {
++  if (-not $OutPath -or -not [IO.Path]::IsPathRooted($OutPath)) {
++    throw 'OutPath must be an absolute path outside the delivery directory.'
++  }
++  $OutPath = [IO.Path]::GetFullPath($OutPath)
++  $sealedRoot = [IO.Path]::GetFullPath($toolDir).TrimEnd('\') + '\'
++  if ($OutPath.StartsWith($sealedRoot, [StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $OutPath)) {
++    throw 'OutPath must be new and outside the delivery directory.'
++  }
++}
+ $py = 'python'
+ $argsList = @('-B','-m','ds3r1.cli')
+ switch ($Action) {
+-  'negatives' { $argsList += @('negatives','--out','checks/NEGATIVES.json') }
+-  'archived-probe' { $argsList += @('archived-probe','--out','checks/ARCHIVED-UI-SHAPES.json') }
++  'negatives' { $argsList += @('negatives','--out',$OutPath) }
++  'archived-probe' { $argsList += @('archived-probe','--out',$OutPath) }
+   'case-a' {
+     $argsList += @('case-a','--config',$Config)
+     if ($Tag) { $argsList += @('--tag',$Tag) }
+@@ -35,5 +45,16 @@
+     if ($ApproveVisual) { $argsList += @('--approve-visual',$ApproveVisual) }
+   }
+ }
+-& $py @argsList
+-exit $LASTEXITCODE
++$previousLocation = Get-Location
++$previousPythonPath = $env:PYTHONPATH
++try {
++  Set-Location $toolDir
++  $env:PYTHONPATH = $PSScriptRoot
++  if ($previousPythonPath) { $env:PYTHONPATH += [IO.Path]::PathSeparator + $previousPythonPath }
++  & $py @argsList
++  $resultCode = $LASTEXITCODE
++} finally {
++  $env:PYTHONPATH = $previousPythonPath
++  Set-Location $previousLocation
++}
++exit $resultCode

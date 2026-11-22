@@ -1,0 +1,48 @@
+  PASS  select 解析 + 需回执
+  PASS  confirm 解析
+  PASS  input 解析
+  PASS  editor 带 prefill
+  PASS  notify 缺省 info + 免回执
+  PASS  setStatus 解析
+  PASS  setWidget 解析
+  PASS  setTitle 解析
+  PASS  set_editor_text 解析
+  PASS  select 透传 timeout
+  PASS  input 透传 timeout
+  PASS  editor 解析（协议无 timeout）
+  PASS  未知 method 返回 null 不抛
+  PASS  非 extension_ui 帧返回 null
+  PASS  缺 id 的帧拒收
+  PASS  4 个对话框请求进 pending
+  PASS  fire-and-forget 不进 pending
+  PASS  select 应答组帧正确
+  PASS  重复应答幂等丢弃
+  PASS  超时前 pending 存在
+  PASS  forget 清 pending 且之后 reply 不再出帧（迟到回执被丢弃）
+  PASS  cancelAll 全部回 cancelled 且清表
+  PASS  cancelAll 广播一次（宿主据此关闭旧弹层）
+  PASS  cancelAll 同时清落点状态（status/widget/title/editorText）
+  PASS  二次 cancelAll 空转
+  PASS  setStatus 写入
+  PASS  statusText 缺省 = 清除该键
+  PASS  widget 原始文本保留 ANSI（证据不被清）
+  PASS  widget 记 placement
+  PASS  不同 key 同 placement 并存，不互相覆盖
+  PASS  stripAnsi 清 CSI 颜色
+  PASS  清除只清该 key，不误清同 placement 的其他 key
+  PASS  未清 key 内容不变
+  PASS  widgetPlacement 缺省 aboveEditor
+  PASS  stripAnsi 清 pi-lens statusText 实测形态
+  PASS  stripAnsi 清 OSC 标题
+  PASS  无转义原样返回
+  PASS  stripAnsi 清 256 色
+  PASS  未消费前可读
+  PASS  挂载时一次性消费
+  PASS  二次消费为空（重挂载不覆盖新草稿）
+  PASS  实时接收后可消费
+  PASS  空字符串是一次清空事件，不是无事件
+  PASS  引擎切换清掉未消费的草稿
+  PASS  会话切换丢弃未消费的草稿
+  PASS  setTitle 存 lastTitle
+
+extension_ui_test: 全部通过

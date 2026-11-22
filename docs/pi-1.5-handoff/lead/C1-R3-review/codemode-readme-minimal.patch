@@ -1,0 +1,17 @@
+--- a/packages/codemode/README.md
++++ b/packages/codemode/README.md
+@@ -289,11 +289,12 @@
+ 	},
+ }));
+ 
+-const codemodeTool: AgentTool = {
++const codemodeParameters = obj({ code: str() });
++const codemodeTool: AgentTool<typeof codemodeParameters> = {
+ 	name: "codemode",
+ 	label: "Codemode",
+ 	description: `Run JavaScript that calls tools as \`await tools.<name>(args)\`. Output with text() or return.\n\n${renderDeclarations({ tools: sandboxTools })}`,
+-	parameters: obj({ code: str() }),
++	parameters: codemodeParameters,
+ 	execute: async (_toolCallId, { code }, signal) => {
+ 		const sandbox = new CodemodeSandbox({ tools: sandboxTools });
+ 		try {

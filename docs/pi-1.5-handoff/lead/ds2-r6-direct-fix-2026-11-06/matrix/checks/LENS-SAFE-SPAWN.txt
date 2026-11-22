@@ -1,0 +1,650 @@
+14986: async function safeSpawnAsync(command, args, options) {
+14987:   const configuredTimeout = options?.timeout !== void 0 && Number.isFinite(options.timeout) && options.timeout >= 0 ? options.timeout : 3e4;
+14988:   const deadlineRemaining = options?.deadlineAt !== void 0 && Number.isFinite(options.deadlineAt) ? options.deadlineAt - Date.now() : Number.POSITIVE_INFINITY;
+14989:   const timeout = Math.max(0, Math.min(configuredTimeout, deadlineRemaining));
+14990:   const callerSignal = options?.signal ?? (options?.ignoreAmbientSignal ? void 0 : ambientAbortSignal);
+14991:   const scopedSignal = spawnAbortScope.getStore();
+14992:   const abortSignal = scopedSignal && callerSignal ? AbortSignal.any([scopedSignal, callerSignal]) : scopedSignal ?? callerSignal;
+14993:   return new Promise((resolve152) => {
+14994:     if (abortSignal?.aborted) {
+14995:       const cause = new Error("Spawn aborted before start");
+14996:       resolve152({
+14997:         stdout: "",
+14998:         stderr: "",
+14999:         status: null,
+15000:         error: cause,
+15001:         failure: "aborted",
+15002:         spawnFailure: new SpawnFailureError("killed", cause.message, cause)
+15003:       });
+15004:       return;
+15005:     }
+15006:     if (timeout <= 0) {
+15007:       const cause = new Error(`Process timed out after ${timeout}ms`);
+15008:       resolve152({
+15009:         stdout: "",
+15010:         stderr: "",
+15011:         status: null,
+15012:         error: cause,
+15013:         failure: "timeout",
+15014:         spawnFailure: new SpawnFailureError("timeout", cause.message, cause)
+15015:       });
+15016:       return;
+15017:     }
+15018:     let stdout = "";
+15019:     let stderr = "";
+15020:     let timedOut = false;
+15021:     let aborted = false;
+15022:     let killed = false;
+15023:     let outputTruncated = false;
+15024:     let killedForOutputCap2 = false;
+15025:     let observedOutputBytes = 0;
+15026:     let retainedOutputBytes = 0;
+15027:     let outputHandlerFailed = false;
+15028:     let streamingMatch = false;
+15029:     let resolved2 = false;
+15030:     let pendingSpawnError;
+15031:     let escalationTimer;
+15032:     let teardownStartedAtMs;
+15033:     let teardownEscalated = false;
+15034:     let closed = false;
+15035:     let rearmIdleGrace;
+15036:     const callerCap = options?.maxOutputBytes;
+15037:     const capFromCaller = callerCap !== void 0 && Number.isFinite(callerCap) && callerCap > 0;
+15038:     const maxOutputBytes = capFromCaller ? Math.floor(callerCap) : DEFAULT_MAX_OUTPUT_BYTES;
+15039:     const outputTruncationMarker = "\n...[output truncated]...\n";
+15040:     let retainedHead = [];
+15041:     let retainedTail = [];
+15042:     let retainedTailBytes = 0;
+15043:     let retainedTailLimit = 0;
+15044:     let truncationStream = "stderr";
+15045:     const streamingMatcher = options?.matchWhileStreaming;
+15046:     const streamingCarryBytes = streamingMatcher ? Math.max(0, streamingMatcher.source.length - 1) : 0;
+15047:     const streamingCarry = {
+15048:       stdout: "",
+15049:       stderr: ""
+15050:     };
+15051:     const bytePrefix = (text, bytes) => Buffer.from(text).subarray(0, bytes).toString();
+15052:     const byteSuffix = (text, bytes) => {
+15053:       const buffer = Buffer.from(text);
+15054:       return buffer.subarray(Math.max(0, buffer.byteLength - bytes)).toString();
+15055:     };
+15056:     const appendTail = (part, maxBytes) => {
+15057:       if (maxBytes <= 0)
+15058:         return;
+15059:       retainedTail.push({ stream: part.stream, text: part.text });
+15060:       retainedTailBytes += Buffer.byteLength(part.text);
+15061:       while (retainedTailBytes > maxBytes && retainedTail.length > 0) {
+15062:         const first = retainedTail[0];
+15063:         const excess = retainedTailBytes - maxBytes;
+15064:         const firstBytes = Buffer.byteLength(first.text);
+15065:         if (firstBytes <= excess) {
+15066:           retainedTail.shift();
+15067:           retainedTailBytes -= firstBytes;
+15068:         } else {
+15069:           first.text = byteSuffix(first.text, firstBytes - excess);
+15070:           retainedTailBytes -= excess;
+15071:         }
+15072:       }
+15073:     };
+15074:     const renderOutput = (stream) => {
+15075:       const head = retainedHead.filter((part) => part.stream === stream).map((part) => part.text).join("");
+15076:       const tail = retainedTail.filter((part) => part.stream === stream).map((part) => part.text).join("");
+15077:       const marker = stream === truncationStream ? outputTruncationMarker : "";
+15078:       return head + marker + tail;
+15079:     };
+15080:     const refreshRetainedOutputs = () => {
+15081:       stdout = renderOutput("stdout");
+15082:       stderr = renderOutput("stderr");
+15083:     };
+15084:     const appendOutput = (stream, current, chunk) => {
+15085:       const text = typeof chunk === "string" ? chunk : chunk.toString();
+15086:       if (outputTruncated) {
+15087:         appendTail({ stream, text }, retainedTailLimit);
+15088:         truncationStream = stream;
+15089:         return renderOutput(stream);
+15090:       }
+15091:       const bytes = Buffer.byteLength(text);
+15092:       if (retainedOutputBytes + bytes <= maxOutputBytes) {
+15093:         retainedOutputBytes += bytes;
+15094:         return current + text;
+15095:       }
+15096:       outputTruncated = true;
+15097:       truncationStream = stream;
+15098:       const available = Math.max(0, maxOutputBytes - Buffer.byteLength(outputTruncationMarker));
+15099:       const headBytes = Math.floor(available / 2);
+15100:       const tailBytes = available - headBytes;
+15101:       retainedTailLimit = tailBytes;
+15102:       const parts = [
+15103:         { stream: "stdout", text: stdout },
+15104:         { stream: "stderr", text: stderr },
+15105:         { stream, text }
+15106:       ];
+15107:       let headRemaining = headBytes;
+15108:       for (const part of parts) {
+15109:         if (headRemaining <= 0)
+15110:           break;
+15111:         const kept = bytePrefix(part.text, headRemaining);
+15112:         if (kept)
+15113:           retainedHead.push({ stream: part.stream, text: kept });
+15114:         headRemaining -= Buffer.byteLength(kept);
+15115:       }
+15116:       let tailRemaining = tailBytes;
+15117:       for (let index = parts.length - 1; index >= 0 && tailRemaining > 0; index--) {
+15118:         const part = parts[index];
+15119:         const kept = byteSuffix(part.text, tailRemaining);
+15120:         if (kept) {
+15121:           retainedTail.unshift({ stream: part.stream, text: kept });
+15122:           tailRemaining -= Buffer.byteLength(kept);
+15123:         }
+15124:       }
+15125:       retainedTailBytes = tailBytes - tailRemaining;
+15126:       return renderOutput(stream);
+15127:     };
+15128:     const matchStreamingChunk = (stream, chunk) => {
+15129:       if (streamingMatch || !streamingMatcher)
+15130:         return;
+15131:       const text = typeof chunk === "string" ? chunk : chunk.toString();
+15132:       streamingMatcher.lastIndex = 0;
+15133:       streamingMatch = streamingMatcher.test(streamingCarry[stream] + text);
+15134:       if (streamingCarryBytes > 0) {
+15135:         streamingCarry[stream] = Buffer.from(streamingCarry[stream] + text).subarray(-streamingCarryBytes).toString();
+15136:       }
+15137:     };
+15138:     const isWindows3 = process.platform === "win32";
+15139:     const admission = admitSpawn(command, options?.cwd, getSpawnEnvironment(options?.env, options?.stripNpmConfig));
+15140:     if (!admission.admitted) {
+15141:       resolve152(trustRefusalResult(command, admission.executable));
+15142:       return;
+15143:     }
+15144:     const spawnEnv = admission.env;
+15145:     const spawnCwd = isWindows3 ? resolveEffectiveWindowsCwd(options?.cwd, spawnEnv) ?? options?.cwd : options?.cwd;
+15146:     let spawnCmd = command;
+15147:     let spawnArgs = args;
+15148:     let windowsVerbatimArguments = false;
+15149:     let resolutionError;
+15150:     if (isWindows3) {
+15151:       const resolved3 = resolveWindowsCommand(command, options?.cwd, spawnEnv);
+15152:       if (!resolved3) {
+15153:         resolutionError = synthesizeEnoentError(command);
+15154:       } else if (resolved3.ext === ".cmd" || resolved3.ext === ".bat") {
+15155:         const unsafeValue = findCmdUnsafeValue(resolved3.resolvedPath, args);
+15156:         if (unsafeValue !== void 0) {
+15157:           resolutionError = new Error(`Refusing to spawn "${resolved3.resolvedPath}" via cmd.exe: ${JSON.stringify(unsafeValue)} contains a character (", %, !, or CR/LF) that cannot be safely escaped on a cmd.exe /c command line (CWE-78, #817). Rename/quote the value or invoke the tool without going through cmd.exe.`);
+15158:         } else {
+15159:           spawnCmd = windowsExe("cmd.exe");
+15160:           spawnArgs = [
+15161:             "/d",
+15162:             "/s",
+15163:             "/c",
+15164:             buildWindowsShellCommand(resolved3.resolvedPath, args)
+15165:           ];
+15166:           windowsVerbatimArguments = true;
+15167:         }
+15168:       } else {
+15169:         ensureUtf8ConsoleCodePageOnce();
+15170:         spawnCmd = resolved3.resolvedPath;
+15171:         spawnArgs = args;
+15172:       }
+15173:     }
+15174:     if (resolutionError) {
+15175:       void classifySpawnFailure(resolutionError, {
+15176:         command,
+15177:         cwd: options?.cwd
+15178:       }).then((spawnFailure) => resolve152({
+15179:         stdout: "",
+15180:         stderr: "",
+15181:         status: null,
+15182:         error: resolutionError,
+15183:         failure: "spawn",
+15184:         spawnFailure
+15185:       }));
+15186:       return;
+15187:     }
+15188:     let child;
+15189:     const posixProcessGroup = process.platform !== "win32";
+15190:     try {
+15191:       child = spawn(spawnCmd, spawnArgs, {
+15192:         cwd: spawnCwd,
+15193:         env: spawnEnv,
+15194:         windowsHide: true,
+15195:         shell: false,
+15196:         windowsVerbatimArguments,
+15197:         detached: posixProcessGroup
+15198:       });
+15199:     } catch (err) {
+15200:       const cause = toError(err);
+15201:       void classifySpawnFailure(cause, { command, cwd: options?.cwd }).then((spawnFailure) => resolve152({
+15202:         stdout: "",
+15203:         stderr: "",
+15204:         status: null,
+15205:         error: cause,
+15206:         failure: "spawn",
+15207:         spawnFailure
+15208:       }));
+15209:       return;
+15210:     }
+15211:     if (options?.input !== void 0) {
+15212:       child.stdin?.on("error", () => {
+15213:       });
+15214:       child.stdin?.end(options.input);
+15215:     }
+15216:     const ownsChildPid = isOwnLiveChild(child.pid, "safe-spawn-register");
+15217:     if (ownsChildPid && (posixProcessGroup || options?.lifetimeCoupled)) {
+15218:       installLifetimeCleanup();
+15219:       lifetimeState.pids.add(child.pid);
+15220:     }
+15221:     let usageSampler;
+15222:     try {
+15223:       usageSampler = startSpawnUsageSampler(
+15224:         // The poll CADENCE is the sampler's own policy (it owns the backoff
+15225:         // too); the DEADLINE is this function's. Passing `undefined` rather
+15226:         // than importing the cadence constant keeps this module's view of
+15227:         // the sampler at one export, which is also what every existing
+15228:         // `vi.mock` of it provides.
+15229:         child.pid,
+15230:         void 0,
+15231:         timeout + SPAWN_SAMPLER_TEARDOWN_GRACE_MS
+15232:       );
+15233:     } catch {
+15234:       usageSampler = { stop: () => null };
+15235:     }
+15236:     const resourceLabel = options?.resourceLabel ?? command;
+15237:     let killFailed = false;
+15238:     const trySend = (send) => {
+15239:       try {
+15240:         send();
+15241:         return true;
+15242:       } catch {
+15243:         return false;
+15244:       }
+15245:     };
+15246:     const noteKillFailure = (phase) => {
+15247:       if (killFailed)
+15248:         return;
+15249:       killFailed = true;
+15250:       incrementDegradationCount({
+15251:         kind: "spawn-kill-failed",
+15252:         subject: resourceLabel,
+15253:         reason: `every signal available for the ${phase} teardown was refused; the child may still be running`,
+15254:         metadata: { phase, pid: child.pid }
+15255:       });
+15256:     };
+15257:     const killTree = async (phase) => {
+15258:       if (isWindows3 && child.pid && child.pid > 0) {
+15259:         const taskkill = windowsExe("taskkill.exe");
+15260:         try {
+15261:           await new Promise((done) => {
+15262:             const killer = spawn(taskkill, ["/F", "/T", "/PID", String(child.pid)], {
+15263:               shell: false,
+15264:               windowsHide: true,
+15265:               stdio: "ignore"
+15266:             });
+15267:             killer.once("close", () => done());
+15268:             killer.once("error", () => {
+15269:               if (!trySend(() => child.kill("SIGKILL")))
+15270:                 noteKillFailure(phase);
+15271:               done();
+15272:             });
+15273:           });
+15274:         } catch {
+15275:           if (!trySend(() => child.kill("SIGKILL")))
+15276:             noteKillFailure(phase);
+15277:         }
+15278:       } else if (posixProcessGroup && ownsChildPid) {
+15279:         const pgid = -child.pid;
+15280:         if (!trySend(() => process.kill(pgid, "SIGTERM"))) {
+15281:           if (!trySend(() => child.kill("SIGTERM")))
+15282:             noteKillFailure(phase);
+15283:         }
+15284:         escalationTimer = setTimeout(() => {
+15285:           const escalated = trySend(() => {
+15286:             let groupAlive = true;
+15287:             try {
+15288:               process.kill(pgid, 0);
+15289:             } catch {
+15290:               groupAlive = false;
+15291:             }
+15292:             if (!groupAlive)
+15293:               return;
+15294:             teardownEscalated = true;
+15295:             logLatency({
+15296:               type: "phase",
+15297:               phase: "spawn_group_kill_escalation",
+15298:               filePath: "",
+15299:               durationMs: 0,
+15300:               metadata: { pgid: child.pid }
+15301:             });
+15302:             trySend(() => process.kill(pgid, "SIGKILL"));
+15303:           });
+15304:           if (!escalated)
+15305:             noteKillFailure(phase);
+15306:         }, 1e3);
+15307:       } else {
+15308:         if (!trySend(() => child.kill("SIGTERM")))
+15309:           noteKillFailure(phase);
+15310:         escalationTimer = setTimeout(() => {
+15311:           if (closed)
+15312:             return;
+15313:           teardownEscalated = true;
+15314:           if (!trySend(() => child.kill("SIGKILL")))
+15315:             noteKillFailure(phase);
+15316:         }, 1e3);
+15317:       }
+15318:     };
+15319:     const onAbort = () => {
+15320:       aborted = true;
+15321:       if (!killed && !child.killed) {
+15322:         killed = true;
+15323:         void killTree("abort");
+15324:       }
+15325:     };
+15326:     abortSignal?.addEventListener("abort", onAbort, { once: true });
+15327:     let killPromise;
+15328:     const stopForOutputLimit = () => {
+15329:       const waitingForStreamingMatch = streamingMatcher !== void 0 && !streamingMatch;
+15330:       if (outputTruncated && !waitingForStreamingMatch && !killed && !child.killed) {
+15331:         killedForOutputCap2 = true;
+15332:         killed = true;
+15333:         killPromise = killTree("output-cap");
+15334:       }
+15335:     };
+15336:     const recordOutputCapTrip = () => {
+15337:       incrementDegradationCount({
+15338:         kind: "spawn-output-cap-truncated",
+15339:         subject: resourceLabel,
+15340:         reason: `retained output reached the ${maxOutputBytes}-byte ${capFromCaller ? "caller" : "default"} cap after ${observedOutputBytes} bytes; child ${killedForOutputCap2 ? "terminated" : "left running"}`,
+15341:         metadata: {
+15342:           capBytes: maxOutputBytes,
+15343:           capSource: capFromCaller ? "caller" : "default",
+15344:           observedBytes: observedOutputBytes,
+15345:           killed: killedForOutputCap2
+15346:         }
+15347:       });
+15348:     };
+15349:     const failOutputHandler = (stream, error) => {
+15350:       outputHandlerFailed = true;
+15351:       outputTruncated = true;
+15352:       incrementDegradationCount({
+15353:         kind: "spawn-output-handler-fault",
+15354:         subject: resourceLabel,
+15355:         reason: `${stream} chunk handling threw ${error.name} after ${observedOutputBytes} bytes; retention stopped and the child was terminated`,
+15356:         metadata: {
+15357:           stream,
+15358:           error: error.name,
+15359:           capBytes: maxOutputBytes,
+15360:           observedBytes: observedOutputBytes
+15361:         }
+15362:       });
+15363:       if (!killed && !child.killed) {
+15364:         killedForOutputCap2 = true;
+15365:         killed = true;
+15366:         killPromise = killTree("handler-fault");
+15367:       }
+15368:     };
+15369:     child.stdout?.setEncoding("utf-8");
+15370:     child.stderr?.setEncoding("utf-8");
+15371:     const onOutputChunk = (stream, data) => {
+15372:       if (outputHandlerFailed)
+15373:         return;
+15374:       try {
+15375:         observedOutputBytes += Buffer.byteLength(data);
+15376:         const wasTruncated = outputTruncated;
+15377:         matchStreamingChunk(stream, data);
+15378:         if (stream === "stdout")
+15379:           stdout = appendOutput(stream, stdout, data);
+15380:         else
+15381:           stderr = appendOutput(stream, stderr, data);
+15382:         if (outputTruncated)
+15383:           refreshRetainedOutputs();
+15384:         stopForOutputLimit();
+15385:         if (!wasTruncated && outputTruncated)
+15386:           recordOutputCapTrip();
+15387:         rearmIdleGrace?.();
+15388:       } catch (error) {
+15389:         failOutputHandler(stream, toError(error));
+15390:       }
+15391:     };
+15392:     child.stdout?.on("data", (data) => onOutputChunk("stdout", data));
+15393:     child.stderr?.on("data", (data) => onOutputChunk("stderr", data));
+15394:     let closeSeen = false;
+15395:     let closedAtMs;
+15396:     child.on("close", () => {
+15397:       closeSeen = true;
+15398:       closedAtMs ??= Date.now();
+15399:     });
+15400:     const timeoutId = setTimeout(() => {
+15401:       timedOut = true;
+15402:       if (!killed && !child.killed) {
+15403:         killed = true;
+15404:         teardownStartedAtMs = Date.now();
+15405:         killPromise = killTree("timeout");
+15406:       }
+15407:     }, timeout);
+15408:     const finishResourceUsage = () => {
+15409:       const summary = usageSampler.stop();
+15410:       if (!summary)
+15411:         return void 0;
+15412:       try {
+15413:         logLatency({
+15414:           type: "phase",
+15415:           phase: "spawn_resource_usage",
+15416:           filePath: "",
+15417:           durationMs: 0,
+15418:           metadata: {
+15419:             command: resourceLabel,
+15420:             ...summary
+15421:           }
+15422:         });
+15423:       } catch {
+15424:       }
+15425:       return summary;
+15426:     };
+15427:     const waitForPipeIdle = () => {
+15428:       if (!child.stdout && !child.stderr)
+15429:         return Promise.resolve();
+15430:       if (closeSeen)
+15431:         return Promise.resolve();
+15432:       return new Promise((finishIdleWait) => {
+15433:         let settled2 = false;
+15434:         let graceTimer;
+15435:         const capTimer = setTimeout(() => {
+15436:           finish();
+15437:         }, EXIT_PIPE_IDLE_MAX_WAIT_MS);
+15438:         const finish = () => {
+15439:           if (settled2)
+15440:             return;
+15441:           settled2 = true;
+15442:           rearmIdleGrace = void 0;
+15443:           if (graceTimer)
+15444:             clearTimeout(graceTimer);
+15445:           clearTimeout(capTimer);
+15446:           child.removeListener?.("close", finish);
+15447:           finishIdleWait();
+15448:         };
+15449:         child.on("close", finish);
+15450:         rearmIdleGrace = () => {
+15451:           if (graceTimer)
+15452:             clearTimeout(graceTimer);
+15453:           graceTimer = setTimeout(finish, EXIT_PIPE_IDLE_GRACE_MS);
+15454:         };
+15455:         rearmIdleGrace();
+15456:       });
+15457:     };
+15458:     let settled = false;
+15459:     const onChildSettle = (code, signal) => {
+15460:       if (settled || resolved2)
+15461:         return;
+15462:       settled = true;
+15463:       closed = true;
+15464:       clearTimeout(timeoutId);
+15465:       abortSignal?.removeEventListener("abort", onAbort);
+15466:       if (child.pid)
+15467:         lifetimeState.pids.delete(child.pid);
+15468:       void finalize(code, signal);
+15469:     };
+15470:     const finalize = async (code, signal) => {
+15471:       await killPromise;
+15472:       if (resolved2)
+15473:         return;
+15474:       if (escalationTimer && !posixProcessGroup) {
+15475:         clearTimeout(escalationTimer);
+15476:       }
+15477:       resolved2 = true;
+15478:       await waitForPipeIdle();
+15479:       const resourceUsage = finishResourceUsage();
+15480:       const outputInfo = {
+15481:         ...outputTruncated ? { outputTruncated: true } : {},
+15482:         ...killedForOutputCap2 ? { killedForOutputCap: true } : {},
+15483:         ...killFailed ? { killFailed: true } : {}
+15484:       };
+15485:       const streamingMatchInfo = streamingMatch ? { streamingMatch: true } : {};
+15486:       const signalInfo = signal ? { signal } : {};
+15487:       if (timedOut) {
+15488:         const cause = new Error(`Process timed out after ${timeout}ms (killed with ${signal || "SIGTERM"})`);
+15489:         const timeoutTeardown = resolveTeardownOutcome({
+15490:           killStartedAtMs: teardownStartedAtMs,
+15491:           deathObservedAtMs: closedAtMs,
+15492:           escalated: teardownEscalated
+15493:         });
+15494:         resolve152({
+15495:           stdout,
+15496:           stderr,
+15497:           status: null,
+15498:           error: cause,
+15499:           failure: "timeout",
+15500:           ...signalInfo,
+15501:           ...timeoutTeardown && { timeoutTeardown },
+15502:           spawnFailure: new SpawnFailureError("timeout", cause.message, cause),
+15503:           ...outputInfo,
+15504:           ...streamingMatchInfo,
+15505:           resourceUsage
+15506:         });
+15507:       } else if (aborted) {
+15508:         const cause = new Error("Spawn aborted");
+15509:         resolve152({
+15510:           stdout,
+15511:           stderr,
+15512:           status: null,
+15513:           error: cause,
+15514:           failure: "aborted",
+15515:           ...signalInfo,
+15516:           spawnFailure: new SpawnFailureError("killed", cause.message, cause),
+15517:           ...outputInfo,
+15518:           ...streamingMatchInfo,
+15519:           resourceUsage
+15520:         });
+15521:       } else if (signal) {
+15522:         const cause = new Error(`Process killed by signal: ${signal}`);
+15523:         resolve152({
+15524:           stdout,
+15525:           stderr,
+15526:           status: null,
+15527:           error: cause,
+15528:           failure: "signal",
+15529:           ...signalInfo,
+15530:           spawnFailure: new SpawnFailureError("killed", cause.message, cause),
+15531:           ...outputInfo,
+15532:           ...streamingMatchInfo,
+15533:           resourceUsage
+15534:         });
+15535:       } else if (code === null || code < 0) {
+15536:         const cause = pendingSpawnError ?? synthesizeEnoentError(command);
+15537:         const spawnFailure = await classifySpawnFailure(cause, {
+15538:           command,
+15539:           cwd: options?.cwd
+15540:         });
+15541:         resolve152({
+15542:           stdout,
+15543:           stderr,
+15544:           status: code,
+15545:           error: cause,
+15546:           failure: "spawn",
+15547:           spawnFailure,
+15548:           ...outputInfo,
+15549:           ...streamingMatchInfo,
+15550:           resourceUsage
+15551:         });
+15552:       } else {
+15553:         resolve152({
+15554:           stdout,
+15555:           stderr,
+15556:           status: code,
+15557:           ...outputInfo,
+15558:           ...streamingMatchInfo,
+15559:           resourceUsage
+15560:         });
+15561:       }
+15562:     };
+15563:     child.on("exit", onChildSettle);
+15564:     child.on("close", onChildSettle);
+15565:     child.on("error", (err) => {
+15566:       pendingSpawnError = err;
+15567:       if (resolved2)
+15568:         return;
+15569:       resolved2 = true;
+15570:       closed = true;
+15571:       clearTimeout(timeoutId);
+15572:       abortSignal?.removeEventListener("abort", onAbort);
+15573:       if (escalationTimer && !posixProcessGroup) {
+15574:         clearTimeout(escalationTimer);
+15575:       }
+15576:       if (child.pid)
+15577:         lifetimeState.pids.delete(child.pid);
+15578:       const resourceUsage = finishResourceUsage();
+15579:       let failure = "spawn";
+15580:       if (aborted)
+15581:         failure = "aborted";
+15582:       else if (timedOut)
+15583:         failure = "timeout";
+15584:       const controlFailure = aborted ? new SpawnFailureError("killed", err.message, err) : timedOut ? new SpawnFailureError("timeout", err.message, err) : void 0;
+15585:       const finish = (spawnFailure) => resolve152({
+15586:         stdout,
+15587:         stderr,
+15588:         status: null,
+15589:         error: err,
+15590:         failure,
+15591:         spawnFailure,
+15592:         ...outputTruncated ? { outputTruncated: true } : {},
+15593:         ...killedForOutputCap2 ? { killedForOutputCap: true } : {},
+15594:         ...killFailed ? { killFailed: true } : {},
+15595:         ...streamingMatch ? { streamingMatch: true } : {},
+15596:         resourceUsage
+15597:       });
+15598:       if (controlFailure)
+15599:         finish(controlFailure);
+15600:       else {
+15601:         void classifySpawnFailure(err, { command, cwd: options?.cwd }).then(finish);
+15602:       }
+15603:     });
+15604:   });
+15605: }
+15606: async function safeSpawnBatch(commands, concurrency = 3) {
+15607:   const results = [];
+15608:   for (let i = 0; i < commands.length; i += concurrency) {
+15609:     const batch = commands.slice(i, i + concurrency);
+15610:     const batchResults = await Promise.all(batch.map(({ command, args, options }) => safeSpawnAsync(command, args, options)));
+15611:     results.push(...batchResults);
+15612:   }
+15613:   return results;
+15614: }
+15615: async function isCommandAvailableAsync(command) {
+15616:   const finder = process.platform === "win32" ? "where" : "which";
+15617:   const result = await safeSpawnAsync(finder, [command], { timeout: 5e3 });
+15618:   return result.status === 0 && !result.error;
+15619: }
+15620: async function findCommandAsync(command) {
+15621:   const finder = process.platform === "win32" ? "where" : "which";
+15622:   const result = await safeSpawnAsync(finder, [command], { timeout: 5e3 });
+15623:   if (result.status !== 0 || result.error)
+15624:     return null;
+15625:   return admittedLookupAnswer(result.stdout);
+15626: }
+15627: function safeSpawn(command, args, options) {
+15628:   const admission = admitSpawn(command, options?.cwd, getSpawnEnvironment(options?.env, options?.stripNpmConfig));
+15629:   if (!admission.admitted)
+15630:     return trustRefusalResult(command, admission.executable);
+15631:   const spawnEnv = admission.env;
+15632:   if (process.platform === "win32") {
+15633:     const spawnCwd = resolveEffectiveWindowsCwd(options?.cwd, spawnEnv) ?? options?.cwd;
+15634:     const resolved2 = resolveWindowsCommand(command, options?.cwd, spawnEnv);
+15635:     if (!resolved2) {

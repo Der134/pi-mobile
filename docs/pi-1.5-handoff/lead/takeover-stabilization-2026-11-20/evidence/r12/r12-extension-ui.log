@@ -1,0 +1,30 @@
+  PASS  select 解析 + 需回执
+  PASS  confirm 解析
+  PASS  input 解析
+  PASS  editor 带 prefill
+  PASS  notify 缺省 info + 免回执
+  PASS  setStatus 解析
+  PASS  setWidget 解析
+  PASS  setTitle 解析
+  PASS  set_editor_text 解析
+  PASS  未知 method 返回 null 不抛
+  PASS  非 extension_ui 帧返回 null
+  PASS  缺 id 的帧拒收
+  PASS  4 个对话框请求进 pending
+  PASS  fire-and-forget 不进 pending
+  PASS  select 应答组帧正确
+  PASS  重复应答幂等丢弃
+  PASS  cancelAll 全部回 cancelled 且清表
+  PASS  cancelAll 同时清落点状态（status/widget/title/editorText）
+  PASS  二次 cancelAll 空转
+  PASS  setStatus 写入
+  PASS  statusText 缺省 = 清除该键
+  PASS  setWidget 按 placement 存
+  PASS  widgetLines 缺省 = 清除
+  PASS  widgetPlacement 缺省 aboveEditor
+  PASS  setTitle 存 lastTitle
+  PASS  set_editor_text 存 editorText
+
+extension_ui_test: 全部通过
+Running build hooks...Running build hooks...
+EXIT_CODE=0

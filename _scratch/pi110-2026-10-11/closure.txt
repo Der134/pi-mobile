@@ -1,0 +1,187 @@
+# pi 1.1.0 运行期闭包（dist 静态扫描 + 安装树传递）
+dist js=326  root pkgs=21  closure pkgs=113  raw=83.8 MB
+
+## roots（dist 直接 import，带 file:line 证据）
+- @earendil-works/pi-agent-core
+    <pi>/dist/core/agent-session.js:17  (@earendil-works/pi-agent-core)
+    <pi>/dist/core/extensions/virtual-modules.js:1  (@earendil-works/pi-agent-core)
+    <pi>/dist/core/sdk.js:2  (@earendil-works/pi-agent-core)
+- @earendil-works/pi-ai
+    <pi>/dist/bun/runtime-setup.js:1  (@earendil-works/pi-ai/bedrock-provider)
+    <pi>/dist/bun/runtime-setup.js:2  (@earendil-works/pi-ai/bun-oauth)
+    <pi>/dist/bun/runtime-setup.js:3  (@earendil-works/pi-ai/compat)
+- @earendil-works/pi-codemode
+    <pi>/dist/extensions/codemode/execute.js:5  (@earendil-works/pi-codemode)
+    <pi>/dist/extensions/codemode/tool.js:24  (@earendil-works/pi-codemode/declarations)
+    <pi>/dist/extensions/codemode/tool.js:25  (@earendil-works/pi-codemode/source)
+- @earendil-works/pi-mcp
+    <pi>/dist/extensions/mcp/oauth.js:16  (@earendil-works/pi-mcp/oauth)
+    <pi>/dist/extensions/mcp/runtime.js:10  (@earendil-works/pi-mcp)
+    <pi>/dist/extensions/mcp/runtime.js:11  (@earendil-works/pi-mcp/oauth)
+- @earendil-works/pi-tui
+    <pi>/dist/cli/config-selector.js:4  (@earendil-works/pi-tui)
+    <pi>/dist/cli/list-models.js:4  (@earendil-works/pi-tui)
+    <pi>/dist/cli/session-picker.js:4  (@earendil-works/pi-tui)
+- @silvia-odwyer/photon-node
+    <pi>/dist/bundle/chunks/chunk-OIM2DMFI.js:495  (@silvia-odwyer/photon-node)
+    <pi>/dist/bundle/chunks/image-resize-worker.js:2  (@silvia-odwyer/photon-node)
+    <pi>/dist/utils/photon.js:108  (@silvia-odwyer/photon-node)
+- chalk
+    <pi>/dist/cli/args.js:4  (chalk)
+    <pi>/dist/cli/file-processor.js:5  (chalk)
+    <pi>/dist/cli/list-models.js:5  (chalk)
+- cross-spawn
+    <pi>/dist/utils/child-process.js:2  (cross-spawn)
+- diff
+    <pi>/dist/core/tools/edit-diff.js:4  (diff)
+    <pi>/dist/modes/interactive/components/diff.js:1  (diff)
+- grok-mermaid
+    <pi>/dist/modes/interactive/components/mermaid.js:2  (grok-mermaid)
+- highlight.js
+    <pi>/dist/utils/syntax-highlight.js:1  (highlight.js/lib/core.js)
+    <pi>/dist/utils/syntax-highlight.js:2  (highlight.js/lib/languages/bash.js)
+    <pi>/dist/utils/syntax-highlight.js:3  (highlight.js/lib/languages/c.js)
+- hosted-git-info
+    <pi>/dist/utils/git.js:1  (hosted-git-info)
+- ignore
+    <pi>/dist/core/package-manager.js:24  (ignore)
+    <pi>/dist/core/skills.js:2  (ignore)
+- jiti
+    <pi>/dist/core/extensions/jiti-loader.js:3  (jiti)
+    <pi>/dist/core/extensions/jiti-static-loader.js:3  (jiti/static)
+- minimatch
+    <pi>/dist/core/model-resolver.js:6  (minimatch)
+    <pi>/dist/core/package-manager.js:25  (minimatch)
+- proper-lockfile
+    <pi>/dist/core/auth-storage.js:7  (proper-lockfile)
+    <pi>/dist/core/settings-manager.js:5  (proper-lockfile)
+    <pi>/dist/core/trust-manager.js:4  (proper-lockfile)
+- quickjs-wasi
+    <pi>/dist/bun/runtime-setup.js:5  (quickjs-wasi/quickjs.wasm)
+- semver
+    <pi>/dist/core/package-manager.js:26  (semver)
+    <pi>/dist/utils/version-check.js:1  (semver)
+- typebox
+    <pi>/dist/bundle/chunks/chunk-OIM2DMFI.js:272  (typebox/schema)
+    <pi>/dist/bundle/chunks/chunk-OIM2DMFI.js:272  (typebox/system)
+    <pi>/dist/bundle/chunks/chunk-OIM2DMFI.js:272  (typebox/format)
+- undici
+    <pi>/dist/bundle/chunks/chunk-H3QXYIF7.js:31  (undici)
+    <pi>/dist/core/http-dispatcher.js:2  (undici)
+- yaml
+    <pi>/dist/utils/frontmatter.js:1  (yaml)
+
+## closure（按体积倒序）
+- openai@7.19.0  17.62 MB
+- @google/genai@2.21.0  10.75 MB
+- @anthropic-ai/sdk@0.129.0  9.06 MB
+- web-streams-polyfill@3.3.3  8.62 MB
+- @earendil-works/pi-ai@1.1.0  3.9 MB
+- lru-cache@11.5.3  3.18 MB
+- protobufjs@7.6.6  2.91 MB
+- @types/node@26.6.5  2.43 MB
+- @earendil-works/pi-tui@1.1.0  2.27 MB
+- @silvia-odwyer/photon-node@0.3.4  2.16 MB
+- undici@8.10.2  1.82 MB
+- @smithy/core@3.35.2  1.71 MB
+- jiti@2.7.0  1.67 MB
+- highlight.js@10.7.3  1.63 MB
+- quickjs-wasi@3.6.2  1.45 MB
+- typebox@1.3.27  1.44 MB
+- @aws-sdk/client-bedrock-runtime@3.1127.0  0.82 MB
+- @aws-sdk/nested-clients@3.997.47  0.81 MB
+- gaxios@7.3.1  0.7 MB
+- yaml@2.9.0  0.65 MB
+- google-auth-library@10.9.1  0.57 MB
+- @aws-sdk/core@3.978.2  0.55 MB
+- minimatch@10.2.6  0.51 MB
+- diff@8.0.4  0.5 MB
+- grok-mermaid@0.2.3  0.48 MB
+- marked@18.0.11  0.46 MB
+- @earendil-works/pi-mcp@1.1.0  0.37 MB
+- bignumber.js@9.3.1  0.34 MB
+- @smithy/types@4.19.0  0.3 MB
+- @earendil-works/pi-agent-core@1.1.0  0.26 MB
+- bowser@2.14.1  0.25 MB
+- @babel/runtime@7.29.10  0.24 MB
+- @earendil-works/pi-codemode@1.1.0  0.2 MB
+- ws@8.22.0  0.14 MB
+- long@5.3.2  0.13 MB
+- @earendil-works/pi-telemetry@1.1.0  0.12 MB
+- @smithy/node-http-handler@4.12.1  0.12 MB
+- json-schema-to-ts@3.1.1  0.12 MB
+- undici-types@8.9.0  0.12 MB
+- ignore@7.0.8  0.11 MB
+- semver@7.8.5  0.1 MB
+- ts-algebra@2.0.0  0.1 MB
+- @smithy/signature-v4@5.7.4  0.1 MB
+- node-fetch@3.3.2  0.1 MB
+- tslib@2.8.1  0.09 MB
+- brace-expansion@5.0.12  0.08 MB
+- @smithy/credential-provider-imds@4.5.2  0.08 MB
+- @aws-sdk/credential-provider-sso@3.973.17  0.07 MB
+- proper-lockfile@4.1.2  0.06 MB
+- @aws-sdk/middleware-websocket@3.972.55  0.06 MB
+- google-logging-utils@1.1.3  0.06 MB
+- chalk@6.0.0  0.05 MB
+- @aws-sdk/types@3.974.6  0.05 MB
+- @smithy/fetch-http-handler@5.8.0  0.05 MB
+- @aws-sdk/credential-provider-ini@3.973.18  0.05 MB
+- gcp-metadata@8.1.2  0.05 MB
+- @aws-sdk/credential-provider-node@3.972.85  0.04 MB
+- @aws-sdk/token-providers@3.1127.0  0.04 MB
+- debug@4.4.3  0.04 MB
+- @stablelib/base64@1.0.1  0.04 MB
+- @aws-sdk/xml-builder@3.972.41  0.04 MB
+- @protobufjs/utf8@1.1.2  0.04 MB
+- @aws-sdk/signature-v4-multi-region@3.996.48  0.04 MB
+- json-bigint@1.0.0  0.04 MB
+- hosted-git-info@9.0.3  0.03 MB
+- https-proxy-agent@9.1.0  0.03 MB
+- graceful-fs@4.2.11  0.03 MB
+- @aws-sdk/eventstream-handler-node@3.972.36  0.03 MB
+- fast-sha256@1.3.0  0.03 MB
+- @aws/lambda-invoke-store@0.3.0  0.03 MB
+- @aws-sdk/credential-provider-web-identity@3.972.79  0.03 MB
+- @protobufjs/float@1.0.2  0.03 MB
+- @aws-sdk/credential-provider-login@3.972.80  0.03 MB
+- safe-buffer@5.2.1  0.03 MB
+- formdata-polyfill@4.0.10  0.03 MB
+- node-domexception@1.0.0  0.03 MB
+- cross-spawn@7.0.6  0.02 MB
+- http-proxy-agent@9.1.0  0.02 MB
+- partial-json@0.1.7  0.02 MB
+- retry@0.13.1  0.02 MB
+- @aws-sdk/middleware-eventstream@3.972.31  0.02 MB
+- agent-base@9.0.0  0.02 MB
+- balanced-match@4.0.4  0.02 MB
+- @aws-sdk/credential-provider-env@3.972.73  0.02 MB
+- @aws-sdk/credential-provider-http@3.972.75  0.02 MB
+- @aws-sdk/credential-provider-process@3.972.73  0.02 MB
+- ecdsa-sig-formatter@1.0.11  0.02 MB
+- jws@4.0.1  0.02 MB
+- extend@3.0.2  0.02 MB
+- fetch-blob@3.2.0  0.02 MB
+- get-east-asian-width@1.6.0  0.01 MB
+- signal-exit@3.0.7  0.01 MB
+- which@2.0.2  0.01 MB
+- standardwebhooks@1.1.1  0.01 MB
+- p-retry@4.6.2  0.01 MB
+- isexe@2.0.0  0.01 MB
+- base64-js@1.5.1  0.01 MB
+- @types/retry@0.12.0  0.01 MB
+- @protobufjs/aspromise@1.1.2  0.01 MB
+- @protobufjs/base64@1.1.2  0.01 MB
+- @protobufjs/codegen@2.0.5  0.01 MB
+- @protobufjs/eventemitter@1.1.1  0.01 MB
+- @protobufjs/fetch@1.1.1  0.01 MB
+- @protobufjs/path@1.1.2  0.01 MB
+- @protobufjs/pool@1.1.0  0.01 MB
+- ms@2.1.3  0.01 MB
+- jwa@2.0.1  0.01 MB
+- data-uri-to-buffer@4.0.1  0.01 MB
+- path-key@3.1.1  0 MB
+- shebang-command@2.0.0  0 MB
+- proxy-agent-negotiate@1.1.0  0 MB
+- shebang-regex@3.0.0  0 MB
+- buffer-equal-constant-time@1.0.1  0 MB

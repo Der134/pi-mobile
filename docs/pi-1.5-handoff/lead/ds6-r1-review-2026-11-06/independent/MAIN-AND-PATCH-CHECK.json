@@ -1,0 +1,2262 @@
+{
+  "classification": "FACT: controlled offline execution; NOT device proof",
+  "noDeviceCalls": true,
+  "ownedTaskRoot": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\independent\\collect-preflight.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\independent\\collect-preflight.patch"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "ready_visual_pending",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "actualResult": "MACHINE_READY_VISUAL_PENDING",
+      "calls": [
+        {
+          "name": "01-devices",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "devices",
+            "-l"
+          ],
+          "binary": false
+        },
+        {
+          "name": "02-focus-before",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window"
+          ],
+          "binary": false
+        },
+        {
+          "name": "03-wm-size",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "wm",
+            "size"
+          ],
+          "binary": false
+        },
+        {
+          "name": "04-wm-density",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "wm",
+            "density"
+          ],
+          "binary": false
+        },
+        {
+          "name": "05-window-displays",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window",
+            "displays"
+          ],
+          "binary": false
+        },
+        {
+          "name": "06-activities",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "activity",
+            "activities"
+          ],
+          "binary": false
+        },
+        {
+          "name": "07-accessibility",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "accessibility"
+          ],
+          "binary": false
+        },
+        {
+          "name": "08-a11y-enabled",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "settings",
+            "get",
+            "secure",
+            "accessibility_enabled"
+          ],
+          "binary": false
+        },
+        {
+          "name": "09-a11y-services",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "settings",
+            "get",
+            "secure",
+            "enabled_accessibility_services"
+          ],
+          "binary": false
+        },
+        {
+          "name": "10-uiautomator-dump",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "uiautomator",
+            "dump",
+            "/data/local/tmp/ds6-preflight-79d0b55593984a289cc5fb424a5eb381.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "11-uiautomator-cat",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "cat",
+            "/data/local/tmp/ds6-preflight-79d0b55593984a289cc5fb424a5eb381.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "12-uiautomator-cleanup",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "rm",
+            "-f",
+            "/data/local/tmp/ds6-preflight-79d0b55593984a289cc5fb424a5eb381.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "13-androidcli-layout",
+          "argv": [
+            "C:\\Users\\12648\\AppData\\AndroidCLI\\android.exe",
+            "--sdk",
+            "D:\\Android\\sdk",
+            "layout",
+            "--device",
+            "02888C1205441540",
+            "--full",
+            "--flat",
+            "--output",
+            "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\layout-cli.json"
+          ],
+          "binary": false
+        },
+        {
+          "name": "14-screencap",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "exec-out",
+            "screencap",
+            "-p"
+          ],
+          "binary": true
+        },
+        {
+          "name": "15-focus-after",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window"
+          ],
+          "binary": false
+        }
+      ],
+      "record": {
+        "startedLocal": "2026-11-06T16:22:37+0800",
+        "serial": "02888C1205441540",
+        "package": "com.pipocket.pipoc.ds6probe.debug",
+        "out": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending",
+        "nonce": "79d0b55593984a289cc5fb424a5eb381",
+        "commands": {
+          "01-devices": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "devices",
+              "-l"
+            ],
+            "exit": 0,
+            "stdout": "List of devices attached\n02888C1205441540\tdevice product:violin\n",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\01-devices.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\01-devices.stderr.txt",
+            "stdoutSha256": "2dc8b875b2d7c0e1265513bb1b50aebf2baad853023721c7e54936735ee2a431",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "02-focus-before": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window"
+            ],
+            "exit": 0,
+            "stdout": "mCurrentFocus=Window{a u0 com.pipocket.pipoc.ds6probe.debug/.MainActivity}",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\02-focus-before.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\02-focus-before.stderr.txt",
+            "stdoutSha256": "cacff36ac21dd8d0051b5c998ad9ef80bbcae20195811b78e9157422e9c2c693",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "03-wm-size": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "wm",
+              "size"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\03-wm-size.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\03-wm-size.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "04-wm-density": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "wm",
+              "density"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\04-wm-density.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\04-wm-density.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "05-window-displays": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window",
+              "displays"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\05-window-displays.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\05-window-displays.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "06-activities": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "activity",
+              "activities"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\06-activities.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\06-activities.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "07-accessibility": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "accessibility"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\07-accessibility.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\07-accessibility.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "08-a11y-enabled": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "settings",
+              "get",
+              "secure",
+              "accessibility_enabled"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\08-a11y-enabled.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\08-a11y-enabled.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "09-a11y-services": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "settings",
+              "get",
+              "secure",
+              "enabled_accessibility_services"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\09-a11y-services.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\09-a11y-services.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "10-uiautomator-dump": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "uiautomator",
+              "dump",
+              "/data/local/tmp/ds6-preflight-79d0b55593984a289cc5fb424a5eb381.xml"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\10-uiautomator-dump.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\10-uiautomator-dump.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "11-uiautomator-cat": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "cat",
+              "/data/local/tmp/ds6-preflight-79d0b55593984a289cc5fb424a5eb381.xml"
+            ],
+            "exit": 0,
+            "stdout": "<hierarchy><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.widget.EditText\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"发送\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"引擎\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"设置\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/></hierarchy>",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\11-uiautomator-cat.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\11-uiautomator-cat.stderr.txt",
+            "stdoutSha256": "c9de58443329f7a6833a65e0bde2a01bbb82e9b23e87160b45decd3551d05913",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "12-uiautomator-cleanup": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "rm",
+              "-f",
+              "/data/local/tmp/ds6-preflight-79d0b55593984a289cc5fb424a5eb381.xml"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\12-uiautomator-cleanup.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\12-uiautomator-cleanup.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "13-androidcli-layout": {
+            "argv": [
+              "C:\\Users\\12648\\AppData\\AndroidCLI\\android.exe",
+              "--sdk",
+              "D:\\Android\\sdk",
+              "layout",
+              "--device",
+              "02888C1205441540",
+              "--full",
+              "--flat",
+              "--output",
+              "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\layout-cli.json"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\13-androidcli-layout.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\13-androidcli-layout.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "14-screencap": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "exec-out",
+              "screencap",
+              "-p"
+            ],
+            "exit": 0,
+            "stdout": null,
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\14-screencap.stdout.png",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\14-screencap.stderr.txt",
+            "stdoutSha256": "ad451f1b5580771db3071539e4e115fdb616523bf593cfc85e41d8010611e758",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          },
+          "15-focus-after": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window"
+            ],
+            "exit": 0,
+            "stdout": "mCurrentFocus=Window{a u0 com.pipocket.pipoc.ds6probe.debug/.MainActivity}",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\15-focus-after.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\15-focus-after.stderr.txt",
+            "stdoutSha256": "cacff36ac21dd8d0051b5c998ad9ef80bbcae20195811b78e9157422e9c2c693",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "79d0b55593984a289cc5fb424a5eb381"
+          }
+        },
+        "dartSemanticsOwner": {
+          "status": "UNKNOWN",
+          "missing": "same-run Dart semantics capture"
+        },
+        "visualReview": {
+          "status": "PENDING",
+          "mustBind": "nonce, screenshot path and SHA256"
+        },
+        "foregroundBefore": "com.pipocket.pipoc.ds6probe.debug",
+        "uiautomatorFacts": {
+          "package": "com.pipocket.pipoc.ds6probe.debug",
+          "appNodes": 8,
+          "hasComposer": true,
+          "hasSend": true,
+          "navLabels": [
+            "引擎",
+            "设置"
+          ]
+        },
+        "androidCliFacts": {
+          "ownership": "UNKNOWN",
+          "gateSource": false,
+          "captured": true,
+          "reason": "archived AndroidCLI format has no package field",
+          "path": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\layout-cli.json",
+          "sha256": "49c9384a79c6e2cd5dcbb243719f15041b6127310e60064851fc4997b71c1f20"
+        },
+        "screenshot": {
+          "nonce": "79d0b55593984a289cc5fb424a5eb381",
+          "path": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\ready_visual_pending\\logs\\14-screencap.stdout.png",
+          "sha256": "ad451f1b5580771db3071539e4e115fdb616523bf593cfc85e41d8010611e758",
+          "valid": true,
+          "size": [
+            3200,
+            2136
+          ]
+        },
+        "foregroundAfter": "com.pipocket.pipoc.ds6probe.debug",
+        "collectionChecks": {
+          "allCommandsExitZero": true,
+          "foregroundBefore": true,
+          "foregroundAfter": true,
+          "exactPackageNodeCount": true,
+          "composer": true,
+          "send": true,
+          "navigation": true,
+          "screenshot": true,
+          "screenshotSize": true,
+          "androidCliCapture": true
+        },
+        "result": "MACHINE_READY_VISUAL_PENDING",
+        "finishedLocal": "2026-11-06T16:22:37+0800"
+      }
+    },
+    {
+      "scenario": "foreign_before",
+      "expectedExit": 4,
+      "actualExit": 4,
+      "actualResult": "BLOCKED_FOREGROUND_BEFORE",
+      "calls": [
+        {
+          "name": "01-devices",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "devices",
+            "-l"
+          ],
+          "binary": false
+        },
+        {
+          "name": "02-focus-before",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window"
+          ],
+          "binary": false
+        }
+      ],
+      "record": {
+        "startedLocal": "2026-11-06T16:22:37+0800",
+        "serial": "02888C1205441540",
+        "package": "com.pipocket.pipoc.ds6probe.debug",
+        "out": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_before",
+        "nonce": "d343d839400049a090906688dd83bc8d",
+        "commands": {
+          "01-devices": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "devices",
+              "-l"
+            ],
+            "exit": 0,
+            "stdout": "List of devices attached\n02888C1205441540\tdevice product:violin\n",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_before\\logs\\01-devices.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_before\\logs\\01-devices.stderr.txt",
+            "stdoutSha256": "2dc8b875b2d7c0e1265513bb1b50aebf2baad853023721c7e54936735ee2a431",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "d343d839400049a090906688dd83bc8d"
+          },
+          "02-focus-before": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window"
+            ],
+            "exit": 0,
+            "stdout": "mCurrentFocus=Window{a u0 com.miui.home/.MainActivity}",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_before\\logs\\02-focus-before.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_before\\logs\\02-focus-before.stderr.txt",
+            "stdoutSha256": "f9030dfb15658a32a507dbc5137ea054b1fba238b5d9bdcf89d10a00a00e3eb6",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "d343d839400049a090906688dd83bc8d"
+          }
+        },
+        "dartSemanticsOwner": {
+          "status": "UNKNOWN",
+          "missing": "same-run Dart semantics capture"
+        },
+        "visualReview": {
+          "status": "PENDING",
+          "mustBind": "nonce, screenshot path and SHA256"
+        },
+        "foregroundBefore": "com.miui.home",
+        "result": "BLOCKED_FOREGROUND_BEFORE",
+        "finishedLocal": "2026-11-06T16:22:37+0800"
+      }
+    },
+    {
+      "scenario": "foreign_after",
+      "expectedExit": 4,
+      "actualExit": 4,
+      "actualResult": "COLLECTION_BLOCKED",
+      "calls": [
+        {
+          "name": "01-devices",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "devices",
+            "-l"
+          ],
+          "binary": false
+        },
+        {
+          "name": "02-focus-before",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window"
+          ],
+          "binary": false
+        },
+        {
+          "name": "03-wm-size",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "wm",
+            "size"
+          ],
+          "binary": false
+        },
+        {
+          "name": "04-wm-density",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "wm",
+            "density"
+          ],
+          "binary": false
+        },
+        {
+          "name": "05-window-displays",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window",
+            "displays"
+          ],
+          "binary": false
+        },
+        {
+          "name": "06-activities",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "activity",
+            "activities"
+          ],
+          "binary": false
+        },
+        {
+          "name": "07-accessibility",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "accessibility"
+          ],
+          "binary": false
+        },
+        {
+          "name": "08-a11y-enabled",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "settings",
+            "get",
+            "secure",
+            "accessibility_enabled"
+          ],
+          "binary": false
+        },
+        {
+          "name": "09-a11y-services",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "settings",
+            "get",
+            "secure",
+            "enabled_accessibility_services"
+          ],
+          "binary": false
+        },
+        {
+          "name": "10-uiautomator-dump",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "uiautomator",
+            "dump",
+            "/data/local/tmp/ds6-preflight-c1a77019d26b470b92e5b3b48f9e86c2.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "11-uiautomator-cat",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "cat",
+            "/data/local/tmp/ds6-preflight-c1a77019d26b470b92e5b3b48f9e86c2.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "12-uiautomator-cleanup",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "rm",
+            "-f",
+            "/data/local/tmp/ds6-preflight-c1a77019d26b470b92e5b3b48f9e86c2.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "13-androidcli-layout",
+          "argv": [
+            "C:\\Users\\12648\\AppData\\AndroidCLI\\android.exe",
+            "--sdk",
+            "D:\\Android\\sdk",
+            "layout",
+            "--device",
+            "02888C1205441540",
+            "--full",
+            "--flat",
+            "--output",
+            "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\layout-cli.json"
+          ],
+          "binary": false
+        },
+        {
+          "name": "14-screencap",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "exec-out",
+            "screencap",
+            "-p"
+          ],
+          "binary": true
+        },
+        {
+          "name": "15-focus-after",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window"
+          ],
+          "binary": false
+        }
+      ],
+      "record": {
+        "startedLocal": "2026-11-06T16:22:37+0800",
+        "serial": "02888C1205441540",
+        "package": "com.pipocket.pipoc.ds6probe.debug",
+        "out": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after",
+        "nonce": "c1a77019d26b470b92e5b3b48f9e86c2",
+        "commands": {
+          "01-devices": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "devices",
+              "-l"
+            ],
+            "exit": 0,
+            "stdout": "List of devices attached\n02888C1205441540\tdevice product:violin\n",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\01-devices.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\01-devices.stderr.txt",
+            "stdoutSha256": "2dc8b875b2d7c0e1265513bb1b50aebf2baad853023721c7e54936735ee2a431",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "02-focus-before": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window"
+            ],
+            "exit": 0,
+            "stdout": "mCurrentFocus=Window{a u0 com.pipocket.pipoc.ds6probe.debug/.MainActivity}",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\02-focus-before.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\02-focus-before.stderr.txt",
+            "stdoutSha256": "cacff36ac21dd8d0051b5c998ad9ef80bbcae20195811b78e9157422e9c2c693",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "03-wm-size": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "wm",
+              "size"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\03-wm-size.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\03-wm-size.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "04-wm-density": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "wm",
+              "density"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\04-wm-density.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\04-wm-density.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "05-window-displays": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window",
+              "displays"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\05-window-displays.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\05-window-displays.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "06-activities": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "activity",
+              "activities"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\06-activities.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\06-activities.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "07-accessibility": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "accessibility"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\07-accessibility.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\07-accessibility.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "08-a11y-enabled": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "settings",
+              "get",
+              "secure",
+              "accessibility_enabled"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\08-a11y-enabled.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\08-a11y-enabled.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "09-a11y-services": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "settings",
+              "get",
+              "secure",
+              "enabled_accessibility_services"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\09-a11y-services.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\09-a11y-services.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "10-uiautomator-dump": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "uiautomator",
+              "dump",
+              "/data/local/tmp/ds6-preflight-c1a77019d26b470b92e5b3b48f9e86c2.xml"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\10-uiautomator-dump.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\10-uiautomator-dump.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "11-uiautomator-cat": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "cat",
+              "/data/local/tmp/ds6-preflight-c1a77019d26b470b92e5b3b48f9e86c2.xml"
+            ],
+            "exit": 0,
+            "stdout": "<hierarchy><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.widget.EditText\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"发送\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"引擎\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"设置\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/></hierarchy>",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\11-uiautomator-cat.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\11-uiautomator-cat.stderr.txt",
+            "stdoutSha256": "c9de58443329f7a6833a65e0bde2a01bbb82e9b23e87160b45decd3551d05913",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "12-uiautomator-cleanup": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "rm",
+              "-f",
+              "/data/local/tmp/ds6-preflight-c1a77019d26b470b92e5b3b48f9e86c2.xml"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\12-uiautomator-cleanup.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\12-uiautomator-cleanup.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "13-androidcli-layout": {
+            "argv": [
+              "C:\\Users\\12648\\AppData\\AndroidCLI\\android.exe",
+              "--sdk",
+              "D:\\Android\\sdk",
+              "layout",
+              "--device",
+              "02888C1205441540",
+              "--full",
+              "--flat",
+              "--output",
+              "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\layout-cli.json"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\13-androidcli-layout.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\13-androidcli-layout.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "14-screencap": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "exec-out",
+              "screencap",
+              "-p"
+            ],
+            "exit": 0,
+            "stdout": null,
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\14-screencap.stdout.png",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\14-screencap.stderr.txt",
+            "stdoutSha256": "ad451f1b5580771db3071539e4e115fdb616523bf593cfc85e41d8010611e758",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          },
+          "15-focus-after": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window"
+            ],
+            "exit": 0,
+            "stdout": "mCurrentFocus=Window{a u0 com.miui.home/.MainActivity}",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\15-focus-after.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\15-focus-after.stderr.txt",
+            "stdoutSha256": "f9030dfb15658a32a507dbc5137ea054b1fba238b5d9bdcf89d10a00a00e3eb6",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "c1a77019d26b470b92e5b3b48f9e86c2"
+          }
+        },
+        "dartSemanticsOwner": {
+          "status": "UNKNOWN",
+          "missing": "same-run Dart semantics capture"
+        },
+        "visualReview": {
+          "status": "PENDING",
+          "mustBind": "nonce, screenshot path and SHA256"
+        },
+        "foregroundBefore": "com.pipocket.pipoc.ds6probe.debug",
+        "uiautomatorFacts": {
+          "package": "com.pipocket.pipoc.ds6probe.debug",
+          "appNodes": 8,
+          "hasComposer": true,
+          "hasSend": true,
+          "navLabels": [
+            "引擎",
+            "设置"
+          ]
+        },
+        "androidCliFacts": {
+          "ownership": "UNKNOWN",
+          "gateSource": false,
+          "captured": true,
+          "reason": "archived AndroidCLI format has no package field",
+          "path": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\layout-cli.json",
+          "sha256": "49c9384a79c6e2cd5dcbb243719f15041b6127310e60064851fc4997b71c1f20"
+        },
+        "screenshot": {
+          "nonce": "c1a77019d26b470b92e5b3b48f9e86c2",
+          "path": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\foreign_after\\logs\\14-screencap.stdout.png",
+          "sha256": "ad451f1b5580771db3071539e4e115fdb616523bf593cfc85e41d8010611e758",
+          "valid": true,
+          "size": [
+            3200,
+            2136
+          ]
+        },
+        "foregroundAfter": "com.miui.home",
+        "collectionChecks": {
+          "allCommandsExitZero": true,
+          "foregroundBefore": true,
+          "foregroundAfter": false,
+          "exactPackageNodeCount": true,
+          "composer": true,
+          "send": true,
+          "navigation": true,
+          "screenshot": true,
+          "screenshotSize": true,
+          "androidCliCapture": true
+        },
+        "result": "COLLECTION_BLOCKED",
+        "finishedLocal": "2026-11-06T16:22:37+0800"
+      }
+    },
+    {
+      "scenario": "screenshot_failure",
+      "expectedExit": 4,
+      "actualExit": 4,
+      "actualResult": "COLLECTION_BLOCKED",
+      "calls": [
+        {
+          "name": "01-devices",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "devices",
+            "-l"
+          ],
+          "binary": false
+        },
+        {
+          "name": "02-focus-before",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window"
+          ],
+          "binary": false
+        },
+        {
+          "name": "03-wm-size",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "wm",
+            "size"
+          ],
+          "binary": false
+        },
+        {
+          "name": "04-wm-density",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "wm",
+            "density"
+          ],
+          "binary": false
+        },
+        {
+          "name": "05-window-displays",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window",
+            "displays"
+          ],
+          "binary": false
+        },
+        {
+          "name": "06-activities",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "activity",
+            "activities"
+          ],
+          "binary": false
+        },
+        {
+          "name": "07-accessibility",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "accessibility"
+          ],
+          "binary": false
+        },
+        {
+          "name": "08-a11y-enabled",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "settings",
+            "get",
+            "secure",
+            "accessibility_enabled"
+          ],
+          "binary": false
+        },
+        {
+          "name": "09-a11y-services",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "settings",
+            "get",
+            "secure",
+            "enabled_accessibility_services"
+          ],
+          "binary": false
+        },
+        {
+          "name": "10-uiautomator-dump",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "uiautomator",
+            "dump",
+            "/data/local/tmp/ds6-preflight-6bc7ddbe590549829657b74a8696e637.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "11-uiautomator-cat",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "cat",
+            "/data/local/tmp/ds6-preflight-6bc7ddbe590549829657b74a8696e637.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "12-uiautomator-cleanup",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "rm",
+            "-f",
+            "/data/local/tmp/ds6-preflight-6bc7ddbe590549829657b74a8696e637.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "13-androidcli-layout",
+          "argv": [
+            "C:\\Users\\12648\\AppData\\AndroidCLI\\android.exe",
+            "--sdk",
+            "D:\\Android\\sdk",
+            "layout",
+            "--device",
+            "02888C1205441540",
+            "--full",
+            "--flat",
+            "--output",
+            "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\layout-cli.json"
+          ],
+          "binary": false
+        },
+        {
+          "name": "14-screencap",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "exec-out",
+            "screencap",
+            "-p"
+          ],
+          "binary": true
+        },
+        {
+          "name": "15-focus-after",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window"
+          ],
+          "binary": false
+        }
+      ],
+      "record": {
+        "startedLocal": "2026-11-06T16:22:37+0800",
+        "serial": "02888C1205441540",
+        "package": "com.pipocket.pipoc.ds6probe.debug",
+        "out": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure",
+        "nonce": "6bc7ddbe590549829657b74a8696e637",
+        "commands": {
+          "01-devices": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "devices",
+              "-l"
+            ],
+            "exit": 0,
+            "stdout": "List of devices attached\n02888C1205441540\tdevice product:violin\n",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\01-devices.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\01-devices.stderr.txt",
+            "stdoutSha256": "2dc8b875b2d7c0e1265513bb1b50aebf2baad853023721c7e54936735ee2a431",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "02-focus-before": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window"
+            ],
+            "exit": 0,
+            "stdout": "mCurrentFocus=Window{a u0 com.pipocket.pipoc.ds6probe.debug/.MainActivity}",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\02-focus-before.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\02-focus-before.stderr.txt",
+            "stdoutSha256": "cacff36ac21dd8d0051b5c998ad9ef80bbcae20195811b78e9157422e9c2c693",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "03-wm-size": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "wm",
+              "size"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\03-wm-size.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\03-wm-size.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "04-wm-density": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "wm",
+              "density"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\04-wm-density.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\04-wm-density.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "05-window-displays": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window",
+              "displays"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\05-window-displays.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\05-window-displays.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "06-activities": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "activity",
+              "activities"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\06-activities.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\06-activities.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "07-accessibility": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "accessibility"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\07-accessibility.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\07-accessibility.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "08-a11y-enabled": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "settings",
+              "get",
+              "secure",
+              "accessibility_enabled"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\08-a11y-enabled.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\08-a11y-enabled.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "09-a11y-services": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "settings",
+              "get",
+              "secure",
+              "enabled_accessibility_services"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\09-a11y-services.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\09-a11y-services.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "10-uiautomator-dump": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "uiautomator",
+              "dump",
+              "/data/local/tmp/ds6-preflight-6bc7ddbe590549829657b74a8696e637.xml"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\10-uiautomator-dump.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\10-uiautomator-dump.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "11-uiautomator-cat": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "cat",
+              "/data/local/tmp/ds6-preflight-6bc7ddbe590549829657b74a8696e637.xml"
+            ],
+            "exit": 0,
+            "stdout": "<hierarchy><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.widget.EditText\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"发送\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"引擎\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"设置\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/></hierarchy>",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\11-uiautomator-cat.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\11-uiautomator-cat.stderr.txt",
+            "stdoutSha256": "c9de58443329f7a6833a65e0bde2a01bbb82e9b23e87160b45decd3551d05913",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "12-uiautomator-cleanup": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "rm",
+              "-f",
+              "/data/local/tmp/ds6-preflight-6bc7ddbe590549829657b74a8696e637.xml"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\12-uiautomator-cleanup.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\12-uiautomator-cleanup.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "13-androidcli-layout": {
+            "argv": [
+              "C:\\Users\\12648\\AppData\\AndroidCLI\\android.exe",
+              "--sdk",
+              "D:\\Android\\sdk",
+              "layout",
+              "--device",
+              "02888C1205441540",
+              "--full",
+              "--flat",
+              "--output",
+              "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\layout-cli.json"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\13-androidcli-layout.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\13-androidcli-layout.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "14-screencap": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "exec-out",
+              "screencap",
+              "-p"
+            ],
+            "exit": 1,
+            "stdout": null,
+            "stderr": "controlled screenshot failure",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\14-screencap.stdout.png",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\14-screencap.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "81b2c57d4eb84dfa3a273b50bf18dde7e57126dcda50ea3b7beace2d8f1667ec",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          },
+          "15-focus-after": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window"
+            ],
+            "exit": 0,
+            "stdout": "mCurrentFocus=Window{a u0 com.pipocket.pipoc.ds6probe.debug/.MainActivity}",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\15-focus-after.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\15-focus-after.stderr.txt",
+            "stdoutSha256": "cacff36ac21dd8d0051b5c998ad9ef80bbcae20195811b78e9157422e9c2c693",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "6bc7ddbe590549829657b74a8696e637"
+          }
+        },
+        "dartSemanticsOwner": {
+          "status": "UNKNOWN",
+          "missing": "same-run Dart semantics capture"
+        },
+        "visualReview": {
+          "status": "PENDING",
+          "mustBind": "nonce, screenshot path and SHA256"
+        },
+        "foregroundBefore": "com.pipocket.pipoc.ds6probe.debug",
+        "uiautomatorFacts": {
+          "package": "com.pipocket.pipoc.ds6probe.debug",
+          "appNodes": 8,
+          "hasComposer": true,
+          "hasSend": true,
+          "navLabels": [
+            "引擎",
+            "设置"
+          ]
+        },
+        "androidCliFacts": {
+          "ownership": "UNKNOWN",
+          "gateSource": false,
+          "captured": true,
+          "reason": "archived AndroidCLI format has no package field",
+          "path": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\layout-cli.json",
+          "sha256": "49c9384a79c6e2cd5dcbb243719f15041b6127310e60064851fc4997b71c1f20"
+        },
+        "screenshot": {
+          "nonce": "6bc7ddbe590549829657b74a8696e637",
+          "path": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\screenshot_failure\\logs\\14-screencap.stdout.png",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "valid": false
+        },
+        "foregroundAfter": "com.pipocket.pipoc.ds6probe.debug",
+        "collectionChecks": {
+          "allCommandsExitZero": false,
+          "foregroundBefore": true,
+          "foregroundAfter": true,
+          "exactPackageNodeCount": true,
+          "composer": true,
+          "send": true,
+          "navigation": true,
+          "screenshot": false,
+          "screenshotSize": false,
+          "androidCliCapture": true
+        },
+        "result": "COLLECTION_BLOCKED",
+        "finishedLocal": "2026-11-06T16:22:37+0800"
+      }
+    },
+    {
+      "scenario": "layout_missing",
+      "expectedExit": 4,
+      "actualExit": 4,
+      "actualResult": "COLLECTION_BLOCKED",
+      "calls": [
+        {
+          "name": "01-devices",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "devices",
+            "-l"
+          ],
+          "binary": false
+        },
+        {
+          "name": "02-focus-before",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window"
+          ],
+          "binary": false
+        },
+        {
+          "name": "03-wm-size",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "wm",
+            "size"
+          ],
+          "binary": false
+        },
+        {
+          "name": "04-wm-density",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "wm",
+            "density"
+          ],
+          "binary": false
+        },
+        {
+          "name": "05-window-displays",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window",
+            "displays"
+          ],
+          "binary": false
+        },
+        {
+          "name": "06-activities",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "activity",
+            "activities"
+          ],
+          "binary": false
+        },
+        {
+          "name": "07-accessibility",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "accessibility"
+          ],
+          "binary": false
+        },
+        {
+          "name": "08-a11y-enabled",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "settings",
+            "get",
+            "secure",
+            "accessibility_enabled"
+          ],
+          "binary": false
+        },
+        {
+          "name": "09-a11y-services",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "settings",
+            "get",
+            "secure",
+            "enabled_accessibility_services"
+          ],
+          "binary": false
+        },
+        {
+          "name": "10-uiautomator-dump",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "uiautomator",
+            "dump",
+            "/data/local/tmp/ds6-preflight-5f38560d6e824160bbd267a7f1d5c626.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "11-uiautomator-cat",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "cat",
+            "/data/local/tmp/ds6-preflight-5f38560d6e824160bbd267a7f1d5c626.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "12-uiautomator-cleanup",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "rm",
+            "-f",
+            "/data/local/tmp/ds6-preflight-5f38560d6e824160bbd267a7f1d5c626.xml"
+          ],
+          "binary": false
+        },
+        {
+          "name": "13-androidcli-layout",
+          "argv": [
+            "C:\\Users\\12648\\AppData\\AndroidCLI\\android.exe",
+            "--sdk",
+            "D:\\Android\\sdk",
+            "layout",
+            "--device",
+            "02888C1205441540",
+            "--full",
+            "--flat",
+            "--output",
+            "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\layout-cli.json"
+          ],
+          "binary": false
+        },
+        {
+          "name": "14-screencap",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "exec-out",
+            "screencap",
+            "-p"
+          ],
+          "binary": true
+        },
+        {
+          "name": "15-focus-after",
+          "argv": [
+            "D:\\Android\\sdk\\platform-tools\\adb.exe",
+            "-s",
+            "02888C1205441540",
+            "shell",
+            "dumpsys",
+            "window"
+          ],
+          "binary": false
+        }
+      ],
+      "record": {
+        "startedLocal": "2026-11-06T16:22:37+0800",
+        "serial": "02888C1205441540",
+        "package": "com.pipocket.pipoc.ds6probe.debug",
+        "out": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing",
+        "nonce": "5f38560d6e824160bbd267a7f1d5c626",
+        "commands": {
+          "01-devices": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "devices",
+              "-l"
+            ],
+            "exit": 0,
+            "stdout": "List of devices attached\n02888C1205441540\tdevice product:violin\n",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\01-devices.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\01-devices.stderr.txt",
+            "stdoutSha256": "2dc8b875b2d7c0e1265513bb1b50aebf2baad853023721c7e54936735ee2a431",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "02-focus-before": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window"
+            ],
+            "exit": 0,
+            "stdout": "mCurrentFocus=Window{a u0 com.pipocket.pipoc.ds6probe.debug/.MainActivity}",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\02-focus-before.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\02-focus-before.stderr.txt",
+            "stdoutSha256": "cacff36ac21dd8d0051b5c998ad9ef80bbcae20195811b78e9157422e9c2c693",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "03-wm-size": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "wm",
+              "size"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\03-wm-size.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\03-wm-size.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "04-wm-density": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "wm",
+              "density"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\04-wm-density.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\04-wm-density.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "05-window-displays": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window",
+              "displays"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\05-window-displays.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\05-window-displays.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "06-activities": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "activity",
+              "activities"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\06-activities.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\06-activities.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "07-accessibility": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "accessibility"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\07-accessibility.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\07-accessibility.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "08-a11y-enabled": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "settings",
+              "get",
+              "secure",
+              "accessibility_enabled"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\08-a11y-enabled.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\08-a11y-enabled.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "09-a11y-services": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "settings",
+              "get",
+              "secure",
+              "enabled_accessibility_services"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\09-a11y-services.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\09-a11y-services.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "10-uiautomator-dump": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "uiautomator",
+              "dump",
+              "/data/local/tmp/ds6-preflight-5f38560d6e824160bbd267a7f1d5c626.xml"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\10-uiautomator-dump.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\10-uiautomator-dump.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "11-uiautomator-cat": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "cat",
+              "/data/local/tmp/ds6-preflight-5f38560d6e824160bbd267a7f1d5c626.xml"
+            ],
+            "exit": 0,
+            "stdout": "<hierarchy><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.widget.EditText\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"发送\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"引擎\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"设置\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/><node package=\"com.pipocket.pipoc.ds6probe.debug\" class=\"android.view.View\" content-desc=\"\"/></hierarchy>",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\11-uiautomator-cat.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\11-uiautomator-cat.stderr.txt",
+            "stdoutSha256": "c9de58443329f7a6833a65e0bde2a01bbb82e9b23e87160b45decd3551d05913",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "12-uiautomator-cleanup": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "rm",
+              "-f",
+              "/data/local/tmp/ds6-preflight-5f38560d6e824160bbd267a7f1d5c626.xml"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\12-uiautomator-cleanup.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\12-uiautomator-cleanup.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "13-androidcli-layout": {
+            "argv": [
+              "C:\\Users\\12648\\AppData\\AndroidCLI\\android.exe",
+              "--sdk",
+              "D:\\Android\\sdk",
+              "layout",
+              "--device",
+              "02888C1205441540",
+              "--full",
+              "--flat",
+              "--output",
+              "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\layout-cli.json"
+            ],
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\13-androidcli-layout.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\13-androidcli-layout.stderr.txt",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "14-screencap": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "exec-out",
+              "screencap",
+              "-p"
+            ],
+            "exit": 0,
+            "stdout": null,
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\14-screencap.stdout.png",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\14-screencap.stderr.txt",
+            "stdoutSha256": "ad451f1b5580771db3071539e4e115fdb616523bf593cfc85e41d8010611e758",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          },
+          "15-focus-after": {
+            "argv": [
+              "D:\\Android\\sdk\\platform-tools\\adb.exe",
+              "-s",
+              "02888C1205441540",
+              "shell",
+              "dumpsys",
+              "window"
+            ],
+            "exit": 0,
+            "stdout": "mCurrentFocus=Window{a u0 com.pipocket.pipoc.ds6probe.debug/.MainActivity}",
+            "stderr": "",
+            "stdoutPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\15-focus-after.stdout.txt",
+            "stderrPath": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\15-focus-after.stderr.txt",
+            "stdoutSha256": "cacff36ac21dd8d0051b5c998ad9ef80bbcae20195811b78e9157422e9c2c693",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nonce": "5f38560d6e824160bbd267a7f1d5c626"
+          }
+        },
+        "dartSemanticsOwner": {
+          "status": "UNKNOWN",
+          "missing": "same-run Dart semantics capture"
+        },
+        "visualReview": {
+          "status": "PENDING",
+          "mustBind": "nonce, screenshot path and SHA256"
+        },
+        "foregroundBefore": "com.pipocket.pipoc.ds6probe.debug",
+        "uiautomatorFacts": {
+          "package": "com.pipocket.pipoc.ds6probe.debug",
+          "appNodes": 8,
+          "hasComposer": true,
+          "hasSend": true,
+          "navLabels": [
+            "引擎",
+            "设置"
+          ]
+        },
+        "androidCliFacts": {
+          "ownership": "UNKNOWN",
+          "gateSource": false,
+          "captured": false,
+          "reason": "archived AndroidCLI format has no package field"
+        },
+        "screenshot": {
+          "nonce": "5f38560d6e824160bbd267a7f1d5c626",
+          "path": "D:\\PiAndroidTemp\\workspaces\\leader-ds6-template-check-ae2dc9ffea874b8fa04d45f87bf51874\\layout_missing\\logs\\14-screencap.stdout.png",
+          "sha256": "ad451f1b5580771db3071539e4e115fdb616523bf593cfc85e41d8010611e758",
+          "valid": true,
+          "size": [
+            3200,
+            2136
+          ]
+        },
+        "foregroundAfter": "com.pipocket.pipoc.ds6probe.debug",
+        "collectionChecks": {
+          "allCommandsExitZero": true,
+          "foregroundBefore": true,
+          "foregroundAfter": true,
+          "exactPackageNodeCount": true,
+          "composer": true,
+          "send": true,
+          "navigation": true,
+          "screenshot": true,
+          "screenshotSize": true,
+          "androidCliCapture": false
+        },
+        "result": "COLLECTION_BLOCKED",
+        "finishedLocal": "2026-11-06T16:22:37+0800"
+      }
+    }
+  ],
+  "afterImageEqual": true,
+  "pass": true
+}

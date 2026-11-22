@@ -1,0 +1,52 @@
+{
+  "argv": [
+    "D:/Programs/nodejs/node.exe",
+    "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\runtime\\pi-apk\\dist\\bundle\\cli.js",
+    "--mode",
+    "rpc",
+    "--offline",
+    "--no-session",
+    "--no-extensions",
+    "--no-skills",
+    "--no-prompt-templates",
+    "--no-themes",
+    "--no-mcp",
+    "--no-approve",
+    "-e",
+    "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\registry-main\\probe-registry.mjs",
+    "--provider",
+    "leader-local",
+    "--model",
+    "faux-1",
+    "--tools",
+    "probe_registry"
+  ],
+  "cliSha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+  "fixtureSha256": "b9e2f7b9ded6be888fbaff3f40b55d748ce95e0700a0eca1fce173cd7b54f494",
+  "exit": 0,
+  "originalCaseId": 3,
+  "originalExpectedValid": true,
+  "adaptation": "Original schema/data nested under object.value to match tool arguments; added explicit per-tool schemas metadata",
+  "observed": {
+    "executions": 0,
+    "calls": 2
+  },
+  "actualToolEnd": {
+    "type": "tool_execution_end",
+    "toolCallId": "registry-call",
+    "toolName": "probe_registry",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Validation failed for tool \"probe_registry\":\n  - value.numberProperty: expected >= 10\n\nReceived arguments:\n{\n  \"value\": {\n    \"numberProperty\": 1\n  }\n}"
+        }
+      ],
+      "details": {}
+    },
+    "isError": true
+  },
+  "featurePassed": false,
+  "redReproduced": true,
+  "scope": "Actual bundled CLI, extension registration, tool wrapper and actual validator. Existing unsupported schemas metadata does not reach consumer; no product patch, paid provider or device action."
+}

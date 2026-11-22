@@ -1,0 +1,1316 @@
+[
+  {
+    "number": 1,
+    "sha256": "da983c71fc396e60c60a0cac95edd215f8b07a7b719cc4db8b05acedb4b4ba50",
+    "identities": [
+      {
+        "run_id": "64625c883c6876461320808152d69dd4",
+        "series_id": "ee3ce3fcd0844886011b86bd543c8962",
+        "nonce": "7907a702aa38bcb78ab52dfdb4b18284aaf71f52051824f4d7413caab5951102"
+      }
+    ],
+    "tools": [
+      {
+        "name": "pi_lens_activate_tools",
+        "callId": 1,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "Activated: ast_grep_search, ast_grep_replace, ast_grep_outline, lsp_navigation, lens_diagnostic_mark. Available starting next turn.\n\nresult ok\nusage tokens=33 elapsed-ms=0 bytes=13"
+      },
+      {
+        "name": "read_symbol",
+        "callId": 2,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "function alpha  sample.ts:1-5\n\n// DS6-R2 lens matrix fixture (synthetic; no user data)\nfunction alpha(a: number): number {\n  const unused = a * 2;\n  return a + 1;\n}\n\nresult ok\nusag"
+      },
+      {
+        "name": "read_enclosing",
+        "callId": 3,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "function alpha  sample.ts:2-5\n\nfunction alpha(a: number): number {\n  const unused = a * 2;\n  return a + 1;\n}\n\nresult ok\nusage tokens=27 elapsed-ms=0 bytes=108 truncated=false"
+      },
+      {
+        "name": "module_report",
+        "callId": 4,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "{\"available\":true,\"staleness\":\"fresh\",\"path\":\"sample.ts\",\"language\":\"jsts\",\"lineCount\":9,\"summary\":{\"imports\":0,\"exports\":0,\"symbols\":1},\"imports\":{\"external\":[],\"internal\":[]},\"ap"
+      },
+      {
+        "name": "lsp_navigation",
+        "callId": 5,
+        "isError": false,
+        "failureKind": "fallback_success",
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "{\"tool\":\"lsp_navigation\",\"operation\":\"definition\",\"ok\":true,\"status\":\"success\",\"filePath\":\"/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 6,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 1,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 2,
+          "totalErrors": 2,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 2 blocking  1W  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unused' is decla"
+      },
+      {
+        "name": "effective_config",
+        "callId": 7,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "effective_config — 0 config file(s)\n\n{\"cwd\":\"/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\",\"documents\":"
+      },
+      {
+        "name": "ast_grep_search",
+        "callId": 8,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1/sample.ts:6:14: alpha(41)  [TypeScript]\n  $$$ARGS=41\n\nresu"
+      },
+      {
+        "name": "ast_grep_replace",
+        "callId": 9,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "[DRY-RUN] 1 replacement(s):\n\n/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1/sample.ts:6:14\n  - alpha(41)\n"
+      },
+      {
+        "name": "ast_grep_replace",
+        "callId": 10,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "[APPLIED] 1 replacement(s):\n\n/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1/sample.ts:6:14: alpha(41)  [T"
+      },
+      {
+        "name": "ast_grep_outline",
+        "callId": 11,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "sample.ts\n2-5 function alpha — function alpha(a: number): number {\n6-6 constant beta — beta = alphaRenamed(41)\n7-7 constant gamma — gamma: number = 'not-a-number'\n\nresult ok\nusage "
+      },
+      {
+        "name": "symbol_search",
+        "callId": 12,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "Top 3 file(s) for \"alpha\":\n  1. sample.initial.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  2. sample.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  3. matrix-fixture"
+      },
+      {
+        "name": "project_report",
+        "callId": 13,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "TRUST: built 2026-11-07T05:06:08.005Z — 4/4 files (100% coverage) — resolution: exact 20%, import 0%, receiver-type 0%, name-only 80%\nSUBSYSTEMS: 1 directories, 0 cross-dir edge gr"
+      },
+      {
+        "name": "symbol_search",
+        "callId": 14,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "Top 3 file(s) for \"alpha\":\n  1. sample.initial.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  2. sample.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  3. matrix-fixture"
+      },
+      {
+        "name": "project_report",
+        "callId": 15,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "TRUST: built 2026-11-07T05:06:08.005Z — 4/4 files (100% coverage) — resolution: exact 20%, import 0%, receiver-type 0%, name-only 80%\nSUBSYSTEMS: 1 directories, 0 cross-dir edge gr"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 16,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 2,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2304",
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 3,
+          "totalErrors": 3,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 3 blocking  1W  (pending)  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unuse"
+      },
+      {
+        "name": "lens_diagnostic_mark",
+        "callId": 17,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "sample.ts:3 deferred for this session.\n\nresult ok\nusage tokens=10 elapsed-ms=0 bytes=38 truncated=false"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 18,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 2,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2304",
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 3,
+          "totalErrors": 3,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 3 blocking  1W  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unused' is decla"
+      },
+      {
+        "name": "lens_diagnostic_mark",
+        "callId": 19,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "sample.ts:3 suppressed (inline pi-lens-ignore comment written above line 3).\n\nresult ok\nusage tokens=19 elapsed-ms=0 bytes=76 truncated=false"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 20,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 2,
+        "advisoryCount": 0,
+        "blockingRules": [
+          "typescript:2304",
+          "typescript:2322"
+        ],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": 2,
+          "totalErrors": 2,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 2 blocking  1W  (pending)  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L7: Cannot"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 21,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 1,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 2,
+          "totalErrors": 2,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 2 blocking  1W  (pending)  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unuse"
+      }
+    ],
+    "dispositions": [
+      {
+        "callId": 17,
+        "kind": "defer",
+        "isError": false,
+        "shaBefore": "167c80a60bd6b641e53be31749da5bcf8bbd4f018023424dd28c71e3e16e12c9",
+        "shaAfter": "167c80a60bd6b641e53be31749da5bcf8bbd4f018023424dd28c71e3e16e12c9",
+        "commentInserted": false
+      },
+      {
+        "callId": 19,
+        "kind": "suppress",
+        "isError": false,
+        "shaBefore": "167c80a60bd6b641e53be31749da5bcf8bbd4f018023424dd28c71e3e16e12c9",
+        "shaAfter": "489c70004d71b2c7be3e57ddc6d87cc639538b28fa471091422ace14c435d6f0",
+        "commentInserted": true
+      }
+    ],
+    "finals": [
+      {
+        "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+        "expectedSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+        "phases": 7,
+        "toolCount": 13
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "sha256": "4703fd09aae57f22dd3bc0e36ee9adb67ac6864211df450dbc0740f6cdb24bd4",
+    "identities": [
+      {
+        "run_id": "bb2ec05a1b28dc7679298b7028b5cc62",
+        "series_id": "cf4aa987f7c772235f9f1eb0d6326289",
+        "nonce": "b8bf18397a505270dfb6b89131aea01cde1d4c137445a0727d5c7cc6b17e6e8c"
+      }
+    ],
+    "tools": [
+      {
+        "name": "pi_lens_activate_tools",
+        "callId": 1,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "Activated: ast_grep_search, ast_grep_replace, ast_grep_outline, lsp_navigation, lens_diagnostic_mark. Available starting next turn.\n\nresult ok\nusage tokens=33 elapsed-ms=0 bytes=13"
+      },
+      {
+        "name": "read_symbol",
+        "callId": 2,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "function alpha  sample.ts:1-5\n\n// DS6-R2 lens matrix fixture (synthetic; no user data)\nfunction alpha(a: number): number {\n  const unused = a * 2;\n  return a + 1;\n}\n\nresult ok\nusag"
+      },
+      {
+        "name": "read_enclosing",
+        "callId": 3,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "function alpha  sample.ts:2-5\n\nfunction alpha(a: number): number {\n  const unused = a * 2;\n  return a + 1;\n}\n\nresult ok\nusage tokens=27 elapsed-ms=0 bytes=108 truncated=false"
+      },
+      {
+        "name": "module_report",
+        "callId": 4,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "{\"available\":true,\"staleness\":\"fresh\",\"path\":\"sample.ts\",\"language\":\"jsts\",\"lineCount\":9,\"summary\":{\"imports\":0,\"exports\":0,\"symbols\":1},\"imports\":{\"external\":[],\"internal\":[]},\"ap"
+      },
+      {
+        "name": "lsp_navigation",
+        "callId": 5,
+        "isError": false,
+        "failureKind": "fallback_success",
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "{\"tool\":\"lsp_navigation\",\"operation\":\"definition\",\"ok\":true,\"status\":\"success\",\"filePath\":\"/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 6,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 1,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 2,
+          "totalErrors": 2,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 2 blocking  1W  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unused' is decla"
+      },
+      {
+        "name": "effective_config",
+        "callId": 7,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "effective_config — 0 config file(s)\n\n{\"cwd\":\"/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\",\"documents\":"
+      },
+      {
+        "name": "ast_grep_search",
+        "callId": 8,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1/sample.ts:6:14: alpha(41)  [TypeScript]\n  $$$ARGS=41\n\nresu"
+      },
+      {
+        "name": "ast_grep_replace",
+        "callId": 9,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "[DRY-RUN] 1 replacement(s):\n\n/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1/sample.ts:6:14\n  - alpha(41)\n"
+      },
+      {
+        "name": "ast_grep_replace",
+        "callId": 10,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "[APPLIED] 1 replacement(s):\n\n/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1/sample.ts:6:14: alpha(41)  [T"
+      },
+      {
+        "name": "ast_grep_outline",
+        "callId": 11,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "sample.ts\n2-5 function alpha — function alpha(a: number): number {\n6-6 constant beta — beta = alphaRenamed(41)\n7-7 constant gamma — gamma: number = 'not-a-number'\n\nresult ok\nusage "
+      },
+      {
+        "name": "symbol_search",
+        "callId": 12,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "Top 3 file(s) for \"alpha\":\n  1. sample.initial.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  2. sample.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  3. matrix-fixture"
+      },
+      {
+        "name": "project_report",
+        "callId": 13,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "TRUST: built 2026-11-07T05:06:08.005Z — 4/4 files (100% coverage) — resolution: exact 20%, import 0%, receiver-type 0%, name-only 80%\nSUBSYSTEMS: 1 directories, 0 cross-dir edge gr"
+      },
+      {
+        "name": "symbol_search",
+        "callId": 14,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "Top 3 file(s) for \"alpha\":\n  1. sample.initial.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  2. sample.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  3. matrix-fixture"
+      },
+      {
+        "name": "project_report",
+        "callId": 15,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "TRUST: built 2026-11-07T05:06:08.005Z — 4/4 files (100% coverage) — resolution: exact 20%, import 0%, receiver-type 0%, name-only 80%\nSUBSYSTEMS: 1 directories, 0 cross-dir edge gr"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 16,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 2,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2304",
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 3,
+          "totalErrors": 3,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 3 blocking  1W  (pending)  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unuse"
+      },
+      {
+        "name": "lens_diagnostic_mark",
+        "callId": 17,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "sample.ts:3 deferred for this session.\n\nresult ok\nusage tokens=10 elapsed-ms=0 bytes=38 truncated=false"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 18,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 2,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2304",
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 3,
+          "totalErrors": 3,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 3 blocking  1W  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unused' is decla"
+      },
+      {
+        "name": "lens_diagnostic_mark",
+        "callId": 19,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "sample.ts:3 suppressed (inline pi-lens-ignore comment written above line 3).\n\nresult ok\nusage tokens=19 elapsed-ms=0 bytes=76 truncated=false"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 20,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 2,
+        "advisoryCount": 0,
+        "blockingRules": [
+          "typescript:2304",
+          "typescript:2322"
+        ],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": 2,
+          "totalErrors": 2,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 2 blocking  1W  (pending)  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L7: Cannot"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 21,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 1,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 2,
+          "totalErrors": 2,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 2 blocking  1W  (pending)  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unuse"
+      }
+    ],
+    "dispositions": [
+      {
+        "callId": 17,
+        "kind": "defer",
+        "isError": false,
+        "shaBefore": "167c80a60bd6b641e53be31749da5bcf8bbd4f018023424dd28c71e3e16e12c9",
+        "shaAfter": "167c80a60bd6b641e53be31749da5bcf8bbd4f018023424dd28c71e3e16e12c9",
+        "commentInserted": false
+      },
+      {
+        "callId": 19,
+        "kind": "suppress",
+        "isError": false,
+        "shaBefore": "167c80a60bd6b641e53be31749da5bcf8bbd4f018023424dd28c71e3e16e12c9",
+        "shaAfter": "489c70004d71b2c7be3e57ddc6d87cc639538b28fa471091422ace14c435d6f0",
+        "commentInserted": true
+      }
+    ],
+    "finals": [
+      {
+        "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+        "expectedSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+        "phases": 7,
+        "toolCount": 13
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "sha256": "c99ec6713e8fa327f4df4c0c9ffdbd72ee7fc57be33cd396e4c099625f5a3056",
+    "identities": [
+      {
+        "run_id": "16b1d80475ac8c8c01e24a0ce4eb43b5",
+        "series_id": "467dd135f2ae3e5e76f8e62f4b9769f2",
+        "nonce": "2cc670b331df97d03caf966dfd6e5bde2679463800dfaffd1fb921b9a738feb6"
+      }
+    ],
+    "tools": [
+      {
+        "name": "pi_lens_activate_tools",
+        "callId": 1,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "Activated: ast_grep_search, ast_grep_replace, ast_grep_outline, lsp_navigation, lens_diagnostic_mark. Available starting next turn.\n\nresult ok\nusage tokens=33 elapsed-ms=0 bytes=13"
+      },
+      {
+        "name": "read_symbol",
+        "callId": 2,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "function alpha  sample.ts:1-5\n\n// DS6-R2 lens matrix fixture (synthetic; no user data)\nfunction alpha(a: number): number {\n  const unused = a * 2;\n  return a + 1;\n}\n\nresult ok\nusag"
+      },
+      {
+        "name": "read_enclosing",
+        "callId": 3,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "function alpha  sample.ts:2-5\n\nfunction alpha(a: number): number {\n  const unused = a * 2;\n  return a + 1;\n}\n\nresult ok\nusage tokens=27 elapsed-ms=0 bytes=108 truncated=false"
+      },
+      {
+        "name": "module_report",
+        "callId": 4,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "{\"available\":true,\"staleness\":\"fresh\",\"path\":\"sample.ts\",\"language\":\"jsts\",\"lineCount\":9,\"summary\":{\"imports\":0,\"exports\":0,\"symbols\":1},\"imports\":{\"external\":[],\"internal\":[]},\"ap"
+      },
+      {
+        "name": "lsp_navigation",
+        "callId": 5,
+        "isError": false,
+        "failureKind": "fallback_success",
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "{\"tool\":\"lsp_navigation\",\"operation\":\"definition\",\"ok\":true,\"status\":\"success\",\"filePath\":\"/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 6,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 1,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 2,
+          "totalErrors": 2,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 2 blocking  1W  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unused' is decla"
+      },
+      {
+        "name": "effective_config",
+        "callId": 7,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "effective_config — 0 config file(s)\n\n{\"cwd\":\"/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\",\"documents\":"
+      },
+      {
+        "name": "ast_grep_search",
+        "callId": 8,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1/sample.ts:6:14: alpha(41)  [TypeScript]\n  $$$ARGS=41\n\nresu"
+      },
+      {
+        "name": "ast_grep_replace",
+        "callId": 9,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "[DRY-RUN] 1 replacement(s):\n\n/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1/sample.ts:6:14\n  - alpha(41)\n"
+      },
+      {
+        "name": "ast_grep_replace",
+        "callId": 10,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "[APPLIED] 1 replacement(s):\n\n/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1/sample.ts:6:14: alpha(41)  [T"
+      },
+      {
+        "name": "ast_grep_outline",
+        "callId": 11,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "sample.ts\n2-5 function alpha — function alpha(a: number): number {\n6-6 constant beta — beta = alphaRenamed(41)\n7-7 constant gamma — gamma: number = 'not-a-number'\n\nresult ok\nusage "
+      },
+      {
+        "name": "symbol_search",
+        "callId": 12,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "Top 3 file(s) for \"alpha\":\n  1. sample.initial.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  2. sample.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  3. matrix-fixture"
+      },
+      {
+        "name": "project_report",
+        "callId": 13,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "TRUST: built 2026-11-07T05:06:08.005Z — 4/4 files (100% coverage) — resolution: exact 20%, import 0%, receiver-type 0%, name-only 80%\nSUBSYSTEMS: 1 directories, 0 cross-dir edge gr"
+      },
+      {
+        "name": "symbol_search",
+        "callId": 14,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "Top 3 file(s) for \"alpha\":\n  1. sample.initial.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  2. sample.ts 2 (score 1.29, 2 hit(s), fanIn 0, complexity 1)\n  3. matrix-fixture"
+      },
+      {
+        "name": "project_report",
+        "callId": 15,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "TRUST: built 2026-11-07T05:06:08.005Z — 4/4 files (100% coverage) — resolution: exact 20%, import 0%, receiver-type 0%, name-only 80%\nSUBSYSTEMS: 1 directories, 0 cross-dir edge gr"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 16,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 2,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2304",
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 3,
+          "totalErrors": 3,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 3 blocking  1W  (pending)  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unuse"
+      },
+      {
+        "name": "lens_diagnostic_mark",
+        "callId": 17,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "sample.ts:3 deferred for this session.\n\nresult ok\nusage tokens=10 elapsed-ms=0 bytes=38 truncated=false"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 18,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 2,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2304",
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 3,
+          "totalErrors": 3,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 3 blocking  1W  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unused' is decla"
+      },
+      {
+        "name": "lens_diagnostic_mark",
+        "callId": 19,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 0,
+        "blockingCount": 0,
+        "advisoryCount": 0,
+        "blockingRules": [],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": null,
+          "totalErrors": null,
+          "totalWarnings": null,
+          "totalAdvisories": null
+        },
+        "contentStart": "sample.ts:3 suppressed (inline pi-lens-ignore comment written above line 3).\n\nresult ok\nusage tokens=19 elapsed-ms=0 bytes=76 truncated=false"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 20,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 2,
+        "advisoryCount": 0,
+        "blockingRules": [
+          "typescript:2304",
+          "typescript:2322"
+        ],
+        "advisoryRules": [],
+        "detailsTotals": {
+          "totalBlocking": 2,
+          "totalErrors": 2,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 2 blocking  1W  (pending)  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L7: Cannot"
+      },
+      {
+        "name": "lens_diagnostics",
+        "callId": 21,
+        "isError": false,
+        "failureKind": null,
+        "confirmed": 1,
+        "blockingCount": 1,
+        "advisoryCount": 1,
+        "blockingRules": [
+          "typescript:2322"
+        ],
+        "advisoryRules": [
+          "typescript:6133"
+        ],
+        "detailsTotals": {
+          "totalBlocking": 2,
+          "totalErrors": 2,
+          "totalWarnings": 1,
+          "totalAdvisories": 0
+        },
+        "contentStart": "sample.ts  🔴 2 blocking  1W  (pending)  cwd=/storage/emulated/0/Android/data/com.pipocket.pipoc.codexlifecycle.debug/files/ds2-probe-f437329f402a4910a26cdaaf93f676c1\n  🔴 L3: 'unuse"
+      }
+    ],
+    "dispositions": [
+      {
+        "callId": 17,
+        "kind": "defer",
+        "isError": false,
+        "shaBefore": "167c80a60bd6b641e53be31749da5bcf8bbd4f018023424dd28c71e3e16e12c9",
+        "shaAfter": "167c80a60bd6b641e53be31749da5bcf8bbd4f018023424dd28c71e3e16e12c9",
+        "commentInserted": false
+      },
+      {
+        "callId": 19,
+        "kind": "suppress",
+        "isError": false,
+        "shaBefore": "167c80a60bd6b641e53be31749da5bcf8bbd4f018023424dd28c71e3e16e12c9",
+        "shaAfter": "489c70004d71b2c7be3e57ddc6d87cc639538b28fa471091422ace14c435d6f0",
+        "commentInserted": true
+      }
+    ],
+    "finals": [
+      {
+        "sampleSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+        "expectedSha256": "d68fa6883a3d683bd59304d82c787270756f04fc1a1c3637bed0eadec553e7d6",
+        "phases": 7,
+        "toolCount": 13
+      }
+    ]
+  }
+]

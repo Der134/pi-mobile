@@ -1,0 +1,695 @@
+diff --git a/app/test/asset/lens_assets_test.dart b/app/test/asset/lens_assets_test.dart
+new file mode 100644
+index 0000000..2108e60
+--- /dev/null
++++ b/app/test/asset/lens_assets_test.dart
+@@ -0,0 +1,133 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++import '../../lib/engine_asset_transaction.dart';
++import '../../lib/lens_assets.dart';
++
++void check(bool value, String message) {
++  if (!value) throw StateError(message);
++}
++
++Future<void> refuses(Future<Object?> Function() action, String message) async {
++  var failed = false;
++  try { await action(); } catch (_) { failed = true; }
++  check(failed, message);
++}
++
++class AbortCommit extends EngineAssetTransaction {
++  @override
++  Future<void> install(Directory support, String name, List<int> tgz, int version,
++      List<String> requiredPaths, {void Function(int)? onProgress,
++      void Function()? beforeMarker, void Function()? beforeCommit,
++      void Function(Directory)? validateStage}) =>
++    super.install(support, name, tgz, version, requiredPaths,
++      validateStage: validateStage, beforeCommit: () => throw StateError('commit fault'));
++}
++
++Future<void> main(List<String> args) async {
++  if (args.length != 3) throw ArgumentError('previous tgz, previous manifest, native lib required');
++  final previous = File(args[0]).readAsBytesSync();
++  final previousManifest = File(args[1]).readAsStringSync();
++  final archive = File('assets/engine/lens-assets.tgz').readAsBytesSync();
++  final manifestText = File('assets/engine/lens-assets-manifest.json').readAsStringSync();
++  final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
++  check(jsonDecode(previousManifest)['version'] != manifest['version'], 'two real versions required');
++  check(sha256.convert(previous) != sha256.convert(archive), 'two distinct archives required');
++  final root = Directory.systemTemp.createTempSync('pipocket-lens-assets-test-');
++  final nativeDir = Directory('${root.path}/native')..createSync();
++  final native = File(args[2]).copySync('${nativeDir.path}/libast_grep.so');
++  final support = Directory('${root.path}/support')..createSync();
++  final canaries = <File, String>{};
++  for (final path in ['pihome/settings.json', 'pihome/npm/node_modules/rpiv-todo/canary',
++      'pihome/extensions/local.ts', '.pi-lens/state/canary']) {
++    final file = File('${support.path}/$path')..parent.createSync(recursive: true);
++    file.writeAsStringSync('preserve:$path');
++    canaries[file] = file.readAsStringSync();
++  }
++  final assets = LensAssets(EngineAssetTransaction());
++  final marker = File('${support.path}/${LensAssets.name}/.installed');
++  final assetRoot = '${support.path}/${LensAssets.name}';
++  final binRoot = '${support.path}/pipocket-lens-bin';
++  var windowsLinkDenied = false;
++  Future<void> apply(List<int> bytes, String text) async {
++    try { await assets.ensure(support, bytes, text, nativeDir.path); }
++    on FileSystemException catch (error) {
++      if (!Platform.isWindows || error.osError?.errorCode != 1314) rethrow;
++      windowsLinkDenied = true;
++    }
++  }
++  try {
++    await apply(previous, previousManifest);
++    final firstMarker = marker.readAsStringSync();
++    final firstIndex = File('$assetRoot/npm/node_modules/pi-lens/dist/index.js').readAsBytesSync();
++    await apply(previous, previousManifest);
++    check(marker.readAsStringSync() == firstMarker, 'repeat install changed marker');
++    if (!windowsLinkDenied) check(Link('$binRoot/ast-grep').targetSync() == native.path, 'native executable link');
++    stdout.writeln('FACT initial real v1 / repeat asset bytes verified');
++
++    await refuses(() => LensAssets(AbortCommit()).ensure(support, archive, manifestText, nativeDir.path), 'commit must fail');
++    check(marker.readAsStringSync() == firstMarker, 'failed commit changed previous marker');
++    check(sha256.convert(File('$assetRoot/npm/node_modules/pi-lens/dist/index.js').readAsBytesSync()) ==
++        sha256.convert(firstIndex), 'failed commit changed previous source');
++    stdout.writeln('FACT real v2 failed commit preserved real v1');
++
++    await apply(archive, manifestText);
++    check(jsonDecode(marker.readAsStringSync())['assetVersion'] == manifest['version'], 'upgrade marker');
++    check(sha256.convert(File('$assetRoot/npm/node_modules/pi-lens/dist/index.js').readAsBytesSync()) !=
++        sha256.convert(firstIndex), 'real source upgrade missing');
++    final lsp = File('$assetRoot/tools/node_modules/.bin/typescript-language-server');
++    check(lsp.readAsStringSync().contains('cli.mjs'), 'LSP entry missing');
++    stdout.writeln('FACT real v1 to v2 upgraded changed source and LSP entry');
++
++    final files = (manifest['files'] as Map).cast<String, String>();
++    final wasmPath = files.keys.firstWhere((p) => p.endsWith('.wasm'));
++    final grammar = File('$assetRoot/$wasmPath');
++    grammar.writeAsStringSync('corrupt grammar');
++    lsp.deleteSync();
++    await apply(archive, manifestText);
++    check(sha256.convert(grammar.readAsBytesSync()).toString() == files[wasmPath], 'grammar not repaired');
++    check(lsp.existsSync(), 'missing entry not repaired');
++    stdout.writeln('FACT corrupt grammar and missing LSP entry repaired');
++
++    final beforeReject = marker.readAsStringSync();
++    final corrupt = List<int>.of(archive)..[10] ^= 1;
++    await refuses(() => assets.ensure(support, corrupt, manifestText, nativeDir.path), 'corrupt archive accepted');
++    final wrongAbi = native.readAsBytesSync()..[18] = 62;
++    native.writeAsBytesSync(wrongAbi, flush: true);
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path), 'wrong native ABI accepted');
++    File(args[2]).copySync(native.path);
++    final badManifest = Map<String, dynamic>.of(manifest)..['nativeSha256'] = '0' * 64;
++    await refuses(() => assets.ensure(support, archive, jsonEncode(badManifest), nativeDir.path), 'wrong native hash accepted');
++    check(marker.readAsStringSync() == beforeReject, 'rejected input changed active assets');
++    stdout.writeln('FACT archive digest / native ABI / native digest rejection preserved active assets');
++
++    final link = Link('$binRoot/ast-grep');
++    if (FileSystemEntity.typeSync(link.path, followLinks: false) == FileSystemEntityType.link) link.deleteSync();
++    final occupied = File(link.path)..writeAsStringSync('occupied');
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path), 'occupied executable accepted');
++    check(occupied.readAsStringSync() == 'occupied', 'occupied file overwritten');
++    occupied.deleteSync();
++    await apply(archive, manifestText);
++    if (!windowsLinkDenied) {
++      check(Link(link.path).targetSync() == native.path, 'native link not restored');
++      grammar.deleteSync();
++      Link(grammar.path).createSync(canaries.keys.first.path);
++      await assets.ensure(support, archive, manifestText, nativeDir.path);
++      check(FileSystemEntity.typeSync(grammar.path, followLinks: false) == FileSystemEntityType.file,
++          'linked asset not replaced by owned regular file');
++      stdout.writeln('FACT native links / linked asset repair verified');
++    } else {
++      stdout.writeln('UNKNOWN Windows errno1314: successful native links and linked asset repair require a symlink-capable environment; complete ensure is not passed');
++    }
++    for (final entry in canaries.entries) {
++      check(entry.key.readAsStringSync() == entry.value, 'user canary changed: ${entry.key.path}');
++    }
++    stdout.writeln('FACT executable collision refused / all user canaries preserved');
++  } finally {
++    root.deleteSync(recursive: true);
++    check(!root.existsSync(), 'test root cleanup');
++  }
++  stdout.writeln('FACT real asset transaction checks completed; native link result is stated separately');
++}
+diff --git a/app/test/asset/lens_recovery_linux_test.dart b/app/test/asset/lens_recovery_linux_test.dart
+new file mode 100644
+index 0000000..652bc24
+--- /dev/null
++++ b/app/test/asset/lens_recovery_linux_test.dart
+@@ -0,0 +1,125 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++import '../../lib/engine_asset_transaction.dart';
++import '../../lib/lens_assets.dart';
++
++/// DS2 Linux-only extended recovery probe for the managed lens asset tree.
++/// Args: lens-assets.tgz, lens-assets-manifest.json, libast_grep.so
++void check(bool value, String message) {
++  if (!value) throw StateError('CHECK FAILED: $message');
++  stdout.writeln('PASS $message');
++}
++
++Future<void> refuses(Future<Object?> Function() action, String message) async {
++  var failed = false;
++  try {
++    await action();
++  } catch (_) {
++    failed = true;
++  }
++  check(failed, message);
++}
++
++Future<void> main(List<String> args) async {
++  if (!Platform.isLinux) throw StateError('Linux-only recovery probe');
++  if (args.length != 3) throw ArgumentError('archive, manifest, native lib required');
++  final archive = File(args[0]).readAsBytesSync();
++  final manifestText = File(args[1]).readAsStringSync();
++  final files = ((jsonDecode(manifestText) as Map<String, dynamic>)['files'] as Map)
++      .cast<String, String>();
++  final root = Directory.systemTemp.createTempSync('ds2-lens-recovery-');
++  final nativeDir = Directory('${root.path}/native')..createSync();
++  final native = File(args[2]).copySync('${nativeDir.path}/libast_grep.so');
++  final support = Directory('${root.path}/support')..createSync();
++  final canaryA = File('${support.path}/pihome/settings.json')
++    ..parent.createSync(recursive: true)
++    ..writeAsStringSync('{"user":true}');
++  final assetRoot = Directory('${support.path}/${LensAssets.name}');
++  final binRoot = Directory('${support.path}/pipocket-lens-bin');
++  final assets = LensAssets(EngineAssetTransaction());
++  try {
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Directory(assetRoot.path).existsSync(), 'fresh install creates managed asset dir');
++    check(File('${assetRoot.path}/.installed').existsSync(), 'fresh install writes marker');
++    check(Link('${binRoot.path}/ast-grep').targetSync() == native.path,
++        'fresh install links ast-grep to nativeLibraryDir path');
++    var sw = Stopwatch()..start();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    stdout.writeln('MEASURE warm ensure (hash native+archive+1678 files): ${sw.elapsedMilliseconds} ms');
++
++    // 1. post-commit crash residuals must not accumulate
++    final oldLeft = Directory('${support.path}/.${LensAssets.name}-old-999-1')
++      ..createSync(recursive: true);
++    File('${oldLeft.path}/leftover.txt').writeAsStringSync('residual');
++    final stageLeft = Directory('${support.path}/.${LensAssets.name}-staging-999-1')
++      ..createSync(recursive: true);
++    File('${stageLeft.path}/partial.txt').writeAsStringSync('partial');
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(!oldLeft.existsSync(), 'stale committed backup dir is reclaimed on ensure');
++    check(!stageLeft.existsSync(), 'stale staging dir is reclaimed on ensure');
++
++    // 2. crash window: old tree moved aside, new tree not committed yet
++    final crashBackup = Directory('${support.path}/.${LensAssets.name}-old-777-1');
++    assetRoot.renameSync(crashBackup.path);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Directory(assetRoot.path).existsSync(), 'crash window with one backup recovers managed dir');
++    check(File('${assetRoot.path}/.installed').existsSync(), 'crash window recovery restores marker');
++    check(!crashBackup.existsSync(), 'crash window leftover backup is removed after recovery');
++
++    // 3. damaged managed tree is repaired from packaged archive, not from network
++    File('${assetRoot.path}/${files.keys.first}').writeAsStringSync('damaged');
++    File('${assetRoot.path}/tools/node_modules/.bin/typescript-language-server').deleteSync();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(sha256.convert(File('${assetRoot.path}/${files.keys.first}').readAsBytesSync()).toString() ==
++        files[files.keys.first], 'damaged manifest file restored byte-exact');
++    check(File('${assetRoot.path}/tools/node_modules/.bin/typescript-language-server').existsSync(),
++        'missing LSP entry restored');
++
++    // 4. ambiguous residuals are a documented hard stop, never guessed away
++    final b1 = Directory('${support.path}/.${LensAssets.name}-old-888-1')
++      ..createSync(recursive: true);
++    final b2 = Directory('${support.path}/.${LensAssets.name}-old-888-2')
++      ..createSync(recursive: true);
++    File('${b1.path}/x').writeAsStringSync('a');
++    File('${b2.path}/x').writeAsStringSync('b');
++    assetRoot.deleteSync(recursive: true);
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'ambiguous double-backup with missing tree refuses instead of guessing');
++    stdout.writeln('KNOWN LIMITATION ambiguous double-backup requires explicit reset; left untouched');
++
++    // 5. managed dir replaced by symlink is refused
++    b1.deleteSync(recursive: true);
++    b2.deleteSync(recursive: true);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    assetRoot.deleteSync(recursive: true);
++    Link(assetRoot.path).createSync(support.path);
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'managed dir symlink is refused');
++    Link(assetRoot.path).deleteSync();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++
++    // 6. hijacked tool link is rebuilt to the verified native binary
++    final link = Link('${binRoot.path}/sg');
++    link.deleteSync();
++    link.createSync('/bin/sh');
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Link('${binRoot.path}/sg').targetSync() == native.path,
++        'hijacked tool link rebuilt to verified native path');
++
++    // 7. missing native binary is a hard failure before install
++    native.deleteSync();
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'missing native binary refuses');
++    check(sha256.convert(File('${assetRoot.path}/${files.keys.first}').readAsBytesSync()).toString() ==
++        files[files.keys.first], 'failed native verification leaves managed tree untouched');
++    File(args[2]).copySync(native.path);
++
++    check(canaryA.readAsStringSync() == '{"user":true}', 'user canary preserved');
++    stdout.writeln('DONE linux recovery probe');
++  } finally {
++    root.deleteSync(recursive: true);
++  }
++}
+diff --git a/app/test/asset/lens_reset_recovery_test.dart b/app/test/asset/lens_reset_recovery_test.dart
+new file mode 100644
+index 0000000..cfe931e
+--- /dev/null
++++ b/app/test/asset/lens_reset_recovery_test.dart
+@@ -0,0 +1,315 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++import '../../lib/engine_asset_transaction.dart';
++import '../../lib/lens_assets.dart';
++
++/// DS2-R1: 真实公开恢复路线（reset）与并发/时序的 Linux-only 探针。
++/// Args: v2 tgz, manifest, native so, v1 tgz, v1 manifest
++///
++/// 覆盖：真实 v1→v2、有效 dest+残留、无 dest+两备份、失败后重置再装、损坏/缺失、
++/// 符号链接、用户 canary、同进程准备合并、reset 与 ensure 的串行（不得回收在用 stage）。
++void check(bool value, String message) {
++  if (!value) throw StateError('CHECK FAILED: $message');
++  stdout.writeln('PASS $message');
++}
++
++Future<void> refuses(Future<Object?> Function() action, String message,
++    {String? contains}) async {
++  Object? error;
++  try {
++    await action();
++  } catch (e) {
++    error = e;
++  }
++  check(error != null, message);
++  if (contains != null) {
++    check(error.toString().contains(contains), '$message (error mentions $contains)');
++  }
++}
++
++class AbortCommit extends EngineAssetTransaction {
++  @override
++  Future<void> install(Directory support, String name, List<int> tgz,
++          int version, List<String> requiredPaths,
++          {void Function(int)? onProgress,
++          void Function()? beforeMarker,
++          void Function()? beforeCommit,
++          void Function(Directory)? validateStage}) =>
++      super.install(support, name, tgz, version, requiredPaths,
++          onProgress: onProgress,
++          beforeMarker: beforeMarker,
++          beforeCommit: () => throw StateError('commit fault'),
++          validateStage: validateStage);
++}
++
++class GatedInstaller extends EngineAssetTransaction {
++  GatedInstaller(this.gate);
++  final Completer<void> gate;
++  final installEntered = Completer<void>();
++  int installCalls = 0;
++  String? simulatedStage;
++
++  @override
++  Future<void> install(Directory support, String name, List<int> tgz,
++      int version, List<String> requiredPaths,
++      {void Function(int)? onProgress,
++      void Function()? beforeMarker,
++      void Function()? beforeCommit,
++      void Function(Directory)? validateStage}) async {
++    installCalls++;
++    if (installCalls == 1) {
++      // Simulate an in-flight staging tree: reset must not reclaim it while
++      // this ensure call is still running.
++      simulatedStage = '${support.path}/.$name-staging-codex';
++      Directory(simulatedStage!).createSync(recursive: true);
++      File('${simulatedStage!}/partial.txt').writeAsStringSync('partial');
++    }
++    if (!installEntered.isCompleted) installEntered.complete();
++    if (installCalls == 1 && !gate.isCompleted) await gate.future;
++    return super.install(support, name, tgz, version, requiredPaths,
++        onProgress: onProgress,
++        beforeMarker: beforeMarker,
++        beforeCommit: beforeCommit,
++        validateStage: validateStage);
++  }
++}
++
++
++Future<void> main(List<String> args) async {
++  if (!Platform.isLinux) throw StateError('Linux-only recovery probe');
++  if (args.length != 5) {
++    throw ArgumentError('need: v2 tgz, manifest, native so, v1 tgz, v1 manifest');
++  }
++  final archive = File(args[0]).readAsBytesSync();
++  final manifestText = File(args[1]).readAsStringSync();
++  final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
++  final files = (manifest['files'] as Map<String, dynamic>).cast<String, String>();
++  final v1Archive = File(args[3]).readAsBytesSync();
++  final v1Manifest = File(args[4]).readAsStringSync();
++  final root = Directory.systemTemp.createTempSync('ds2r1-reset-');
++  final nativeDir = Directory('${root.path}/native')..createSync();
++  final native = File(args[2]).copySync('${nativeDir.path}/libast_grep.so');
++  final support = Directory('${root.path}/support')..createSync();
++  final assetRoot = Directory('${support.path}/${LensAssets.name}');
++  final binRoot = Directory('${support.path}/${LensAssets.binName}');
++  final canaries = <String, String>{};
++  void canary(String rel) {
++    final f = File('${support.path}/$rel')
++      ..parent.createSync(recursive: true)
++      ..writeAsStringSync('user-canary:$rel');
++    canaries[rel] = f.readAsStringSync();
++  }
++  canary('pihome/settings.json');
++  canary('pihome/sessions/s1.jsonl');
++  canary('.pi-lens/state/canary');
++  canary('user-extensions/local.ts');
++  Directory('${support.path}/.pipocket-lens-assets-other')
++      .createSync(recursive: true);
++  File('${support.path}/.pipocket-lens-assets-other/keep.txt')
++      .writeAsStringSync('foreign-entry');
++
++  void checkCanaries() {
++    for (final entry in canaries.entries) {
++      check(
++          File('${support.path}/${entry.key}').readAsStringSync() ==
++              entry.value,
++          'user canary preserved: ${entry.key}');
++    }
++    check(
++        File('${support.path}/.pipocket-lens-assets-other/keep.txt')
++                .readAsStringSync() ==
++            'foreign-entry',
++        'foreign non-lens entry preserved');
++  }
++
++  try {
++    final assets = LensAssets(EngineAssetTransaction());
++    // 1) 真实 v1 -> v2
++    await assets.ensure(support, v1Archive, v1Manifest, nativeDir.path);
++    final v1Marker = jsonDecode(
++        File('${assetRoot.path}/.installed').readAsStringSync()) as Map<String, dynamic>;
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    final v2Marker = jsonDecode(
++        File('${assetRoot.path}/.installed').readAsStringSync()) as Map<String, dynamic>;
++    check(v1Marker['assetVersion'] != v2Marker['assetVersion'],
++        'real v1 to v2 upgrade changed marker version');
++    check(
++        File('${assetRoot.path}/tools/node_modules/.bin/typescript-language-server')
++            .existsSync(),
++        'v2 LSP entry present');
++
++    // 2) 有效 dest + 崩溃残留：ensure 自己回收，不需要 reset
++    final residueOld =
++        Directory('${support.path}/.${LensAssets.name}-old-999-1')
++          ..createSync(recursive: true);
++    final residueStage =
++        Directory('${support.path}/.${LensAssets.name}-staging-999-1')
++          ..createSync(recursive: true);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(!residueOld.existsSync() && !residueStage.existsSync(),
++        'valid dest + crash residue cleaned by ensure');
++
++    // 3) 损坏/缺失：ensure 按 manifest 修复
++    final damagedRel = files.keys.first;
++    File('${assetRoot.path}/$damagedRel').writeAsStringSync('damaged');
++    File('${assetRoot.path}/tools/node_modules/.bin/typescript-language-server')
++        .deleteSync();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(
++        sha256
++                .convert(
++                    File('${assetRoot.path}/$damagedRel').readAsBytesSync())
++                .toString() ==
++            files[damagedRel],
++        'damaged manifest file repaired byte-exact');
++    check(
++        File('${assetRoot.path}/tools/node_modules/.bin/typescript-language-server')
++            .existsSync(),
++        'missing LSP entry repaired');
++
++    // 4) 符号链接/占用：ensure 拒绝；reset 后可以重新安装
++    assetRoot.deleteSync(recursive: true);
++    Link(assetRoot.path).createSync(support.path);
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'managed dir symlink refused');
++    await assets.reset(support);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Directory(assetRoot.path).existsSync(),
++        'reset recovered managed-dir symlink and reinstalled');
++    binRoot.deleteSync(recursive: true);
++    Link(binRoot.path).createSync(support.path);
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'tool dir symlink refused');
++    await assets.reset(support);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Link('${binRoot.path}/ast-grep').targetSync() == native.path,
++        'reset recovered tool-dir symlink and rebuilt native link');
++    File('${binRoot.path}/sg')
++      ..deleteSync()
++      ..writeAsStringSync('occupied');
++    await refuses(() => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'occupied tool entry refused');
++    await assets.reset(support);
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    check(Link('${binRoot.path}/sg').targetSync() == native.path,
++        'reset recovered occupied tool entry');
++    checkCanaries();
++
++    // 5) P1：无 dest + 两份旧备份 -> ensure 仍拒绝；reset 后必须能重装
++    assetRoot.deleteSync(recursive: true);
++    final backupA = Directory('${support.path}/.${LensAssets.name}-old-A')
++      ..createSync(recursive: true);
++    final backupB = Directory('${support.path}/.${LensAssets.name}-old-B')
++      ..createSync(recursive: true);
++    File('${backupA.path}/owned-canary').writeAsStringSync('A');
++    File('${backupB.path}/owned-canary').writeAsStringSync('B');
++    await refuses(
++        () => assets.ensure(support, archive, manifestText, nativeDir.path),
++        'ambiguous two-backup + missing dest still refuses',
++        contains: '旧资产恢复状态不明');
++    final quarantine = await assets.reset(support);
++    check(quarantine.existsSync(), 'reset created quarantine directory');
++    check(
++        Directory('${quarantine.path}/.${LensAssets.name}-old-A').existsSync() &&
++            Directory('${quarantine.path}/.${LensAssets.name}-old-B').existsSync(),
++        'reset quarantined both old trees instead of deleting them');
++    check(!backupA.existsSync() && !backupB.existsSync(),
++        'old trees no longer block the install path');
++    checkCanaries();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    final reinstalled = jsonDecode(
++        File('${assetRoot.path}/.installed').readAsStringSync()) as Map<String, dynamic>;
++    check(reinstalled['assetVersion'] == manifest['version'],
++        'lens reinstalled after reset (marker version)');
++    check('${reinstalled['files']}' == '${files.length}',
++        'lens reinstall file count matches manifest');
++    checkCanaries();
++
++    // 6) 失败安装 -> reset -> 重装
++    final abort = LensAssets(AbortCommit());
++    await refuses(() => abort.ensure(support, v1Archive, v1Manifest, nativeDir.path),
++        'failed commit refused (old tree preserved)');
++    check(
++        jsonDecode(File('${assetRoot.path}/.installed').readAsStringSync())[
++                'assetVersion'] ==
++            manifest['version'],
++        'failed commit kept previous active tree');
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    checkCanaries();
++
++    // 7) 同进程准备合并：并发 ensure 只安装一次
++    final support2 = Directory('${root.path}/support2')..createSync();
++    final mergeGate = Completer<void>();
++    final mergeInstaller = GatedInstaller(mergeGate);
++    final mergeAssets = LensAssets(mergeInstaller);
++    final first =
++        mergeAssets.ensure(support2, archive, manifestText, nativeDir.path);
++    final second =
++        mergeAssets.ensure(support2, archive, manifestText, nativeDir.path);
++    await mergeInstaller.installEntered.future;
++    mergeGate.complete();
++    final results = await Future.wait([first, second]);
++    check(mergeInstaller.installCalls == 1,
++        'concurrent ensure calls merged into one install');
++    check(results[0].root == results[1].root,
++        'concurrent ensure returned the same managed root');
++
++    // 8) reset 与 ensure 串行：安装中不得回收 stage；reset 在 ensure 之后执行
++    final support3 = Directory('${root.path}/support3')..createSync();
++    final raceGate = Completer<void>();
++    final raceInstaller = GatedInstaller(raceGate);
++    final raceEnsure = LensAssets(raceInstaller);
++    final raceReset = LensAssets(EngineAssetTransaction());
++    final ensureFuture =
++        raceEnsure.ensure(support3, archive, manifestText, nativeDir.path);
++    await raceInstaller.installEntered.future;
++    final duringReset = raceReset.reset(support3);
++    var resetRanDuringInstall = false;
++    await Future<void>.delayed(const Duration(milliseconds: 100));
++    if (Directory(support3.path).listSync().any((e) =>
++        e.path
++            .split(Platform.pathSeparator)
++            .last
++            .startsWith('asset-quarantine-'))) {
++      resetRanDuringInstall = true;
++    }
++    final liveStages = Directory(support3.path).listSync().where((e) => e.path
++        .split(Platform.pathSeparator)
++        .last
++        .startsWith('.${LensAssets.name}-staging-')).toList();
++    check(!resetRanDuringInstall,
++        'reset waits for in-flight ensure (no interleaved quarantine)');
++    check(liveStages.isNotEmpty, 'in-flight staging dir is not reclaimed by reset');
++    check(raceInstaller.simulatedStage != null &&
++            Directory(raceInstaller.simulatedStage!).existsSync(),
++        'in-flight staging dir still exists while ensure is blocked');
++    raceGate.complete();
++    await ensureFuture;
++    await duringReset;
++    final quarantines = Directory(support3.path).listSync().where((e) => e.path
++        .split(Platform.pathSeparator)
++        .last
++        .startsWith('asset-quarantine-')).toList();
++    check(quarantines.isNotEmpty, 'reset executed after ensure completed');
++    check(!Directory('${support3.path}/${LensAssets.name}').existsSync(),
++        'reset-after-ensure leaves a clean reinstall state');
++    await LensAssets(EngineAssetTransaction())
++        .ensure(support3, archive, manifestText, nativeDir.path);
++    check(File('${support3.path}/${LensAssets.name}/.installed').existsSync(),
++        'lens reinstall succeeds after serialized reset');
++
++    // 9) reset 前后用户目录完全不变
++    checkCanaries();
++    await assets.reset(support);
++    checkCanaries();
++    await assets.ensure(support, archive, manifestText, nativeDir.path);
++    checkCanaries();
++    stdout.writeln('DONE ds2-r1 reset/recovery probe');
++  } finally {
++    root.deleteSync(recursive: true);
++  }
++}
+diff --git a/app/test/runtime/lens_startup_test.dart b/app/test/runtime/lens_startup_test.dart
+new file mode 100644
+index 0000000..ecec310
+--- /dev/null
++++ b/app/test/runtime/lens_startup_test.dart
+@@ -0,0 +1,98 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/lens_assets.dart';
++
++import 'engine_lifecycle_test.dart' as helpers;
++
++class LensStartup extends helpers.Startup {
++  LensStartup(super.root);
++  final lensEntered = Completer<void>();
++  Completer<void>? lensGate;
++  bool failLens = false;
++  @override
++  Future<LensRuntime?> ensureLens(String nativeDir) async {
++    if (!lensEntered.isCompleted) lensEntered.complete();
++    if (lensGate != null) await lensGate!.future;
++    if (failLens) throw StateError('lens asset failure');
++    return LensRuntime('${root.path}/managed', '${root.path}/managed-bin');
++  }
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  late Directory base, support;
++  late LensStartup startup;
++  late helpers.Launcher launcher;
++  late EngineService service;
++  setUp(() {
++    base = Directory.systemTemp.createTempSync('pipocket-lens-startup-');
++    support = Directory('${base.path}/support')..createSync();
++    File('${support.path}/libnode.so').writeAsStringSync('process boundary');
++    File('${support.path}/cli.js').writeAsStringSync('// process boundary');
++    startup = LensStartup(support);
++    launcher = helpers.Launcher();
++    service = EngineService(launcher: launcher, startupIo: startup, platform: helpers.Native(support));
++  });
++  tearDown(() async {
++    if (startup.lensGate != null && !startup.lensGate!.isCompleted) startup.lensGate!.complete();
++    await service.stop();
++    for (final process in launcher.processes) { await process.dispose(); }
++    base.deleteSync(recursive: true);
++  });
++
++  test('RPC uses verified managed package and tools while retaining user state and PATH', () async {
++    File('${support.path}/engine_args.json').writeAsStringSync(jsonEncode({
++      'env': {'PATH': '/user/bin', 'PI_LENS_HOME': '/user/state',
++        'PIPOCKET_LENS_PACKAGE_ROOT': '/unverified', 'CUSTOM_ENV': 'preserved'},
++    }));
++    await service.start();
++    final env = service.currentLaunchSpec!.env;
++    expect(env['PIPOCKET_LENS_PACKAGE_ROOT'], '${support.path}/managed/npm/node_modules/pi-lens');
++    expect(env['PIPOCKET_LENS_TOOLS_DIR'], '${support.path}/managed/tools');
++    expect(env['TSSERVER_PATH'], '${support.path}/managed/tools/node_modules/typescript/lib/tsserver.js');
++    expect(env['PI_LENS_DISABLE_TOOL_INSTALL'], '1');
++    expect(env['PI_LENS_HOME'], '/user/state');
++    expect(env['CUSTOM_ENV'], 'preserved');
++    expect(env['PATH'], '${support.path}/managed-bin:${support.path}/bin:/user/bin');
++    expect(service.currentLaunchSpec!.engineArgs.where((arg) => arg == '--extension'), isEmpty);
++  });
++
++  test('asset failure prevents any engine process', () async {
++    startup.failLens = true;
++    expect(await helpers.outcome(service.start()), isNotNull);
++    expect(launcher.processes, isEmpty);
++    expect(service.currentLaunchSpec, isNull);
++  });
++
++  test('stop retains unfinished asset preparation until explicit reset after it settles', () async {
++    startup.lensGate = Completer<void>();
++    final starting = helpers.outcome(service.start());
++    await startup.lensEntered.future;
++    final stopping = await helpers.outcome(service.stop()).timeout(const Duration(seconds: 4));
++    expect(stopping.toString(), contains('准备未完成'));
++    startup.lensGate!.complete();
++    expect(await starting, isNotNull);
++    expect(launcher.processes, isEmpty);
++    await service.forceReset();
++    expect(service.status.value.name, 'stopped');
++  });
++
++  test('one-shot CLI receives the same managed environment through a real host Node', () async {
++    final node = File(Platform.environment['C2_HOST_NODE'] ?? 'D:/Programs/nodejs/node.exe');
++    checkNode() => expect(node.existsSync(), isTrue, reason: 'C2_HOST_NODE must identify a real Node');
++    checkNode();
++    node.copySync('${support.path}/libnode.so');
++    File('${support.path}/cli.js').writeAsStringSync('console.log(JSON.stringify({root:process.env.PIPOCKET_LENS_PACKAGE_ROOT,tools:process.env.PIPOCKET_LENS_TOOLS_DIR,ts:process.env.TSSERVER_PATH,path:process.env.PATH,home:process.env.PI_LENS_HOME??null}));');
++    final result = await service.piVersion();
++    expect(result['error'], isNull);
++    final observed = jsonDecode(result['version']!) as Map<String, dynamic>;
++    expect(observed['root'], '${support.path}/managed/npm/node_modules/pi-lens');
++    expect(observed['tools'], '${support.path}/managed/tools');
++    expect(observed['ts'], '${support.path}/managed/tools/node_modules/typescript/lib/tsserver.js');
++    expect(observed['path'], startsWith('${support.path}/managed-bin:${support.path}/bin:'));
++  });
++}

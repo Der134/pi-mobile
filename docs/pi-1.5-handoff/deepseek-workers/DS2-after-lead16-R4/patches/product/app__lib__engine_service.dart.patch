@@ -1,0 +1,75 @@
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -82,6 +82,26 @@
+     this.marker = const EngineActiveMarker(), this.scheduler = const EngineScheduler(),
+     this.settingsTransactionOverride});
+   static final EngineService instance = EngineService();
++
++  /// 引擎子进程专用堆预算（RPC 与 CLI 两条通道共用；不改全局环境）。
++  ///
++  /// FACT（DS2-R2/R1）：pi-lens 4.4.8 在 Android 默认 V8 老生代 ~606MB 下真实 OOM
++  /// （"Ineffective mark-compacts near heap limit"）。默认值只对 EngineService 创建的
++  /// 引擎子进程生效：按设备总内存推导并限制在 512–1536MB，不新增整数环境开关。
++  /// 显式配置优先：engine_args.json 的 env 在 RPC 通道后合并（覆盖本默认）；继承的
++  /// NODE_OPTIONS 若已含 --max-old-space-size 则原样保留、不重复追加。
++  Future<String?> engineHeapNodeOptions() async {
++    final inherited = Platform.environment['NODE_OPTIONS'];
++    if (inherited != null && inherited.contains('--max-old-space-size')) {
++      return inherited;
++    }
++    final totalMb = await platform.deviceTotalMemoryMb();
++    if (totalMb == null || totalMb <= 0) return inherited;
++    final mb = (totalMb * 0.25).round().clamp(512, 1536);
++    final flag = '--max-old-space-size=$mb';
++    return inherited == null || inherited.trim().isEmpty ? flag : '$flag $inherited';
++  }
++
+   final EngineProcessLauncher launcher;
+   final EngineStartupIo startupIo;
+   final EnginePlatform platform;
+@@ -691,12 +711,14 @@
+       if (!extraArgs.contains('--no-approve') && !extraArgs.contains('--approve')) {
+         extraArgs.insert(0, '--approve');
+       }
++      final heapNodeOptions = await engineHeapNodeOptions();
+       final spec = LaunchSpec(spawnCwd: spawnCwd, supportPath: support.path,
+         home: home, libs: libs, nodeBin: nodeBin.path, cliPath: cliPath,
+         engineArgs: [...extraArgs, '--mode', 'rpc'], stopIntent: intent,
+         generationId: ++_generationSequence, env: {
+           ...Platform.environment, 'LD_LIBRARY_PATH': libs, 'OPENSSL_CONF': '/dev/null',
+           'HOME': support.path, 'PI_CODING_AGENT_DIR': home, 'BASH_ENV': bashEnv,
++          'NODE_OPTIONS': ?heapNodeOptions,
+           'TMPDIR': tempDir.path,
+           'PIPOCKET_NODE_BIN': nodeBin.path,
+           'PIPOCKET_BUNDLED_PACKAGES_ROOT': '${support.path}/npm/pipocket-extensions/node_modules',
+@@ -1622,6 +1644,7 @@
+   }) async {
+     if (cliRunning.value) throw const RpcException('已有 CLI 任务在执行，请等待完成');
+     final ctx = await _cliContext();
++    final heapNodeOptions = await engineHeapNodeOptions();
+ 
+     _cliLog.clear();
+     cliRunning.value = true;
+@@ -1635,7 +1658,7 @@
+         ctx.node,
+         [ctx.cli, ...args],
+         workingDirectory: workdir ?? ctx.cwd,
+-        environment: ctx.env,
++        environment: {...ctx.env, 'NODE_OPTIONS': ?heapNodeOptions},
+       );
+       // 两个流都按行读取；stderr 加前缀以便与 stdout 区分
+       final futures = <Future<void>>[
+@@ -1688,11 +1711,12 @@
+   Future<Map<String, String?>> piVersion() async {
+     try {
+       final ctx = await _cliContext();
++      final heapNodeOptions = await engineHeapNodeOptions();
+       final r = await Process.run(
+         ctx.node,
+         [ctx.cli, '--version'],
+         workingDirectory: ctx.cwd,
+-        environment: ctx.env,
++        environment: {...ctx.env, 'NODE_OPTIONS': ?heapNodeOptions},
+       ).timeout(const Duration(seconds: 20));
+       final out = '${r.stdout}'.trim();
+       if (r.exitCode != 0 || out.isEmpty) {

@@ -1,0 +1,17 @@
+=== PB4 2026-10-10 14:40:59 ===
+起始远端包 = ['diagnostics-2026-10-10T14-36-23-256579.txt', 'diagnostics-2026-10-10T12-25-47-527408.txt']
+① 开诊断帧 -> 'true'；重启 -> (True, True)
+② 黑洞代理 -> ['HTTP 代理（httpProxy） http://127.0.0.1:9']；重启 -> (True, True)
+③ 失败卡文本 = []
+④ 诊断包按钮 = ([2909, 1580, 3108, 1630], '导出诊断包')
+   新包 = ['diagnostics-2026-10-10T14-43-18-790354.txt']
+   包 = diagnostics-2026-10-10T14-43-18-790354.txt；总行 429；[diag] 40；success:false 5；其中 prompt 0；message_end 4
+   >> 14:42:49 [diag ←] t=2026-10-10T14:42:49.223061 type=message_end frame={"type":"message_end","message":{"role":"assistant","content":[],"api":"openai-completions","provider":"deepseek","model":"deepseek-v4-pro","usage":{"input":0,"output":0,
+   >> 14:42:51 [diag ←] t=2026-10-10T14:42:51.266883 type=message_end frame={"type":"message_end","message":{"role":"assistant","content":[],"api":"openai-completions","provider":"deepseek","model":"deepseek-v4-pro","usage":{"input":0,"output":0,
+   >> 14:42:55 [diag ←] t=2026-10-10T14:42:55.309173 type=message_end frame={"type":"message_end","message":{"role":"assistant","content":[],"api":"openai-completions","provider":"deepseek","model":"deepseek-v4-pro","usage":{"input":0,"output":0,
+   >> 14:43:03 [diag ←] t=2026-10-10T14:43:03.344956 type=message_end frame={"type":"message_end","message":{"role":"assistant","content":[],"api":"openai-completions","provider":"deepseek","model":"deepseek-v4-pro","usage":{"input":0,"output":0,
+   >> 03:00:38 [diag ←] t=2026-10-10T03:00:38.663430 type=response elapsedMs=807 frame={"id":"r24","type":"response","command":"compact","success":false,"error":"Summarization failed: 429: {\"message\":\"Your account org-*** <ak-fcqu***> is suspe
+   >> 03:03:07 [diag ←] t=2026-10-10T03:03:07.566013 type=response elapsedMs=1007 frame={"id":"r28","type":"response","command":"compact","success":false,"error":"Summarization failed: 429 {\"type\":\"error\",\"error\":{\"type\":\"GoUsageLimitErr
+   >> 03:05:10 [diag ←] t=2026-10-10T03:05:10.966806 type=response elapsedMs=1039 frame={"id":"r30","type":"response","command":"compact","success":false,"error":"Summarization failed: 429 {\"type\":\"error\",\"error\":{\"type\":\"GoUsageLimitErr
+   >> 03:07:27 [diag ←] t=2026-10-10T03:07:27.977110 type=response elapsedMs=7078 frame={"id":"r34","type":"response","command":"compact","success":false,"error":"Compaction cancelled"}
+⑤ 还原：清代理 -> ['HTTP 代理（httpProxy） 默认']；关诊断 -> 'false'；重启 -> (True, True)

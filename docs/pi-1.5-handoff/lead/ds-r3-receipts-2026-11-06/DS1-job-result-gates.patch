@@ -1,0 +1,23 @@
+--- a/entry/Run-IsolatedHostCase.ps1
++++ b/entry/Run-IsolatedHostCase.ps1
+@@ -403,6 +403,20 @@
+ $summary.rejectedReusedParents = @($rejected)
+ # ---------------- exit gates ----------------
+ if ($summary.observationFailed) { Emit-And-Exit 8 ('process observation failed during the run: ' + $summary.observationError) }
++if ($summary.job.assigned) {
++  if ($summary.job.killOnClose -ne $true) { Emit-And-Exit 9 'job kill-on-close was not confirmed; process control is not accepted' }
++  if ($timedOut) {
++    if ($summary.job.terminated -ne $true -or $null -eq $summary.job.activeAfterTerminate -or [int]$summary.job.activeAfterTerminate -ne 0 -or $summary.cleanupVerified -ne $true) {
++      Emit-And-Exit 7 'hard-timeout cleanup was not confirmed by successful job termination, zero active processes and owned-process verification'
++    }
++  } else {
++    if ($null -eq $summary.job.activeAfterRun) { Emit-And-Exit 8 'final job active-process query was unavailable' }
++    if ([int]$summary.job.activeAfterRun -gt 0 -and ($summary.job.leftoverTerminated -ne $true -or $null -eq $summary.job.activeAfterLeftoverCleanup -or [int]$summary.job.activeAfterLeftoverCleanup -ne 0)) {
++      Emit-And-Exit 7 'leftover job processes were not confirmed terminated and absent'
++    }
++  }
++}
++
+ if ($timedOut -and -not $summary.job.assigned) { Emit-And-Exit 9 ('hard timeout under tree-only scope: reparented or short-lived-parent descendants cannot be enumerated, so the timeout is NOT claimed as handled (unproven=' + $unproven.Count + ')') }
+ if ($unproven.Count -gt 0 -and -not $summary.job.assigned) { Emit-And-Exit 9 ('unproven descendants and no job object: the run scope cannot be proven, refusing to claim control (unproven=' + $unproven.Count + ')') }
+ if ($timedOut) { Emit-And-Exit 124 ('hard timeout after ' + $HardTimeoutSec + ' s; job terminated and verified empty; controlScope=' + $summary.gates.controlScope) }

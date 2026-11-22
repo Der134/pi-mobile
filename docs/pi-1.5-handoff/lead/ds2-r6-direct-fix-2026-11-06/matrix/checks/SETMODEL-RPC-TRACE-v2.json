@@ -1,0 +1,208 @@
+[
+  {
+    "file": "pi-apk/node_modules/@earendil-works/pi-ai/dist/models.js",
+    "sha256": "b2730ffa727d4a19a212172d031344fd6e0992082df233952233a15116824ac4",
+    "hits": [
+      {
+        "line": 195,
+        "terms": [
+          "readCredential("
+        ],
+        "context": "                let storedCredential;\n                let credentialError;\n                try {\n                    storedCredential = await this.readCredential(provider.id, signal);\n                }\n                catch (error) {\n                    credentialError = error;\n                }\n                // Restore cached provider state before auth resolution or network access.\n                await this.runProviderRefreshPhase(provider, storedCredential, false, undefined, generation, signal);\n                if (credentialError !== undefined)\n                    throw credentialError;\n                if (!allowNetwork || signal.aborted)\n                    return;\n                const credential = await this.resolveRefreshCredential(provider, storedCredential, signal);\n                if (!credential)\n                    return;\n                await this.runProviderRefreshPhase(provider, credential, true, options.force, generation, signal);\n            })();\n            try {\n                await raceWithAbortSignal(operation, signal);\n            }\n            catch (error) {\n                if (!signal.aborted) {\n                    errors.set(provider.id, error instanceof Error\n                        ? error\n                        : new ModelsError(\"model_source\", `Model refresh failed for ${provider.id}`, { cause: error }));"
+      },
+      {
+        "line": 258,
+        "terms": [
+          "readCredential("
+        ],
+        "context": "            return undefined;\n        return { type: \"api_key\", key: result.auth.apiKey, env: result.env };\n    }\n    async readCredential(providerId, signal) {\n        try {\n            return await this.credentials.read(providerId, { signal });\n        }\n        catch (error) {\n            throw new ModelsError(\"auth\", `Credential store read failed for ${providerId}`, { cause: error });\n        }\n    }\n    async checkProviderAuth(provider, credential, signal) {\n        if (credential?.type === \"oauth\") {\n            return provider.auth.oauth ? { source: \"OAuth\", type: \"oauth\" } : undefined;\n        }\n        const apiKey = provider.auth.apiKey;\n        if (!apiKey)\n            return undefined;\n        if (apiKey.check) {\n            try {\n                return await apiKey.check({\n                    ctx: this.authContext,\n                    credential: credential?.type === \"api_key\" ? credential : undefined,\n                    signal,\n                });\n            }\n            catch (error) {"
+      },
+      {
+        "line": 266,
+        "terms": [
+          "checkProviderAuth("
+        ],
+        "context": "            throw new ModelsError(\"auth\", `Credential store read failed for ${providerId}`, { cause: error });\n        }\n    }\n    async checkProviderAuth(provider, credential, signal) {\n        if (credential?.type === \"oauth\") {\n            return provider.auth.oauth ? { source: \"OAuth\", type: \"oauth\" } : undefined;\n        }\n        const apiKey = provider.auth.apiKey;\n        if (!apiKey)\n            return undefined;\n        if (apiKey.check) {\n            try {\n                return await apiKey.check({\n                    ctx: this.authContext,\n                    credential: credential?.type === \"api_key\" ? credential : undefined,\n                    signal,\n                });\n            }\n            catch (error) {\n                throw new ModelsError(\"auth\", `API key auth check failed for provider ${provider.id}`, { cause: error });\n            }\n        }\n        const resolution = await resolveProviderAuth(provider, this.credentials, this.authContext, { signal });\n        return resolution ? { source: resolution.source, type: \"api_key\" } : undefined;\n    }\n    checkAuth(providerId, options) {\n        const signal = operationSignal(options?.signal);"
+      },
+      {
+        "line": 295,
+        "terms": [
+          "readCredential(",
+          "checkProviderAuth("
+        ],
+        "context": "            const provider = this.providers.get(providerId);\n            if (!provider)\n                return undefined;\n            return this.checkProviderAuth(provider, await this.readCredential(providerId, signal), signal);\n        })();\n        return raceWithAbortSignal(check, signal);\n    }\n    async getAuthenticatedProviders(providerId, signal) {\n        signal.throwIfAborted();\n        const providers = providerId\n            ? [this.providers.get(providerId)].filter((entry) => entry !== undefined)\n            : this.getProviders();\n        const checks = await Promise.all(providers.map(async (provider) => {\n            const credential = await this.readCredential(provider.id, signal);\n            return { provider, credential, auth: await this.checkProviderAuth(provider, credential, signal) };\n        }));\n        return checks.filter((entry) => entry.auth !== undefined);\n    }\n    getAvailable(providerId, options) {\n        const signal = operationSignal(options?.signal);\n        const available = (async () => {\n            const providers = await this.getAuthenticatedProviders(providerId, signal);\n            return providers.flatMap(({ provider, credential }) => {\n                const models = provider.getModels();\n                return provider.filterModels?.(models, credential) ?? models;\n            });\n        })();"
+      },
+      {
+        "line": 305,
+        "terms": [
+          "readCredential("
+        ],
+        "context": "            ? [this.providers.get(providerId)].filter((entry) => entry !== undefined)\n            : this.getProviders();\n        const checks = await Promise.all(providers.map(async (provider) => {\n            const credential = await this.readCredential(provider.id, signal);\n            return { provider, credential, auth: await this.checkProviderAuth(provider, credential, signal) };\n        }));\n        return checks.filter((entry) => entry.auth !== undefined);\n    }\n    getAvailable(providerId, options) {\n        const signal = operationSignal(options?.signal);\n        const available = (async () => {\n            const providers = await this.getAuthenticatedProviders(providerId, signal);\n            return providers.flatMap(({ provider, credential }) => {\n                const models = provider.getModels();\n                return provider.filterModels?.(models, credential) ?? models;\n            });\n        })();\n        return raceWithAbortSignal(available, signal);\n    }\n    async getAvailableOfType(type, providerId, options) {\n        return (await this.getAllAvailable(providerId, options)).filter((model) => isModelType(model, type));\n    }\n    getAllAvailable(providerId, options) {\n        const signal = operationSignal(options?.signal);\n        const available = (async () => {\n            const providers = await this.getAuthenticatedProviders(providerId, signal);\n            return providers.flatMap(({ provider, credential }) => {"
+      },
+      {
+        "line": 306,
+        "terms": [
+          "checkProviderAuth("
+        ],
+        "context": "            : this.getProviders();\n        const checks = await Promise.all(providers.map(async (provider) => {\n            const credential = await this.readCredential(provider.id, signal);\n            return { provider, credential, auth: await this.checkProviderAuth(provider, credential, signal) };\n        }));\n        return checks.filter((entry) => entry.auth !== undefined);\n    }\n    getAvailable(providerId, options) {\n        const signal = operationSignal(options?.signal);\n        const available = (async () => {\n            const providers = await this.getAuthenticatedProviders(providerId, signal);\n            return providers.flatMap(({ provider, credential }) => {\n                const models = provider.getModels();\n                return provider.filterModels?.(models, credential) ?? models;\n            });\n        })();\n        return raceWithAbortSignal(available, signal);\n    }\n    async getAvailableOfType(type, providerId, options) {\n        return (await this.getAllAvailable(providerId, options)).filter((model) => isModelType(model, type));\n    }\n    getAllAvailable(providerId, options) {\n        const signal = operationSignal(options?.signal);\n        const available = (async () => {\n            const providers = await this.getAuthenticatedProviders(providerId, signal);\n            return providers.flatMap(({ provider, credential }) => {\n                const models = provider.getAllModels?.() ?? provider.getModels();"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/modes/rpc/rpc-mode.js",
+    "sha256": "631697cd35928fc827f4a423538c43ff227b8cbf63c2a2f11060616f55eba6db",
+    "hits": [
+      {
+        "line": 2,
+        "terms": [
+          "stdin"
+        ],
+        "context": "/**\n * RPC mode: Headless operation with JSON stdin/stdout protocol.\n *\n * Used for embedding the agent in other applications.\n * Receives commands as JSON on stdin, outputs events and responses as JSON on stdout.\n *\n * Protocol:\n * - Commands: JSON objects with `type` field, optional `id` for correlation\n * - Responses: JSON objects with `type: \"response\"`, `command`, `success`, and optional `data`/`error`\n * - Events: AgentSessionEvent objects streamed as they occur\n * - Extension UI: Extension UI requests are emitted, client responds with extension_ui_response\n */\nimport * as crypto from \"node:crypto\";\nimport { flushRawStdout, takeOverStdout, waitForRawStdoutBackpressure, writeRawStdout, } from \"../../core/output-guard.js\";\nimport { killTrackedDetachedChildren } from \"../../utils/shell.js\";\nimport { theme } from \"../interactive/theme/theme.js\";\nimport { toJsonEvent } from \"../json-event.js\";\nimport { attachJsonlLineReader, serializeJsonLine } from \"./jsonl.js\";\n/**\n * Run in RPC mode.\n * Listens for JSON commands on stdin, outputs events and responses on stdout.\n */\nexport async function runRpcMode(runtimeHost) {\n    takeOverStdout();\n    let session = runtimeHost.session;"
+      },
+      {
+        "line": 5,
+        "terms": [
+          "stdin"
+        ],
+        "context": " * RPC mode: Headless operation with JSON stdin/stdout protocol.\n *\n * Used for embedding the agent in other applications.\n * Receives commands as JSON on stdin, outputs events and responses as JSON on stdout.\n *\n * Protocol:\n * - Commands: JSON objects with `type` field, optional `id` for correlation\n * - Responses: JSON objects with `type: \"response\"`, `command`, `success`, and optional `data`/`error`\n * - Events: AgentSessionEvent objects streamed as they occur\n * - Extension UI: Extension UI requests are emitted, client responds with extension_ui_response\n */\nimport * as crypto from \"node:crypto\";\nimport { flushRawStdout, takeOverStdout, waitForRawStdoutBackpressure, writeRawStdout, } from \"../../core/output-guard.js\";\nimport { killTrackedDetachedChildren } from \"../../utils/shell.js\";\nimport { theme } from \"../interactive/theme/theme.js\";\nimport { toJsonEvent } from \"../json-event.js\";\nimport { attachJsonlLineReader, serializeJsonLine } from \"./jsonl.js\";\n/**\n * Run in RPC mode.\n * Listens for JSON commands on stdin, outputs events and responses on stdout.\n */\nexport async function runRpcMode(runtimeHost) {\n    takeOverStdout();\n    let session = runtimeHost.session;\n    let unsubscribe;\n    let unsubscribeBackpressure;\n    const output = (obj) => {"
+      },
+      {
+        "line": 21,
+        "terms": [
+          "stdin"
+        ],
+        "context": "import { attachJsonlLineReader, serializeJsonLine } from \"./jsonl.js\";\n/**\n * Run in RPC mode.\n * Listens for JSON commands on stdin, outputs events and responses on stdout.\n */\nexport async function runRpcMode(runtimeHost) {\n    takeOverStdout();\n    let session = runtimeHost.session;\n    let unsubscribe;\n    let unsubscribeBackpressure;\n    const output = (obj) => {\n        writeRawStdout(serializeJsonLine(obj));\n    };\n    const success = (id, command, data) => {\n        if (data === undefined) {\n            return { id, type: \"response\", command, success: true };\n        }\n        return { id, type: \"response\", command, success: true, data };\n    };\n    const error = (id, command, message) => {\n        return { id, type: \"response\", command, success: false, error: message };\n    };\n    // Pending extension UI requests waiting for response\n    const pendingExtensionRequests = new Map();\n    // Shutdown request flag\n    let shutdownRequested = false;\n    let shuttingDown = false;"
+      },
+      {
+        "line": 23,
+        "terms": [
+          "runRpcMode("
+        ],
+        "context": " * Run in RPC mode.\n * Listens for JSON commands on stdin, outputs events and responses on stdout.\n */\nexport async function runRpcMode(runtimeHost) {\n    takeOverStdout();\n    let session = runtimeHost.session;\n    let unsubscribe;\n    let unsubscribeBackpressure;\n    const output = (obj) => {\n        writeRawStdout(serializeJsonLine(obj));\n    };\n    const success = (id, command, data) => {\n        if (data === undefined) {\n            return { id, type: \"response\", command, success: true };\n        }\n        return { id, type: \"response\", command, success: true, data };\n    };\n    const error = (id, command, message) => {\n        return { id, type: \"response\", command, success: false, error: message };\n    };\n    // Pending extension UI requests waiting for response\n    const pendingExtensionRequests = new Map();\n    // Shutdown request flag\n    let shutdownRequested = false;\n    let shuttingDown = false;\n    const signalCleanupHandlers = [];\n    /** Helper for dialog methods with signal/timeout support */"
+      },
+      {
+        "line": 226,
+        "terms": [
+          "rebindSession()"
+        ],
+        "context": "        },\n    });\n    runtimeHost.setRebindSession(async () => {\n        await rebindSession();\n    });\n    const rebindSession = async () => {\n        session = runtimeHost.session;\n        await session.bindExtensions({\n            uiContext: createExtensionUIContext(),\n            mode: \"rpc\",\n            commandContextActions: {\n                waitForIdle: () => session.waitForIdle(),\n                newSession: async (options) => runtimeHost.newSession(options),\n                fork: async (entryId, forkOptions) => {\n                    const result = await runtimeHost.fork(entryId, forkOptions);\n                    return { cancelled: result.cancelled };\n                },\n                navigateTree: async (targetId, options) => {\n                    const result = await session.navigateTree(targetId, {\n                        summarize: options?.summarize,\n                        customInstructions: options?.customInstructions,\n                        replaceInstructions: options?.replaceInstructions,\n                        label: options?.label,\n                    });\n                    return { cancelled: result.cancelled };\n                },\n                switchSession: async (sessionPath, options) => {"
+      },
+      {
+        "line": 230,
+        "terms": [
+          "bindExtensions("
+        ],
+        "context": "    });\n    const rebindSession = async () => {\n        session = runtimeHost.session;\n        await session.bindExtensions({\n            uiContext: createExtensionUIContext(),\n            mode: \"rpc\",\n            commandContextActions: {\n                waitForIdle: () => session.waitForIdle(),\n                newSession: async (options) => runtimeHost.newSession(options),\n                fork: async (entryId, forkOptions) => {\n                    const result = await runtimeHost.fork(entryId, forkOptions);\n                    return { cancelled: result.cancelled };\n                },\n                navigateTree: async (targetId, options) => {\n                    const result = await session.navigateTree(targetId, {\n                        summarize: options?.summarize,\n                        customInstructions: options?.customInstructions,\n                        replaceInstructions: options?.replaceInstructions,\n                        label: options?.label,\n                    });\n                    return { cancelled: result.cancelled };\n                },\n                switchSession: async (sessionPath, options) => {\n                    return runtimeHost.switchSession(sessionPath, options);\n                },\n                reload: async () => {\n                    await session.reload();"
+      },
+      {
+        "line": 289,
+        "terms": [
+          "rebindSession()"
+        ],
+        "context": "            signalCleanupHandlers.push(() => process.off(signal, handler));\n        }\n    };\n    await rebindSession();\n    registerSignalHandlers();\n    // Handle a single command\n    const handleCommand = async (command) => {\n        const id = command.id;\n        switch (command.type) {\n            // =================================================================\n            // Prompting\n            // =================================================================\n            case \"prompt\": {\n                // Start prompt handling immediately, but emit the authoritative response only after\n                // prompt preflight succeeds. Queued and immediately handled prompts also count as success.\n                let preflightSucceeded = false;\n                void session\n                    .prompt(command.message, {\n                    images: command.images,\n                    streamingBehavior: command.streamingBehavior,\n                    source: \"rpc\",\n                    preflightResult: (disposition) => {\n                        preflightSucceeded = true;\n                        output(success(id, \"prompt\", { disposition }));\n                    },\n                })\n                    .catch((e) => {"
+      },
+      {
+        "line": 338,
+        "terms": [
+          "rebindSession()"
+        ],
+        "context": "                const options = command.parentSession ? { parentSession: command.parentSession } : undefined;\n                const result = await runtimeHost.newSession(options);\n                if (!result.cancelled) {\n                    await rebindSession();\n                }\n                return success(id, \"new_session\", result);\n            }\n            // =================================================================\n            // State\n            // =================================================================\n            case \"get_state\": {\n                const state = {\n                    model: session.model,\n                    thinkingLevel: session.thinkingLevel,\n                    isStreaming: session.isStreaming,\n                    isCompacting: session.isCompacting,\n                    steeringMode: session.steeringMode,\n                    followUpMode: session.followUpMode,\n                    sessionFile: session.sessionFile,\n                    sessionId: session.sessionId,\n                    sessionName: session.sessionName,\n                    autoCompactionEnabled: session.autoCompactionEnabled,\n                    messageCount: session.messages.length,\n                    pendingMessageCount: session.pendingMessageCount,\n                };\n                return success(id, \"get_state\", state);\n            }"
+      },
+      {
+        "line": 345,
+        "terms": [
+          "get_state"
+        ],
+        "context": "            // =================================================================\n            // State\n            // =================================================================\n            case \"get_state\": {\n                const state = {\n                    model: session.model,\n                    thinkingLevel: session.thinkingLevel,\n                    isStreaming: session.isStreaming,\n                    isCompacting: session.isCompacting,\n                    steeringMode: session.steeringMode,\n                    followUpMode: session.followUpMode,\n                    sessionFile: session.sessionFile,\n                    sessionId: session.sessionId,\n                    sessionName: session.sessionName,\n                    autoCompactionEnabled: session.autoCompactionEnabled,\n                    messageCount: session.messages.length,\n                    pendingMessageCount: session.pendingMessageCount,\n                };\n                return success(id, \"get_state\", state);\n            }\n            // =================================================================\n            // Model\n            // =================================================================\n            case \"set_model\": {\n                const models = session.modelRuntime.getAvailableSnapshot();\n                const model = models.find((m) => m.provider === command.provider && m.id === command.modelId);\n                if (!model) {"
+      },
+      {
+        "line": 360,
+        "terms": [
+          "get_state"
+        ],
+        "context": "                    messageCount: session.messages.length,\n                    pendingMessageCount: session.pendingMessageCount,\n                };\n                return success(id, \"get_state\", state);\n            }\n            // =================================================================\n            // Model\n            // =================================================================\n            case \"set_model\": {\n                const models = session.modelRuntime.getAvailableSnapshot();\n                const model = models.find((m) => m.provider === command.provider && m.id === command.modelId);\n                if (!model) {\n                    return error(id, \"set_model\", `Model not found: ${command.provider}/${command.modelId}`);\n                }\n                await session.setModel(model);\n                return success(id, \"set_model\", model);\n            }\n            case \"cycle_model\": {\n                const result = await session.cycleModel();\n                if (!result) {\n                    return success(id, \"cycle_model\", null);\n                }\n                return success(id, \"cycle_model\", result);\n            }\n            case \"get_available_models\": {\n                const models = session.modelRuntime.getAvailableSnapshot();\n                return success(id, \"get_available_models\", { models });"
+      },
+      {
+        "line": 477,
+        "terms": [
+          "rebindSession()"
+        ],
+        "context": "            case \"switch_session\": {\n                const result = await runtimeHost.switchSession(command.sessionPath);\n                if (!result.cancelled) {\n                    await rebindSession();\n                }\n                return success(id, \"switch_session\", result);\n            }\n            case \"fork\": {\n                const result = await runtimeHost.fork(command.entryId);\n                if (!result.cancelled) {\n                    await rebindSession();\n                }\n                return success(id, \"fork\", { text: result.selectedText, cancelled: result.cancelled });\n            }\n            case \"clone\": {\n                const leafId = session.sessionManager.getLeafId();\n                if (!leafId) {\n                    return error(id, \"clone\", \"Cannot clone session: no current entry selected\");\n                }\n                const result = await runtimeHost.fork(leafId, { position: \"at\" });\n                if (!result.cancelled) {\n                    await rebindSession();\n                }\n                return success(id, \"clone\", { cancelled: result.cancelled });\n            }\n            case \"get_fork_messages\": {\n                const messages = session.getUserMessagesForForking();"
+      },
+      {
+        "line": 484,
+        "terms": [
+          "rebindSession()"
+        ],
+        "context": "            case \"fork\": {\n                const result = await runtimeHost.fork(command.entryId);\n                if (!result.cancelled) {\n                    await rebindSession();\n                }\n                return success(id, \"fork\", { text: result.selectedText, cancelled: result.cancelled });\n            }\n            case \"clone\": {\n                const leafId = session.sessionManager.getLeafId();\n                if (!leafId) {\n                    return error(id, \"clone\", \"Cannot clone session: no current entry selected\");\n                }\n                const result = await runtimeHost.fork(leafId, { position: \"at\" });\n                if (!result.cancelled) {\n                    await rebindSession();\n                }\n                return success(id, \"clone\", { cancelled: result.cancelled });\n            }\n            case \"get_fork_messages\": {\n                const messages = session.getUserMessagesForForking();\n                return success(id, \"get_fork_messages\", { messages });\n            }\n            case \"get_entries\": {\n                const sessionManager = session.sessionManager;\n                let entries = sessionManager.getEntries();\n                if (command.since !== undefined) {\n                    const sinceIndex = entries.findIndex((e) => e.id === command.since);"
+      },
+      {
+        "line": 495,
+        "terms": [
+          "rebindSession()"
+        ],
+        "context": "                }\n                const result = await runtimeHost.fork(leafId, { position: \"at\" });\n                if (!result.cancelled) {\n                    await rebindSession();\n                }\n                return success(id, \"clone\", { cancelled: result.cancelled });\n            }\n            case \"get_fork_messages\": {\n                const messages = session.getUserMessagesForForking();\n                return success(id, \"get_fork_messages\", { messages });\n            }\n            case \"get_entries\": {\n                const sessionManager = session.sessionManager;\n                let entries = sessionManager.getEntries();\n                if (command.since !== undefined) {\n                    const sinceIndex = entries.findIndex((e) => e.id === command.since);\n                    if (sinceIndex === -1) {\n                        return error(id, \"get_entries\", `Entry not found: ${command.since}`);\n                    }\n                    entries = entries.slice(sinceIndex + 1);\n                }\n                return success(id, \"get_entries\", { entries, leafId: sessionManager.getLeafId() });\n            }\n            case \"get_tree\": {\n                const sessionManager = session.sessionManager;\n                return success(id, \"get_tree\", { tree: sessionManager.getTree(), leafId: sessionManager.getLeafId() });\n            }"
+      },
+      {
+        "line": 591,
+        "terms": [
+          "stdin"
+        ],
+        "context": "        unsubscribeBackpressure?.();\n        await runtimeHost.dispose();\n        detachInput();\n        process.stdin.pause();\n        if (signal !== \"SIGTERM\") {\n            await flushRawStdout();\n        }\n        process.exit(exitCode);\n    }\n    async function checkShutdownRequested() {\n        if (!shutdownRequested)\n            return;\n        await shutdown();\n    }\n    const handleInputLine = async (line) => {\n        let parsed;\n        try {\n            parsed = JSON.parse(line);\n        }\n        catch (parseError) {\n            output(error(undefined, \"parse\", `Failed to parse command: ${parseError instanceof Error ? parseError.message : String(parseError)}`));\n            await waitForRawStdoutBackpressure();\n            return;\n        }\n        // Handle extension UI responses\n        if (typeof parsed === \"object\" &&\n            parsed !== null &&"
+      },
+      {
+        "line": 627,
+        "terms": [
+          "handleCommand("
+        ],
+        "context": "        }\n        const command = parsed;\n        try {\n            const response = await handleCommand(command);\n            if (response) {\n                output(response);\n                await waitForRawStdoutBackpressure();\n            }\n            await checkShutdownRequested();\n        }\n        catch (commandError) {\n            output(error(command.id, command.type, commandError instanceof Error ? commandError.message : String(commandError)));\n            await waitForRawStdoutBackpressure();\n        }\n    };\n    const onInputEnd = () => {\n        void shutdown();\n    };\n    process.stdin.on(\"end\", onInputEnd);\n    detachInput = (() => {\n        const detachJsonl = attachJsonlLineReader(process.stdin, (line) => {\n            void handleInputLine(line);\n        });\n        return () => {\n            detachJsonl();\n            process.stdin.off(\"end\", onInputEnd);\n        };"
+      },
+      {
+        "line": 642,
+        "terms": [
+          "stdin"
+        ],
+        "context": "    const onInputEnd = () => {\n        void shutdown();\n    };\n    process.stdin.on(\"end\", onInputEnd);\n    detachInput = (() => {\n        const detachJsonl = attachJsonlLineReader(process.stdin, (line) => {\n            void handleInputLine(line);\n        });\n        return () => {\n            detachJsonl();\n            process.stdin.off(\"end\", onInputEnd);\n        };\n    })();\n    // Keep process alive forever\n    return new Promise(() => { });\n}\n//# sourceMappingURL=rpc-mode.js.map"
+      },
+      {
+        "line": 644,
+        "terms": [
+          "stdin"
+        ],
+        "context": "    };\n    process.stdin.on(\"end\", onInputEnd);\n    detachInput = (() => {\n        const detachJsonl = attachJsonlLineReader(process.stdin, (line) => {\n            void handleInputLine(line);\n        });\n        return () => {\n            detachJsonl();\n            process.stdin.off(\"end\", onInputEnd);\n        };\n    })();\n    // Keep process alive forever\n    return new Promise(() => { });\n}\n//# sourceMappingURL=rpc-mode.js.map"
+      },
+      {
+        "line": 649,
+        "terms": [
+          "stdin"
+        ],
+        "context": "        });\n        return () => {\n            detachJsonl();\n            process.stdin.off(\"end\", onInputEnd);\n        };\n    })();\n    // Keep process alive forever\n    return new Promise(() => { });\n}\n//# sourceMappingURL=rpc-mode.js.map"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/extensions/runner.js",
+    "sha256": "0e659fb4338069d91c4d0a3b032b51bf8d179a99e6417bc3e39e59b672aaec76",
+    "hits": [
+      {
+        "line": 243,
+        "terms": [
+          "session_start"
+        ],
+        "context": "        this.executeToolFn = contextActions.executeTool;\n        this.getCallableToolsFn = contextActions.getCallableTools ?? (() => []);\n        // Servers registered from now on reach the extension that connects them right away. Servers\n        // registered during loading are read on session_start.\n        this.runtime.mcpServers.setChangeListener(() => {\n            void this.emit({ type: \"mcp_servers_change\", servers: this.runtime.mcpServers.list() });\n            this.reportUnhandledMcpServers();\n        });\n        // Flush provider registrations queued during extension loading\n        for (const { name, config, extensionPath } of this.runtime.pendingProviderRegistrations) {\n            try {\n                if (providerActions?.registerProvider) {\n                    providerActions.registerProvider(name, config);\n                }\n                else {\n                    this.modelRegistry.registerProvider(name, config);\n                }\n            }\n            catch (err) {\n                this.emitError({\n                    extensionPath,\n                    event: \"register_provider\",\n                    error: err instanceof Error ? err.message : String(err),\n                    stack: err instanceof Error ? err.stack : undefined,\n                });\n            }\n        }"
+      },
+      {
+        "line": 600,
+        "terms": [
+          "bindExtensions("
+        ],
+        "context": "    }\n    /**\n     * Request a graceful shutdown. Called by extension tools and event handlers.\n     * The actual shutdown behavior is provided by the mode via bindExtensions().\n     */\n    shutdown() {\n        this.shutdownHandler();\n    }\n    getActiveTools() {\n        this.assertActive();\n        return this.runtime.getActiveTools();\n    }\n    /**\n     * Create an ExtensionContext for use in event handlers and tool execution.\n     * Context values are resolved at call time, so changes via bindCore/bindUI are reflected.\n     */\n    createContext() {\n        const runner = this;\n        const getModel = this.getModel;\n        const getScopedModels = this.getScopedModels;\n        return {\n            get ui() {\n                runner.assertActive();\n                return runner.uiContext;\n            },\n            get mode() {\n                runner.assertActive();"
+      }
+    ]
+  },
+  {
+    "file": "pi-apk/dist/core/sdk.js",
+    "sha256": "c43e4e1d49ac3ec4b9f48465bf2081bc5980b55f23d44040d02e9046dea45725",
+    "hits": []
+  }
+]

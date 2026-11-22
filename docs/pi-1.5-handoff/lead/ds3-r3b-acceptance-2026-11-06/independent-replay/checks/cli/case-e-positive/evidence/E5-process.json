@@ -1,0 +1,64 @@
+{
+ "at": "2026-11-06T14:50:58.796+08:00",
+ "package": "com.pipocket.pipoc.debug",
+ "method": "ps+/proc",
+ "known": true,
+ "reason": null,
+ "app": {
+  "pid": 4100,
+  "ppid": 1,
+  "startTime": 100000,
+  "name": "com.pipocket.pipoc.debug"
+ },
+ "engine": {
+  "pid": 4538,
+  "ppid": 4100,
+  "startTime": 121000,
+  "name": "libnode.so",
+  "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so",
+  "generation": null
+ },
+ "decoyRejected": [],
+ "ps": {
+  "argv": [
+   "shell",
+   "ps",
+   "-A",
+   "-o",
+   "PID,PPID,NAME,ARGS"
+  ],
+  "exit": 0,
+  "bytes": 210,
+  "sha256": "e6748c3434528865631c68de58fba8d72fb0f0ed39bd9e24f5bad92289d5c3a6",
+  "rows": 2,
+  "table": [
+   {
+    "pid": 4100,
+    "ppid": 1,
+    "name": "com.pipocket.pipoc.debug",
+    "args": "com.pipocket.pipoc.debug"
+   },
+   {
+    "pid": 4538,
+    "ppid": 4100,
+    "name": "libnode.so",
+    "args": null
+   }
+  ]
+ },
+ "proc": {
+  "app": {
+   "pid": 4100,
+   "ppid": 1,
+   "startTime": 100000,
+   "argv0": "com.pipocket.pipoc.debug"
+  },
+  "engine": {
+   "pid": 4538,
+   "ppid": 4100,
+   "startTime": 121000,
+   "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so"
+  }
+ },
+ "watched": {}
+}

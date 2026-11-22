@@ -1,0 +1,1383 @@
+{
+  "mode": "runtime",
+  "argv": [
+    "F:/flutter-sdk/bin/flutter.bat",
+    "test",
+    "--no-pub",
+    "--machine",
+    "--concurrency=1",
+    "test/runtime/c3_abort_wiring_test.dart",
+    "test/runtime/composer_overflow_test.dart",
+    "test/runtime/data_safety_test.dart",
+    "test/runtime/debug_state_snapshot_test.dart",
+    "test/runtime/engine_lifecycle_test.dart",
+    "test/runtime/engine_temp_test.dart",
+    "test/runtime/extension_ui_host_test.dart",
+    "test/runtime/foreground_resume_test.dart",
+    "test/runtime/helper_bootstrap_test.dart",
+    "test/runtime/leader_lens_stack_test.dart",
+    "test/runtime/lens_startup_test.dart",
+    "test/runtime/model_picker_lifecycle_test.dart",
+    "test/runtime/nav_text_scale_test.dart",
+    "test/runtime/provider_form_lifecycle_test.dart",
+    "test/runtime/quarantine_test.dart",
+    "test/runtime/run_recovery_test.dart",
+    "test/runtime/session_guard_hardening_test.dart",
+    "test/runtime/session_guard_test.dart",
+    "test/runtime/session_runtime_test.dart",
+    "test/runtime/settled_barrier_test.dart"
+  ],
+  "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final-runtime-20261106-iib4o1i7\\repo\\app",
+  "exit": 1,
+  "fileCount": 20,
+  "counts": {
+    "success": 161,
+    "failure": 0,
+    "error": 2,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/c3_abort_wiring_test.dart",
+      "suiteID": 0,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "actual abort entry retains each card from device trace",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "no task rejects before recording intent",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "unwritten abort does not mark running cards",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "rejected abort does not mark running cards",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "timeout is unknown until settled confirms actual abort",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "switching rejects abort synchronously",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "duplicate end by ID cannot fill a different same-name card",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "completed card is not labelled aborted",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "old generation terminal cannot mutate current reducer",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "abort requested before agent start keeps later trace cards",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "rejected retry does not erase earlier unconfirmed attempt",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/composer_overflow_test.dart",
+      "suiteID": 14,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "composer keeps long runtime statistics within phone width",
+      "suiteID": 14,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/data_safety_test.dart",
+      "suiteID": 18,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "backup_failure_still_reports_corrupt_and_preserves_original",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "corrupt_settings_write_preserves_original",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "corrupt_auth_write_preserves_all_providers",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "corrupt_models_write_preserves_other_providers",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "concurrent_set_value_does_not_lose_keys",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "delete_session_rejects_sessions_other_sibling",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "delete_session_rejects_symlink",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "export_html_rejects_path_session_id",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "import_target_rejects_parent_escape",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "seed_session_rejects_separator",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "atomic_write_cleans_temp_on_failure",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "atomic_replace_failure_keeps_old_file_and_cleans_temp",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "all_config_queues_preserve_concurrent_updates",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "corrupt_engine_args_refuses_write_and_backs_up",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "corrupt_mcp_refuses_write_and_backs_up",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "partial_auth_save_preserves_providers_and_retry",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "nested_settings_keep_unrelated_keys",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "workspace_probe_does_not_clobber_existing_file",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "diagnostics_redact_synthetic_secrets",
+      "suiteID": 18,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/debug_state_snapshot_test.dart",
+      "suiteID": 40,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "actual session state query publishes only whitelisted identity and no prompt",
+      "suiteID": 40,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "model change during query replaces old success with failure",
+      "suiteID": 40,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "branch changes and failed RPC cannot publish success",
+      "suiteID": 40,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stop during query invalidates identity and preserves failure response",
+      "suiteID": 40,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "invalid nonce and malformed engine state fail closed",
+      "suiteID": 40,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/engine_lifecycle_test.dart",
+      "suiteID": 48,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stop_cancels_suspended_start",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "late_process_is_reclaimed",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "old_generation_cannot_mutate_new",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "restart_during_stop_targets_old_only",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "listener_before_running",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "exit_tail_completes_pending",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stdout_never_closes_bounded",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "failed_operation_does_not_poison_lane",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "fgs_order_old_stop_cannot_stop_new",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stopping_blocks_start_until_cleanup",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "force_reset_after_cleanup_timeout",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "launch_spec_is_immutable_and_cwd_is_entry_snapshot",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "never_returning_preparation_does_not_block_stop",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "rpc_no_wait_gets_exactly_one_terminal_failure",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stop_escalates_term_to_kill_within_total_budget",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "fgs_timeout_keeps_running_but_blocks_unsafe_replacement",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "marker_failure_does_not_roll_back_running",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "default_fgs_method_channel_reports_rejection_without_crash",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "unknown_stdin_close_error_keeps_stopping",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "real_pipe_tail_stop",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "real_pipe_tail_force_reset",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "real_fixed_process_eof_tail_and_cleanup",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "cleanup_timeout_completes_no_wait_failure_and_reset_is_shared",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "two_engine_views_share_stopping_and_start_availability",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stop_revokes_auto_resume_already_waiting_for_support",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stop_from_command_cache_listener_cannot_publish_cancelled_generation",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "hardening process_exits_before_current_publish",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "hardening hung_effect_then_force_reset",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "hardening force_reset_does_not_start_second_cleanup",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "hardening hung_preparation_is_visible_and_recoverable",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "hardening failed_resume_support_does_not_wedge_stop",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "hardening auto_restart_keeps_spawn_cwd",
+      "suiteID": 48,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/engine_temp_test.dart",
+      "suiteID": 83,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "engine supplies writable private temporary directory to child process",
+      "suiteID": 83,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/extension_ui_host_test.dart",
+      "suiteID": 87,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "lower timeout preserves upper dialog",
+      "suiteID": 87,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "engine cancellation closes both stacked dialogs",
+      "suiteID": 87,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/foreground_resume_test.dart",
+      "suiteID": 92,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "background_crash_does_not_spawn_or_start_fgs",
+      "suiteID": 92,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "background_timer_fires_does_not_spawn",
+      "suiteID": 92,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "resume_after_background_crash_starts_pi_and_fgs",
+      "suiteID": 92,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "user_stop_in_background_cancels_pending_resume",
+      "suiteID": 92,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "foreground_crash_auto_restart_unchanged",
+      "suiteID": 92,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "auto_resume_fgs_denied_stops_and_cleans_up",
+      "suiteID": 92,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "no_orphan_process_after_denied_fgs",
+      "suiteID": 92,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/helper_bootstrap_test.dart",
+      "suiteID": 102,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "settings helper prepares native dependencies and is independent of lens",
+      "suiteID": 102,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/leader_lens_stack_test.dart",
+      "suiteID": 106,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "public ensureLens keeps original asset failure stack with recovery hint",
+      "suiteID": 106,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/lens_startup_test.dart",
+      "suiteID": 110,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "RPC uses verified managed package and tools while retaining user state and PATH",
+      "suiteID": 110,
+      "hidden": false,
+      "result": "error",
+      "skipped": false
+    },
+    {
+      "name": "asset failure prevents any engine process",
+      "suiteID": 110,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stop retains unfinished asset preparation until explicit reset after it settles",
+      "suiteID": 110,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "one-shot CLI receives the same managed environment through a real host Node",
+      "suiteID": 110,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/model_picker_lifecycle_test.dart",
+      "suiteID": 117,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "actual chat model search selection survives sheet exit",
+      "suiteID": 117,
+      "hidden": false,
+      "result": "error",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/nav_text_scale_test.dart",
+      "suiteID": 121,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "recovery dialogs fit at 1.3",
+      "suiteID": 121,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "navigation labels fit at 1.3",
+      "suiteID": 121,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "recovery dialogs fit at 1.5",
+      "suiteID": 121,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "navigation labels fit at 1.5",
+      "suiteID": 121,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "recovery dialogs fit at 2.0",
+      "suiteID": 121,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "navigation labels fit at 2.0",
+      "suiteID": 121,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/provider_form_lifecycle_test.dart",
+      "suiteID": 130,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "provider save survives keyboard and sheet exit",
+      "suiteID": 130,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "provider clear survives keyboard and sheet exit",
+      "suiteID": 130,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/quarantine_test.dart",
+      "suiteID": 135,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "three_resets_keep_latest_quarantine_and_active_assets",
+      "suiteID": 135,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/run_recovery_test.dart",
+      "suiteID": 139,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "ack_timeout_enters_unknown",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "paused_consumer_does_not_deadlock",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "queue_empty_after_ack_with_unconfirmed_intent_enters_unknown",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stop_and_switch_uses_new_generation",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "fast_switch_still_used_when_idle",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "abort_continue_wait_can_reopen_notice",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "reducer_exception_does_not_leave_draining",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "queue_update_field_names_match_fixture",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "queue_empty_after_response_release_clears_barrier",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "ack_deadline_cancelled_on_ack_and_generation_cleanup",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stop_and_switch_start_failure_keeps_unknown",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stop_and_switch_stop_failure_does_not_spawn",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "external_stop_cancels_isolated_switch",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "retired_generation_event_does_not_reach_reducer_after_recovery",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "stop_and_enter_workspace_uses_new_generation_and_saves_target",
+      "suiteID": 139,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/session_guard_hardening_test.dart",
+      "suiteID": 157,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "prompt_during_compact_is_rejected",
+      "suiteID": 157,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "self_test_during_active_run_is_rejected",
+      "suiteID": 157,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "steer_during_active_run_is_allowed_without_new_run_lock",
+      "suiteID": 157,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "compact_timeout_keeps_guard",
+      "suiteID": 157,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "prompt_prewrite_failure_releases_intent",
+      "suiteID": 157,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "abort_during_run_intent_or_unknown_is_allowed",
+      "suiteID": 157,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "abort_failure_does_not_mark_tools",
+      "suiteID": 157,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "finishing_one_intent_preserves_other_request",
+      "suiteID": 157,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "compact_rejection_and_prewrite_failure_release_guard",
+      "suiteID": 157,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/session_guard_test.dart",
+      "suiteID": 169,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "prompt_during_switch_is_rejected",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "prompt_after_switch_success_lands_in_target",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "switch_during_active_run_is_rejected",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "prompt_intent_before_agent_start_blocks_switch",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "abort_during_switch_is_rejected",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "compact_during_switch_is_rejected",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "self_test_and_slash_share_guard",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "guard_released_after_switch_failure",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "prompt_timeout_enters_unknown_and_blocks_switch",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "settled_before_prompt_timeout_remains_unknown",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "old_generation_events_cannot_clear_new_guard",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "handled_and_settled_release_only_the_current_gate",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "mutation_reservation_is_synchronous",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "compact_allows_abort_but_blocks_switch",
+      "suiteID": 169,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/session_runtime_test.dart",
+      "suiteID": 186,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_continuous_A_B_is_serial",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_nested_rename_restores_before_next_switch",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_start_then_workspace_waits_for_runtime",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_external_stop_never_triggers_fallback",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_old_sync_cannot_overwrite_new_switch",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_save_failure_does_not_restart_switched_process",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_fallback_restart_external_stop_wins",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_nested_rename_external_restart_skips_restore",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_owned_restart_handoff_keeps_queued_operation",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_failed_operation_does_not_poison_queue",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_revision_rejects_all_old_snapshot_commits",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_offline_save_barrier_blocks_spawn_until_commit",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_start_during_workspace_validation",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_hung_save_blocks_spawn_but_not_stop",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_fallback_spawn_failure_keeps_saved_not_effective",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_rejected_preference_write_preserves_desired",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "session_lane_external_restart_waits_for_inflight_workspace_save",
+      "suiteID": 186,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/settled_barrier_test.dart",
+      "suiteID": 206,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "event_ack_barrier_blocks_switch_until_consumed",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "settled_ack_releases_draining",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "late_ack_cannot_release_new_activity",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "queue_update_nonempty_blocks_release",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "follow_up_intent_survives_current_settled",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "steer_intent_released_on_current_settled",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "abort_without_settled_marks_unknown",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "page_unmount_detach_does_not_deadlock",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "old_settled_ack_does_not_clear_new_run",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "detach_waits_for_other_consumer_and_rejects_stale_revision",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "abort_total_deadline_and_generation_cleanup_cancel_watchdog",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "settled_ack_before_abort_response_cancels_both_deadlines",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "queue_empty_before_ack_does_not_reassign_follow_up",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "abort_intent_before_start_accepts_its_later_settled_ack",
+      "suiteID": 206,
+      "hidden": false,
+      "result": "success",
+      "skipped": false
+    }
+  ],
+  "errors": [
+    {
+      "testID": 113,
+      "error": "ProcessException: %1 不是有效的 Win32 应用程序。 (at ../../../flutter/third_party/dart/runtime/bin/process_win.cc:579)\n  Command: C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final-runtime-20261106-iib4o1i7\\test-temp\\pipocket-lens-startup-4179779e/support/libnode.so -e \"const fs = require('node:fs');\nconst path = require('node:path');\nconst readline = require('node:readline');\nconst file = process.argv[2];\n// 与 proper-lockfile 的 250 × 20ms 重试预算一致；失败必须在该预算后及时退出，不靠父端看门狗。\nconst LOCK_BUDGET_MS = 5000;\n// pi FileAuthStorageBackend 的异步锁 stale=30s（默认心跳间隔15s）；不能用 settings 的10s误回收。\nconst LOCK_STALE_MS = path.basename(file) === 'auth.json' ? 30000 : 10000;\n// 关流、清 temp、释放自己锁的收尾预算；与锁预算分开记录。\nconst CLEANUP_BUDGET_MS = 1000;\nconst send = (value) => { try { process.stdout.write(JSON.stringify(value) + '\\n'); } catch (_) {} };\nconst log = (message) => { try { process.stderr.write(String(message) + '\\n'); } catch (_) {} };\nconst budget = (work, ms) => Promise.race([\n  Promise.resolve(work).catch(() => {}),\n  new Promise((resolve) => {\n    const timer = setTimeout(resolve, ms);\n    if (timer.unref) timer.unref();\n  }),\n]);\n// 父端在收到 committed 后可能先关掉读端；EPIPE 只是对端已不需要输出，\n// 不能让它变成 unhandled 'error' 把正常提交误报成 exit 1。\nprocess.stdout.on('error', () => {});\nprocess.stderr.on('error', () => {});\nconst flush = (stream) => new Promise((resolve) => {\n  try {\n    if (stream.writableEnded || stream.destroyed) { resolve(); return; }\n    stream.once('error', resolve);\n    stream.write('', resolve);\n  } catch (_) { resolve(); }\n});\n// 显式墙钟预算：proper-lockfile 的 retries 是“次数 × 标称间隔”，实际 wall time 会被定时器/\n// 文件系统抖动放大（实测 250×20ms 约 7.8s）。这里用 retries:0 + 自有 20ms 退避，保证\n// LOCK_BUDGET_MS 是真实可测的墙钟上限，且失败后立即可收尾。\nconst acquireWithinBudget = async (lockfile, target, budgetMs) => {\n  const deadline = Date.now() + budgetMs;\n  for (;;) {\n    try {\n      return await lockfile.lock(target, { realpath: false, stale: LOCK_STALE_MS, retries: 0 });\n    } catch (error) {\n      const code = error && error.code;\n      if (code !== 'ELOCKED' || Date.now() >= deadline) throw error;\n      await new Promise((resolve) => setTimeout(resolve, 20));\n    }\n  }\n};\n(async () => {\n  let input = null;\n  let release = null;\n  let temp = null;\n  let exitCode = 0;\n  try {\n    const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');\n    input = readline.createInterface({ input: process.stdin });\n    const messages = input[Symbol.asyncIterator]();\n    fs.mkdirSync(path.dirname(file), { recursive: true });\n    release = await acquireWithinBudget(lockfile, file, LOCK_BUDGET_MS);\n    const originalBytes = fs.existsSync(file) ? fs.readFileSync(file) : null;\n    let text = null;\n    if (originalBytes !== null) {\n      try { text = new TextDecoder('utf-8', { fatal: true }).decode(originalBytes); }\n      catch (_) { send({ invalidUtf8: true }); exitCode = 3; return; }\n    }\n    send({ text: text });\n    const message = await messages.next();\n    if (message.done) { exitCode = 3; return; }\n    let payload;\n    try { payload = JSON.parse(message.value); }\n    catch (_) { exitCode = 3; return; }\n    if (!payload || !Object.prototype.hasOwnProperty.call(payload, 'next')) {\n      exitCode = 3;\n      return;\n    }\n    const next = payload.next;\n    if (next === null) { send({ committed: true, skipped: true }); return; }\n    if (typeof next !== 'string') { exitCode = 3; return; }\n    const decoded = JSON.parse(next);\n    if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {\n      exitCode = 2;\n      return;\n    }\n    if (next === text) { send({ committed: true, skipped: true }); return; }\n    temp = file + '.tmp-' + process.pid + '-' + Date.now();\n    const mode = fs.existsSync(file) ? fs.statSync(file).mode : 0o600;\n    fs.writeFileSync(temp, next, { flag: 'wx', mode: mode });\n    fs.renameSync(temp, file);\n    temp = null;\n    send({ committed: true });\n  } catch (error) {\n    log('settings-lock-helper failed: ' + (error && error.stack ? error.stack : String(error)));\n    exitCode = 2;\n  } finally {\n    // 有界收尾：任何路径都关闭 stdin/readline、清理自己的 temp、只释放自己拿到的锁。\n    try { if (input) input.close(); } catch (_) {}\n    try { if (process.stdin && !process.stdin.destroyed) process.stdin.destroy(); } catch (_) {}\n    if (temp !== null) {\n      try { if (fs.existsSync(temp)) fs.unlinkSync(temp); } catch (_) {}\n      temp = null;\n    }\n    if (release !== null) {\n      const owned = release;\n      release = null;\n      await budget(owned(), CLEANUP_BUDGET_MS);\n    }\n    await budget(Promise.all([flush(process.stdout), flush(process.stderr)]), CLEANUP_BUDGET_MS);\n    process.exitCode = exitCode;\n  }\n})().catch((error) => {\n  log('settings-lock-helper crashed: ' + (error && error.stack ? error.stack : String(error)));\n  process.exitCode = 2;\n});\n\" C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final-runtime-20261106-iib4o1i7\\test-temp\\pipocket-lens-startup-4179779e/support/cli.js C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final-runtime-20261106-iib4o1i7\\test-temp\\pipocket-lens-startup-4179779e/support/pihome/settings.json",
+      "stackTrace": "dart:io                                       Process.start\npackage:pipocket/engine_service.dart 1600:34  EngineService._lockedSettingsWrite\n===== asynchronous gap ===========================\ndart:io                                       Process.start\npackage:pipocket/engine_service.dart 1600:34  EngineService._lockedSettingsWrite\n===== asynchronous gap ===========================\ndart:async                                    _CustomZone.registerUnaryCallback\npackage:pipocket/engine_service.dart 1598:5   EngineService._lockedSettingsWrite\npackage:pipocket/engine_service.dart 1584:15  EngineService.settingsTransaction\npackage:pipocket/config_store.dart 55:26      ConfigStore.update.<fn>\n===== asynchronous gap ===========================\ndart:async                                    Future.then\npackage:pipocket/config_store.dart 53:59      ConfigStore.update\npackage:pipocket/engine_service.dart 996:23   EngineService._ensureShellPath\npackage:pipocket/engine_service.dart 674:31   EngineService._startInternal\n===== asynchronous gap ===========================\ndart:async                                    _CustomZone.registerUnaryCallback\npackage:pipocket/engine_service.dart 657:23   EngineService._startInternal\npackage:pipocket/engine_service.dart 625:13   EngineService.start.<fn>\npackage:pipocket/engine_service.dart 319:44   EngineService._enqueue.<fn>\n===== asynchronous gap ===========================\ndart:async                                    Future.then\npackage:pipocket/engine_service.dart 319:26   EngineService._enqueue\npackage:pipocket/engine_service.dart 623:12   EngineService.start\ntest\\runtime\\lens_startup_test.dart 52:19     main.<fn>\n",
+      "isFailure": false,
+      "type": "error",
+      "time": 81592
+    },
+    {
+      "testID": 120,
+      "error": "Test failed. See exception logs above.\nThe test description was: actual chat model search selection survives sheet exit",
+      "stackTrace": "",
+      "isFailure": false,
+      "type": "error",
+      "time": 87447
+    }
+  ],
+  "prints": [
+    {
+      "testID": 70,
+      "messageType": "print",
+      "message": "REAL_PIPE reset=false tail=received stopped restart=ok",
+      "type": "print",
+      "time": 50098
+    },
+    {
+      "testID": 71,
+      "messageType": "print",
+      "message": "REAL_PIPE reset=true tail=received stopped restart=ok",
+      "type": "print",
+      "time": 51383
+    },
+    {
+      "testID": 72,
+      "messageType": "print",
+      "message": "REAL_FIXED_PROCESS pid=40724 exit=0 tail=received",
+      "type": "print",
+      "time": 51741
+    },
+    {
+      "testID": 109,
+      "messageType": "print",
+      "message": "ORIGINAL-STACK-FIRST #0      LensAssets._ensureOnce (package:pipocket/lens_assets.dart:58:41)",
+      "type": "print",
+      "time": 80874
+    },
+    {
+      "testID": 120,
+      "messageType": "print",
+      "message": "══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════\nThe following PathNotFoundException was thrown running a test:\nCannot open file, path =\n'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final-runtime-20261106-iib4o1i7/widget-support/pihome/settings.json'\n(OS Error: 系统找不到指定的文件。, errno = 2)\n\nWhen the exception was thrown, this was the stack:\n#0      _File.throwIfError (dart:io/file_impl.dart:779:7)\n#1      _File.openSync (dart:io/file_impl.dart:572:5)\n#2      _File.readAsBytesSync (dart:io/file_impl.dart:660:18)\n#3      _File.readAsStringSync (dart:io/file_impl.dart:715:18)\n#4      main.<anonymous closure> (file:///C:/Users/12648/AppData/Local/Temp/pipocket-final-runtime-20261106-iib4o1i7/repo/app/test/runtime/model_picker_lifecycle_test.dart:105:76)\n<asynchronous suspension>\n#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)\n<asynchronous suspension>\n#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)\n<asynchronous suspension>\n<asynchronous suspension>\n(elided one frame from package:stack_trace)\n\nThe test description was:\n  actual chat model search selection survives sheet exit\n════════════════════════════════════════════════════════════════════════════════════════════════════",
+      "type": "print",
+      "time": 87446
+    }
+  ],
+  "scope": "actual frozen Flutter runtime/host application entries; declared fake platform/process/controlled fixture boundaries; no device/native Android execution, paid provider, OAuth, or user configuration",
+  "startedAtFromLogCreation": "2026-11-06T01:13:33.032748+08:00",
+  "secondsFromReporter": 136.35,
+  "originalWrapperExit": 1,
+  "originalWrapperFailure": "Post-execution parser encountered non-test JSON list emitted by Flutter. Raw machine events retained. Parser corrected for subsequent runs.",
+  "exitSource": "Inferred test process failure from final reporter success=false; wrapper exit1 directly observed."
+}

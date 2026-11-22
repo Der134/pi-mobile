@@ -1,0 +1,52 @@
+diff --git a/app/test/runtime/engine_lifecycle_test.dart b/app/test/runtime/engine_lifecycle_test.dart
+index d17bc52..59b81fc 100644
+--- a/app/test/runtime/engine_lifecycle_test.dart
++++ b/app/test/runtime/engine_lifecycle_test.dart
+@@ -653,6 +653,47 @@ void main() {
+     expect(f.startup.assetCalls, 0);
+   });
+ 
++  test('asset_gate_restart_failure_releases_reservation_after_reset', () async {
++    await f.service.start();
++    final process = f.launcher.processes.single..killExits = false;
++    expect(await outcome(f.service.restart()), isA<RpcException>());
++    expect(f.service.status.value.name, 'stopping');
++    expect(await outcome(f.service.installEngineAssets()), isA<RpcException>());
++    process.killExits = true;
++    process.finish();
++    await f.service.forceReset();
++    await f.service.installEngineAssets();
++    expect(f.startup.assetCalls, 1);
++  });
++
++  test('asset_gate_restart_keeps_priority_over_synchronous_install', () async {
++    final launcher = PipeLauncher();
++    final service = EngineService(settingsTransactionOverride: skipSettingsTransaction,
++        launcher: launcher, startupIo: f.startup, platform: f.native);
++    Future<Object?>? installation;
++    var invoked = false;
++    void onStatus() {
++      if (!invoked && service.status.value.name == 'stopped') {
++        invoked = true;
++        installation = outcome(service.installEngineAssets());
++      }
++    }
++    try {
++      await service.start();
++      service.status.addListener(onStatus);
++      final restart = await outcome(service.restart());
++      service.status.removeListener(onStatus);
++      final install = await installation!.timeout(const Duration(seconds: 8));
++      expect(restart, isNull, reason: 'restart reserved lifecycle before listener requested install');
++      expect(install, isA<RpcException>());
++      expect(f.startup.assetCalls, 0);
++      expect(service.isRunning, isTrue);
++    } finally {
++      service.status.removeListener(onStatus);
++      await outcome(service.stop());
++    }
++  }, timeout: const Timeout(Duration(minutes: 1)));
++
+   test('marker_failure_does_not_roll_back_running', () async {
+     final service = EngineService(settingsTransactionOverride: skipSettingsTransaction, launcher: f.launcher, startupIo: f.startup,
+         platform: f.native, marker: FailingMarker());

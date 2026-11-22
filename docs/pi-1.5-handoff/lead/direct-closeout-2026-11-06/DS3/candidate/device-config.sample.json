@@ -1,0 +1,39 @@
+{
+  "_comment": "Copy per device run. DS6 fills apkSha256 from the DS5 frozen candidate and installs the debug-only package; do not invent values. Mode must be a debug package so read-only run-as works.",
+  "device": "phone",
+  "deviceSerial": "3B1647011PA00000",
+  "package": "com.pipocket.pipoc.debug",
+  "apkSha256": "<DS5 frozen candidate APK sha256; DS6 pulls base.apk and hashes it>",
+  "fakeProvider": "probe-c1-r2",
+  "fakeModel": "c1-r2",
+  "screenshotSizes": [
+    [
+      1440,
+      3168
+    ],
+    [
+      3168,
+      1440
+    ]
+  ],
+  "evidenceRoot": "checks/device-evidence/<tag>",
+  "gateStateRoot": "checks/gate-state/<tag>",
+  "fixtureRequestLog": "<host path of the staging fixture requests log>",
+  "adbPath": "D:/Android/sdk/platform-tools/adb.exe",
+  "androidCliPath": "C:/Users/12648/AppData/AndroidCLI/android.exe",
+  "sdk": "D:/Android/sdk",
+  "promptLarge": "C1R2 large",
+  "promptSuccess": "C1R2 success",
+  "promptError": "C1R2 error",
+  "promptAbort": "C1R2 abort",
+  "largeTimeoutSeconds": 240,
+  "modeTimeoutSeconds": 150,
+  "partialTimeoutSeconds": 90,
+  "abortSettleSeconds": 90,
+  "engineStopSeconds": 60,
+  "engineStartSeconds": 90,
+  "offscreenMaxScrolls": 10,
+  "pollSeconds": 5,
+  "launchSettleSeconds": 3,
+  "scrollSettleSeconds": 0.8
+}

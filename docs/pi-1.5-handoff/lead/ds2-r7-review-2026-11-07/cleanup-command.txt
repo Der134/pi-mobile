@@ -1,0 +1,20 @@
+$ErrorActionPreference = 'Stop'
+$targets = @('D:/PiAndroidTemp/workspaces/leader-r7-review-82a5f4fce9644ff091c14085a92c6de5', 'D:/PiAndroidTemp/workspaces/leader-r7-review-e0651418491e40659b309652c54741b8')
+$rows = @()
+foreach ($target in $targets) {
+  $full = [IO.Path]::GetFullPath($target)
+  if (-not $full.StartsWith('D:\PiAndroidTemp\workspaces\leader-r7-review-', [StringComparison]::OrdinalIgnoreCase)) { throw 'Unexpected target' }
+  $items = @(Get-ChildItem -LiteralPath $full -Recurse -Force)
+  if (((Get-Item -LiteralPath $full).Attributes -band [IO.FileAttributes]::ReparsePoint) -or @($items | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint }).Count) { throw 'Reparse point found' }
+  $before = (Get-PSDrive D).Free
+  try {
+    Remove-Item -LiteralPath $full -Recurse -Force
+    $rows += [pscustomobject]@{path=$full; entries=$items.Count; existsAfter=(Test-Path -LiteralPath $full); freeBefore=$before; freeAfter=(Get-PSDrive D).Free; error=$null}
+  } catch {
+    $rows += [pscustomobject]@{path=$full; error=$_.Exception.Message; existsAfter=(Test-Path -LiteralPath $full)}
+    $rows | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath 'F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/ds2-r7-review-2026-11-07/CLEANUP.json' -Encoding UTF8
+    throw
+  }
+}
+$rows | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath 'F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/ds2-r7-review-2026-11-07/CLEANUP.json' -Encoding UTF8
+$rows | Select-Object path, entries, existsAfter

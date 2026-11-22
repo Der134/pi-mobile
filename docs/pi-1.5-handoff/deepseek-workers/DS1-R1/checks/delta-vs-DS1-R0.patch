@@ -1,0 +1,643 @@
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -79,13 +79,25 @@
+ class EngineService {
+   EngineService({this.launcher = const EngineProcessLauncher(),
+     this.startupIo = const EngineStartupIo(), this.platform = const EnginePlatform(),
+-    this.marker = const EngineActiveMarker(), this.scheduler = const EngineScheduler()});
++    this.marker = const EngineActiveMarker(), this.scheduler = const EngineScheduler(),
++    this.settingsTransactionOverride});
+   static final EngineService instance = EngineService();
+   final EngineProcessLauncher launcher;
+   final EngineStartupIo startupIo;
+   final EnginePlatform platform;
+   final EngineActiveMarker marker;
+   final EngineScheduler scheduler;
++
++  /// 测试专用：受控替身（假资产/假进程边界）无法提供真实 proper-lockfile 时由 Fixture 注入；
++  /// 生产路径永远为 null。见 runtime 测试里的 skipSettingsTransaction 注释。
++  final Future<void> Function(File file, String? Function(String? text) change)?
++      settingsTransactionOverride;
++
++  /// 测试专用：既有单例（SettingsManager.instance 持 EngineService.instance）无法注入构造参数时
++  /// 使用的全局替身。生产路径永远为 null；使用方必须在 tearDown 复位（见
++  /// test/runtime/settings_override.dart 与 test/host/settings_manager_host.dart）。
++  static Future<void> Function(File file, String? Function(String? text) change)?
++      debugSettingsTransactionOverride;
+ 
+   EngineGeneration? _current;
+   Process? get _proc => _current?.process;
+@@ -983,7 +995,7 @@
+       }
+       conf['shellPath'] = '$nativeDir/libbash.so';
+       return jsonEncode(conf);
+-    }, transaction: _startupSettingsTransaction);
++    }, transaction: settingsTransaction);
+   }
+ 
+   /// O8（ISSUE-064 C1 的出路）：把内置 npm 写进 settings.json 的 `npmCommand`。
+@@ -1001,21 +1013,21 @@
+     final f = File('$home/settings.json');
+     await ConfigStore.update(f, (text) {
+       final conf = ConfigStore.decode(f, text);
+-      final cur = conf['npmCommand'];
+-      // ISSUE-096：npm 入口不在时只清本 App 自己写过的项，用户自定义命令不动。
+-      if (!File(cli).existsSync()) {
+-        final ours = cur is List && cur.isNotEmpty && '${cur.last}'.endsWith('npm-cli.js');
+-        if (!ours) return text;
+-        conf.remove('npmCommand');
+-        return jsonEncode(conf);
+-      }
+-      // 用户显式配置了别的 npmCommand：尊重之，原字节不改写。
+-      if (cur is List && cur.isNotEmpty && !'${cur.last}'.endsWith('npm-cli.js')) {
+-        return text;
+-      }
++      final cur = conf['npmCommand'];
++      // ISSUE-096：npm 入口不在时只清本 App 自己写过的项，用户自定义命令不动。
++      if (!File(cli).existsSync()) {
++        final ours = cur is List && cur.isNotEmpty && '${cur.last}'.endsWith('npm-cli.js');
++        if (!ours) return text;
++        conf.remove('npmCommand');
++        return jsonEncode(conf);
++      }
++      // 用户显式配置了别的 npmCommand：尊重之，原字节不改写。
++      if (cur is List && cur.isNotEmpty && !'${cur.last}'.endsWith('npm-cli.js')) {
++        return text;
++      }
+       conf['npmCommand'] = ['$nativeDir/libnode.so', cli];
+       return jsonEncode(conf);
+-    }, transaction: _startupSettingsTransaction);
++    }, transaction: settingsTransaction);
+   }
+ 
+   /// 严格按 \n 切帧、剥行尾 \r（rpc.md framing 要求）
+@@ -1541,6 +1553,10 @@
+         // 会在私有目录里找相对路径，跟引擎看到的目录不是一回事。
+         cwd: cwdOverride ?? supportPath,
+       );
++    } on EngineAssetsNotInstalledException {
++      // 安装前保存需要区分“资产未安装”（可证无第二写者）与“已安装但锁依赖损坏”；
++      // 前者保留类型直接上抛，后者仍按路径/环境错误包装。
++      rethrow;
+     } catch (e) {
+       // 把 trace 一起抛出去：这是排查这类"路径拼接"问题的唯一有效线索。
+       // 原始信息放在末尾，不吞掉。
+@@ -1548,21 +1564,21 @@
+     }
+   }
+ 
+-  /// DS1：settings.json 的跨进程共同锁事务（App / pi 1.5.0 / powerline 同一 .lock）。
++  /// DS1-R1：settings.json 的跨进程共同锁事务（App / pi 1.5.0 / powerline 同一 .lock）。
+   /// Node 辅助进程由这里启动（EngineService 是唯一受控辅助进程入口）；proper-lockfile
+   /// 来自已安装的 pi 资产自带依赖，不新增第三方库。
++  ///
++  /// 失败语义（leader 复审 R1）：
++  /// - 锁/辅助进程/协议/写入失败一律**保持原字节**并把错误抛给调用方；绝不以“本实例当前空闲”
++  ///   推断外部没有写者，也绝不裸写；启动期两处写入没有任何本地 idle 退路。
++  /// - 唯一的进程内写例外是**可证的“引擎资产未安装”**：EngineSetup.piCli 明确抛
++  ///   EngineAssetsNotInstalledException 时，提供 proper-lockfile 的同一份资产不存在，
++  ///   pi/powerline 无法从该 support 目录启动 ⇒ 安装前设置保存保持可用
++  ///   （_preInstallSettingsWrite）。已安装但 helper 依赖损坏不属于此列，必须让错误可见。
+   Future<void> settingsTransaction(
+-          File file, String? Function(String? text) change) =>
+-      _settingsTransaction(file, change, allowIdleFallback: false);
+-
+-  /// 启动期两处写入（_ensureShellPath / _injectNpmCommand）专用：start() 已保证旧引擎代清理
+-  /// 完成、新代尚未 spawn ⇒ 辅助进程不可用时退化为进程内写不引入第二个写者。
+-  Future<void> _startupSettingsTransaction(
+-          File file, String? Function(String? text) change) =>
+-      _settingsTransaction(file, change, allowIdleFallback: true);
+-
+-  Future<void> _settingsTransaction(File file, String? Function(String? text) change,
+-      {required bool allowIdleFallback}) async {
++      File file, String? Function(String? text) change) async {
++    final override = settingsTransactionOverride ?? debugSettingsTransactionOverride;
++    if (override != null) return override(file, change);
+     try {
+       final ctx = await _cliContext();
+       final helper = await Process.start(
+@@ -1574,33 +1590,29 @@
+       await runLockedSettingsTransaction(helper, change);
+     } on SettingsFileInvalidUtf8Exception {
+       ConfigStore.rejectCorrupt(file);
+-    } on ConfigCorruptException {
+-      rethrow;
+-    } catch (error) {
+-      // 只有此刻不可能存在第二个写者时才允许退化为进程内写（安装前保存 / 启动期注入）；
+-      // 引擎存活或正在停止时绝不落回裸写（共同锁失败必须对用户可见）。
+-      if (!_settingsIdleNoWriter) rethrow;
+-      if (error is SettingsLockException && !allowIdleFallback) rethrow;
+-      if (error is! RpcException &&
+-          error is! ProcessException &&
+-          error is! FileSystemException &&
+-          error is! SettingsLockException) {
+-        rethrow;
+-      }
+-      final text = await ConfigStore.readText(file);
+-      final next = change(text);
+-      if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
+-    }
+-  }
+-
+-  /// 除本方法自身外，没有任何引擎代/一次性 CLI 可能写 settings（start() 已串行化旧代清理）。
+-  bool get _settingsIdleNoWriter =>
+-      _current == null &&
+-      _stopping == null &&
+-      _orphans.isEmpty &&
+-      _spawns.isEmpty &&
+-      !(_restartTimer?.isActive ?? false) &&
+-      !cliRunning.value;
++    } on EngineAssetsNotInstalledException {
++      await _preInstallSettingsWrite(file, change);
++    }
++  }
++
++  /// 引擎资产尚未安装时的设置保存（首装前配置入口）。
++  /// 可证性：锁能力（proper-lockfile）与 pi/powerline 都来自同一份未安装的 pi 资产，
++  /// 该 support 目录下不存在已安装 bundle；但若本实例仍可能有引擎代/一次性 CLI 在写，
++  /// 一律拒绝，不做任何裸写猜测。
++  Future<void> _preInstallSettingsWrite(
++      File file, String? Function(String? text) change) async {
++    if (_current != null ||
++        _stopping != null ||
++        _spawns.isNotEmpty ||
++        _orphans.isNotEmpty ||
++        cliRunning.value ||
++        (_restartTimer?.isActive ?? false)) {
++      throw const RpcException('引擎进程状态未知，已拒绝在无锁条件下写 settings');
++    }
++    final text = await ConfigStore.readText(file);
++    final next = change(text);
++    if (next != null && next != text) await ConfigStore.atomicWrite(file, next);
++  }
+ 
+   /// 沙盒内一次性执行 pi CLI，输出逐行流入 [cliLog]。
+   ///
+--- a/app/lib/settings_file_lock.dart
++++ b/app/lib/settings_file_lock.dart
+@@ -1,4 +1,4 @@
+-/// 共同 settings 文件的跨进程锁协作（DS1，2026-11-05）。
++/// 共同 settings 文件的跨进程锁协作（DS1-R1，2026-11-05）。
+ ///
+ /// 背景（FACT）：settings.json 至少有三个写者 —— App（SettingsManager 与启动期注入）、
+ /// pi 1.5.0 自身（FileSettingsStorage，pi-apk/dist/core/settings-manager.js:117-179）
+@@ -8,11 +8,18 @@
+ ///
+ /// 为什么用 Node 辅助进程而不是纯 Dart 实现同协议（实测，2026-11-05）：
+ /// ① Dart 的 Directory.create() 对已存在目录静默成功（不抛 EEXIST），拿不到 mkdir 的原子性；
+-/// ② Dart 的 Directory 没有 setLastModified，无法像 proper-lockfile 那样刷新锁目录 mtime；
++/// ② Dart 的 Directory 没有 setLastModified，无法刷新/伪造锁目录 mtime；
+ /// ⇒ 纯 Dart 既无法安全抢锁也无法正确判陈旧，只能复用 pi 资产自带的 proper-lockfile。
+ ///
+ /// 进程边界（架构约束）：辅助进程一律由 EngineService.settingsTransaction 启动（唯一受控
+ /// 辅助进程入口）；本库只实现协议，不 import Flutter、不自己 Process.start。
++///
++/// DS1-R1 生命周期修正（对应 leader 复审 R2）：辅助进程的 readline/stdin、锁、temp 全部
++/// 收进同一 try/finally；**抢锁失败不再因为 stdin 未关而悬挂**：
++///   - 锁预算 LOCK_BUDGET_MS = 5000ms（与 proper-lockfile 的 250×20ms 重试一致）；
++///   - 收尾预算 CLEANUP_BUDGET_MS = 1000ms（关流/释放自己的锁/删除 temp）；
++///   - 任何路径（require/锁/读/协议/写失败、stdin 提前 EOF、父进程退出）都在预算内自然退出，
++///     不依赖父端 30s 看门狗；只释放**自己拿到**的锁，绝不关闭/删除他人的锁目录。
+ library;
+ 
+ import 'dart:async';
+@@ -21,71 +28,121 @@
+ 
+ /// 辅助进程内运行的锁事务程序（CommonJS，argv = node -e `<program>` `<piCliPath>` `<settingsPath>`）。
+ ///
+-/// stdout 协议（逐行 JSON）：
+-/// 1. 持锁后输出 {"text": 原文 | null}；
+-/// 2. 原文不是合法 UTF-8 时输出 {"invalidUtf8": true} 并退出 3（App 侧按坏文件拒绝并备份）；
+-/// 3. 读入 {"next": 新全文 | null}：null = 放弃写入；字符串 = 校验为 JSON 对象后 temp+rename
++/// stdout 协议（逐行 JSON，与 DS1 保持一致）：
++/// 1. 持锁后输出 `{"text": 原文 | null}`；
++/// 2. 原文不是合法 UTF-8 时输出 `{"invalidUtf8": true}` 并退出 3（App 侧按坏文件拒绝并备份）；
++/// 3. 读入 `{"next": 新全文 | null}`：null = 放弃写入；字符串 = 校验为 JSON 对象后 temp+rename
+ ///    原子落盘；与原文逐字相同时跳过落盘；
+-/// 4. 成功后输出 {"committed": true} 并退出 0。
+-/// 退出码：0 = 已提交/放弃；2 = 锁、读、写或校验失败；3 = 协议被截断/畸形、坏 UTF-8。
+-/// 锁释放：任何路径都在 finally 释放；stdin 提前关闭（App 进程退出）时同样释放后退出。
++/// 4. 成功后输出 `{"committed": true}` 并退出 0。
++/// 退出码：0 = 已提交/放弃；2 = 锁、require、读、写或校验失败；3 = 协议被截断/畸形、坏 UTF-8。
++/// 锁释放：只有成功拿到的锁才会在 finally 释放；失败路径不碰任何已有锁。
+ const String settingsLockProgram = r"""
+ const fs = require('node:fs');
+ const path = require('node:path');
+ const readline = require('node:readline');
+-const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');
+ const file = process.argv[2];
+-const send = (value) => process.stdout.write(JSON.stringify(value) + '\n');
++// 与 proper-lockfile 的 250 × 20ms 重试预算一致；失败必须在该预算后及时退出，不靠父端看门狗。
++const LOCK_BUDGET_MS = 5000;
++// 关流、清 temp、释放自己锁的收尾预算；与锁预算分开记录。
++const CLEANUP_BUDGET_MS = 1000;
++const send = (value) => { try { process.stdout.write(JSON.stringify(value) + '\n'); } catch (_) {} };
++const log = (message) => { try { process.stderr.write(String(message) + '\n'); } catch (_) {} };
++const budget = (work, ms) => Promise.race([
++  Promise.resolve(work).catch(() => {}),
++  new Promise((resolve) => {
++    const timer = setTimeout(resolve, ms);
++    if (timer.unref) timer.unref();
++  }),
++]);
++// 父端在收到 committed 后可能先关掉读端；EPIPE 只是对端已不需要输出，
++// 不能让它变成 unhandled 'error' 把正常提交误报成 exit 1。
++process.stdout.on('error', () => {});
++process.stderr.on('error', () => {});
++const flush = (stream) => new Promise((resolve) => {
++  try {
++    if (stream.writableEnded || stream.destroyed) { resolve(); return; }
++    stream.once('error', resolve);
++    stream.write('', resolve);
++  } catch (_) { resolve(); }
++});
++// 显式墙钟预算：proper-lockfile 的 retries 是“次数 × 标称间隔”，实际 wall time 会被定时器/
++// 文件系统抖动放大（实测 250×20ms 约 7.8s）。这里用 retries:0 + 自有 20ms 退避，保证
++// LOCK_BUDGET_MS 是真实可测的墙钟上限，且失败后立即可收尾。
++const acquireWithinBudget = async (lockfile, target, budgetMs) => {
++  const deadline = Date.now() + budgetMs;
++  for (;;) {
++    try {
++      return await lockfile.lock(target, { realpath: false, stale: 10000, retries: 0 });
++    } catch (error) {
++      const code = error && error.code;
++      if (code !== 'ELOCKED' || Date.now() >= deadline) throw error;
++      await new Promise((resolve) => setTimeout(resolve, 20));
++    }
++  }
++};
+ (async () => {
+-  const input = readline.createInterface({ input: process.stdin });
+-  const messages = input[Symbol.asyncIterator]();
+-  fs.mkdirSync(path.dirname(file), { recursive: true });
+-  const release = await lockfile.lock(file, {
+-    realpath: false,
+-    stale: 10000,
+-    retries: { retries: 250, minTimeout: 20, maxTimeout: 20, randomize: false },
+-  });
++  let input = null;
++  let release = null;
+   let temp = null;
+-  try {
++  let exitCode = 0;
++  try {
++    const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');
++    input = readline.createInterface({ input: process.stdin });
++    const messages = input[Symbol.asyncIterator]();
++    fs.mkdirSync(path.dirname(file), { recursive: true });
++    release = await acquireWithinBudget(lockfile, file, LOCK_BUDGET_MS);
+     const originalBytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
+     let text = null;
+     if (originalBytes !== null) {
+       try { text = new TextDecoder('utf-8', { fatal: true }).decode(originalBytes); }
+-      catch (_) { send({ invalidUtf8: true }); process.exitCode = 3; return; }
++      catch (_) { send({ invalidUtf8: true }); exitCode = 3; return; }
+     }
+     send({ text: text });
+     const message = await messages.next();
+-    if (message.done) { process.exitCode = 3; return; }
++    if (message.done) { exitCode = 3; return; }
+     let payload;
+     try { payload = JSON.parse(message.value); }
+-    catch (_) { process.exitCode = 3; return; }
++    catch (_) { exitCode = 3; return; }
+     if (!payload || !Object.prototype.hasOwnProperty.call(payload, 'next')) {
+-      process.exitCode = 3;
++      exitCode = 3;
+       return;
+     }
+     const next = payload.next;
+     if (next === null) { send({ committed: true, skipped: true }); return; }
+-    if (typeof next !== 'string') { process.exitCode = 3; return; }
++    if (typeof next !== 'string') { exitCode = 3; return; }
+     const decoded = JSON.parse(next);
+     if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
+-      process.exitCode = 2;
++      exitCode = 2;
+       return;
+     }
+     if (next === text) { send({ committed: true, skipped: true }); return; }
+-    fs.mkdirSync(path.dirname(file), { recursive: true });
+     temp = file + '.tmp-' + process.pid + '-' + Date.now();
+     const mode = fs.existsSync(file) ? fs.statSync(file).mode : 0o600;
+     fs.writeFileSync(temp, next, { flag: 'wx', mode: mode });
+     fs.renameSync(temp, file);
+     temp = null;
+     send({ committed: true });
++  } catch (error) {
++    log('settings-lock-helper failed: ' + (error && error.stack ? error.stack : String(error)));
++    exitCode = 2;
+   } finally {
+-    if (temp !== null && fs.existsSync(temp)) { try { fs.unlinkSync(temp); } catch (_) {} }
+-    try { await release(); } catch (_) {}
+-    input.close();
++    // 有界收尾：任何路径都关闭 stdin/readline、清理自己的 temp、只释放自己拿到的锁。
++    try { if (input) input.close(); } catch (_) {}
++    try { if (process.stdin && !process.stdin.destroyed) process.stdin.destroy(); } catch (_) {}
++    if (temp !== null) {
++      try { if (fs.existsSync(temp)) fs.unlinkSync(temp); } catch (_) {}
++      temp = null;
++    }
++    if (release !== null) {
++      const owned = release;
++      release = null;
++      await budget(owned(), CLEANUP_BUDGET_MS);
++    }
++    await budget(Promise.all([flush(process.stdout), flush(process.stderr)]), CLEANUP_BUDGET_MS);
++    process.exitCode = exitCode;
+   }
+ })().catch((error) => {
+-  try { process.stderr.write((error && error.stack ? error.stack : String(error)) + '\n'); } catch (_) {}
++  log('settings-lock-helper crashed: ' + (error && error.stack ? error.stack : String(error)));
+   process.exitCode = 2;
+ });
+ """;
+@@ -107,11 +164,15 @@
+ 
+ /// 把已由 EngineService 启动的辅助进程当作一次「持锁读改写」事务执行。
+ /// [change] 返回 null 表示放弃写入；返回与原文相同也跳过落盘。
++///
++/// DS1-R1：helper 自己的 5s 锁预算失败后必须自行退出；父端这里只是兜底（[timeout]）。
++/// 首帧缺失时先等 helper 退出并收齐 stderr，再报出「多少毫秒后、exit 多少、原因」。
+ Future<void> runLockedSettingsTransaction(
+   Process process,
+   String? Function(String? text) change, {
+   Duration timeout = const Duration(seconds: 30),
+ }) async {
++  final helperStartedAt = DateTime.now();
+   final errors = StringBuffer();
+   final stderrDone = process.stderr.transform(utf8.decoder).listen((chunk) {
+     if (errors.length < 8192) errors.write(chunk);
+@@ -119,6 +180,7 @@
+   final lines = StreamIterator(
+       process.stdout.transform(utf8.decoder).transform(const LineSplitter()));
+   var timedOut = false;
++  var missingFirstFrame = false;
+   final watchdog = Timer(timeout, () {
+     timedOut = true;
+     process.kill();
+@@ -127,33 +189,33 @@
+   StackTrace? failureTrace;
+   try {
+     if (!await lines.moveNext()) {
+-      throw SettingsLockException(
+-          'settings 锁辅助进程在读事务前退出：${errors.toString().trim()}');
+-    }
+-    final frame = _frame(lines.current);
+-    if (frame['invalidUtf8'] == true) {
+-      throw const SettingsFileInvalidUtf8Exception();
+-    }
+-    if (!frame.containsKey('text')) {
+-      throw SettingsLockException('settings 锁辅助进程协议缺 text 字段');
+-    }
+-    final next = change(frame['text'] as String?);
+-    process.stdin.writeln(jsonEncode({'next': next}));
+-    var committed = false;
+-    if (await lines.moveNext()) {
+-      committed = _frame(lines.current)['committed'] == true;
+-    }
+-    if (!committed) {
+-      throw SettingsLockException(
+-          'settings 锁辅助进程未确认提交：${errors.toString().trim()}');
++      missingFirstFrame = true;
++    } else {
++      final frame = _frame(lines.current);
++      if (frame['invalidUtf8'] == true) {
++        throw const SettingsFileInvalidUtf8Exception();
++      }
++      if (!frame.containsKey('text')) {
++        throw SettingsLockException('settings 锁辅助进程协议缺 text 字段');
++      }
++      final next = change(frame['text'] as String?);
++      process.stdin.writeln(jsonEncode({'next': next}));
++      var committed = false;
++      if (await lines.moveNext()) {
++        committed = _frame(lines.current)['committed'] == true;
++      }
++      if (!committed) {
++        throw SettingsLockException('settings 锁辅助进程未确认提交');
++      }
+     }
+   } catch (error, trace) {
+     failure = error;
+     failureTrace = trace;
+   } finally {
+     watchdog.cancel();
++    // 先关 stdin（helper 需要 EOF 才会走“放弃/截断”分支），等它自己退出并收尾，
++    // 再取消 stdout 订阅。顺序反了会让 helper 在 flush 时收到 EPIPE，把成功提交误判为失败。
+     try { await process.stdin.close(); } catch (_) {}
+-    try { await lines.cancel(); } catch (_) {}
+     var exit = -1;
+     try {
+       exit = await process.exitCode.timeout(const Duration(seconds: 5));
+@@ -163,14 +225,24 @@
+         exit = await process.exitCode.timeout(const Duration(seconds: 3));
+       } catch (_) {}
+     }
+-    await stderrDone.timeout(const Duration(seconds: 1), onTimeout: () {});
++    try { await lines.cancel(); } catch (_) {}
++    await stderrDone.timeout(const Duration(seconds: 2), onTimeout: () {});
++    final elapsedMs = DateTime.now().difference(helperStartedAt).inMilliseconds;
++    final stderrText = errors.toString().trim();
++    String detail(String head) =>
++        stderrText.isEmpty ? head : '$head，stderr：$stderrText';
+     if (failure == null) {
+-      if (timedOut) {
+-        failure = SettingsLockException('settings 锁事务超时（${timeout.inSeconds}s）');
++      if (missingFirstFrame) {
++        failure = SettingsLockException(detail(
++            'settings 锁辅助进程在 ${elapsedMs}ms 后退出（exit $exit）'));
++        failureTrace = StackTrace.current;
++      } else if (timedOut) {
++        failure = SettingsLockException(
++            'settings 锁事务超时（${timeout.inSeconds}s，辅助进程未在预算内结束）');
+         failureTrace = StackTrace.current;
+       } else if (exit != 0) {
+-        failure = SettingsLockException(
+-            'settings 锁辅助进程失败（exit $exit）：${errors.toString().trim()}');
++        failure = SettingsLockException(detail(
++            'settings 锁辅助进程失败（exit $exit，${elapsedMs}ms）'));
+         failureTrace = StackTrace.current;
+       }
+     }
+--- a/app/test/host/settings_lock_host.dart
++++ b/app/test/host/settings_lock_host.dart
+@@ -6,6 +6,7 @@
+ import 'package:pipocket/config_store.dart';
+ import 'package:pipocket/engine_runtime_deps.dart';
+ import 'package:pipocket/engine_service.dart';
++import 'package:pipocket/engine_setup.dart';
+ import 'package:pipocket/settings_file_lock.dart';
+ 
+ Future<void> tick([int ms = 20]) => Future<void>.delayed(Duration(milliseconds: ms));
+@@ -69,6 +70,13 @@
+   @override Future<void> extractNpm() async {}
+ }
+ 
++/// 模拟“引擎资产尚未安装”：真实 EngineSetup.piCli 在 bundle 未安装时抛的类型化错误。
++class MissingAssetsStartup extends FakeStartup {
++  MissingAssetsStartup(super.support, super.piCliPath, super.npmCliPath);
++  @override
++  Future<File> piCli() async => throw const EngineAssetsNotInstalledException();
++}
++
+ class FakeNative extends EnginePlatform {
+   FakeNative(this.nativeDir);
+   final String nativeDir;
+@@ -90,18 +98,23 @@
+ 
+ String holderProgram() => r"""
+ const fs = require('node:fs');
++const path = require('node:path');
+ const lockfile = require('node:module').createRequire(process.argv[1])('proper-lockfile');
+ const file = process.argv[2];
+ const holdMs = Number(process.argv[3]);
++const flagDir = process.argv[4] || '';
++const tag = process.argv[5] || 'h';
+ const release = lockfile.lockSync(file, { realpath: false, stale: 10000 });
+ try {
+   const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+   settings.holderProbe = 1;
+   fs.writeFileSync(file, JSON.stringify(settings, null, 2));
++  if (flagDir) fs.writeFileSync(path.join(flagDir, 'holder-locked-' + tag + '.flag'), new Date().toISOString());
+   const until = Date.now() + holdMs;
+   while (Date.now() < until) {}
+ } finally {
+   release();
++  if (flagDir) fs.writeFileSync(path.join(flagDir, 'holder-released-' + tag + '.flag'), new Date().toISOString());
+ }
+ """;
+ 
+@@ -116,7 +129,9 @@
+   final root = Directory.systemTemp.createTempSync('ds1-settings-lock-');
+ 
+   ({EngineService service, Directory support, FakeLauncher launcher}) build({
+-      String? piCliOverride, String nativeDirOverride = ''}) {
++      String? piCliOverride,
++      String nativeDirOverride = '',
++      bool assetsMissing = false}) {
+     final support = Directory('${root.path}/support')..createSync(recursive: true);
+     final native = Directory('${root.path}/native-${DateTime.now().microsecondsSinceEpoch}')
+       ..createSync(recursive: true);
+@@ -126,7 +141,9 @@
+     final launcher = FakeLauncher();
+     final service = EngineService(
+       launcher: launcher,
+-      startupIo: FakeStartup(support, piCliOverride ?? piCli, npm.path),
++      startupIo: assetsMissing
++          ? MissingAssetsStartup(support, piCli, npm.path)
++          : FakeStartup(support, piCliOverride ?? piCli, npm.path),
+       platform: FakeNative(nativeDirOverride.isEmpty ? native.path : nativeDirOverride),
+     );
+     return (service: service, support: support, launcher: launcher);
+@@ -203,8 +220,10 @@
+     await retry.service.stop();
+   });
+ 
+-  test('pre-install config save works without any engine asset', () async {
+-    final built = build(nativeDirOverride: Directory('${root.path}/absent').path);
++  test('pre-install config save works when the installed bundle is absent', () async {
++    // 真实安装前：nativeLibraryDir 的 libnode.so 仍在（APK 下发），但 pi bundle 未安装。
++    // EngineSetup.piCli 抛 EngineAssetsNotInstalledException，是唯一允许进程内写的可证场景。
++    final built = build(assetsMissing: true);
+     final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
+     settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
+     await built.service.settingsTransaction(settings, (String? text) {
+@@ -215,16 +234,17 @@
+     final data = await readJson(settings);
+     expect(data['preInstallProbe'], 1);
+     expect(data['sentinel'], 1);
+-  });
+-
+-  test('running engine never silently bare-writes when the lock helper fails', () async {
++    expect(Directory('${settings.path}.lock').existsSync(), false);
++  });
++
++  test('idle helper dependency failure must not fall back to bare write', () async {
++    // R1 修正：helper 依赖损坏（CLI 存在但 proper-lockfile 不可解析）时，
++    // 即使本实例空闲也不得进程内写。安装前保存只允许 EngineAssetsNotInstalledException 场景。
+     final invalidCli = File('${root.path}/invalid-cli.js')
+       ..writeAsStringSync('// not loadable for proper-lockfile');
+     final built = build(piCliOverride: invalidCli.path);
+     final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
+     settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
+-    await built.service.start();
+-    expect(built.service.status.value, EngineStatus.running);
+     final before = settings.readAsBytesSync();
+     await expectLater(
+       built.service.settingsTransaction(settings, (String? text) {
+@@ -236,6 +256,47 @@
+     );
+     expect(settings.readAsBytesSync(), before);
+     expect(Directory('${settings.path}.lock').existsSync(), false);
++  });
++
++  test('running engine lock failure keeps bytes and reports before holder release', () async {
++    final built = build();
++    final flags = Directory('${root.path}/flags-run')..createSync(recursive: true);
++    final settings = File('${built.support.path}/pihome/settings.json')..createSync(recursive: true);
++    settings.writeAsStringSync(jsonEncode({'sentinel': 1}));
++    await built.service.start();
++    expect(built.service.status.value, EngineStatus.running);
++    final holder = await Process.start(nodePath,
++        ['-e', holderProgram(), piCli, settings.path, '6000', flags.path, 'run']);
++    final lockedFlag = File('${flags.path}/holder-locked-run.flag');
++    final releasedFlag = File('${flags.path}/holder-released-run.flag');
++    final waitStart = DateTime.now();
++    while (!lockedFlag.existsSync() &&
++        DateTime.now().difference(waitStart) < const Duration(seconds: 10)) { await tick(20); }
++    expect(lockedFlag.existsSync(), true);
++    final duringBytes = settings.readAsBytesSync();
++    final startedAt = DateTime.now();
++    await expectLater(
++      built.service.settingsTransaction(settings, (String? text) {
++        final current = ConfigStore.decode(settings, text);
++        current['mustNotLand'] = 1;
++        return jsonEncode(current);
++      }),
++      throwsA(isA<SettingsLockException>()),
++    );
++    final failMs = DateTime.now().difference(startedAt).inMilliseconds;
++    expect(failMs, lessThan(8000));            // 失败来自 helper 的 5s 锁预算，不是父端 30s 看门狗
++    expect(releasedFlag.existsSync(), false);  // 失败时 holder 仍持锁
++    expect(settings.readAsBytesSync(), duringBytes);
++    await holder.exitCode;
++    expect(releasedFlag.existsSync(), true);
++    await built.service.settingsTransaction(settings, (String? text) {
++      final current = ConfigStore.decode(settings, text);
++      current['afterReleaseProbe'] = 1;
++      return jsonEncode(current);
++    });
++    final data = await readJson(settings);
++    expect(data['holderProbe'], 1);
++    expect(data['afterReleaseProbe'], 1);
+     await built.service.stop();
+   });
+ 
+--- a/app/test/logic/npm_degrade_test.dart
++++ b/app/test/logic/npm_degrade_test.dart
+@@ -74,8 +74,9 @@
+   final tail = iMissing < 0 ? '' : fn.substring(iMissing);
+   check(tail.contains("conf.remove('npmCommand')"), '入口缺失时**移除** npmCommand（不是留着）');
+   check(tail.contains("endsWith('npm-cli.js')"), '只清自己写过的那条（用户自定义命令不动）');
+-  // DS1：清理与注入改为 ConfigStore.update(…, transaction: _startupSettingsTransaction) 的锁内
+-  // 读-改-写，落盘由 return jsonEncode(conf) 交给共同锁事务（不再是裸 writeAsString）。
++  // DS1-R1：清理与注入改为 ConfigStore.update(…, transaction: settingsTransaction) 的锁内
++  // 读-改-写，落盘由 return jsonEncode(conf) 交给严格共同锁事务（不再是裸 writeAsString，
++  // 也没有 allowIdleFallback 的启动期退路）。
+   check(tail.contains('return jsonEncode(conf)'), '清理交给锁内读-改-写落盘');
+   check(tail.indexOf('return jsonEncode(conf)') > tail.indexOf('conf.remove'), '清完才 return');
+ 
+@@ -88,7 +89,11 @@
+ 
+   print('== DS1：共同锁接线不回归 ==');
+   check(fn.contains('ConfigStore.decode(f, text)'), '写入仍以严格解码开始（坏 JSON 拒绝）');
+-  check(fn.contains('transaction: _startupSettingsTransaction'), '启动期写入接入共同锁事务');
++  check(fn.contains('transaction: settingsTransaction'), '启动期写入接入严格共同锁事务');
++  check(!svc.contains('_startupSettingsTransaction') &&
++      !svc.contains('_settingsIdleNoWriter') &&
++      !svc.contains('allowIdleFallback'),
++      '已删除旧启动裸写退路（allowIdleFallback/_settingsIdleNoWriter/_startupSettingsTransaction）');
+ 
+   print('== 3B.3：npm 缺失时拒绝混合资产，提示整组重装 ==');
+   final iStart = svc.indexOf("await _prepare(attempt, startupIo.extractNpm());");

@@ -1,0 +1,194 @@
+--- app/lib/chat_page.dart before
++++ app/lib/chat_page.dart after
+@@ -68,6 +68,17 @@
+   }
+ }
+ 
++
++Future<Map<String, dynamic>> abortChatRun(SessionManager session, ChatReducer reducer) {
++  final request = session.abortRun();
++  final intent = reducer.beginAbortIntent();
++  return request.then((value) => value, onError: (Object error, StackTrace stack) {
++    if (error is RpcNotWrittenException || error is AbortRejectedException) {
++      reducer.rejectAbortIntent(intent);
++    }
++    Error.throwWithStackTrace(error, stack);
++  });
++}
+ 
+ class ChatPage extends StatefulWidget {
+   const ChatPage({super.key});
+@@ -1534,7 +1545,7 @@
+   Future<void> _stop() async {
+     if (_stoppingRun) return;
+     try {
+-      final stopping = _sess.abortRun();
++      final stopping = abortChatRun(_sess, _reducer);
+       setState(() => _stoppingRun = true);
+       _toast('停止中/请稍候');
+       await stopping;
+
+--- app/lib/chat_reducer.dart before
++++ app/lib/chat_reducer.dart after
+@@ -274,17 +274,30 @@
+     _assistantStartedAt = null;
+     _firstDeltaAt = null;
+     _toolStartedAt.clear();
++    _abortIntent = null;
++    _toolAbortConfirmed = false;
++  }
++
++  Set<ChatBlock>? _abortIntent;
++  bool _toolAbortConfirmed = false;
++
++  Object beginAbortIntent() {
++    final previous = _abortIntent;
++    final tools = <ChatBlock>{...?previous, ...msgs.expand((m) => m.blocks)
++        .where((b) => b.kind == 'tool' && b.runningTool)};
++    _abortIntent = tools;
++    return (current: tools, previous: previous);
++  }
++
++  void rejectAbortIntent(Object intent) {
++    final attempt = intent as ({Set<ChatBlock> current, Set<ChatBlock>? previous});
++    if (identical(_abortIntent, attempt.current)) _abortIntent = attempt.previous;
+   }
+ 
+   /// 用户按停止：把所有运行中的工具块标记为「已中止」（UI 立即反馈；
+   /// 后续 tool_execution_end 到达时仍会正常写入终态输出）。
+-  ///
+-  /// 同时置 [_userAborted]：pi 会把「被用户中止的工具调用」上报为 **error**
+-  /// （真机 v1.2.41 实测：停止后台运行后工具卡显示 `执行失败 ✗`），若原样渲染，
+-  /// 用户看到的永远是「失败」而不是设计稿要求的灰「已中止」。
+-  /// 该 flag 在本轮结束时清掉 —— 它只覆盖「用户主动中止」这一种终态。
+   void markRunningToolsAborted() {
+-    _userAborted = true;
++    _toolAbortConfirmed = true;
+     _markRunningToolsAborted();
+   }
+ 
+@@ -301,12 +314,9 @@
+     }
+   }
+ 
+-  /// 本轮是否被用户主动中止（见 [markRunningToolsAborted]）。
+-  bool _userAborted = false;
+-
+-  /// 工具终态落定：用户本轮中止过 ⇒ 显示「已中止」，否则按 pi 的 isError 走。
++  /// 保留已确认的中止状态；其他工具终态按 pi 的 isError 显示。
+   void _applyToolTerminal(ChatBlock b, bool isError) {
+-    if (_userAborted && isError && b.kind == 'tool') {
++    if (_toolAbortConfirmed && b.aborted && isError && b.kind == 'tool') {
+       b.aborted = true;
+       b.isError = false;
+       return;
+@@ -388,7 +398,7 @@
+ 
+   /// 把一条工具结果回填到工具卡上（历史路径与实时路径共用）。
+   ///
+-  /// 匹配顺序：toolCallId 精确 → 同名且尚无输出的卡 → 最后一张尚无输出的卡。
++  /// 有 toolCallId 时只按 ID 匹配；无 ID 时按同名、最后一张空卡匹配。
+   ///
+   /// **绝不能要求 `runningTool == true`**（旧实现的 bug）：pi 的事件顺序是
+   /// 先 `message_end`（权威终稿重建整条消息的块，runningTool 归 false），
+@@ -407,11 +417,14 @@
+     ChatBlock? anyEmpty;
+     for (final msg in msgs.reversed) {
+       for (final b in msg.blocks.reversed) {
+-        if (b.kind != 'tool' || (!b.partialToolResult && (b.output.isNotEmpty || b.images.isNotEmpty))) continue;
++        if (b.kind != 'tool') continue;
+         if (id.isNotEmpty && b.id == id) {
+-          _applyToolResult(b, output, isError, images, durationMs);
++          if (b.partialToolResult || (b.output.isEmpty && b.images.isEmpty)) {
++            _applyToolResult(b, output, isError, images, durationMs);
++          }
+           return true;
+         }
++        if (id.isNotEmpty || (!b.partialToolResult && (b.output.isNotEmpty || b.images.isNotEmpty))) continue;
+         if (byName == null && name.isNotEmpty && b.toolName == name) byName = b;
+         anyEmpty ??= b;
+       }
+@@ -613,7 +626,11 @@
+         if (last != null) {
+           for (final b in last.blocks) {
+             if (b.kind == 'tool') {
+-              if ((b.runningTool || b.aborted) && !carried.contains(b)) carried.add(b);
++              if ((b.runningTool || b.aborted ||
++                  (_abortIntent != null && (m?['stopReason'] == 'error' || m?['errorMessage'] != null))) &&
++                  !carried.contains(b)) {
++                carried.add(b);
++              }
+             } else if ((b.text.isNotEmpty || b.images.isNotEmpty) && !partial.contains(b)) {
+               b.reveal = -1;
+               partial.add(b);
+@@ -732,19 +749,29 @@
+       // pi 1.1.0：`agent_settled` 带 `aborted` 权威字段（`dist/core/agent-session.d.ts:53-55`）。
+       // 旧引擎（1.0.4）没有该字段 ⇒ 缺省 false，行为与改动前一致。
+       final aborted = (e['aborted'] as bool?) ?? false;
++      _toolAbortConfirmed = aborted;
+       if (aborted) {
+-        _userAborted = true; // 引擎确认本轮中止 ⇒ 晚到的 tool_execution_end 也按「已中止」渲染
+-        _markRunningToolsAborted(); // 兜底：非客户端停止路径下仍标记为运行中的工具
+-      } else {
+-        _userAborted = false; // 正常结束 ⇒ 「用户中止」覆盖只在本轮内有效
+-      }
++        final intent = _abortIntent;
++        if (intent == null) {
++          _markRunningToolsAborted();
++        } else {
++          for (final b in intent) {
++            if (b.runningTool) {
++              b.runningTool = false;
++              b.aborted = true;
++              b.isError = false;
++            }
++          }
++        }
++      }
++      _abortIntent = null;
+       o.streamEnded = true;
+       return o;
+     }
+     if (type == 'agent_start') {
+       o.streamStarted = true;
+       o.ticker = true;
+-      _userAborted = false; // 新的一轮开始 ⇒ 清掉上一轮的中止标记
++      _toolAbortConfirmed = false;
+       return o;
+     }
+     return o;
+
+--- app/lib/session_manager.dart before
++++ app/lib/session_manager.dart after
+@@ -41,6 +41,10 @@
+   ({int? generationId, int stopIntent}) engine,
+   int revision,
+ });
++
++class AbortRejectedException extends RpcException {
++  const AbortRejectedException(super.message);
++}
+ 
+ class SessionOperationCancelled extends RpcException {
+   const SessionOperationCancelled() : super('会话操作已被停止或重启取消');
+@@ -194,7 +198,7 @@
+       final success = r['success'] == true;
+       _svc.finishAbortRequest(watch, success: success);
+       if (!_valid(ticket)) throw const SessionOperationCancelled();
+-      _ensureRpcOk(r, 'abort');
++      if (!success) throw AbortRejectedException('abort 被引擎拒绝：${r['error'] ?? '未知原因'}');
+       return r;
+     }, onError: (Object error, StackTrace stack) {
+       _svc.finishAbortRequest(watch, success: false, unknown: error is! RpcNotWrittenException);
+
+--- app/test/logic/compact_stop_test.dart before
++++ app/test/logic/compact_stop_test.dart after
+@@ -80,7 +80,7 @@
+           page.contains("_toast(compactFailureText(redactForUi(e)));"),
+       '失败/异常两路都走 compactFailureText');
+   final sessions = readLib('session_manager.dart');
+-  check(page.contains('_sess.abortRun()') && sessions.contains("_svc.rpc({'type': 'abort'}, expected: ticket.engine)"),
++  check(page.contains('abortChatRun(_sess, _reducer)') && sessions.contains("_svc.rpc({'type': 'abort'}, expected: ticket.engine)"),
+       '_stop() 经会话守卫发送带归属的 abort RPC');
+ 
+   final ui = readLib('ui/chat.dart');

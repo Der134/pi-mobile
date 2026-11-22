@@ -1,0 +1,2 @@
+from run import *
+p=ROOT/'q.mjs';s=p.read_text(encoding='utf-8');s=s.replace('const t=await setup(name,provider,settings,input);','const sourceManager=SessionManager.open(input);');s=s.replace('SessionManager.inMemory(t.manager.getCwd(),undefined,t.manager.getBranch())','SessionManager.inMemory(sourceManager.getCwd(),undefined,sourceManager.getBranch())');s=s.replace('t.session.settingsManager.settings.compaction = settings.compaction;','const t=await setup(name,provider,settings,input);');p.write_text(s,encoding='utf-8')

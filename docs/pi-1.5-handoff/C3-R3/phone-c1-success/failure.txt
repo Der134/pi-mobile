@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R3\phone_c1_success.py", line 221, in <module>
+    try:main()
+        ~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R3\phone_c1_success.py", line 185, in main
+    tap('设置');tap('压缩与重试')
+                ~~~^^^^^^^^^^^^^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R3\phone_c1_success.py", line 91, in tap
+    if len(matches)!=1:raise RuntimeError('tap target not unique '+str((label,cls,len(matches))))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: tap target not unique ('压缩与重试', None, 0)

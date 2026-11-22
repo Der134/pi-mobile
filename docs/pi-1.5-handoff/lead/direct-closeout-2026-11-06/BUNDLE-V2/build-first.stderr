@@ -1,0 +1,32 @@
+X [ERROR] Cannot read directory "../..": The process cannot access the file because it is being used by another process.
+
+X [ERROR] Could not resolve "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-v2-20261106-8f6i23ik\\pi-apk\\dist\\cli.js"
+
+X [ERROR] Could not resolve "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-v2-20261106-8f6i23ik\\pi-apk\\dist\\index.js"
+
+X [ERROR] Could not resolve "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-v2-20261106-8f6i23ik\\pi-apk\\dist\\rpc-entry.js"
+
+F:\Pi\node_modules\esbuild\lib\main.js:1752
+  let error = new Error(text);
+              ^
+
+Error: Build failed with 4 errors:
+error: Cannot read directory "../..": The process cannot access the file because it is being used by another process.
+error: Could not resolve "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-v2-20261106-8f6i23ik\\pi-apk\\dist\\cli.js"
+error: Could not resolve "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-v2-20261106-8f6i23ik\\pi-apk\\dist\\index.js"
+error: Could not resolve "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-v2-20261106-8f6i23ik\\pi-apk\\dist\\rpc-entry.js"
+    at failureErrorWithLog (F:\Pi\node_modules\esbuild\lib\main.js:1752:15)
+    at F:\Pi\node_modules\esbuild\lib\main.js:1211:25
+    at runOnEndCallbacks (F:\Pi\node_modules\esbuild\lib\main.js:1592:45)
+    at buildResponseToResult (F:\Pi\node_modules\esbuild\lib\main.js:1209:7)
+    at F:\Pi\node_modules\esbuild\lib\main.js:1236:16
+    at responseCallbacks.<computed> (F:\Pi\node_modules\esbuild\lib\main.js:886:9)
+    at handleIncomingPacket (F:\Pi\node_modules\esbuild\lib\main.js:941:12)
+    at Socket.readFromStdout (F:\Pi\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:568:12) {
+  errors: [Getter/Setter],
+  warnings: [Getter/Setter]
+}
+
+Node.js v24.21.0

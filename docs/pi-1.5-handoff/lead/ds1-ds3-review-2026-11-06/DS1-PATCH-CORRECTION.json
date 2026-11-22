@@ -1,0 +1,76 @@
+{
+  "originalPatchSha256": "87bb1addffb1ffd220cc37d0679f6145522b88852d56cd61eccbb664ba9f3a44",
+  "correctedPatchSha256": "f131a670f9e1addbdbcb1a656b297ebc5cd65bb1ffc24f9dc3399e357cc2dbd0",
+  "correction": "One missing closing parenthesis; no expected assertion changed",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS1-after-lead16\\patches\\tests-rfc-first-save-budget.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS1-after-lead16\\patches\\tests-rfc-first-save-budget.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds1-ds3-review-2026-11-06\\tests-rfc-closeout-first-save-budget-fixed.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds1-ds3-review-2026-11-06\\tests-rfc-closeout-first-save-budget-fixed.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+        "format",
+        "--output=none",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds1-ds3-review-20261106-zwk25b4f\\app\\test\\host\\ds1_r2_exception_host.dart"
+      ],
+      "exit": 0,
+      "stdout": "Changed C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds1-ds3-review-20261106-zwk25b4f\\app\\test\\host\\ds1_r2_exception_host.dart\nFormatted 1 file (1 changed) in 0.03 seconds.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+        "format",
+        "--output=none",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds1-ds3-review-20261106-zwk25b4f\\app\\test\\host\\leader_settings_closeout_test.dart"
+      ],
+      "exit": 0,
+      "stdout": "Changed C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds1-ds3-review-20261106-zwk25b4f\\app\\test\\host\\leader_settings_closeout_test.dart\nFormatted 1 file (1 changed) in 0.02 seconds.\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "Patch applies and both resulting Dart files parse. This does not establish that 240 seconds is an approved product performance target or that the complete host suite passes."
+}

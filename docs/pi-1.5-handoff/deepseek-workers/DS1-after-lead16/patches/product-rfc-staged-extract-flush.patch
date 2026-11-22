@@ -1,0 +1,38 @@
+--- a/app/lib/engine_asset_transaction.dart
++++ b/app/lib/engine_asset_transaction.dart
+@@ -59,6 +59,7 @@
+     int version,
+     List<String> requiredPaths, {
+     void Function(int)? onProgress,
++    bool flushStagedFiles = true,
+   }) async {
+     await dest.create(recursive: true);
+     final archive = TarDecoder().decodeBytes(GZipDecoder().decodeBytes(tgz));
+@@ -82,7 +83,11 @@
+       if (parts.first != top) throw FormatException('资产顶层目录不一致');
+       final file = File('${dest.path}/${parts.skip(1).join('/')}');
+       await file.parent.create(recursive: true);
+-      await file.writeAsBytes(entry.content as List<int>, flush: true);
++      // RFC (DS1-after-lead16): a staged tree is invisible to every reader until the
++      // directory rename and the active-marker commit, and both of those keep their
++      // own flush. Per-file fsync here is the measured bulk of the first-save cost
++      // (~2.6 ms/file, about half of the whole asset16 unpack on this host).
++      await file.writeAsBytes(entry.content as List<int>, flush: flushStagedFiles);
+       count++;
+       if (count % 400 == 0) onProgress?.call(count);
+     }
+@@ -234,12 +239,14 @@
+           assetVersion,
+           piRequired,
+           onProgress: onPiProgress,
++          flushStagedFiles: false,
+         );
+         await _extract(
+           Directory('${stage.path}/npm'),
+           npmTgz,
+           assetVersion,
+           npmRequired,
++          flushStagedFiles: false,
+         );
+         final stagedPi = Directory('${stage.path}/pi-apk');
+         final stagedNpm = Directory('${stage.path}/npm');

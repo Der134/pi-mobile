@@ -1,0 +1,63 @@
+class=android.widget.FrameLayout desc='' text='' box=(0, 0, 2136, 3200) click=false checkable=false checked=false
+class=android.widget.LinearLayout desc='' text='' box=(0, 0, 2136, 3200) click=false checkable=false checked=false
+class=android.widget.FrameLayout desc='' text='' box=(0, 0, 2136, 3200) click=false checkable=false checked=false
+class=android.widget.FrameLayout desc='' text='' box=(0, 0, 2136, 3200) click=false checkable=false checked=false
+class=android.view.View desc='' text='' box=(0, 0, 2136, 3200) click=false checkable=false checked=false
+class=android.view.View desc='' text='' box=(0, 0, 2136, 3200) click=false checkable=false checked=false
+class=android.view.View desc='' text='' box=(0, 0, 2136, 3200) click=false checkable=false checked=false
+class=android.view.View desc='' text='' box=(0, 0, 2136, 3200) click=false checkable=false checked=false
+class=android.view.View desc='π' text='' box=(78, 131, 112, 198) click=false checkable=false checked=false
+class=android.view.View desc='引擎' text='' box=(58, 255, 133, 390) click=true checkable=false checked=false
+class=android.view.View desc='会话' text='' box=(58, 405, 133, 540) click=true checkable=false checked=false
+class=android.view.View desc='聊天' text='' box=(58, 555, 133, 690) click=true checkable=false checked=false
+class=android.view.View desc='设置' text='' box=(58, 705, 133, 840) click=true checkable=false checked=false
+class=android.view.View desc='v1.3.1' text='' box=(61, 3090, 129, 3125) click=false checkable=false checked=false
+class=android.view.View desc='' text='' box=(228, 120, 723, 3123) click=false checkable=false checked=false
+class=android.view.View desc='' text='' box=(228, 120, 723, 3123) click=false checkable=false checked=false
+class=android.view.View desc='模型与推理' text='' box=(228, 145, 723, 220) click=false checkable=false checked=false
+class=android.view.View desc='模型\n4' text='' box=(228, 220, 723, 310) click=true checkable=false checked=false
+class=android.view.View desc='内置工具\n10' text='' box=(228, 310, 723, 400) click=true checkable=false checked=false
+class=android.view.View desc='Shell\n2' text='' box=(228, 400, 723, 490) click=true checkable=false checked=false
+class=android.view.View desc='会话与上下文' text='' box=(228, 490, 723, 565) click=false checkable=false checked=false
+class=android.view.View desc='会话\n2' text='' box=(228, 565, 723, 655) click=true checkable=false checked=false
+class=android.view.View desc='压缩与重试\n5' text='' box=(228, 655, 723, 745) click=true checkable=false checked=false
+class=android.view.View desc='消息队列\n2' text='' box=(228, 745, 723, 835) click=true checkable=false checked=false
+class=android.view.View desc='上下文与信任\n3' text='' box=(228, 835, 723, 925) click=true checkable=false checked=false
+class=android.view.View desc='扩展与生态' text='' box=(228, 925, 723, 1000) click=false checkable=false checked=false
+class=android.view.View desc='扩展与技能\n5' text='' box=(228, 1000, 723, 1090) click=true checkable=false checked=false
+class=android.view.View desc='MCP 协议生态\nNEW\n(1.0.4)' text='' box=(228, 1090, 723, 1212) click=true checkable=false checked=false
+class=android.view.View desc='扩展（启动）' text='' box=(228, 1212, 723, 1302) click=true checkable=false checked=false
+class=android.view.View desc='供应商凭证\n3' text='' box=(228, 1302, 723, 1392) click=true checkable=false checked=false
+class=android.view.View desc='体验与系统' text='' box=(228, 1392, 723, 1467) click=false checkable=false checked=false
+class=android.view.View desc='网络\n6' text='' box=(228, 1467, 723, 1557) click=true checkable=false checked=false
+class=android.view.View desc='图片\n2' text='' box=(228, 1557, 723, 1647) click=true checkable=false checked=false
+class=android.view.View desc='外观\n2' text='' box=(228, 1647, 723, 1737) click=true checkable=false checked=false
+class=android.view.View desc='关于\n2' text='' box=(228, 1737, 723, 1827) click=true checkable=false checked=false
+class=android.widget.ScrollView desc='' text='' box=(725, 82, 2136, 3160) click=false checkable=false checked=false
+class=android.view.View desc='内置工具（重启引擎生效）' text='' box=(790, 119, 1195, 164) click=false checkable=false checked=false
+class=android.view.View desc='read\nbash\npowershell\nedit\nwrite\ngrep\nfind\nls\ncodemode\ntool_search\n开关写回 defaultTools 的是纯增量：默认开而现在关 ⇒ -name，默认关而现在开 ⇒ +name，基线 = pi 1.1.0 的默认工具（read / bash / edit / write）——所以 pi 以后新增的默认工具会自动跟随，不会被 App 的旧列表挡住；+name 与 -name 不能和 plain 工具名混写（混用 pi 会判为非法）。关闭中的工具下次启动不再注册（需要更细的排除时仍可直接手写 settings.json 的 defaultTools）。\ncodemode = 沙箱脚本工具（模型写 JS 批量调工具）；tool_search = 按需载入未声明的工具（如 deferred 的 MCP 工具）。两者默认关闭：开启后其工具说明会占用每轮请求的 prompt token（codemode 描述预算默认约 3000 token），关闭后该增量消失；改完需重启引擎生效。' text='' box=(780, 184, 2081, 1304) click=false checkable=false checked=false
+class=android.widget.Switch desc='read' text='' box=(1273, 224, 1393, 344) click=true checkable=true checked=true
+class=android.widget.Switch desc='bash' text='' box=(1916, 224, 2036, 344) click=true checkable=true checked=true
+class=android.widget.Switch desc='powershell' text='' box=(1273, 354, 1393, 474) click=true checkable=true checked=true
+class=android.widget.Switch desc='edit' text='' box=(1916, 354, 2036, 474) click=true checkable=true checked=true
+class=android.widget.Switch desc='write' text='' box=(1273, 484, 1393, 604) click=true checkable=true checked=true
+class=android.widget.Switch desc='grep' text='' box=(1916, 484, 2036, 604) click=true checkable=true checked=false
+class=android.widget.Switch desc='find' text='' box=(1273, 614, 1393, 734) click=true checkable=true checked=false
+class=android.widget.Switch desc='ls' text='' box=(1916, 614, 2036, 734) click=true checkable=true checked=false
+class=android.widget.Switch desc='codemode' text='' box=(1273, 744, 1393, 864) click=true checkable=true checked=false
+class=android.widget.Switch desc='tool_search' text='' box=(1916, 744, 2036, 864) click=true checkable=true checked=false
+class=android.view.View desc='会话' text='' box=(790, 1349, 858, 1394) click=false checkable=false checked=false
+class=android.view.View desc='手动压缩在聊天页菜单发起（当前会话）。' text='' box=(780, 1414, 2081, 1741) click=false checkable=false checked=false
+class=android.view.View desc='会话存储目录（sessionDir）\n默认' text='' box=(820, 1454, 2041, 1549) click=true checkable=false checked=false
+class=android.view.View desc='新会话初始名（--name）\n默认' text='' box=(820, 1549, 2041, 1644) click=true checkable=false checked=false
+class=android.view.View desc='扩展（重启引擎生效）' text='' box=(790, 1786, 1128, 1831) click=false checkable=false checked=false
+class=android.widget.Switch desc='自动发现扩展（项目/用户 .pi/extensions）\n关闭后只加载上面登记的扩展文件\n自动发现扩展（项目/用户 .pi/extensions）\n⚠ 扩展与 pi 同权限：可读提示词、工具调用、文件与 App 内明文 API Key。本地路径只加载你自己放进设备的文件；`npm:`（O8）会从 npm 源拉取远端代码，两条来源都请先确认可信。' text='' box=(780, 1851, 2081, 2324) click=true checkable=true checked=true
+class=android.widget.Button desc='添加扩展文件（--extension）' text='' box=(1136, 1891, 1725, 2011) click=true checkable=false checked=false
+class=android.view.View desc='压缩与重试' text='' box=(790, 2369, 959, 2414) click=false checkable=false checked=false
+class=android.view.View desc='自动压缩（compaction.enabled）\n自动重试（retry.enabled）\ncompact 诊断帧（diagCompactFrames）\n重启引擎生效。开启后 compact 的「→ 请求已发出 / ← 收到响应帧」两类帧（脱敏后）落引擎日志，用于排查长时间卡顿与客户端中止（ISSUE-061）。' text='' box=(780, 2434, 2081, 3160) click=false checkable=false checked=false
+class=android.widget.Switch desc='自动压缩（compaction.enabled）' text='' box=(1921, 2479, 2041, 2599) click=true checkable=true checked=true
+class=android.view.View desc='预留 tokens（reserveTokens）\n16384' text='' box=(820, 2604, 2041, 2699) click=true checkable=false checked=false
+class=android.view.View desc='保留最近 tokens（keepRecentTokens）\n20000' text='' box=(820, 2699, 2041, 2794) click=true checkable=false checked=false
+class=android.widget.Switch desc='自动重试（retry.enabled）' text='' box=(1921, 2844, 2041, 2964) click=true checkable=true checked=true
+class=android.widget.Switch desc='compact 诊断帧（diagCompactFrames）' text='' box=(1921, 3024, 2041, 3144) click=true checkable=true checked=false
+class=android.view.View desc='最大重试次数（maxRetries）\n3' text='' box=(820, 3154, 2041, 3160) click=true checkable=false checked=false

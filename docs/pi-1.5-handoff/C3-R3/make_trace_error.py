@@ -1,0 +1,15 @@
+import pathlib
+out=pathlib.Path(__file__).parent
+s=(out/'phone_c1_trace_success.py').read_text(encoding='utf8')
+s=s.replace("'phone-c1-trace-success'","'phone-c1-trace-error'")
+s=s.replace('C1_R2 Success','C1_R2 Error').replace('C1_R2 success','C1_R2 error').replace('C1 final success','C1 final error')
+s=s.replace("['keyevent','KEYCODE_S','KEYCODE_U','KEYCODE_C','KEYCODE_C','KEYCODE_E','KEYCODE_S','KEYCODE_S','KEYCODE_SPACE']","['keyevent','KEYCODE_E','KEYCODE_R','KEYCODE_R','KEYCODE_O','KEYCODE_R','KEYCODE_SPACE']")
+s=s.replace("['KEYCODE_DPAD_LEFT']*7","['KEYCODE_DPAD_LEFT']*5")
+s=s.replace("['keyevent','KEYCODE_S']","['keyevent','KEYCODE_E']")
+s=s.replace("(DEV/'success.json')","(DEV/'error-result.json')")
+s=s.replace('C1 DEVICE SUCCESS: final text visible; review screenshots for tool cards','C1 ERROR CASE: final text visible; verify B failure and retained partial separately')
+(out/'phone_c1_trace_error.py').write_text(s,encoding='utf8')
+n=(out/'phone_trace_notification.py').read_text(encoding='utf8').replace("'phone-c1-trace-success'","'phone-c1-trace-error'")
+(out/'phone_trace_error_notification.py').write_text(n,encoding='utf8')
+cl=(out/'cleanup_trace_device_temp.py').read_text(encoding='utf8').replace("'phone-c1-trace-success'","'phone-c1-trace-success','phone-c1-trace-error'")
+(out/'cleanup_trace_error_temp.py').write_text(cl,encoding='utf8')

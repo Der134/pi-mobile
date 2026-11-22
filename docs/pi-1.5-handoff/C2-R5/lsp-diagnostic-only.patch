@@ -1,0 +1,26 @@
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -43663,6 +43663,7 @@
+         if (tsserverPath)
+           source = "managed";
+         const env = await getToolEnvironment();
++        c2Trace("lsp-launch", {at: Date.now(), root, lspPath, tsserverPath, node: process.execPath});
+         const androidManagedLsp = process.platform === "android" && lspPath === path53.join(TOOLS_DIR, "node_modules", ".bin", "typescript-language-server");
+         const proc = await launchLSP(androidManagedLsp ? process.execPath : lspPath, androidManagedLsp ? [lspPath, "--stdio"] : ["--stdio"], {
+           cwd: root,
+@@ -82468,6 +82469,7 @@
+ }
+ function setupIncomingHandlers(state9, initialization, onDiagnosticsPublished) {
+   state9.connection.onNotification("textDocument/publishDiagnostics", (params) => {
++    c2Trace("lsp-publish", {at: Date.now(), serverId: state9.serverId, uri: params.uri, version: params.version, codes: (params.diagnostics || []).map((d) => d.code)});
+     const publishReceivedAt = Date.now();
+     const filePath = uriToPath(params.uri);
+     const normalizedPath = normalizeMapKey(filePath);
+@@ -83459,6 +83461,7 @@
+   }
+   if (!isClientAlive(state9))
+     return false;
++  c2Trace("lsp-didOpen", {at: Date.now(), serverId: state9.serverId, uri, filePath, languageId, version: 0});
+   const openSent = await sendFenced(state9, normalizedPath, uri, "textDocument/didOpen", { textDocument: { uri, languageId, version: 0, text: content } });
+   if (openSent)
+     recordSentContent(state9, normalizedPath, 0, content, coalescedCount, contentHash2);

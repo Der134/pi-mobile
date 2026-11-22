@@ -1,0 +1,19 @@
+PASS fresh install creates managed asset dir
+PASS fresh install writes marker
+PASS fresh install links ast-grep to nativeLibraryDir path
+MEASURE warm ensure (hash native+archive+1678 files): 1938 ms
+PASS stale committed backup dir is reclaimed on ensure
+PASS stale staging dir is reclaimed on ensure
+PASS crash window with one backup recovers managed dir
+PASS crash window recovery restores marker
+PASS crash window leftover backup is removed after recovery
+PASS damaged manifest file restored byte-exact
+PASS missing LSP entry restored
+PASS ambiguous double-backup with missing tree refuses instead of guessing
+KNOWN LIMITATION ambiguous double-backup requires explicit reset; left untouched
+PASS managed dir symlink is refused
+PASS hijacked tool link rebuilt to verified native path
+PASS missing native binary refuses
+PASS failed native verification leaves managed tree untouched
+PASS user canary preserved
+DONE linux recovery probe

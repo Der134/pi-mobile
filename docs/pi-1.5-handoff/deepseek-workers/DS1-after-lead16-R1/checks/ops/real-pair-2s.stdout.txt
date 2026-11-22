@@ -1,0 +1,17 @@
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":29056,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/app/test/host/ds1_r1_real_pair_probe_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/app/test/host/ds1_r1_real_pair_probe_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":3}
+{"count":1,"time":8,"type":"allSuites"}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":1249}
+{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":null,"column":null,"url":null},"type":"group","time":1251}
+{"test":{"id":3,"name":"first save prepares bundled runtime then takes the common lock","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":198,"column":3,"url":"file:///D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/app/test/host/ds1_r1_real_pair_probe_test.dart"},"type":"testStart","time":1252}
+{"testID":3,"error":"TimeoutException after 0:00:02.000000: Test timed out after 2 seconds.","stackTrace":"dart:isolate  _RawReceivePort._handleMessage\n","isFailure":false,"type":"error","time":3266}
+{"testID":3,"result":"error","skipped":false,"hidden":false,"type":"testDone","time":3266}
+{"test":{"id":4,"name":"first save fails closed if bundled runtime cannot be prepared","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":226,"column":3,"url":"file:///D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/app/test/host/ds1_r1_real_pair_probe_test.dart"},"type":"testStart","time":3267}
+{"testID":4,"error":"Expected: throws <Instance of 'StateError'>\n  Actual: <Instance of 'Future<void>'>\n   Which: threw RpcException:<[cliContext] support=\"D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/r1pair-first-save-bad/support\" · cacheDir=\"\" · channel1=\"D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/fixtures/native\" → Bad state: 引擎资产安装正在进行>\n          stack package:pipocket/engine_service.dart 1574:7        EngineService._cliContext\n                ===== asynchronous gap ===========================\n                package:matcher                                    expectLater\n                package:flutter_test/src/widget_tester.dart 507:8  expectLater\n                test\\host\\ds1_r1_real_pair_probe_test.dart 236:13  main.<fn>\n                \n          which is not an instance of 'StateError'\n","stackTrace":"package:matcher                                    expectLater\npackage:flutter_test/src/widget_tester.dart 507:8  expectLater\ntest\\host\\ds1_r1_real_pair_probe_test.dart 236:13  main.<fn>\n","isFailure":true,"type":"error","time":3420}
+{"testID":4,"result":"failure","skipped":false,"hidden":false,"type":"testDone","time":3421}
+{"test":{"id":5,"name":"(tearDownAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":76,"column":3,"url":"file:///D:/PiAndroidTemp/workspaces/DS1-after-lead16-R1-20261106-045537/repo/app/test/host/ds1_r1_real_pair_probe_test.dart"},"type":"testStart","time":3421}
+{"testID":5,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":3424}
+{"success":false,"type":"done","time":3451}

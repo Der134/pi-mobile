@@ -1,0 +1,13 @@
+=== case"get_state" @3291574
+,"clear_queue",session.clearQueue());case"new_session":{let options=command.parentSession?{parentSession:command.parentSession}:void 0,result=await runtimeHost.newSession(options);return result.cancelled||await rebindSession(),success(id,"new_session",result)}case"get_state":{let state2={model:session.model,thinkingLevel:session.thinkingLevel,isStreaming:session.isStreaming,isCompacting:session.isCompacting,steeringMode:session.steeringMode,followUpMode:session.followUpMode,sessionFile:session.sessionFile,sessionId:session.sessionId,sessionName:session.sessionName,autoCompactionEnabled:session.autoCompactionEnabled,messageCount:session.messages.length,pendingMessageCount:
+
+=== sessionName: @3291853
+t state2={model:session.model,thinkingLevel:session.thinkingLevel,isStreaming:session.isStreaming,isCompacting:session.isCompacting,steeringMode:session.steeringMode,followUpMode:session.followUpMode,sessionFile:session.sessionFile,sessionId:session.sessionId,sessionName:session.sessionName,autoCompactionEnabled:session.autoCompactionEnabled,messageCount:session.messages.length,pendingMessageCount:session.pendingMessageCount};return success(id,"get_state",state2)}case"set_model":{let model=session.modelRuntime.getAvailableSnapshot().find(m=>m.provider===command.provider&&m.id===command.modelId);return model?(await session.setModel(model),success(id,"set_model",model)):err
+
+=== listSessions @2427783
+ildSessionInfosWithConcurrency(files,onLoaded,signal){return mapWithConcurrency(files,MAX_CONCURRENT_SESSION_INFO_LOADS,async(file,index3)=>{let info=await buildSessionInfo(file.path,signal,file.stats);return onLoaded(info,index3),info},signal)}async function listSessionsFromDir(dir,onProgress,signal){if(signal?.throwIfAborted(),!existsSync6(dir))return[];try{let files=(await readdir(dir)).filter(file=>file.endsWith(".jsonl")).sort((a,b)=>b.localeCompare(a)).map(file=>({path:join8(dir,file)})),total=files.length,partialSessions=[],loaded=0;return(await buildSessionInfosWithConcurrency(files,info=>{loaded++,info&&partialSessions.push(info);let publishPartial=loaded===1||lo
+
+=== get_sessions @-1
+
+=== list_sessions @-1
+

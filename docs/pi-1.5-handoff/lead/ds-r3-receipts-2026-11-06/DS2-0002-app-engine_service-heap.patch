@@ -1,0 +1,42 @@
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -82,6 +82,31 @@
+     this.marker = const EngineActiveMarker(), this.scheduler = const EngineScheduler(),
+     this.settingsTransactionOverride});
+   static final EngineService instance = EngineService();
++
++  /// DS2-R3: engine-child-only heap policy. The default V8 heap (~606 MB) is not
++  /// enough to load the bundled pi-lens 4.4.8; the value is derived from real device
++  /// RAM, applies ONLY to the pi child process (RPC + CLI), never sets a global
++  /// environment variable and never overrides an explicit user NODE_OPTIONS value
++  /// already present in engine_args.json.
++  static String? engineNodeHeapOption() {
++    final explicit = Platform.environment['PIPOCKET_ENGINE_HEAP_MB'];
++    int? mb;
++    if (explicit != null && int.tryParse(explicit) != null) {
++      mb = int.parse(explicit);
++    } else {
++      try {
++        final info = File('/proc/meminfo').readAsLinesSync();
++        final total = info.firstWhere((l) => l.startsWith('MemTotal:'));
++        final kb = int.parse(RegExp(r'(\d+)').firstMatch(total)!.group(1)!);
++        final deviceMb = kb ~/ 1024;
++        mb = (deviceMb * 0.25).round().clamp(512, 1536);
++      } catch (_) {
++        return null;
++      }
++    }
++    return '--max-old-space-size=$mb';
++  }
++
+   final EngineProcessLauncher launcher;
+   final EngineStartupIo startupIo;
+   final EnginePlatform platform;
+@@ -697,6 +722,7 @@
+         generationId: ++_generationSequence, env: {
+           ...Platform.environment, 'LD_LIBRARY_PATH': libs, 'OPENSSL_CONF': '/dev/null',
+           'HOME': support.path, 'PI_CODING_AGENT_DIR': home, 'BASH_ENV': bashEnv,
++          if (engineNodeHeapOption() != null) 'NODE_OPTIONS': engineNodeHeapOption()!,
+           'TMPDIR': tempDir.path,
+           'PIPOCKET_NODE_BIN': nodeBin.path,
+           'PIPOCKET_BUNDLED_PACKAGES_ROOT': '${support.path}/npm/pipocket-extensions/node_modules',

@@ -1,0 +1,62 @@
+{
+  "time_utc": "2026-11-04T18:42:40.284558+00:00",
+  "repository": "F:\\workspace\\pi-mobile",
+  "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-c2-preflight-twgekekg",
+  "adb_sha256": "b4a6b455702684652cccf7b46258b29e653538904359a58fd4931cf3ef286b3f",
+  "results": [
+    {
+      "name": "adb-version",
+      "argv": [
+        "D:\\Android\\sdk\\platform-tools\\adb.exe",
+        "version"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "adb-devices",
+      "argv": [
+        "D:\\Android\\sdk\\platform-tools\\adb.exe",
+        "devices",
+        "-l"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "ast-tag",
+      "argv": [
+        "git",
+        "ls-remote",
+        "https://github.com/ast-grep/ast-grep.git",
+        "refs/tags/0.51.0",
+        "refs/tags/0.51.0^{}"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "rust-source",
+      "argv": [
+        "curl.exe",
+        "--fail",
+        "--head",
+        "--location",
+        "--max-time",
+        "20",
+        "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "lsp-source",
+      "argv": [
+        "D:\\Programs\\nodejs\\npm.cmd",
+        "view",
+        "typescript-language-server@5.3.0",
+        "version",
+        "dist.integrity",
+        "--json",
+        "--registry=https://registry.npmjs.org/"
+      ],
+      "exit": 0
+    }
+  ]
+}

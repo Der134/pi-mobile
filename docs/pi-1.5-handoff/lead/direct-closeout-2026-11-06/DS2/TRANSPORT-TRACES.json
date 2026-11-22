@@ -1,0 +1,36 @@
+{
+  "classification": "FACT",
+  "scope": "Only wraps test-only Sim.close to archive fake logs before its ordinary cleanup; no implementation/expected/transport command changed",
+  "traces": [
+    {
+      "scenario": "fresh-owner-redgreen",
+      "path": "transport-traces/fresh-owner-redgreen.jsonl",
+      "sha256": "7983883df4a92238f4eb7cb50be4ea91de8afd6350ee863917fce63fdf23e58d",
+      "scope": "fake adb subprocess I/O; virtual device only"
+    },
+    {
+      "scenario": "cleanup-remote-redgreen",
+      "path": "transport-traces/cleanup-remote-redgreen.jsonl",
+      "sha256": "f81695d7264301b77bd7f3ec1ca9cd4f37e38b09b6135231a384d4f9866895c5",
+      "scope": "fake adb subprocess I/O; virtual device only"
+    },
+    {
+      "scenario": "foreground-prefix-redgreen",
+      "path": "transport-traces/foreground-prefix-redgreen.jsonl",
+      "sha256": "012f43b58c297c3d1d8a7e99829ebe9bf2cceb56e933cd6afbaee0ac83434bfa",
+      "scope": "fake adb subprocess I/O; virtual device only"
+    },
+    {
+      "scenario": "parent-prefix-redgreen",
+      "path": "transport-traces/parent-prefix-redgreen.jsonl",
+      "sha256": "fdd8760b3f55e6514792bcbc0ffc69f3c5e2e82c7b00288f0398ae52327e6220",
+      "scope": "fake adb subprocess I/O; virtual device only"
+    },
+    {
+      "scenario": "fresh-verifier-direct",
+      "path": "transport-traces/fresh-verifier-direct.jsonl",
+      "sha256": "d954702b3d7a3bfdbc3fcb389872243fe47bcc9f491a8d0239e51e4a409f12e6",
+      "scope": "fake adb subprocess I/O; virtual device only"
+    }
+  ]
+}

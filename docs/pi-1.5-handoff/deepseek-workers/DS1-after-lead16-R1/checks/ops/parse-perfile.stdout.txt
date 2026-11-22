@@ -1,0 +1,9 @@
+id=3   success   dur=16722   reset quarantine is existing runtime, never first installation
+id=4   success   dur=23228   legacy factory migration joins the actual pi settings lock
+id=5   success   dur=26161   initial settings and preservation use the same actual helper
+id=6   error     dur=120015  first save prepares bundled runtime then takes the common lock
+id=7   failure   dur=384     first save fails closed if bundled runtime cannot be prepared
+done event: {'success': False, 'type': 'done', 'time': 188424}
+
+two: id=3   success   dur=211     fresh case fresh-bad-manifest keeps the common settings lock contract
+done: {'success': True, 'type': 'done', 'time': 1952}

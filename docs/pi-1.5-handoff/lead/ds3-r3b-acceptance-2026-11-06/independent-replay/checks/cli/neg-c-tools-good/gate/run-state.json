@@ -1,0 +1,2207 @@
+{
+ "schema": 3,
+ "identity": {
+  "schema": 3,
+  "caseType": "case-c-tools",
+  "variant": null,
+  "tag": "CLI--good",
+  "deviceSerial": "3B1647011PA00000",
+  "package": "com.pipocket.pipoc.debug",
+  "expectedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+  "config": {
+   "abortSettleSeconds": 20.0,
+   "adbPath": "D:/fake/adb.exe",
+   "androidCliPath": "C:/fake/AndroidCLI/android.exe",
+   "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+   "backgroundSettleSeconds": 0.0,
+   "deviceSerial": "3B1647011PA00000",
+   "disconnectSettleSeconds": 20.0,
+   "engineStartSeconds": 20.0,
+   "engineStopSeconds": 20.0,
+   "evidenceRoot": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\evidence",
+   "fakeModel": "c1-r2",
+   "fakeProvider": "probe-c1-r2",
+   "fixtureFollowupSeconds": 5.0,
+   "fixtureRequestLog": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\fixture\\requests.jsonl",
+   "gateStateRoot": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\gate",
+   "largeTimeoutSeconds": 20.0,
+   "launchSettleSeconds": 0.0,
+   "modeTimeoutSeconds": 20.0,
+   "offscreenMaxScrolls": 3,
+   "package": "com.pipocket.pipoc.debug",
+   "partialTimeoutSeconds": 20.0,
+   "pauseReobserveSeconds": 20.0,
+   "pollSeconds": 0.01,
+   "processPollSeconds": 0.01,
+   "promptAbort": "C1R2 abort",
+   "promptError": "C1R2 error",
+   "promptInterrupt": "C1R2 interrupt",
+   "promptInterruptTools": "C1R2 interrupt-tools",
+   "promptLarge": "C1R2 large",
+   "promptSuccess": "C1R2 success",
+   "resumeUiSeconds": 20.0,
+   "screenshotSizes": [
+    [
+     1440,
+     3168
+    ],
+    [
+     3168,
+     1440
+    ]
+   ],
+   "scrollSettleSeconds": 0.0,
+   "sdk": "D:/fake/sdk",
+   "sendEffectSeconds": 8.0,
+   "stablePolls": 3
+  },
+  "configSha256": "db917992ae93bcb0f17be3f826c041e63d5d30320a4ecd1aec1b952df969df77",
+  "gateStateRoot": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\gate",
+  "evidenceRoot": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\evidence",
+  "transport": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\world.json",
+  "fixturePath": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\fixture\\requests.jsonl",
+  "fixture": {
+   "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\fixture\\requests.jsonl",
+   "exists": true,
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "identitySha256": "ae79c021331c25a8def2acb5087abbdf6a141b1e1913dede87185bf82375b2f3"
+ },
+ "name": "C-disconnect-tools",
+ "caseType": "case-c-tools",
+ "variant": null,
+ "tag": "CLI--good",
+ "phaseIndex": 11,
+ "phases": [
+  {
+   "name": "K1-preflight",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:09.328+08:00",
+   "detail": {
+    "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "model": "c1-r2",
+    "provider": "probe-c1-r2",
+    "ime": "com.iflytek.inputmethod/.FlyIME"
+   }
+  },
+  {
+   "name": "K2-reset-empty",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:09.402+08:00",
+   "detail": {
+    "page": "chat",
+    "cards": 0,
+    "composerEmpty": true
+   }
+  },
+  {
+   "name": "K3-send-interrupt-tools",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:10.194+08:00",
+   "detail": {
+    "sent": true,
+    "roundId": "case-c-tools-interrupt-tools-r01",
+    "stage": "tool_started",
+    "rows": 2,
+    "waitedPolls": 0,
+    "serials": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "name": "K4-observe-terminal",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:10.380+08:00",
+   "detail": {
+    "settled": true,
+    "cards": 3,
+    "consecutive": 3
+   }
+  },
+  {
+   "name": "K6-accept-tool-started",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:11.419+08:00",
+   "detail": {
+    "verdict": "PASS",
+    "stage": "tool_started",
+    "checks": [
+     {
+      "name": "stop-button-absent",
+      "ok": true,
+      "detail": null
+     },
+     {
+      "name": "assistant-final-absent",
+      "ok": true,
+      "detail": null
+     },
+     {
+      "name": "no-duplicate-card-content",
+      "ok": true,
+      "detail": {
+       "duplicates": 0
+      }
+     },
+     {
+      "name": "disconnect-card-count",
+      "ok": true,
+      "detail": {
+       "count": 3,
+       "expected": 3
+      }
+     },
+     {
+      "name": "baseline-cards-preserved",
+      "ok": true,
+      "detail": {
+       "baseline": 0,
+       "missingOrChanged": []
+      }
+     },
+     {
+      "name": "baseline-card-content-unchanged",
+      "ok": true,
+      "detail": {
+       "expected": 3,
+       "lost": []
+      }
+     },
+     {
+      "name": "labels-ABC",
+      "ok": true,
+      "detail": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "name": "card-modes-match-stage",
+      "ok": true,
+      "detail": {
+       "A": "interrupt-tools",
+       "B": "interrupt-tools",
+       "C": "interrupt-tools"
+      }
+     },
+     {
+      "name": "cards-terminal",
+      "ok": true,
+      "detail": []
+     },
+     {
+      "name": "cards-terminal-success",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "cards-have-image",
+      "ok": true,
+      "detail": []
+     },
+     {
+      "name": "finals-per-label",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "session-binding-available",
+      "ok": true,
+      "detail": null
+     },
+     {
+      "name": "three-unique-tool-ids",
+      "ok": true,
+      "detail": [
+       "c1-r2-1-A",
+       "c1-r2-1-B",
+       "c1-r2-1-C"
+      ]
+     },
+     {
+      "name": "tool-names-c1_multi",
+      "ok": true,
+      "detail": [
+       "c1_multi",
+       "c1_multi",
+       "c1_multi"
+      ]
+     },
+     {
+      "name": "binding-round-id",
+      "ok": true,
+      "detail": {
+       "binding": "case-c-tools-interrupt-tools-r01",
+       "round": "case-c-tools-interrupt-tools-r01"
+      }
+     },
+     {
+      "name": "session-binding-available",
+      "ok": true,
+      "detail": null
+     },
+     {
+      "name": "binding-round-id",
+      "ok": true,
+      "detail": {
+       "binding": "case-c-tools-interrupt-tools-r01",
+       "round": "case-c-tools-interrupt-tools-r01"
+      }
+     },
+     {
+      "name": "three-unique-tool-ids",
+      "ok": true,
+      "detail": [
+       "c1-r2-1-A",
+       "c1-r2-1-B",
+       "c1-r2-1-C"
+      ]
+     },
+     {
+      "name": "tool-names-c1_multi",
+      "ok": true,
+      "detail": [
+       "c1_multi",
+       "c1_multi",
+       "c1_multi"
+      ]
+     },
+     {
+      "name": "tool-arguments-label-mode",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "tool-labels-ABC",
+      "ok": true,
+      "detail": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     {
+      "name": "one-tool-result-per-id",
+      "ok": true,
+      "detail": {
+       "toolCallIds": [
+        "c1-r2-1-A",
+        "c1-r2-1-B",
+        "c1-r2-1-C"
+       ],
+       "count": 3
+      }
+     },
+     {
+      "name": "card-labels-unique",
+      "ok": true,
+      "detail": {
+       "labels": [
+        "A",
+        "B",
+        "C"
+       ],
+       "duplicates": []
+      }
+     },
+     {
+      "name": "one-card-per-tool-id",
+      "ok": true,
+      "detail": {
+       "cards": 3,
+       "toolIds": 3
+      }
+     },
+     {
+      "name": "card-content-bound-to-tool-result",
+      "ok": true,
+      "detail": {}
+     },
+     {
+      "name": "tool-results-present",
+      "ok": true,
+      "detail": {
+       "count": 3
+      }
+     },
+     {
+      "name": "tool-results-have-image",
+      "ok": true,
+      "detail": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "name": "disconnect-metadata-fields",
+      "ok": true,
+      "detail": []
+     },
+     {
+      "name": "disconnect-metadata-no-payload",
+      "ok": true,
+      "detail": []
+     },
+     {
+      "name": "response-bytes-positive",
+      "ok": true,
+      "detail": 15152
+     },
+     {
+      "name": "response-sha256-shape",
+      "ok": true,
+      "detail": "0778570a..."
+     },
+     {
+      "name": "followup-deliberateDisconnect",
+      "ok": true,
+      "detail": true
+     },
+     {
+      "name": "followup-endsBeforeDone",
+      "ok": true,
+      "detail": false
+     },
+     {
+      "name": "tool-request-completed",
+      "ok": true,
+      "detail": true
+     },
+     {
+      "name": "followup-row-bound-to-round",
+      "ok": true,
+      "detail": {
+       "toolSerial": 1,
+       "toolIndex": 0,
+       "followupSerial": 2,
+       "followupIndex": 1,
+       "boundSerial": 1,
+       "boundIndex": 0
+      }
+     },
+     {
+      "name": "request-row-modes",
+      "ok": true,
+      "detail": {
+       "toolRequestMode": "interrupt-tools",
+       "followupMode": "interrupt-tools",
+       "expected": "interrupt-tools"
+      }
+     },
+     {
+      "name": "request-row-order",
+      "ok": true,
+      "detail": {
+       "toolRequestFollowup": false,
+       "followupFollowup": true
+      }
+     },
+     {
+      "name": "followup-after-tool-request",
+      "ok": true,
+      "detail": {
+       "toolRequestAt": 1793947870044,
+       "followupAt": 1793947870161,
+       "sentAtMs": 1793947870034
+      }
+     },
+     {
+      "name": "followup-toolIds-match-round",
+      "ok": true,
+      "detail": {
+       "rowIds": [
+        "c1-r2-1-A",
+        "c1-r2-1-B",
+        "c1-r2-1-C"
+       ],
+       "sessionToolIds": [
+        "c1-r2-1-A",
+        "c1-r2-1-B",
+        "c1-r2-1-C"
+       ]
+      }
+     },
+     {
+      "name": "stable-observation",
+      "ok": true,
+      "detail": {
+       "consecutivePolls": 3,
+       "required": 2
+      }
+     },
+     {
+      "name": "stable-card-set",
+      "ok": true,
+      "detail": {
+       "stable": [
+        "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+        "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+        "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+       ],
+       "current": [
+        "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+        "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+        "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "K7-send-success-round2",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:12.902+08:00",
+   "detail": {
+    "sent": true,
+    "roundId": "case-c-tools-success-r01",
+    "baselineCards": 3
+   }
+  },
+  {
+   "name": "K8-observe-round2",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:13.069+08:00",
+   "detail": {
+    "settled": true,
+    "cards": 3
+   }
+  },
+  {
+   "name": "K10-accept-round2",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:14.136+08:00",
+   "detail": {
+    "verdict": "PASS",
+    "cardsNow": 6
+   }
+  },
+  {
+   "name": "K11-evidence",
+   "status": "PASS",
+   "at": "2026-11-06T14:51:14.278+08:00",
+   "detail": {
+    "memoryPssKb": 123456,
+    "imeUnchanged": true
+   }
+  }
+ ],
+ "screenshots": {
+  "C-tools-terminal": {
+   "tag": "C-tools-terminal",
+   "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\evidence\\C-tools-terminal.png",
+   "sha256": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2",
+   "width": 1440,
+   "height": 3168,
+   "allowedSizes": [
+    [
+     1440,
+     3168
+    ],
+    [
+     3168,
+     1440
+    ]
+   ],
+   "at": "2026-11-06T14:51:10.456+08:00",
+   "runBinding": {
+    "identitySha256": "ae79c021331c25a8def2acb5087abbdf6a141b1e1913dede87185bf82375b2f3",
+    "caseType": "case-c-tools",
+    "variant": null,
+    "tag": "CLI--good",
+    "phaseIndex": 4,
+    "deviceSerial": "3B1647011PA00000",
+    "package": "com.pipocket.pipoc.debug",
+    "transport": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\world.json",
+    "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "expectedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "roundId": "case-c-tools-interrupt-tools-r01",
+    "cardHashes": [
+     "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+     "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+     "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+    ],
+    "cardCount": 3,
+    "imageCards": 3,
+    "page": "chat",
+    "stopVisible": false,
+    "roundCardHashes": [
+     "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+     "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+     "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+    ]
+   },
+   "instruction": "A human must open this PNG and record approval before the run continues."
+  },
+  "C-tools-round2-terminal": {
+   "tag": "C-tools-round2-terminal",
+   "path": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\evidence\\C-tools-round2-terminal.png",
+   "sha256": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2",
+   "width": 1440,
+   "height": 3168,
+   "allowedSizes": [
+    [
+     1440,
+     3168
+    ],
+    [
+     3168,
+     1440
+    ]
+   ],
+   "at": "2026-11-06T14:51:13.137+08:00",
+   "runBinding": {
+    "identitySha256": "ae79c021331c25a8def2acb5087abbdf6a141b1e1913dede87185bf82375b2f3",
+    "caseType": "case-c-tools",
+    "variant": null,
+    "tag": "CLI--good",
+    "phaseIndex": 8,
+    "deviceSerial": "3B1647011PA00000",
+    "package": "com.pipocket.pipoc.debug",
+    "transport": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\world.json",
+    "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "expectedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+    "roundId": "case-c-tools-success-r01",
+    "cardHashes": [
+     "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+     "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+     "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+     "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb",
+     "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+     "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+    ],
+    "cardCount": 6,
+    "imageCards": 6,
+    "page": "chat",
+    "stopVisible": false,
+    "roundCardHashes": [
+     "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+     "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+     "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+    ]
+   },
+   "instruction": "A human must open this PNG and record approval before the run continues."
+  }
+ },
+ "sends": {
+  "interrupt-tools": {
+   "prompt": "C1R2 interrupt-tools",
+   "mode": "interrupt-tools",
+   "roundId": "case-c-tools-interrupt-tools-r01",
+   "roundIndex": 1,
+   "scenario": "case-c-tools",
+   "sentAtMs": 1793947870034,
+   "caseId": "CLI--good-case-c-tools-interrupt-tools-r01",
+   "prepareId": "9aa723528b",
+   "baselineCardHashes": [],
+   "baselineCards": [
+    {
+     "label": "A",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "A"
+     ],
+     "partials": [],
+     "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+     "descSha256": "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492"
+    },
+    {
+     "label": "B",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "B"
+     ],
+     "partials": [],
+     "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+     "descSha256": "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+    },
+    {
+     "label": "C",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "C"
+     ],
+     "partials": [],
+     "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+     "descSha256": "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7"
+    }
+   ],
+   "baselineUserCount": 0,
+   "uiProviderLabels": [
+    "probe-c1-r2"
+   ],
+   "fixtureRequest": {
+    "ok": true,
+    "index": 0,
+    "serial": 1,
+    "newRows": 1,
+    "rowRoundId": null,
+    "rejected": []
+   },
+   "gate": "allowed",
+   "snapshotSha256": "d2e18ad07617ccf51b614b50251e05f0859638ae7f83650002fcf8e102fa4f9e",
+   "session": {
+    "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+    "sha256": "6af358246c948c717fe7bd257ef67a71ef2cb3df8f7ecbc6ded761c4caabd3e1",
+    "bytes": 2556,
+    "leafId": "t0C",
+    "provider": "probe-c1-r2",
+    "modelId": "c1-r2",
+    "userCount": 1,
+    "userEntryId": "u0",
+    "chainIds": [
+     "1feff5a2",
+     "f06791f1",
+     "u0",
+     "a0",
+     "t0A",
+     "t0B",
+     "t0C"
+    ],
+    "boundAt": "2026-11-06T14:51:10.070+08:00",
+    "newFile": true,
+    "appendedBytes": 2556,
+    "snapshotMethod": "confirmed-current-file",
+    "promptSha256": "e202e26d9cbe1eb5ea9e96e42771d934fa8dc9b76f20bc65b00dfd3a676c6c80"
+   }
+  },
+  "success": {
+   "prompt": "C1R2 success",
+   "mode": "success",
+   "roundId": "case-c-tools-success-r01",
+   "roundIndex": 1,
+   "scenario": "case-c-tools",
+   "sentAtMs": 1793947872787,
+   "caseId": "CLI--good-case-c-tools-success-r01",
+   "prepareId": "c81c0c10c0",
+   "baselineCardHashes": [
+    "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+    "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+    "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+   ],
+   "baselineCards": [
+    {
+     "label": "A",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "A"
+     ],
+     "partials": [],
+     "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+     "descSha256": "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492"
+    },
+    {
+     "label": "B",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "B"
+     ],
+     "partials": [],
+     "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+     "descSha256": "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+    },
+    {
+     "label": "C",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "C"
+     ],
+     "partials": [],
+     "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+     "descSha256": "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7"
+    }
+   ],
+   "baselineUserCount": 1,
+   "uiProviderLabels": [
+    "probe-c1-r2"
+   ],
+   "fixtureRequest": {
+    "ok": true,
+    "index": 2,
+    "serial": 3,
+    "newRows": 1,
+    "rowRoundId": null,
+    "rejected": []
+   },
+   "gate": "allowed",
+   "snapshotSha256": "e863087a89e4329645f3f98705d7e6815652716ef0c6edcde3dfea263197376a",
+   "session": {
+    "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+    "sha256": "7ef870e5c627c42dc76d819578c150e1fb16591c4d1ac4580d6c0796ca1e085c",
+    "bytes": 4824,
+    "leafId": "f1success",
+    "provider": "probe-c1-r2",
+    "modelId": "c1-r2",
+    "userCount": 2,
+    "userEntryId": "u1",
+    "chainIds": [
+     "1feff5a2",
+     "f06791f1",
+     "u0",
+     "a0",
+     "t0A",
+     "t0B",
+     "t0C",
+     "u1",
+     "a1",
+     "t1A",
+     "t1B",
+     "t1C",
+     "f1success"
+    ],
+    "boundAt": "2026-11-06T14:51:12.837+08:00",
+    "newFile": false,
+    "appendedBytes": 2268,
+    "snapshotMethod": "confirmed-current-file",
+    "promptSha256": "faba180e7fc75678878845e3552eb0c10c209b4433aaa4c93db73e4765a71813"
+   }
+  }
+ },
+ "pendingVisual": null,
+ "session": {
+  "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+  "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+  "sha256": "7ef870e5c627c42dc76d819578c150e1fb16591c4d1ac4580d6c0796ca1e085c",
+  "bytes": 4824,
+  "leafId": "f1success",
+  "provider": "probe-c1-r2",
+  "modelId": "c1-r2",
+  "userCount": 2,
+  "userEntryId": "u1",
+  "chainIds": [
+   "1feff5a2",
+   "f06791f1",
+   "u0",
+   "a0",
+   "t0A",
+   "t0B",
+   "t0C",
+   "u1",
+   "a1",
+   "t1A",
+   "t1B",
+   "t1C",
+   "f1success"
+  ],
+  "boundAt": "2026-11-06T14:51:12.837+08:00",
+  "newFile": false,
+  "appendedBytes": 2268,
+  "snapshotMethod": "confirmed-current-file",
+  "promptSha256": "faba180e7fc75678878845e3552eb0c10c209b4433aaa4c93db73e4765a71813"
+ },
+ "startedAt": "2026-11-06T14:51:09.294+08:00",
+ "preflight": {
+  "at": "2026-11-06T14:51:09.328+08:00",
+  "serial": "3B1647011PA00000",
+  "package": "com.pipocket.pipoc.debug",
+  "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+  "expectedApkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+  "expectedModel": "c1-r2",
+  "expectedProvider": "probe-c1-r2",
+  "expectedProviderLabels": [
+   "probe-c1-r2",
+   "probe-c1-r2 · c1-r2"
+  ],
+  "transportKind": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\world.json",
+  "ime": "com.iflytek.inputmethod/.FlyIME",
+  "sessionIdentityPending": true
+ },
+ "imeBaseline": "com.iflytek.inputmethod/.FlyIME",
+ "baselineK": [],
+ "phaseRounds": {
+  "2": "case-c-tools-interrupt-tools-r01",
+  "6": "case-c-tools-success-r01"
+ },
+ "roundCounter": {
+  "interrupt-tools": 1,
+  "success": 1
+ },
+ "plannedRound": {
+  "roundId": "case-c-tools-success-r01",
+  "mode": "success",
+  "scenario": "case-c-tools",
+  "roundIndex": 1,
+  "plannedAt": "2026-11-06T14:51:11.421+08:00",
+  "sent": true,
+  "sentAt": "2026-11-06T14:51:12.897+08:00"
+ },
+ "rounds": {
+  "case-c-tools-interrupt-tools-r01": {
+   "prompt": "C1R2 interrupt-tools",
+   "mode": "interrupt-tools",
+   "roundId": "case-c-tools-interrupt-tools-r01",
+   "roundIndex": 1,
+   "scenario": "case-c-tools",
+   "sentAtMs": 1793947870034,
+   "caseId": "CLI--good-case-c-tools-interrupt-tools-r01",
+   "prepareId": "9aa723528b",
+   "baselineCardHashes": [],
+   "baselineCards": [
+    {
+     "label": "A",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "A"
+     ],
+     "partials": [],
+     "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+     "descSha256": "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492"
+    },
+    {
+     "label": "B",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "B"
+     ],
+     "partials": [],
+     "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+     "descSha256": "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+    },
+    {
+     "label": "C",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "C"
+     ],
+     "partials": [],
+     "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+     "descSha256": "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7"
+    }
+   ],
+   "baselineUserCount": 0,
+   "uiProviderLabels": [
+    "probe-c1-r2"
+   ],
+   "fixtureRequest": {
+    "ok": true,
+    "index": 0,
+    "serial": 1,
+    "newRows": 1,
+    "rowRoundId": null,
+    "rejected": []
+   },
+   "gate": "allowed",
+   "snapshotSha256": "d2e18ad07617ccf51b614b50251e05f0859638ae7f83650002fcf8e102fa4f9e",
+   "session": {
+    "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+    "sha256": "6af358246c948c717fe7bd257ef67a71ef2cb3df8f7ecbc6ded761c4caabd3e1",
+    "bytes": 2556,
+    "leafId": "t0C",
+    "provider": "probe-c1-r2",
+    "modelId": "c1-r2",
+    "userCount": 1,
+    "userEntryId": "u0",
+    "chainIds": [
+     "1feff5a2",
+     "f06791f1",
+     "u0",
+     "a0",
+     "t0A",
+     "t0B",
+     "t0C"
+    ],
+    "boundAt": "2026-11-06T14:51:10.070+08:00",
+    "newFile": true,
+    "appendedBytes": 2556,
+    "snapshotMethod": "confirmed-current-file",
+    "promptSha256": "e202e26d9cbe1eb5ea9e96e42771d934fa8dc9b76f20bc65b00dfd3a676c6c80"
+   }
+  },
+  "case-c-tools-success-r01": {
+   "prompt": "C1R2 success",
+   "mode": "success",
+   "roundId": "case-c-tools-success-r01",
+   "roundIndex": 1,
+   "scenario": "case-c-tools",
+   "sentAtMs": 1793947872787,
+   "caseId": "CLI--good-case-c-tools-success-r01",
+   "prepareId": "c81c0c10c0",
+   "baselineCardHashes": [
+    "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+    "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+    "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+   ],
+   "baselineCards": [
+    {
+     "label": "A",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "A"
+     ],
+     "partials": [],
+     "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+     "descSha256": "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492"
+    },
+    {
+     "label": "B",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "B"
+     ],
+     "partials": [],
+     "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+     "descSha256": "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+    },
+    {
+     "label": "C",
+     "mode": "interrupt-tools",
+     "terminal": "success",
+     "durationSeconds": 6.0,
+     "hasImage": true,
+     "finals": [
+      "C"
+     ],
+     "partials": [],
+     "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+     "descSha256": "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7"
+    }
+   ],
+   "baselineUserCount": 1,
+   "uiProviderLabels": [
+    "probe-c1-r2"
+   ],
+   "fixtureRequest": {
+    "ok": true,
+    "index": 2,
+    "serial": 3,
+    "newRows": 1,
+    "rowRoundId": null,
+    "rejected": []
+   },
+   "gate": "allowed",
+   "snapshotSha256": "e863087a89e4329645f3f98705d7e6815652716ef0c6edcde3dfea263197376a",
+   "session": {
+    "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+    "sha256": "7ef870e5c627c42dc76d819578c150e1fb16591c4d1ac4580d6c0796ca1e085c",
+    "bytes": 4824,
+    "leafId": "f1success",
+    "provider": "probe-c1-r2",
+    "modelId": "c1-r2",
+    "userCount": 2,
+    "userEntryId": "u1",
+    "chainIds": [
+     "1feff5a2",
+     "f06791f1",
+     "u0",
+     "a0",
+     "t0A",
+     "t0B",
+     "t0C",
+     "u1",
+     "a1",
+     "t1A",
+     "t1B",
+     "t1C",
+     "f1success"
+    ],
+    "boundAt": "2026-11-06T14:51:12.837+08:00",
+    "newFile": false,
+    "appendedBytes": 2268,
+    "snapshotMethod": "confirmed-current-file",
+    "promptSha256": "faba180e7fc75678878845e3552eb0c10c209b4433aaa4c93db73e4765a71813"
+   }
+  }
+ },
+ "currentRoundId": "case-c-tools-success-r01",
+ "disconnectTools": {
+  "toolRequest": {
+   "serial": 1,
+   "fixtureIndex": 0,
+   "at": 1793947870044,
+   "mode": "interrupt-tools",
+   "followup": false,
+   "responseEndsDone": true,
+   "deliberateDisconnect": false
+  },
+  "followup": {
+   "serial": 2,
+   "fixtureIndex": 1,
+   "at": 1793947870161,
+   "mode": "interrupt-tools",
+   "followup": true,
+   "toolIds": [
+    "c1-r2-1-A",
+    "c1-r2-1-B",
+    "c1-r2-1-C"
+   ],
+   "deliberateDisconnect": true,
+   "responseEndsDone": false,
+   "responseBytes": 15152,
+   "responseSha256": "0778570a6fcf6bb698991439eae57021829b4fc74c5cf6f8d46bd3df9bb17337"
+  }
+ },
+ "toolsRoundId": "case-c-tools-interrupt-tools-r01",
+ "fixtureWait": {
+  "timeoutSeconds": 5.0,
+  "polls": 0,
+  "history": []
+ },
+ "terminalObserved": {
+  "case-c-tools-interrupt-tools-r01": {
+   "snapshot": {
+    "prepareId": "56c4027184",
+    "nonce": "K4-poll-56c4027184",
+    "payloadSha256": "46d4e45107e60334099ac20ea85e83eacf76d6c2eae6f28c4d5027242d2124ee",
+    "rawBytes": 3182,
+    "page": "chat",
+    "nodeCount": 15,
+    "cards": [
+     {
+      "label": "A",
+      "mode": "interrupt-tools",
+      "terminal": "success",
+      "durationSeconds": 6.0,
+      "hasImage": true,
+      "finals": [
+       "A"
+      ],
+      "partials": [],
+      "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+      "descSha256": "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492"
+     },
+     {
+      "label": "B",
+      "mode": "interrupt-tools",
+      "terminal": "success",
+      "durationSeconds": 6.0,
+      "hasImage": true,
+      "finals": [
+       "B"
+      ],
+      "partials": [],
+      "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+      "descSha256": "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+     },
+     {
+      "label": "C",
+      "mode": "interrupt-tools",
+      "terminal": "success",
+      "durationSeconds": 6.0,
+      "hasImage": true,
+      "finals": [
+       "C"
+      ],
+      "partials": [],
+      "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+      "descSha256": "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7"
+     }
+    ],
+    "assistantTexts": [],
+    "messageDescs": [],
+    "buttons": [
+     "PiPoC",
+     "probe-c1-r2",
+     "发送",
+     "添加附件"
+    ],
+    "clickableViews": [
+     "会话",
+     "团队\n3",
+     "引擎",
+     "思考 关",
+     "聊天",
+     "设置"
+    ],
+    "composerText": "",
+    "stopVisible": false,
+    "sendClickable": false,
+    "providerButtons": [
+     "probe-c1-r2"
+    ],
+    "backToBottomVisible": false,
+    "abortedNotice": [],
+    "anchors": {
+     "hasComposer": true,
+     "hasSend": true,
+     "navs": [
+      "聊天",
+      "会话",
+      "引擎",
+      "设置"
+     ]
+    }
+   },
+   "stable": {
+    "consecutive": 3,
+    "minimum": 3,
+    "cardHashes": [
+     "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+     "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+     "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+    ],
+    "observedAt": "2026-11-06T14:51:10.378+08:00"
+   },
+   "history": [
+    {
+     "at": "2026-11-06T14:51:10.251+08:00",
+     "page": "chat",
+     "stopVisible": false,
+     "cards": [
+      "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+      "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+      "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+     ],
+     "newCards": 3,
+     "ready": true
+    },
+    {
+     "at": "2026-11-06T14:51:10.318+08:00",
+     "page": "chat",
+     "stopVisible": false,
+     "cards": [
+      "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+      "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+      "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+     ],
+     "newCards": 3,
+     "ready": true
+    },
+    {
+     "at": "2026-11-06T14:51:10.378+08:00",
+     "page": "chat",
+     "stopVisible": false,
+     "cards": [
+      "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+      "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+      "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+     ],
+     "newCards": 3,
+     "ready": true
+    }
+   ],
+   "observedAt": "2026-11-06T14:51:10.378+08:00",
+   "cardHashes": [
+    "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+    "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+    "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+   ],
+   "cardCount": 3,
+   "imageCards": 3
+  },
+  "case-c-tools-success-r01": {
+   "snapshot": {
+    "prepareId": "4092346ba2",
+    "nonce": "K8-poll-4092346ba2",
+    "payloadSha256": "4a23704fad1a6c5601638e3fc40a307647ce714aa2bcdd99eebd38c1e0fb461c",
+    "rawBytes": 4458,
+    "page": "chat",
+    "nodeCount": 19,
+    "cards": [
+     {
+      "label": "A",
+      "mode": "interrupt-tools",
+      "terminal": "success",
+      "durationSeconds": 6.0,
+      "hasImage": true,
+      "finals": [
+       "A"
+      ],
+      "partials": [],
+      "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+      "descSha256": "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492"
+     },
+     {
+      "label": "B",
+      "mode": "interrupt-tools",
+      "terminal": "success",
+      "durationSeconds": 6.0,
+      "hasImage": true,
+      "finals": [
+       "B"
+      ],
+      "partials": [],
+      "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+      "descSha256": "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+     },
+     {
+      "label": "C",
+      "mode": "interrupt-tools",
+      "terminal": "success",
+      "durationSeconds": 6.0,
+      "hasImage": true,
+      "finals": [
+       "C"
+      ],
+      "partials": [],
+      "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+      "descSha256": "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7"
+     },
+     {
+      "label": "A",
+      "mode": "success",
+      "terminal": "success",
+      "durationSeconds": 6.1,
+      "hasImage": true,
+      "finals": [
+       "A"
+      ],
+      "partials": [],
+      "outputSha256": "932509c6a8e2d4ebf55413ff14d7280897290663f24f4f1fd618ed151cad6574",
+      "descSha256": "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7"
+     },
+     {
+      "label": "B",
+      "mode": "success",
+      "terminal": "success",
+      "durationSeconds": 6.1,
+      "hasImage": true,
+      "finals": [
+       "B"
+      ],
+      "partials": [],
+      "outputSha256": "4f8ca326ce5fdfdead47b9513a0d55d21a7ced82763f7df6162e9baf1a83e6d1",
+      "descSha256": "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+     },
+     {
+      "label": "C",
+      "mode": "success",
+      "terminal": "success",
+      "durationSeconds": 6.1,
+      "hasImage": true,
+      "finals": [
+       "C"
+      ],
+      "partials": [],
+      "outputSha256": "29ce861ce84c9923796f33583f0b0f05ca4b7abcf7b49bcf200aaa4694b40543",
+      "descSha256": "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5"
+     }
+    ],
+    "assistantTexts": [
+     "C1 final success"
+    ],
+    "messageDescs": [],
+    "buttons": [
+     "PiPoC",
+     "probe-c1-r2",
+     "发送",
+     "添加附件"
+    ],
+    "clickableViews": [
+     "会话",
+     "团队\n3",
+     "引擎",
+     "思考 关",
+     "聊天",
+     "设置"
+    ],
+    "composerText": "",
+    "stopVisible": false,
+    "sendClickable": false,
+    "providerButtons": [
+     "probe-c1-r2"
+    ],
+    "backToBottomVisible": false,
+    "abortedNotice": [],
+    "anchors": {
+     "hasComposer": true,
+     "hasSend": true,
+     "navs": [
+      "聊天",
+      "会话",
+      "引擎",
+      "设置"
+     ]
+    }
+   },
+   "stable": {
+    "consecutive": 3,
+    "minimum": 3,
+    "cardHashes": [
+     "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+     "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+     "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+     "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb",
+     "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+     "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+    ],
+    "observedAt": "2026-11-06T14:51:13.067+08:00"
+   },
+   "history": [
+    {
+     "at": "2026-11-06T14:51:12.959+08:00",
+     "page": "chat",
+     "stopVisible": false,
+     "cards": [
+      "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+      "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+      "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+      "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb",
+      "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+      "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+     ],
+     "newCards": 3,
+     "ready": true
+    },
+    {
+     "at": "2026-11-06T14:51:13.013+08:00",
+     "page": "chat",
+     "stopVisible": false,
+     "cards": [
+      "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+      "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+      "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+      "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb",
+      "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+      "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+     ],
+     "newCards": 3,
+     "ready": true
+    },
+    {
+     "at": "2026-11-06T14:51:13.067+08:00",
+     "page": "chat",
+     "stopVisible": false,
+     "cards": [
+      "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+      "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+      "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+      "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb",
+      "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+      "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+     ],
+     "newCards": 3,
+     "ready": true
+    }
+   ],
+   "observedAt": "2026-11-06T14:51:13.067+08:00",
+   "cardHashes": [
+    "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+    "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+    "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+    "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb",
+    "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+    "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+   ],
+   "cardCount": 6,
+   "imageCards": 6
+  }
+ },
+ "screenshotPages": {
+  "C-tools-terminal": {
+   "cardHashes": [
+    "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+    "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+    "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+   ],
+   "cardCount": 3,
+   "imageCards": 3,
+   "page": "chat",
+   "stopVisible": false,
+   "roundCardHashes": [
+    "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+    "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+    "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+   ],
+   "at": "2026-11-06T14:51:10.429+08:00"
+  },
+  "C-tools-round2-terminal": {
+   "cardHashes": [
+    "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+    "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+    "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+    "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb",
+    "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+    "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+   ],
+   "cardCount": 6,
+   "imageCards": 6,
+   "page": "chat",
+   "stopVisible": false,
+   "roundCardHashes": [
+    "3d6e26d0934a84e5621b9f6544a2abbaa4eff561199a3ffa3859ee0f4982baf5",
+    "d5e92dd54464d4def8d5b41bb731504b8fae0d966bcf3ff8e75f8a04beb542c7",
+    "e497f50f95b7b795e3bd08222b76d9dbb6405a5878d9bec4b2389a091b2557e6"
+   ],
+   "at": "2026-11-06T14:51:13.112+08:00"
+  }
+ },
+ "pausedPhaseIndex": 8,
+ "resumeCheck": {
+  "at": "2026-11-06T14:51:13.532+08:00",
+  "tag": "resume",
+  "serial": "3B1647011PA00000",
+  "package": "com.pipocket.pipoc.debug",
+  "transportKind": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\world.json",
+  "deviceSerialPresent": true,
+  "foreground": {
+   "package": "com.pipocket.pipoc.debug",
+   "activity": "com.pipocket.pipocket.MainActivity",
+   "raw": "mCurrentFocus=Window{1 u0 com.pipocket.pipoc.debug/com.pipocket.pipocket.MainActivity}"
+  },
+  "pmPath": "package:/data/app/com.pipocket.pipoc.debug/base.apk",
+  "apkSha256": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+  "apkExpected": "5c0ed1e0016e00aacc9ddb8127b8daa3f810b4ac95cf47902a32f85874f6ac59",
+  "currentState": {
+   "schemaVersion": 1,
+   "requestNonce": "45ddf1a1fba545e1bef7487d6d8b2f6f",
+   "ok": true,
+   "completedAtMs": 1793947873807,
+   "enginePid": 4401,
+   "generationId": 1,
+   "stopIntent": 0,
+   "sessionFile": "/data/data/com.pipocket.pipoc.debug/files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+   "sessionId": "01a1aa08-1658-723f-adf4-a83910207250",
+   "model": {
+    "provider": "probe-c1-r2",
+    "id": "c1-r2"
+   },
+   "isStreaming": false,
+   "isCompacting": false,
+   "leafId": "f1success",
+   "path": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl"
+  },
+  "problems": []
+ },
+ "bindings": {
+  "case-c-tools-interrupt-tools-r01": {
+   "roundId": "case-c-tools-interrupt-tools-r01",
+   "toolIds": [
+    "c1-r2-1-A",
+    "c1-r2-1-B",
+    "c1-r2-1-C"
+   ],
+   "toolNames": [
+    "c1_multi",
+    "c1_multi",
+    "c1_multi"
+   ],
+   "sessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+   "sessionSha256": "6af358246c948c717fe7bd257ef67a71ef2cb3df8f7ecbc6ded761c4caabd3e1",
+   "error": null
+  },
+  "case-c-tools-success-r01": {
+   "roundId": "case-c-tools-success-r01",
+   "toolIds": [
+    "c1-r2-2-A",
+    "c1-r2-2-B",
+    "c1-r2-2-C"
+   ],
+   "toolNames": [
+    "c1_multi",
+    "c1_multi",
+    "c1_multi"
+   ],
+   "sessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+   "sessionSha256": "7ef870e5c627c42dc76d819578c150e1fb16591c4d1ac4580d6c0796ca1e085c",
+   "error": null
+  }
+ },
+ "verdicts": {
+  "case-c-tools-interrupt-tools-r01": {
+   "status": "PASS",
+   "ok": true,
+   "checks": [
+    {
+     "name": "stop-button-absent",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "assistant-final-absent",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "no-duplicate-card-content",
+     "ok": true,
+     "detail": {
+      "duplicates": 0
+     }
+    },
+    {
+     "name": "disconnect-card-count",
+     "ok": true,
+     "detail": {
+      "count": 3,
+      "expected": 3
+     }
+    },
+    {
+     "name": "baseline-cards-preserved",
+     "ok": true,
+     "detail": {
+      "baseline": 0,
+      "missingOrChanged": []
+     }
+    },
+    {
+     "name": "baseline-card-content-unchanged",
+     "ok": true,
+     "detail": {
+      "expected": 3,
+      "lost": []
+     }
+    },
+    {
+     "name": "labels-ABC",
+     "ok": true,
+     "detail": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    {
+     "name": "card-modes-match-stage",
+     "ok": true,
+     "detail": {
+      "A": "interrupt-tools",
+      "B": "interrupt-tools",
+      "C": "interrupt-tools"
+     }
+    },
+    {
+     "name": "cards-terminal",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "cards-terminal-success",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "cards-have-image",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "finals-per-label",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "session-binding-available",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "three-unique-tool-ids",
+     "ok": true,
+     "detail": [
+      "c1-r2-1-A",
+      "c1-r2-1-B",
+      "c1-r2-1-C"
+     ]
+    },
+    {
+     "name": "tool-names-c1_multi",
+     "ok": true,
+     "detail": [
+      "c1_multi",
+      "c1_multi",
+      "c1_multi"
+     ]
+    },
+    {
+     "name": "binding-round-id",
+     "ok": true,
+     "detail": {
+      "binding": "case-c-tools-interrupt-tools-r01",
+      "round": "case-c-tools-interrupt-tools-r01"
+     }
+    },
+    {
+     "name": "session-binding-available",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "binding-round-id",
+     "ok": true,
+     "detail": {
+      "binding": "case-c-tools-interrupt-tools-r01",
+      "round": "case-c-tools-interrupt-tools-r01"
+     }
+    },
+    {
+     "name": "three-unique-tool-ids",
+     "ok": true,
+     "detail": [
+      "c1-r2-1-A",
+      "c1-r2-1-B",
+      "c1-r2-1-C"
+     ]
+    },
+    {
+     "name": "tool-names-c1_multi",
+     "ok": true,
+     "detail": [
+      "c1_multi",
+      "c1_multi",
+      "c1_multi"
+     ]
+    },
+    {
+     "name": "tool-arguments-label-mode",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "tool-labels-ABC",
+     "ok": true,
+     "detail": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    {
+     "name": "one-tool-result-per-id",
+     "ok": true,
+     "detail": {
+      "toolCallIds": [
+       "c1-r2-1-A",
+       "c1-r2-1-B",
+       "c1-r2-1-C"
+      ],
+      "count": 3
+     }
+    },
+    {
+     "name": "card-labels-unique",
+     "ok": true,
+     "detail": {
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "duplicates": []
+     }
+    },
+    {
+     "name": "one-card-per-tool-id",
+     "ok": true,
+     "detail": {
+      "cards": 3,
+      "toolIds": 3
+     }
+    },
+    {
+     "name": "card-content-bound-to-tool-result",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "tool-results-present",
+     "ok": true,
+     "detail": {
+      "count": 3
+     }
+    },
+    {
+     "name": "tool-results-have-image",
+     "ok": true,
+     "detail": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "name": "disconnect-metadata-fields",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "disconnect-metadata-no-payload",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "response-bytes-positive",
+     "ok": true,
+     "detail": 15152
+    },
+    {
+     "name": "response-sha256-shape",
+     "ok": true,
+     "detail": "0778570a..."
+    },
+    {
+     "name": "followup-deliberateDisconnect",
+     "ok": true,
+     "detail": true
+    },
+    {
+     "name": "followup-endsBeforeDone",
+     "ok": true,
+     "detail": false
+    },
+    {
+     "name": "tool-request-completed",
+     "ok": true,
+     "detail": true
+    },
+    {
+     "name": "followup-row-bound-to-round",
+     "ok": true,
+     "detail": {
+      "toolSerial": 1,
+      "toolIndex": 0,
+      "followupSerial": 2,
+      "followupIndex": 1,
+      "boundSerial": 1,
+      "boundIndex": 0
+     }
+    },
+    {
+     "name": "request-row-modes",
+     "ok": true,
+     "detail": {
+      "toolRequestMode": "interrupt-tools",
+      "followupMode": "interrupt-tools",
+      "expected": "interrupt-tools"
+     }
+    },
+    {
+     "name": "request-row-order",
+     "ok": true,
+     "detail": {
+      "toolRequestFollowup": false,
+      "followupFollowup": true
+     }
+    },
+    {
+     "name": "followup-after-tool-request",
+     "ok": true,
+     "detail": {
+      "toolRequestAt": 1793947870044,
+      "followupAt": 1793947870161,
+      "sentAtMs": 1793947870034
+     }
+    },
+    {
+     "name": "followup-toolIds-match-round",
+     "ok": true,
+     "detail": {
+      "rowIds": [
+       "c1-r2-1-A",
+       "c1-r2-1-B",
+       "c1-r2-1-C"
+      ],
+      "sessionToolIds": [
+       "c1-r2-1-A",
+       "c1-r2-1-B",
+       "c1-r2-1-C"
+      ]
+     }
+    },
+    {
+     "name": "stable-observation",
+     "ok": true,
+     "detail": {
+      "consecutivePolls": 3,
+      "required": 2
+     }
+    },
+    {
+     "name": "stable-card-set",
+     "ok": true,
+     "detail": {
+      "stable": [
+       "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+       "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+       "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+      ],
+      "current": [
+       "7052c8a2b6633e8b8e7b2d6150c7698937100ce6ca99447d64e4a6f568175492",
+       "9a51edd17cf87b366aa00b25d9c36996aa490c7ec058ff8ea387c4f365b961f7",
+       "b12a4e64f7e4b829124b2c6429e0286a17279924f4c69920c32eaa64fa55accb"
+      ]
+     }
+    }
+   ],
+   "reasons": []
+  },
+  "case-c-tools-success-r01": {
+   "status": "PASS",
+   "ok": true,
+   "checks": [
+    {
+     "name": "stop-button-absent",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "no-duplicate-card-content",
+     "ok": true,
+     "detail": {
+      "cards": 6,
+      "duplicates": 0
+     }
+    },
+    {
+     "name": "total-card-count",
+     "ok": true,
+     "detail": {
+      "now": 6,
+      "baseline": 3
+     }
+    },
+    {
+     "name": "baseline-cards-preserved",
+     "ok": true,
+     "detail": {
+      "baseline": 3,
+      "missingOrChanged": []
+     }
+    },
+    {
+     "name": "baseline-card-content-unchanged",
+     "ok": true,
+     "detail": {
+      "expected": 3,
+      "lost": []
+     }
+    },
+    {
+     "name": "labels-ABC",
+     "ok": true,
+     "detail": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    {
+     "name": "card-modes-match-round",
+     "ok": true,
+     "detail": {
+      "A": "success",
+      "B": "success",
+      "C": "success"
+     }
+    },
+    {
+     "name": "required-cards-have-image",
+     "ok": true,
+     "detail": {
+      "required": [
+       "A",
+       "B",
+       "C"
+      ],
+      "missing": [],
+      "observed": {
+       "A": true,
+       "B": true,
+       "C": true
+      }
+     }
+    },
+    {
+     "name": "each-card-authoritative-terminal",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "tool-outcomes-match-fixture",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "final-markers-per-label",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "assistant-final-present",
+     "ok": true,
+     "detail": "C1 final success"
+    },
+    {
+     "name": "session-binding-available",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "binding-round-id",
+     "ok": true,
+     "detail": {
+      "binding": "case-c-tools-success-r01",
+      "round": "case-c-tools-success-r01"
+     }
+    },
+    {
+     "name": "three-unique-tool-ids",
+     "ok": true,
+     "detail": [
+      "c1-r2-2-A",
+      "c1-r2-2-B",
+      "c1-r2-2-C"
+     ]
+    },
+    {
+     "name": "tool-names-c1_multi",
+     "ok": true,
+     "detail": [
+      "c1_multi",
+      "c1_multi",
+      "c1_multi"
+     ]
+    },
+    {
+     "name": "tool-arguments-label-mode",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "tool-labels-ABC",
+     "ok": true,
+     "detail": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    {
+     "name": "one-tool-result-per-id",
+     "ok": true,
+     "detail": {
+      "toolCallIds": [
+       "c1-r2-2-A",
+       "c1-r2-2-B",
+       "c1-r2-2-C"
+      ],
+      "count": 3
+     }
+    },
+    {
+     "name": "card-labels-unique",
+     "ok": true,
+     "detail": {
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "duplicates": []
+     }
+    },
+    {
+     "name": "one-card-per-tool-id",
+     "ok": true,
+     "detail": {
+      "cards": 3,
+      "toolIds": 3
+     }
+    },
+    {
+     "name": "card-content-bound-to-tool-result",
+     "ok": true,
+     "detail": {}
+    },
+    {
+     "name": "binding-round-id",
+     "ok": true,
+     "detail": {
+      "binding": "case-c-tools-success-r01",
+      "round": "case-c-tools-success-r01"
+     }
+    }
+   ],
+   "reasons": []
+  }
+ },
+ "screenshotsUsed": {
+  "case-c-tools-interrupt-tools-r01": {
+   "tag": "C-tools-terminal",
+   "sha256": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2"
+  },
+  "case-c-tools-success-r01": {
+   "tag": "C-tools-round2-terminal",
+   "sha256": "a3f816c398270397bac09fc1891aa445cff982d82b5d5ae004ce12366ab04ed2"
+  }
+ },
+ "roundTwoId": "case-c-tools-success-r01",
+ "roundTwo": {
+  "verdict": "PASS",
+  "idsDisjoint": true,
+  "cardsNow": 6,
+  "oldToolStartedCardsKept": true,
+  "toolStartedIds": [
+   "c1-r2-1-A",
+   "c1-r2-1-B",
+   "c1-r2-1-C"
+  ],
+  "roundTwoIds": [
+   "c1-r2-2-A",
+   "c1-r2-2-B",
+   "c1-r2-2-C"
+  ]
+ },
+ "evidence": {
+  "memory": {
+   "at": "2026-11-06T14:51:14.159+08:00",
+   "totalPssKb": 123456
+  },
+  "keyboard": {
+   "known": true,
+   "inputShown": false
+  },
+  "imeBefore": "com.iflytek.inputmethod/.FlyIME",
+  "imeAfter": "com.iflytek.inputmethod/.FlyIME",
+  "process": {
+   "at": "2026-11-06T14:51:14.196+08:00",
+   "package": "com.pipocket.pipoc.debug",
+   "method": "ps+/proc",
+   "known": true,
+   "reason": null,
+   "app": {
+    "pid": 4100,
+    "ppid": 1,
+    "startTime": 100000,
+    "name": "com.pipocket.pipoc.debug"
+   },
+   "engine": {
+    "pid": 4401,
+    "ppid": 4100,
+    "startTime": 120000,
+    "name": "libnode.so",
+    "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so",
+    "generation": null
+   },
+   "decoyRejected": [],
+   "ps": {
+    "argv": [
+     "shell",
+     "ps",
+     "-A",
+     "-o",
+     "PID,PPID,NAME,ARGS"
+    ],
+    "exit": 0,
+    "bytes": 210,
+    "sha256": "4a875db15231aeabb104ddcde5b7e6d5454ebf4eea860dc756ecfef82b49400c",
+    "rows": 2,
+    "table": [
+     {
+      "pid": 4100,
+      "ppid": 1,
+      "name": "com.pipocket.pipoc.debug",
+      "args": "com.pipocket.pipoc.debug"
+     },
+     {
+      "pid": 4401,
+      "ppid": 4100,
+      "name": "libnode.so",
+      "args": null
+     }
+    ]
+   },
+   "proc": {
+    "app": {
+     "pid": 4100,
+     "ppid": 1,
+     "startTime": 100000,
+     "argv0": "com.pipocket.pipoc.debug"
+    },
+    "engine": {
+     "pid": 4401,
+     "ppid": 4100,
+     "startTime": 120000,
+     "argv0": "/data/app/com.pipocket.pipoc.debug-1/lib/arm64/libnode.so"
+    }
+   },
+   "watched": {}
+  },
+  "rounds": [
+   {
+    "roundId": "case-c-tools-interrupt-tools-r01",
+    "caseId": "CLI--good-case-c-tools-interrupt-tools-r01",
+    "scenario": "case-c-tools",
+    "mode": "interrupt-tools",
+    "roundIndex": 1,
+    "sessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionSha256": "6af358246c948c717fe7bd257ef67a71ef2cb3df8f7ecbc6ded761c4caabd3e1",
+    "caseIdPersisted": true
+   },
+   {
+    "roundId": "case-c-tools-success-r01",
+    "caseId": "CLI--good-case-c-tools-success-r01",
+    "scenario": "case-c-tools",
+    "mode": "success",
+    "roundIndex": 1,
+    "sessionPath": "files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/2026-11-05T04-46-59-161Z_01a1aa08-1658-723f-adf4-a83910207250.jsonl",
+    "sessionSha256": "7ef870e5c627c42dc76d819578c150e1fb16591c4d1ac4580d6c0796ca1e085c",
+    "caseIdPersisted": true
+   }
+  ],
+  "disconnectTools": {
+   "toolRequest": {
+    "serial": 1,
+    "fixtureIndex": 0,
+    "at": 1793947870044,
+    "mode": "interrupt-tools",
+    "followup": false,
+    "responseEndsDone": true,
+    "deliberateDisconnect": false
+   },
+   "followup": {
+    "serial": 2,
+    "fixtureIndex": 1,
+    "at": 1793947870161,
+    "mode": "interrupt-tools",
+    "followup": true,
+    "toolIds": [
+     "c1-r2-1-A",
+     "c1-r2-1-B",
+     "c1-r2-1-C"
+    ],
+    "deliberateDisconnect": true,
+    "responseEndsDone": false,
+    "responseBytes": 15152,
+    "responseSha256": "0778570a6fcf6bb698991439eae57021829b4fc74c5cf6f8d46bd3df9bb17337"
+   }
+  }
+ },
+ "finalStatus": "PASS",
+ "finishedAt": "2026-11-06T14:51:14.283+08:00",
+ "exitCode": 0,
+ "evidenceClass": "SIMULATED",
+ "transportKind": "fake-world:D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\cli\\neg-c-tools-good\\world.json"
+}

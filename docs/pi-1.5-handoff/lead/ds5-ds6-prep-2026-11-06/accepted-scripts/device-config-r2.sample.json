@@ -1,0 +1,49 @@
+{
+ "_comment": "DS3-R2 config sample. Copy per device run; DS6 fills apkSha256 from the DS5 frozen candidate. The sealed sample remains unchanged; this adds the R2 keys.",
+ "device": "phone or tablet",
+ "deviceSerial": "<device serial>",
+ "package": "<own debug package>",
+ "apkSha256": "<DS5 frozen candidate APK sha256; DS6 pulls base.apk and hashes it>",
+ "fakeProvider": "probe-c1-r2",
+ "fakeModel": "c1-r2",
+ "screenshotSizes": [
+  [
+   1440,
+   3168
+  ],
+  [
+   3168,
+   1440
+  ]
+ ],
+ "evidenceRoot": "<absolute path under the DS6 task root>",
+ "gateStateRoot": "<absolute path under the DS6 task root; new per fresh case>",
+ "fixtureRequestLog": "<absolute path of the DS6 staging fixture requests.jsonl>",
+ "adbPath": "D:/Android/sdk/platform-tools/adb.exe",
+ "androidCliPath": "C:/Users/12648/AppData/AndroidCLI/android.exe",
+ "sdk": "D:/Android/sdk",
+ "promptLarge": "C1R2 large",
+ "promptSuccess": "C1R2 success",
+ "promptError": "C1R2 error",
+ "promptAbort": "C1R2 abort",
+ "promptInterrupt": "C1R2 interrupt",
+ "promptInterruptTools": "C1R2 interrupt-tools",
+ "largeTimeoutSeconds": 240,
+ "modeTimeoutSeconds": 150,
+ "partialTimeoutSeconds": 90,
+ "abortSettleSeconds": 90,
+ "engineStopSeconds": 60,
+ "engineStartSeconds": 90,
+ "offscreenMaxScrolls": 10,
+ "pollSeconds": 5,
+ "launchSettleSeconds": 3,
+ "scrollSettleSeconds": 0.8,
+ "_r2Keys": {
+  "disconnectSettleSeconds": 120,
+  "stablePolls": 3,
+  "backgroundSettleSeconds": 5,
+  "resumeUiSeconds": 60,
+  "processPollSeconds": 1.0,
+  "pauseReobserveSeconds": 30
+ }
+}

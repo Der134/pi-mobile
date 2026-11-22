@@ -1,0 +1,99 @@
+{
+  "capturedAt": "2026-11-05T19:38:07.946Z",
+  "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\loadcase-one-@juicesharp_rpiv-ask-user-question\\cwd",
+  "mode": "rpc",
+  "model": {
+    "provider": "unknown",
+    "id": "unknown"
+  },
+  "toolCount": 11,
+  "tools": [
+    {
+      "name": "read",
+      "source": null,
+      "exposure": "direct",
+      "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2"
+    },
+    {
+      "name": "bash",
+      "source": null,
+      "exposure": "direct",
+      "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If "
+    },
+    {
+      "name": "powershell",
+      "source": null,
+      "exposure": "direct",
+      "description": "Execute a PowerShell command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first"
+    },
+    {
+      "name": "edit",
+      "source": null,
+      "exposure": "direct",
+      "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect t"
+    },
+    {
+      "name": "write",
+      "source": null,
+      "exposure": "direct",
+      "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories."
+    },
+    {
+      "name": "grep",
+      "source": null,
+      "exposure": "direct",
+      "description": "Search file contents for a pattern. Returns matching lines with file paths and line numbers. Respects .gitignore. Output is truncated to 100 matches or 50KB (wh"
+    },
+    {
+      "name": "find",
+      "source": null,
+      "exposure": "direct",
+      "description": "Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to 1000 results or 50KB"
+    },
+    {
+      "name": "ls",
+      "source": null,
+      "exposure": "direct",
+      "description": "List directory contents. Returns entries sorted alphabetically, with '/' suffix for directories. Includes dotfiles. Output is truncated to 500 entries or 50KB ("
+    },
+    {
+      "name": "ask_user_question",
+      "source": null,
+      "exposure": "model-only",
+      "description": "Ask the user one or more structured questions during execution. Use when you need to:\n1. Gather user preferences or requirements\n2. Clarify ambiguous instructio"
+    },
+    {
+      "name": "codemode",
+      "source": null,
+      "exposure": "model-only",
+      "description": "Run JavaScript that calls other tools. The input is raw JavaScript (not JSON, no code fence), run as an async function body in a QuickJS sandbox: top-level `awa"
+    },
+    {
+      "name": "tool_search",
+      "source": null,
+      "exposure": "model-only",
+      "description": "# Tool discovery\n\nSearches over deferred tool metadata with BM25 and exposes matching tools for the next model call.\n\nSome of the tools, such as tools of MCP se"
+    }
+  ],
+  "activeToolCount": 5,
+  "activeTools": [
+    "read",
+    "bash",
+    "edit",
+    "write",
+    "ask_user_question"
+  ],
+  "commandCount": 2,
+  "commands": [
+    {
+      "name": "llama",
+      "source": "extension",
+      "description": "Manage llama.cpp router models"
+    },
+    {
+      "name": "mcp",
+      "source": "extension",
+      "description": "Manage MCP servers: sign in, reconnect, enable or disable, and change exposure"
+    }
+  ]
+}

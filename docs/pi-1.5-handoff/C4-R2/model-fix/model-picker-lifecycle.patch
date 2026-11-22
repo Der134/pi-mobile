@@ -1,0 +1,30 @@
+--- a/app/lib/chat_page.dart
++++ b/app/lib/chat_page.dart
+@@ -684,11 +684,14 @@
+     // pi 1.3.0 / OpenRouter 按 key 列表：同一分组内加搜索，避免上百条模型翻找。
+     final t = PiTokens.of(context);
+     final searchCtrl = TextEditingController();
++    ModalRoute<void>? sheetRoute;
+     try {
+       await showModalBottomSheet<void>(
+         context: context,
+         isScrollControlled: true,
+-        builder: (ctx) => StatefulBuilder(
++        builder: (ctx) {
++          sheetRoute = ModalRoute.of<void>(ctx);
++          return StatefulBuilder(
+           builder: (ctx, setSheetState) {
+             final groups = groupModels(filterModels(models, searchCtrl.text));
+             return SafeArea(
+@@ -830,8 +833,10 @@
+               ),
+             );
+           },
+-        ),
++          );
++        },
+       );
++      await sheetRoute?.completed;
+     } finally {
+       searchCtrl.dispose();
+     }

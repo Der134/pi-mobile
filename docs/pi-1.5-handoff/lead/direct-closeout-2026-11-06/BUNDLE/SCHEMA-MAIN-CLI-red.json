@@ -1,0 +1,590 @@
+{
+  "argv": [
+    "D:/Programs/nodejs/node.exe",
+    "--import",
+    "file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/BUNDLE/cli-hook.mjs",
+    "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-direct-closeout-20261106-kjhiqig5\\engine\\pi-apk\\dist\\bundle\\cli.js",
+    "--mode",
+    "rpc",
+    "--no-extensions",
+    "--no-skills",
+    "--no-prompt-templates",
+    "--no-themes",
+    "--no-mcp",
+    "--no-approve",
+    "-e",
+    "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\schema-main-cli-31kz5jnj\\schema-extension.mjs",
+    "--provider",
+    "faux",
+    "--model",
+    "faux-1",
+    "--tools",
+    "probe_schema_0,probe_schema_1,probe_schema_2,probe_schema_3,probe_schema_4,probe_schema_5,probe_schema_6,probe_schema_7,probe_schema_8,probe_schema_9,probe_schema_10"
+  ],
+  "exit": 0,
+  "scope": "Actual unchanged dist/bundle/cli.js JSONL RPC entry with only explicit local extension, fixed eleven prior runtime-check cases, local faux provider and actual bundled agent/validator/tool executors; hook rejects network; no real model/credentials/device",
+  "fixtureSha256": "73c6f92b80974d4710f0141c75af0f3ee23edd9bf38e69debefc1cb98bb0a85a",
+  "sourceRuntimeCheckSha256": "124ed36d82efe01b23972f892ecdb3d34b9ac13334cc37b31c261e084a9dcdd7",
+  "fauxState": {
+    "calls": 2,
+    "cases": [
+      {
+        "i": 0,
+        "name": "draft7 JSON rejects invalid text",
+        "valid": false,
+        "expected": {
+          "payload": "{:}"
+        }
+      },
+      {
+        "i": 1,
+        "name": "draft7 JSON accepts actual JSON",
+        "valid": true,
+        "expected": {
+          "payload": "{\"n\":1}"
+        }
+      },
+      {
+        "i": 2,
+        "name": "draft7 base64 rejects invalid alphabet",
+        "valid": false,
+        "expected": {
+          "payload": "%not-base64"
+        }
+      },
+      {
+        "i": 3,
+        "name": "draft7 base64 rejects encoded invalid JSON",
+        "valid": false,
+        "expected": {
+          "payload": "ezp9Cg=="
+        }
+      },
+      {
+        "i": 4,
+        "name": "draft7 base64 rejects JSON that is not base64",
+        "valid": false,
+        "expected": {
+          "payload": "{}"
+        }
+      },
+      {
+        "i": 5,
+        "name": "draft7 base64 JSON accepts UTF8",
+        "valid": true,
+        "expected": {
+          "payload": "eyJ0ZXh0Ijoi5Lit5paH8J+YgCJ9"
+        }
+      },
+      {
+        "i": 6,
+        "name": "historic resource ignores prefixItems",
+        "valid": true,
+        "expected": {
+          "payload": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "i": 7,
+        "name": "future resource enforces dependentRequired",
+        "valid": false,
+        "expected": {
+          "payload": {
+            "foo": 1
+          }
+        }
+      },
+      {
+        "i": 8,
+        "name": "future resource accepts dependency present",
+        "valid": true,
+        "expected": {
+          "payload": {
+            "foo": 1,
+            "bar": 2
+          }
+        }
+      },
+      {
+        "i": 9,
+        "name": "2020 content remains annotation",
+        "valid": true,
+        "expected": {
+          "payload": "{}"
+        }
+      },
+      {
+        "i": 10,
+        "name": "existing numeric coercion remains",
+        "valid": true,
+        "expected": {
+          "count": 42
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "i": 0,
+      "name": "draft7 JSON rejects invalid text",
+      "valid": false,
+      "expected": {
+        "payload": "{:}"
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:0",
+        "toolName": "probe_schema_0",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":\"{:}\"}"
+            }
+          ],
+          "details": {
+            "payload": "{:}"
+          }
+        },
+        "isError": false,
+        "durationMs": 3
+      },
+      "executions": [
+        {
+          "i": 0,
+          "args": {
+            "payload": "{:}"
+          }
+        }
+      ],
+      "passed": false
+    },
+    {
+      "i": 1,
+      "name": "draft7 JSON accepts actual JSON",
+      "valid": true,
+      "expected": {
+        "payload": "{\"n\":1}"
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:1",
+        "toolName": "probe_schema_1",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":\"{\\\"n\\\":1}\"}"
+            }
+          ],
+          "details": {
+            "payload": "{\"n\":1}"
+          }
+        },
+        "isError": false,
+        "durationMs": 2
+      },
+      "executions": [
+        {
+          "i": 1,
+          "args": {
+            "payload": "{\"n\":1}"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "i": 2,
+      "name": "draft7 base64 rejects invalid alphabet",
+      "valid": false,
+      "expected": {
+        "payload": "%not-base64"
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:2",
+        "toolName": "probe_schema_2",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":\"%not-base64\"}"
+            }
+          ],
+          "details": {
+            "payload": "%not-base64"
+          }
+        },
+        "isError": false,
+        "durationMs": 2
+      },
+      "executions": [
+        {
+          "i": 2,
+          "args": {
+            "payload": "%not-base64"
+          }
+        }
+      ],
+      "passed": false
+    },
+    {
+      "i": 3,
+      "name": "draft7 base64 rejects encoded invalid JSON",
+      "valid": false,
+      "expected": {
+        "payload": "ezp9Cg=="
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:3",
+        "toolName": "probe_schema_3",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":\"ezp9Cg==\"}"
+            }
+          ],
+          "details": {
+            "payload": "ezp9Cg=="
+          }
+        },
+        "isError": false,
+        "durationMs": 2
+      },
+      "executions": [
+        {
+          "i": 3,
+          "args": {
+            "payload": "ezp9Cg=="
+          }
+        }
+      ],
+      "passed": false
+    },
+    {
+      "i": 4,
+      "name": "draft7 base64 rejects JSON that is not base64",
+      "valid": false,
+      "expected": {
+        "payload": "{}"
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:4",
+        "toolName": "probe_schema_4",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":\"{}\"}"
+            }
+          ],
+          "details": {
+            "payload": "{}"
+          }
+        },
+        "isError": false,
+        "durationMs": 2
+      },
+      "executions": [
+        {
+          "i": 4,
+          "args": {
+            "payload": "{}"
+          }
+        }
+      ],
+      "passed": false
+    },
+    {
+      "i": 5,
+      "name": "draft7 base64 JSON accepts UTF8",
+      "valid": true,
+      "expected": {
+        "payload": "eyJ0ZXh0Ijoi5Lit5paH8J+YgCJ9"
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:5",
+        "toolName": "probe_schema_5",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":\"eyJ0ZXh0Ijoi5Lit5paH8J+YgCJ9\"}"
+            }
+          ],
+          "details": {
+            "payload": "eyJ0ZXh0Ijoi5Lit5paH8J+YgCJ9"
+          }
+        },
+        "isError": false,
+        "durationMs": 1
+      },
+      "executions": [
+        {
+          "i": 5,
+          "args": {
+            "payload": "eyJ0ZXh0Ijoi5Lit5paH8J+YgCJ9"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "i": 6,
+      "name": "historic resource ignores prefixItems",
+      "valid": true,
+      "expected": {
+        "payload": [
+          1,
+          2,
+          3
+        ]
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:6",
+        "toolName": "probe_schema_6",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":[\"1\",2,3]}"
+            }
+          ],
+          "details": {
+            "payload": [
+              "1",
+              2,
+              3
+            ]
+          }
+        },
+        "isError": false,
+        "durationMs": 1
+      },
+      "executions": [
+        {
+          "i": 6,
+          "args": {
+            "payload": [
+              "1",
+              2,
+              3
+            ]
+          }
+        }
+      ],
+      "passed": false
+    },
+    {
+      "i": 7,
+      "name": "future resource enforces dependentRequired",
+      "valid": false,
+      "expected": {
+        "payload": {
+          "foo": 1
+        }
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:7",
+        "toolName": "probe_schema_7",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Validation failed for tool \"probe_schema_7\":\n  - payload.bar: required when foo is present\n\nReceived arguments:\n{\n  \"payload\": {\n    \"foo\": 1\n  }\n}"
+            }
+          ],
+          "details": {}
+        },
+        "isError": true
+      },
+      "executions": [],
+      "passed": true
+    },
+    {
+      "i": 8,
+      "name": "future resource accepts dependency present",
+      "valid": true,
+      "expected": {
+        "payload": {
+          "foo": 1,
+          "bar": 2
+        }
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:8",
+        "toolName": "probe_schema_8",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":{\"foo\":1,\"bar\":2}}"
+            }
+          ],
+          "details": {
+            "payload": {
+              "foo": 1,
+              "bar": 2
+            }
+          }
+        },
+        "isError": false,
+        "durationMs": 1
+      },
+      "executions": [
+        {
+          "i": 8,
+          "args": {
+            "payload": {
+              "foo": 1,
+              "bar": 2
+            }
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "i": 9,
+      "name": "2020 content remains annotation",
+      "valid": true,
+      "expected": {
+        "payload": "{}"
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:9",
+        "toolName": "probe_schema_9",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"payload\":\"{}\"}"
+            }
+          ],
+          "details": {
+            "payload": "{}"
+          }
+        },
+        "isError": false,
+        "durationMs": 1
+      },
+      "executions": [
+        {
+          "i": 9,
+          "args": {
+            "payload": "{}"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "i": 10,
+      "name": "existing numeric coercion remains",
+      "valid": true,
+      "expected": {
+        "count": 42
+      },
+      "toolEnd": {
+        "type": "tool_execution_end",
+        "toolCallId": "schema:10",
+        "toolName": "probe_schema_10",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"count\":42}"
+            }
+          ],
+          "details": {
+            "count": 42
+          }
+        },
+        "isError": false,
+        "durationMs": 0
+      },
+      "executions": [
+        {
+          "i": 10,
+          "args": {
+            "count": 42
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "trace": [],
+  "responses": [
+    {
+      "id": "state",
+      "type": "response",
+      "command": "get_state",
+      "success": true,
+      "data": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux Model",
+          "api": "faux:1793898327363:x0dfbc2dj6",
+          "provider": "faux",
+          "baseUrl": "http://localhost:0",
+          "reasoning": false,
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 16384
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionFile": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\schema-main-cli-31kz5jnj\\agent\\sessions\\--C--Users-12648-AppData-Local-Temp-pipocket-bundle-closeout-20261106-knfg8ys6-schema-main-cli-31kz5jnj-cwd--\\2026-11-05T17-05-26-890Z_01a1acac-2b69-72bb-bcd9-bbed433077b5.jsonl",
+        "sessionId": "01a1acac-2b69-72bb-bcd9-bbed433077b5",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      }
+    },
+    {
+      "id": "commands",
+      "type": "response",
+      "command": "get_commands",
+      "success": true,
+      "data": {
+        "commands": []
+      }
+    },
+    {
+      "id": "prompt",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "started"
+      }
+    }
+  ],
+  "allPass": false
+}

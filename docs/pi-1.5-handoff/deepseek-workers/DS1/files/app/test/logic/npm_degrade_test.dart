@@ -1,0 +1,109 @@
+// ISSUE-096 契约测试：npm 入口缺失时**不能留下指向不存在文件的陈旧 `npmCommand`**。
+//
+// 背景（B14 真机取证，2026-10-10）：删掉 `<support>/npm` 后引擎照常启动，但 `settings.json` 里
+// 那条 `npmCommand` 仍指向已不存在的 `npm-cli.js`（修复前后 sha256 逐字节相同 ⇒ 没被清理）。
+// 后果：pi 的 `npm:` 会 spawn 一个不存在的路径，而不是文档承诺的 `spawn npm ENOENT`。
+//
+// 运行：dart run app/test/logic/npm_degrade_test.dart（或 tools/run-logic-tests.ps1）
+
+import 'dart:io' show Directory, File, Platform, exit;
+
+int failures = 0;
+void check(bool ok, String label, [String extra = '']) {
+  if (ok) {
+    print('  PASS  $label');
+  } else {
+    failures++;
+    print('  FAIL  $label $extra');
+  }
+}
+
+String readLib(String name) {
+  final starts = <Directory>[File.fromUri(Platform.script).parent, Directory.current];
+  for (final start in starts) {
+    var dir = start;
+    for (var i = 0; i < 6; i++) {
+      for (final p in <String>[
+        '${dir.path}/lib/$name',
+        '${dir.path}/app/lib/$name',
+        '${dir.path}/pipocket/app/lib/$name',
+      ]) {
+        final f = File(p);
+        if (f.existsSync()) return f.readAsStringSync();
+      }
+      final up = dir.parent;
+      if (up.path == dir.path) break;
+      dir = up;
+    }
+  }
+  failures++;
+  print('  FAIL  找不到 lib/$name');
+  return '';
+}
+
+String bodyAfter(String src, String signature) {
+  final i = src.indexOf(signature);
+  if (i < 0) return '';
+  final start = src.indexOf('{', i);
+  if (start < 0) return '';
+  var depth = 0;
+  for (var j = start; j < src.length; j++) {
+    final c = src[j];
+    if (c == '{') {
+      depth++;
+    } else if (c == '}') {
+      depth--;
+      if (depth == 0) return src.substring(start, j + 1);
+    }
+  }
+  return '';
+}
+
+void main() {
+  final svc = readLib('engine_service.dart');
+  if (svc.isEmpty) {
+    print('\nnpm_degrade_test: 源文件缺失');
+    exit(1);
+  }
+  final fn = bodyAfter(svc, 'Future<void> _injectNpmCommand(String nativeDir, String home)');
+  check(fn.isNotEmpty, '_injectNpmCommand 可定位');
+
+  print('== 入口缺失分支：清理陈旧值（ISSUE-096）==');
+  final iMissing = fn.indexOf('if (!File(cli).existsSync())');
+  check(iMissing >= 0, '先判「入口不存在」');
+  final tail = iMissing < 0 ? '' : fn.substring(iMissing);
+  check(tail.contains("conf.remove('npmCommand')"), '入口缺失时**移除** npmCommand（不是留着）');
+  check(tail.contains("endsWith('npm-cli.js')"), '只清自己写过的那条（用户自定义命令不动）');
+  // DS1：清理与注入改为 ConfigStore.update(…, transaction: _startupSettingsTransaction) 的锁内
+  // 读-改-写，落盘由 return jsonEncode(conf) 交给共同锁事务（不再是裸 writeAsString）。
+  check(tail.contains('return jsonEncode(conf)'), '清理交给锁内读-改-写落盘');
+  check(tail.indexOf('return jsonEncode(conf)') > tail.indexOf('conf.remove'), '清完才 return');
+
+  print('== 入口存在的分支：口径不回归 ==');
+  final iInject = fn.indexOf("conf['npmCommand'] = ['\$nativeDir/libnode.so', cli];");
+  check(iInject > iMissing, '入口存在时才会走到注入逻辑');
+  check(fn.contains("conf['npmCommand'] = ['\$nativeDir/libnode.so', cli];"), '注入形态不变');
+  check(fn.contains("if (cur is List && cur.isNotEmpty && !'"),
+      '用户自定义 npmCommand 仍被尊重（原字节不改写）');
+
+  print('== DS1：共同锁接线不回归 ==');
+  check(fn.contains('ConfigStore.decode(f, text)'), '写入仍以严格解码开始（坏 JSON 拒绝）');
+  check(fn.contains('transaction: _startupSettingsTransaction'), '启动期写入接入共同锁事务');
+
+  print('== 3B.3：npm 缺失时拒绝混合资产，提示整组重装 ==');
+  final iStart = svc.indexOf("await _prepare(attempt, startupIo.extractNpm());");
+  check(iStart > 0, '启动路径调用 extractNpm()');
+  check(iStart < svc.indexOf("await _prepare(attempt, _injectNpmCommand(nativeDir, home));"),
+      'extractNpm 在 _injectNpmCommand **之前**（先补目录再决定注入）');
+  final setup = readLib('engine_setup.dart');
+  check(setup.contains('_installer.isBundleInstalled(support, want, piVersion, _piRequired, _npmRequired)'),
+      '启动前核验 pi/npm 组合标记与关键入口');
+  check(setup.contains('pi/npm 资产组不完整，请在引擎页重新安装资产'),
+      '混合状态明确要求整组重装');
+
+  if (failures > 0) {
+    print('\nnpm_degrade_test: $failures 项失败');
+    exit(1);
+  }
+  print('\nnpm_degrade_test: 全部通过');
+}

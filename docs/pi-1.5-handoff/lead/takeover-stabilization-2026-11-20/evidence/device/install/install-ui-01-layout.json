@@ -1,0 +1,651 @@
+[
+  {
+    "window-title": "",
+    "type": "SYSTEM",
+    "layer": 1,
+    "bounds": "[0,0][3200,82]",
+    "content": [
+      {
+        "class": "android.widget.FrameLayout",
+        "bounds": "[0,0][3200,82]",
+        "center": "[1600,41]",
+        "children": [
+          {
+            "class": "android.widget.FrameLayout",
+            "resource-id": "com.android.systemui:id/status_bar_launch_animation_container",
+            "bounds": "[0,0][3200,82]",
+            "center": "[1600,41]"
+          },
+          {
+            "class": "android.widget.FrameLayout",
+            "resource-id": "com.android.systemui:id/status_bar_container",
+            "bounds": "[0,0][3200,82]",
+            "center": "[1600,41]",
+            "children": [
+              {
+                "class": "androidx.compose.ui.platform.ComposeView",
+                "bounds": "[0,0][3200,82]",
+                "center": "[1600,41]",
+                "children": [
+                  {
+                    "class": "android.view.View",
+                    "bounds": "[0,0][3200,82]",
+                    "center": "[1600,41]",
+                    "children": [
+                      {
+                        "class": "androidx.compose.ui.viewinterop.ViewFactoryHolder",
+                        "hidden": true,
+                        "children": [
+                          {
+                            "class": "android.widget.FrameLayout",
+                            "resource-id": "com.android.systemui:id/status_bar",
+                            "bounds": "[0,0][3200,82]",
+                            "center": "[1600,41]",
+                            "children": [
+                              {
+                                "class": "android.widget.FrameLayout",
+                                "resource-id": "com.android.systemui:id/status_bar_icons",
+                                "bounds": "[0,0][3200,82]",
+                                "center": "[1600,41]",
+                                "children": [
+                                  {
+                                    "class": "android.widget.LinearLayout",
+                                    "resource-id": "com.android.systemui:id/status_bar_contents",
+                                    "bounds": "[40,0][3160,82]",
+                                    "center": "[1600,41]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.ViewGroup",
+                                        "resource-id": "com.android.systemui:id/system_icon_area",
+                                        "bounds": "[40,12][3156,82]",
+                                        "center": "[1598,47]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.FrameLayout",
+                                            "resource-id": "com.android.systemui:id/fullscreen_notification_icon_area",
+                                            "bounds": "[411,12][1989,82]",
+                                            "center": "[1200,47]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.ViewGroup",
+                                                "resource-id": "com.android.systemui:id/notificationIcons",
+                                                "bounds": "[411,12][501,82]",
+                                                "center": "[456,47]",
+                                                "children": [
+                                                  {
+                                                    "content-desc": "Outlook通知：",
+                                                    "bounds": "[411,12][456,82]",
+                                                    "center": "[433,47]"
+                                                  },
+                                                  {
+                                                    "content-desc": "Android 系统通知：",
+                                                    "bounds": "[456,12][501,82]",
+                                                    "center": "[478,47]"
+                                                  },
+                                                  {
+                                                    "content-desc": "小米社区通知：",
+                                                    "bounds": "[456,12][501,82]",
+                                                    "center": "[478,47]"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.ViewGroup",
+                                            "resource-id": "com.android.systemui:id/system_icons",
+                                            "bounds": "[1989,12][3156,82]",
+                                            "center": "[2572,47]",
+                                            "children": [
+                                              {
+                                                "class": "androidx.compose.ui.platform.ComposeView",
+                                                "off-screen": true,
+                                                "hidden": true,
+                                                "children": [
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "off-screen": true,
+                                                    "hidden": true
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.widget.LinearLayout",
+                                                "resource-id": "com.android.systemui:id/statusIcons",
+                                                "bounds": "[1993,12][3066,82]",
+                                                "center": "[2529,47]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.FrameLayout",
+                                                    "off-screen": true,
+                                                    "hidden": true
+                                                  },
+                                                  {
+                                                    "class": "android.widget.LinearLayout",
+                                                    "resource-id": "com.android.systemui:id/fullscreen_network_speed_view",
+                                                    "content-desc": "0.08KB/s",
+                                                    "bounds": "[2922,22][2973,72]",
+                                                    "center": "[2947,47]",
+                                                    "children": [
+                                                      {
+                                                        "class": "android.widget.FrameLayout",
+                                                        "resource-id": "com.android.systemui:id/network_speed_container",
+                                                        "bounds": "[2926,22][2973,72]",
+                                                        "center": "[2949,47]",
+                                                        "children": [
+                                                          {
+                                                            "class": "android.widget.TextView",
+                                                            "resource-id": "com.android.systemui:id/network_speed_number",
+                                                            "text": "0.08 ",
+                                                            "bounds": "[2926,23][2973,48]",
+                                                            "center": "[2949,35]"
+                                                          },
+                                                          {
+                                                            "class": "android.widget.TextView",
+                                                            "resource-id": "com.android.systemui:id/network_speed_unit",
+                                                            "text": "KB/s ",
+                                                            "bounds": "[2927,45][2972,67]",
+                                                            "center": "[2949,56]"
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "content-desc": "振铃器静音。",
+                                                    "bounds": "[2973,22][3016,72]",
+                                                    "center": "[2994,47]"
+                                                  },
+                                                  {
+                                                    "class": "android.widget.FrameLayout",
+                                                    "resource-id": "com.android.systemui:id/wifi_combo",
+                                                    "content-desc": "WLAN 信号强度为三格。",
+                                                    "bounds": "[3016,22][3066,72]",
+                                                    "center": "[3041,47]",
+                                                    "children": [
+                                                      {
+                                                        "class": "android.widget.FrameLayout",
+                                                        "resource-id": "com.android.systemui:id/wifi_group",
+                                                        "bounds": "[3016,22][3066,72]",
+                                                        "center": "[3041,47]",
+                                                        "children": [
+                                                          {
+                                                            "class": "android.widget.ImageView",
+                                                            "resource-id": "com.android.systemui:id/wifi_signal",
+                                                            "bounds": "[3016,22][3066,72]",
+                                                            "center": "[3041,47]"
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.widget.LinearLayout",
+                                                "resource-id": "com.android.systemui:id/battery",
+                                                "content-desc": "正在充电，已完成百分之 100。",
+                                                "bounds": "[3066,12][3156,82]",
+                                                "center": "[3111,47]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.FrameLayout",
+                                                    "resource-id": "com.android.systemui:id/battery_icon_container",
+                                                    "bounds": "[3066,12][3136,82]",
+                                                    "center": "[3101,47]",
+                                                    "children": [
+                                                      {
+                                                        "class": "android.widget.ImageView",
+                                                        "resource-id": "com.android.systemui:id/hollow_battery_image",
+                                                        "bounds": "[3066,22][3136,72]",
+                                                        "center": "[3101,47]"
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "class": "android.widget.ImageView",
+                                                    "resource-id": "com.android.systemui:id/battery_charge_out_image",
+                                                    "bounds": "[3136,12][3156,82]",
+                                                    "center": "[3146,47]"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.widget.LinearLayout",
+                                                "resource-id": "com.android.systemui:id/home_privacy_container",
+                                                "off-screen": true,
+                                                "hidden": true,
+                                                "children": [
+                                                  {
+                                                    "class": "android.view.ViewGroup",
+                                                    "resource-id": "com.android.systemui:id/privacy_chip_container",
+                                                    "off-screen": true,
+                                                    "hidden": true,
+                                                    "children": [
+                                                      {
+                                                        "class": "android.widget.ImageView",
+                                                        "resource-id": "com.android.systemui:id/privacy_chip",
+                                                        "off-screen": true,
+                                                        "hidden": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.widget.LinearLayout",
+                                        "resource-id": "com.android.systemui:id/phone_status_bar_left_container",
+                                        "bounds": "[44,12][411,82]",
+                                        "center": "[227,47]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.FrameLayout",
+                                            "resource-id": "com.android.systemui:id/operator_name_frame",
+                                            "off-screen": true,
+                                            "hidden": true
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "resource-id": "com.android.systemui:id/clock",
+                                            "text": "21:13",
+                                            "bounds": "[52,12][136,82]",
+                                            "center": "[94,47]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "resource-id": "com.android.systemui:id/pad_clock",
+                                            "text": "11月20日 周五",
+                                            "bounds": "[150,12][401,82]",
+                                            "center": "[275,47]"
+                                          },
+                                          {
+                                            "class": "androidx.compose.ui.platform.ComposeView",
+                                            "off-screen": true,
+                                            "hidden": true,
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "off-screen": true,
+                                                "hidden": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "class": "android.widget.LinearLayout",
+                                "resource-id": "com.android.systemui:id/privacy_area",
+                                "bounds": "[3156,0][3196,82]",
+                                "center": "[3176,41]",
+                                "children": [
+                                  {
+                                    "class": "android.widget.LinearLayout",
+                                    "resource-id": "com.android.systemui:id/privacy_container",
+                                    "bounds": "[3164,12][3180,82]",
+                                    "center": "[3172,47]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.ViewGroup",
+                                        "resource-id": "com.android.systemui:id/privacy_chip_container",
+                                        "off-screen": true,
+                                        "hidden": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "window-title": "",
+    "type": "APPLICATION",
+    "active": true,
+    "focused": true,
+    "layer": 0,
+    "bounds": "[0,0][3200,2136]",
+    "content": [
+      {
+        "class": "android.view.View",
+        "interactions": [
+          "CLICKABLE",
+          "FOCUSABLE"
+        ],
+        "bounds": "[0,0][3200,2136]",
+        "center": "[1600,1068]",
+        "children": [
+          {
+            "class": "android.view.View",
+            "bounds": "[0,0][3200,2136]",
+            "center": "[1600,1068]",
+            "children": [
+              {
+                "class": "android.view.View",
+                "bounds": "[0,0][3200,2136]",
+                "center": "[1600,1068]",
+                "children": [
+                  {
+                    "class": "android.view.View",
+                    "bounds": "[0,0][3200,2136]",
+                    "center": "[1600,1068]",
+                    "children": [
+                      {
+                        "class": "android.view.View",
+                        "bounds": "[0,0][3200,2136]",
+                        "center": "[1600,1068]",
+                        "children": [
+                          {
+                            "class": "android.view.View",
+                            "interactions": [
+                              "SCROLLABLE",
+                              "CLICKABLE",
+                              "FOCUSABLE"
+                            ],
+                            "bounds": "[0,0][3200,2136]",
+                            "center": "[1600,1068]",
+                            "children": [
+                              {
+                                "class": "android.view.View",
+                                "content-desc": "聊天社交",
+                                "interactions": [
+                                  "CLICKABLE",
+                                  "FOCUSABLE"
+                                ],
+                                "bounds": "[974,258][2226,485]",
+                                "center": "[1600,371]"
+                              },
+                              {
+                                "class": "android.view.View",
+                                "resource-id": "com.miui.home:id/folder_grid_view",
+                                "interactions": [
+                                  "SCROLLABLE",
+                                  "CLICKABLE",
+                                  "FOCUSABLE"
+                                ],
+                                "bounds": "[974,485][2226,1736]",
+                                "center": "[1600,1110]",
+                                "children": [
+                                  {
+                                    "class": "android.view.View",
+                                    "bounds": "[974,485][2226,1736]",
+                                    "center": "[1600,1110]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[974,485][2226,1736]",
+                                        "center": "[1600,1110]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[974,485][1287,798]",
+                                            "center": "[1130,641]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "Discord",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[980,485][1282,798]",
+                                                "center": "[1131,641]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[1287,485][1600,798]",
+                                            "center": "[1443,641]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "小红书",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[1292,485][1595,798]",
+                                                "center": "[1443,641]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[1600,485][1913,798]",
+                                            "center": "[1756,641]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "Instagram",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[1605,485][1908,798]",
+                                                "center": "[1756,641]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[1913,485][2226,798]",
+                                            "center": "[2069,641]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "Facebook",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[1918,485][2220,798]",
+                                                "center": "[2069,641]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[974,798][1287,1110]",
+                                            "center": "[1130,954]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "Telegram",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[980,798][1282,1110]",
+                                                "center": "[1131,954]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[1287,798][1600,1110]",
+                                            "center": "[1443,954]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "Reddit",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[1292,798][1595,1110]",
+                                                "center": "[1443,954]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[1600,798][1913,1110]",
+                                            "center": "[1756,954]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "TikTok",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[1605,798][1908,1110]",
+                                                "center": "[1756,954]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[1913,798][2226,1110]",
+                                            "center": "[2069,954]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "QQ",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[1918,798][2220,1110]",
+                                                "center": "[2069,954]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[974,1110][1287,1423]",
+                                            "center": "[1130,1266]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "Threads",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[980,1110][1282,1423]",
+                                                "center": "[1131,1266]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[1287,1110][1600,1423]",
+                                            "center": "[1443,1266]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "WhatsApp",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[1292,1110][1595,1423]",
+                                                "center": "[1443,1266]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[1600,1110][1913,1423]",
+                                            "center": "[1756,1266]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "Snapchat",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[1605,1110][1908,1423]",
+                                                "center": "[1756,1266]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[1913,1110][2226,1423]",
+                                            "center": "[2069,1266]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "豆瓣",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[1918,1110][2220,1423]",
+                                                "center": "[2069,1266]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[974,1423][1287,1736]",
+                                            "center": "[1130,1579]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "resource-id": "com.miui.home:id/icon_icon",
+                                                "content-desc": "X",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[980,1423][1282,1736]",
+                                                "center": "[1131,1579]"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

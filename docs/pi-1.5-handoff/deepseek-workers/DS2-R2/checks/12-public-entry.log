@@ -1,0 +1,37 @@
+== test_no_device_negatives.py ==
+PASS expect rejects empty/null/placeholder digests
+PASS expect rejects debug/formal package mixing
+PASS expect rejects external fixtureWorkspace and wrong local APK
+PASS preflight passes for the declared installed APK
+PASS preflight blocks an unrelated installed APK (leader counterexample)
+PASS preflight blocks wrong foreground and wrong screenshot size
+PASS workspace rejects every dangerous path with zero destructive commands
+PASS workspace create/cleanup uses the validated app-owned path
+PASS stale PPID/starttime identity is never killed
+PASS owned identity is killed and confirmed; kill-but-alive is FAILED
+PASS events from another run / before boundary are rejected
+PASS events lacking new session/fixture_start are rejected
+PASS matrix semantic verification passes a real-shaped matrix
+PASS matrix FAILS when every tool result is an error (leader counterexample)
+PASS matrix FAILS on missing tool, duplicate callId, missing restore, fixture_final-only
+PASS matrix FAILS when replace not applied / defer changed bytes / identity missing
+PASS fresh verification passes A->B->C and rejects same-pid / same-run / no-new-session
+PASS fresh verification rejects deleted state and missing restore
+PASS asset inspect excludes .installed marker (leader false-negative fix)
+PASS asset inspect FAILS on mismatched native or dangling link
+PASS no device call happens before input validation
+{"cases": 21, "failed": []}
+== test_no_device_negatives.py exit=0 ==
+== test_app_runner_no_device.py ==
+PASS witness1: one series identity carries prepare->capture; full App main lifecycle PASS
+PASS witness2: wrong parent + plain text blob + missing screenshot cannot PASS
+PASS witness3: cleanup without ownership issues zero destructive commands
+PASS witness4: real fixture events PASS; injected test-only mark fields cannot
+PASS witness5: fresh fixture stage defined; A/B/C independent runs in one series; verify-fresh PASS
+PASS safety gates: wrong APK/foreground/size, pre-existing extension, symlink escape, siblings
+PASS ownership/nonce/serial negatives reject before any destructive action
+PASS offline verify negatives: old/wrong-size PNG, tampered dump, stale events, no visual confirm
+PASS controlled canary byte digests detect content change; user areas metadata-only
+{"cases": 9, "failed": []}
+== test_app_runner_no_device.py exit=0 ==
+{'cases': 2, 'failed': []}

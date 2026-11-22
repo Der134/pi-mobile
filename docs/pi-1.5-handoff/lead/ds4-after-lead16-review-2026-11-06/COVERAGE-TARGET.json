@@ -1,0 +1,148 @@
+{
+  "table": "lead/schema-nine-fix/COVERAGE-ROWS-candidate14.json",
+  "row": {
+    "id": "schema-001",
+    "line": 530,
+    "original": "| schema-001<br>1.5.0<br>2026-11-02 | Initial release: `compile(schema, options)` validates JSON Schema drafts 2020-12 and 7 without `eval` or `new Function`, compiling a schema once into plain closures. `Validator.check` is the boolean check (a type guard for schemas built with the builders), `Validator.errors` reports each failure with a JSON Pointer path. Format checks are in the optional `@earendil-works/pi-schema/formats` entry point. [\u539f\u6587](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/CHANGELOG.md#L7-L7) | \u672a\u5217\u4e3a\u7834\u574f\u6027 | S / \u5f85\u9a8c\u8bc1/P1<br>`app/lib/engine_service.dart:1158; chat_reducer.dart:678`\uff1b\u6d89\u53ca\u8def\u5f84\uff08\u65cf\u7ea7\u63a8\u65ad\uff09\uff1a[ai/src/utils/validation.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/ai/src/utils/validation.ts)\uff1b[coding-agent/src/core/extensions/loader.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/extensions/loader.ts)\uff1b[coding-agent/src/core/extensions/pi-ai-extension-view.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/coding-agent/src/core/extensions/pi-ai-extension-view.ts)\uff1b[schema/src/index.ts](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/src/index.ts) | P-S/S2/E |",
+    "requirement": "Initial release: `compile(schema, options)` validates JSON Schema drafts 2020-12 and 7 without `eval` or `new Function`, compiling a schema once into plain closures. `Validator.check` is the boolean check (a type guard for schemas built with the builders), `Validator.errors` reports each failure with a JSON Pointer path. Format checks are in the optional `@earendil-works/pi-schema/formats` entry point. [\u539f\u6587](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/schema/CHANGELOG.md#L7-L7)",
+    "probe": "P-S/S2/E",
+    "coverageGroup": null,
+    "status": "FACT_LOCAL",
+    "evidence": [
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\schema-options-r2\\result.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\schema-runtime\\result.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\types\\RESULT.json",
+      "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R3\\types\\expanded-r3.ts",
+      "../evidence/conformance-official.json",
+      "../evidence/coerce-official.json",
+      "schema-boundaries/result.json",
+      "fixed-suite.json",
+      "runtime-suite.json",
+      "vitest.stdout",
+      "build-command.json",
+      "runtime-result.json",
+      "asset-verification.json",
+      "provenance.json"
+    ],
+    "closure": "FACT local patched candidate14: all original nine counterexamples fixed; all4213 official inputs match unchanged expectations, with zero check/errors disagreements. Final App/device integration is tracked by existing device rows.",
+    "conditionsHit": "4213 official expected/actual matches;8732 Vitest pass and17 skip; strict source build exit0;11 actual packaged Agent/validator loops.",
+    "remainingAssertions": [],
+    "owner": "C1",
+    "priority": "P1",
+    "priorStatus": "UNKNOWN",
+    "w0Source": {
+      "path": "docs/pi-1.5-handoff/W0-F/pi-1.3-to-1.5-audit-2026-11-04.md",
+      "sha256": "3f8c932cdf45a7a78f8fd15e2372a26e03ad89a50dfcfead911251e8d56205ee",
+      "line": 530
+    },
+    "requiredAssertionsVerbatim": "Initial release: `compile(schema, options)` validates JSON Schema drafts 2020-12 and 7 without `eval` or `new Function`, compiling a schema once into plain closures. `Validator.check` is the boolean check (a type guard for schemas built with the builders), `Validator.errors` reports each failure with a JSON Pointer path. Format checks are in the optional `@earendil-works/pi-schema/formats` entry point.",
+    "experimentThisRound": "FACT R4: 8426 checks including9 official known-failure expectations;45 runtime coercion cases;type-only assertions not treated as type proof",
+    "r2Status": "FACT_PARTIAL",
+    "actualInput": "fixed vendored2020-12/draft7 suite and official45 coercion cases",
+    "entry": "actual pi-schema compile/check/errors/coerce/parse",
+    "actualResponse": "All 4213 fixed official inputs match their original expected values. All nine previously mismatching inputs now match. No check/errors disagreements. Full Vitest 8732 pass and 17 skip; strict source build exit 0. Real packaged validator and Agent loop 11 cases pass with faux provider.",
+    "actualCalls": {
+      "newR4": "see CALLS.json per execution; test assertions are not request counts",
+      "sharedExperiment": "conformance.mjs + coerce-official.mjs",
+      "historicalEvidenceNewCalls": 0
+    },
+    "r3ExecutionKind": "retained R2 evidence",
+    "scope": "Local patched pi1.5.0/assetVersion14 only; no Android, real provider, complete2019-09 or arbitrary custom vocabulary claim.",
+    "r3Status": "FACT_PARTIAL",
+    "r4": {
+      "id": "schema-001",
+      "owner": "C1",
+      "priority": "P1",
+      "priorStatus": "FACT_PARTIAL",
+      "status": "FACT_PARTIAL",
+      "classification": "FACT",
+      "entry": "actual pi-schema compile/check/errors/coerce/parse",
+      "input": "fixed vendored2020-12/draft7 suite and official45 coercion cases",
+      "expected": "check/errors agree; coercion path sharing and nested rules",
+      "counterexample": "all-success fake fixtures or mutations of unchanged objects",
+      "observableResult": "8426 checks including9 official known-failure expectations;45 runtime coercion cases;type-only assertions not treated as type proof",
+      "evidence": [
+        "conformance-official.json",
+        "coerce-official.json"
+      ],
+      "script": "conformance.mjs + coerce-official.mjs",
+      "remainingAssertions": [
+        "Official fixed suite still declares9 known specification failures; all8426 expectations ran, but this is not zero-failure full standards conformance. Need upstream fixes or explicit supported-scope acceptance for those9 cases."
+      ],
+      "crossTaskDependencies": "C1",
+      "executionResult": "EXECUTED_LOCAL",
+      "notExecutedReason": null,
+      "protocolTiming": "worksheet assembled from prewritten executable inputs/assertions; source scripts precede their recorded process execution; no backdated worksheet claim",
+      "scope": "only stated local assertions; not vendor acceptance or all-platform/mobile approval",
+      "requiredAssertion": "Initial release: `compile(schema, options)` validates JSON Schema drafts 2020-12 and 7 without `eval` or `new Function`, compiling a schema once into plain closures. `Validator.check` is the boolean check (a type guard for schemas built with the builders), `Validator.errors` reports each failure with a JSON Pointer path. Format checks are in the optional `@earendil-works/pi-schema/formats` entry point.",
+      "hitForThisRow": "8426 draft2020-12/draft7 check/errors expectations including9 declared failures; full conformance remains partial"
+    },
+    "historicalR3": {
+      "status": "FACT_PARTIAL",
+      "experimentThisRound": "\u672a\u91cd\u590d\u5df2\u9a8c\u8bc1\u9879\uff1b\u4ecd\u6309\u5269\u4f59\u5224\u636e\u63a8\u8fdb",
+      "actualInput": "15\u79cdbuilder\u5b9e\u9645\u6784\u9020/check\uff1bdraft7\u4e0e2020-12\u57fa\u672c\u5b9e\u4f8b\u5728\u7981\u6b62eval/Function\u65f6\u7f16\u8bd1\uff1bcoerce\u53ea\u590d\u5236\u53d8\u5316\u8def\u5f84\u3001\u65e0\u53d8\u5316\u540c\u4e00\u5bf9\u8c61\uff0c\u65e0\u9009\u9879\u7f3acoerce/parse\uff1b166\u5b98\u65b9validator\u63a2\u9488\u53e6\u6267\u884c\u3002",
+      "entry": "\u539fR2\u8bc1\u636e\u6240\u5217\u5b9e\u9645\u5165\u53e3\uff1b\u672c\u8f6e\u672a\u6539\u4ee3\u7801\uff0c\u672a\u91cd\u590d\u6267\u884c",
+      "actualResponse": "15\u79cdbuilder\u5b9e\u9645\u6784\u9020/check\uff1bdraft7\u4e0e2020-12\u57fa\u672c\u5b9e\u4f8b\u5728\u7981\u6b62eval/Function\u65f6\u7f16\u8bd1\uff1bcoerce\u53ea\u590d\u5236\u53d8\u5316\u8def\u5f84\u3001\u65e0\u53d8\u5316\u540c\u4e00\u5bf9\u8c61\uff0c\u65e0\u9009\u9879\u7f3acoerce/parse\uff1b166\u5b98\u65b9validator\u63a2\u9488\u53e6\u6267\u884c\u3002",
+      "actualCalls": {
+        "newR3Calls": 0,
+        "priorCounts": "\u4fdd\u7559\u539fR2\u5404\u539f\u59cb\u8bb0\u5f55\u7684\u8ba1\u6570\uff1b\u6ca1\u6709\u91cd\u65b0\u751f\u6210\u671f\u5f85\u503c",
+        "priorCountsByFile": [
+          {
+            "path": "C1-R2/schema-runtime/result.json",
+            "sha256": "ed818f76d8a2230be0c263d9a3d6933ec89f917d4aa71b106d729b29e5bf5ee0",
+            "counts": {
+              "cases": 166
+            }
+          }
+        ],
+        "note": "\u9010\u6587\u4ef6\u8bb0\u5f55\uff0c\u4e0d\u76f8\u52a0\uff1asummary\u4e0e\u660e\u7ec6\u53ef\u5f15\u7528\u540c\u4e00\u6b21\u8c03\u7528\u3002"
+      },
+      "r3ExecutionKind": "retained R2 evidence"
+    },
+    "r4ExecutionKind": "EXECUTED_LOCAL",
+    "followup": {
+      "classification": "FACT",
+      "result": "9 exact upstream known failures re-executed; true expected/actual and errors preserved, unsupported features not added",
+      "newProtocolCalls": 0,
+      "ownerPreserved": "C1",
+      "newCompileCalls": 9
+    },
+    "r5": {
+      "classification": "FACT",
+      "statusBefore": "FACT_PARTIAL",
+      "statusAfter": "FACT_PARTIAL",
+      "disposition": "FACT: fixed support limits and nine true expected/actual differences retained; no user acceptance inferred",
+      "evidence": [
+        "schema001/SCHEMA001-SCOPE.md"
+      ],
+      "previousRemainingAssertions": [
+        "Official fixed suite still declares9 known specification failures; all8426 expectations ran, but this is not zero-failure full standards conformance. Need upstream fixes or explicit supported-scope acceptance for those9 cases."
+      ],
+      "scope": "fixed local claim only; not all-platform, all-schema or final mobile acceptance",
+      "remainingAssertions": [
+        "explicit support-scope acceptance for the target, or concrete required counterexample/upstream fix"
+      ]
+    },
+    "leaderSchemaFix": {
+      "classification": "FACT",
+      "decision": "User explicitly required all original counterexamples 0..8 to be fixed; no acceptance of those failures.",
+      "candidate": "pi 1.5.0 / assetVersion 14 / pipocket-schema-nine-20261105",
+      "priorStatus": "FACT_PARTIAL",
+      "evidence": [
+        "fixed-suite.json",
+        "runtime-suite.json",
+        "vitest.stdout",
+        "build-command.json",
+        "runtime-result.json",
+        "asset-verification.json",
+        "provenance.json"
+      ],
+      "result": "All 4213 fixed official inputs match their original expected values. All nine previously mismatching inputs now match. No check/errors disagreements. Full Vitest 8732 pass and 17 skip; strict source build exit 0. Real packaged validator and Agent loop 11 cases pass with faux provider.",
+      "scope": "Local patched candidate only. Unmodified upstream/W3 asset remains unchanged. No Android/real-provider/complete 2019-09/custom-vocabulary certification.",
+      "remainingIntegration": "Final App integration, candidate identity and phone/tablet gates belong to existing C3/W6 device rows; this local status does not close them.",
+      "priorClosure": "FACT local assertions recorded; UNKNOWN remaining: Official fixed suite still declares9 known specification failures; all8426 expectations ran, but this is not zero-failure full standards conformance. Need upstream fixes or explicit supported-scope acceptance for those9 cases."
+    }
+  },
+  "originalDs4CounterexampleIdsAreNotCoverageRowIds": true,
+  "noStatusOrOwnerChangeByThisReview": true
+}

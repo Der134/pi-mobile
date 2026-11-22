@@ -1,0 +1,19 @@
+=== PB3 2026-10-10 14:30:28 ===
+① 开诊断帧 -> 'true'
+   重启引擎 -> (True, True)
+② 设黑洞代理 -> (True, ['HTTP 代理（httpProxy） http://127.0.0.1:9'])
+   重启引擎 -> (True, True)
+③ 失败后文本：['网络连接失败或超时 检查网络、代理（httpProxy）与空闲超时（httpIdleTimeoutMs）。 查看网络设置 →']
+④ 导出诊断包 -> False None
+   远端诊断包 = ['diagnostics-2026-10-10T12-25-47-527408.txt', 'diagnostics-2026-10-10T12-23-46-743427.txt']
+   诊断包行数 = 354；[diag] 行 = 36；成功位 false 行 = 5；message_end 行 = 0
+   >> 03:00:38 [diag ←] t=2026-10-10T03:00:38.663430 type=response elapsedMs=807 frame={"id":"r24","type":"response","command":"compact","success":false,"error":"Summarization failed: 429: {\"message\":\"Your account org-*** <
+   >> 03:03:07 [diag ←] t=2026-10-10T03:03:07.566013 type=response elapsedMs=1007 frame={"id":"r28","type":"response","command":"compact","success":false,"error":"Summarization failed: 429 {\"type\":\"error\",\"error\":{\"type
+   >> 03:05:10 [diag ←] t=2026-10-10T03:05:10.966806 type=response elapsedMs=1039 frame={"id":"r30","type":"response","command":"compact","success":false,"error":"Summarization failed: 429 {\"type\":\"error\",\"error\":{\"type
+   >> 03:07:27 [diag ←] t=2026-10-10T03:07:27.977110 type=response elapsedMs=7078 frame={"id":"r34","type":"response","command":"compact","success":false,"error":"Compaction cancelled"}
+   >> 03:14:04 [diag ←] t=2026-10-10T03:14:04.501729 type=response elapsedMs=5 frame={"id":"r10","type":"response","command":"compact","success":false,"error":"Nothing to compact (session too small)"}
+   其他 diag 行（前 3）：['02:49:46 [diag →] t=2026-10-10T02:49:46.384008 type=compact frame={"type":"compact","id":"r22"}', '02:49:46 [diag ←] t=2026-10-10T02:49:46.396688 type=compaction_start frame={"type":"compaction_start","reason":"manual"}', '02:49:53 [diag ←] t=2026-10-10T02:49:53.590222 type=compaction_end frame={"type":"compaction_end","reason":"manual","res']
+⑤ 清黑洞代理 -> (True, ['HTTP 代理（httpProxy） 默认'])
+   关诊断帧 -> 'false'
+   重启引擎 -> (True, True)
+   前台 = Window{897e87b u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}

@@ -1,0 +1,98 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+
+import 'engine_asset_transaction.dart';
+
+class LensRuntime {
+  const LensRuntime(this.root, this.bin);
+  final String root, bin;
+  Map<String, String> get environment => {
+    'PIPOCKET_LENS_PACKAGE_ROOT': '$root/npm/node_modules/pi-lens',
+    'PIPOCKET_LENS_TOOLS_DIR': '$root/tools',
+    'PI_LENS_DISABLE_TOOL_INSTALL': '1',
+    'TSSERVER_PATH': '$root/tools/node_modules/typescript/lib/tsserver.js',
+  };
+}
+
+class LensAssets {
+  LensAssets(this._installer);
+  final EngineAssetTransaction _installer;
+  static const name = 'pipocket-lens-assets';
+
+  Future<LensRuntime> ensure(Directory support, List<int> archive,
+      String manifestText, String nativeDir) async {
+    final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
+    final version = manifest['version'] as int;
+    if (version <= 0 || manifest['piLensVersion'] != '4.4.8' ||
+        sha256.convert(archive).toString() != manifest['archiveSha256']) {
+      throw const FormatException('lens 资产清单或归档校验失败');
+    }
+    final native = File('$nativeDir/libast_grep.so');
+    final header = native.openSync();
+    final bytes = header.readSync(20);
+    header.closeSync();
+    if (bytes.length != 20 || bytes[0] != 0x7f || bytes[1] != 0x45 ||
+        bytes[2] != 0x4c || bytes[3] != 0x46 || bytes[4] != 2 ||
+        bytes[5] != 1 || bytes[18] != 183 || bytes[19] != 0 ||
+        (await sha256.bind(native.openRead()).first).toString() != manifest['nativeSha256']) {
+      throw const FormatException('lens 原生工具 ABI 或内容校验失败');
+    }
+    final files = (manifest['files'] as Map<String, dynamic>).cast<String, String>();
+    final dest = Directory('${support.path}/$name');
+    if (FileSystemEntity.typeSync(dest.path, followLinks: false) == FileSystemEntityType.link) {
+      throw const FileSystemException('lens 资产目录是符号链接');
+    }
+    if (!_installer.isInstalled(support, name, version, const []) || !_matches(dest, files)) {
+      await _installer.install(support, name, archive, version, files.keys.toList(),
+        validateStage: (stage) {
+          if (!_matches(stage, files)) throw const FormatException('lens 暂存资产校验失败');
+        });
+    }
+    if (!_matches(dest, files)) throw const FormatException('lens 安装资产校验失败');
+    final bin = Directory('${support.path}/pipocket-lens-bin');
+    if (FileSystemEntity.typeSync(bin.path, followLinks: false) == FileSystemEntityType.link) {
+      throw const FileSystemException('lens 工具目录是符号链接');
+    }
+    bin.createSync(recursive: true);
+    for (final command in const ['ast-grep', 'sg']) {
+      final path = '${bin.path}/$command';
+      final type = FileSystemEntity.typeSync(path, followLinks: false);
+      if (type == FileSystemEntityType.link) {
+        final link = Link(path);
+        if (link.targetSync() == native.path) continue;
+        link.deleteSync();
+      } else if (type != FileSystemEntityType.notFound) {
+        throw FileSystemException('lens 工具入口已被普通文件占用', path);
+      }
+      Link(path).createSync(native.path);
+    }
+    return LensRuntime(dest.path, bin.path);
+  }
+
+  bool _matches(Directory root, Map<String, String> files) {
+    if (FileSystemEntity.typeSync(root.path, followLinks: false) != FileSystemEntityType.directory) return false;
+    for (final entry in files.entries) {
+      final parts = entry.key.split('/');
+      if (parts.any((part) => part.isEmpty || part == '.' || part == '..' || part.contains('\\'))) {
+        throw const FormatException('lens 资产清单路径无效');
+      }
+      var path = root.path;
+      for (var i = 0; i < parts.length; i++) {
+        path = '$path/${parts[i]}';
+        final expected = i == parts.length - 1 ? FileSystemEntityType.file : FileSystemEntityType.directory;
+        if (FileSystemEntity.typeSync(path, followLinks: false) != expected) return false;
+      }
+      if (sha256.convert(File(path).readAsBytesSync()).toString() != entry.value) return false;
+    }
+    for (final entry in root.listSync(recursive: true, followLinks: false)) {
+      if (entry is Link) return false;
+      if (entry is File) {
+        final relative = entry.path.substring(root.path.length + 1).replaceAll('\\', '/');
+        if (relative != '.installed' && !files.containsKey(relative)) return false;
+      }
+    }
+    return true;
+  }
+}

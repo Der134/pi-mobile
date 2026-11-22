@@ -1,0 +1,87 @@
+{
+  "scope": "Read-only verification of five historical Pi Android task roots; preservation writes restricted to this older-review directory. No source-root deletion, move, build, device action or shared App write.",
+  "reviewedAt": "2026-11-06T04:11:39.893686+08:00",
+  "status": "READY",
+  "targetCount": 5,
+  "logicalBytes": 3062404949,
+  "logicalGiB": 2.852086861617863,
+  "archiveEntriesVerified": 3287,
+  "archiveHashOrSizeFailures": 0,
+  "archiveCredentialOrPiEntriesIntentionallyNotRead": 300,
+  "sourceFilesMatchedExistingArchives": 3932,
+  "sourceFilesPreservedInVerifiedZips": 9237,
+  "preservationZipBytes": 298275771,
+  "verification": {
+    "processId": 5492,
+    "exitCode": 0,
+    "runtimeSeconds": 140.41,
+    "rootPathChecksPassed": 5,
+    "reparseCount": 0,
+    "signingFileCount": 0,
+    "unclassifiedOversizedSourceCount": 0,
+    "psutilCmdlineAndCwdMatches": 0,
+    "relatedProcessUnavailable": 0,
+    "systemOrOtherProcessUnavailable": 21,
+    "processCheck": "PROCESS-CHECK.json"
+  },
+  "evidence": [
+    "TARGETS.json",
+    "RESULTS.json",
+    "READY-TARGETS.json",
+    "PROCESS-CHECK.json",
+    "C1-R2-archive-check.json",
+    "C1-R2-source-preservation.json",
+    "C1-R4-archive-check.json",
+    "C1-R4-source-preservation.json",
+    "C1-R5-bench-archive-check.json",
+    "C1-R5-bench-source-preservation.json",
+    "lead-C3-R3-archive-check.json",
+    "lead-C3-R3-source-preservation.json",
+    "lead-C3-R4-independent-archive-check.json",
+    "lead-C3-R4-independent-source-preservation.json"
+  ],
+  "reasonsByTarget": [
+    {
+      "name": "C1-R2",
+      "status": "READY",
+      "archivePass": 2655,
+      "sourcePreserved": 1372,
+      "reason": "Exact target is named by C1-R2/CLEANUP.json. Verified archive plus newly preserved source/script bytes cover retained non-cache source. Original C1-R2/REPORT.md states controlled fake credentials, no user sessions, independent seven-change rebuild, and no rerun dependence on the temp root. 300 auth/.pi archive entries and 325 source credential-name entries intentionally were not read."
+    },
+    {
+      "name": "C1-R4",
+      "status": "READY",
+      "archivePass": 482,
+      "sourcePreserved": 3859,
+      "reason": "Exact ownWindowsRoot is named by C1-R4/CLEANUP.json. All 482 primary archive entries matched size and SHA256. Source/script/resources absent by hash from existing archive were preserved and individually verified."
+    },
+    {
+      "name": "C1-R5-bench",
+      "status": "READY",
+      "archivePass": 85,
+      "sourcePreserved": 2910,
+      "reason": "Exact root is named by C1-R5/benchmark-platform/WINDOWS-CLEANUP.json. All 85 archive entries matched. windows-source-verify.json recorded 2949 original files matching its pinned archive; remaining current non-cache source was additionally preserved."
+    },
+    {
+      "name": "lead-C3-R3",
+      "status": "READY",
+      "archivePass": 42,
+      "sourcePreserved": 545,
+      "reason": "Exact leaderRoot is named by lead/C3-R3-review/cleanup.json. All 42 primary archive entries matched. product-source-check.json reports empty libDrift. Current non-cache source was additionally preserved."
+    },
+    {
+      "name": "lead-C3-R4-independent",
+      "status": "READY",
+      "archivePass": 23,
+      "sourcePreserved": 551,
+      "reason": "Exact path is named by lead/C3-R4-independent-audit/cleanup.json. All 23 primary archive entries matched. FINAL-CHECKS.json reports frozen inputs unchanged, product not modified, independent wiring tests 11 and five patch files byte matched. Current non-cache source was additionally preserved."
+    }
+  ],
+  "limitations": [
+    "READY is a verified deletion recommendation, not a deletion result; only the parent agent may execute the user's authorized exact-path cleanup.",
+    "Windows system/protected process metadata had 21 unavailable entries; no relevant development-process cmdline/cwd was unavailable and no readable process referenced these targets.",
+    "Credentials and .pi content were intentionally not opened or copied. C1-R2 archive skips are disclosed, not counted as hash passes.",
+    "Source preservation excludes reconstructible dependencies, caches, build output, tool binaries, user-style credential paths and signing materials. ZIP mappings disclose retained source bytes.",
+    "Initial review import failed because inspect.py shadowed Python stdlib; initial-import-error.log retained. Rerun used Python -B -P, with successful exit 0 and no root mutation."
+  ]
+}

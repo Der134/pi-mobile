@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R3\phone_c1_scroll.py", line 219, in <module>
+    try:main()
+        ~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R3\phone_c1_scroll.py", line 177, in main
+    tap('引擎');tap('安装引擎资产');waitlabel('启动引擎',240)
+                ~~~^^^^^^^^^^^^^^^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R3\phone_c1_scroll.py", line 94, in tap
+    guard();call(['shell','input','tap',x,y]);time.sleep(1)
+    ~~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R3\phone_c1_scroll.py", line 54, in guard
+    if PKG not in f:raise RuntimeError('foreground is not debug app: '+f)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: foreground is not debug app: mCurrentFocus=Window{1b454a4 u0 com.android.launcher/com.android.launcher.Launcher}

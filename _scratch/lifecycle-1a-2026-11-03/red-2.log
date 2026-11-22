@@ -1,0 +1,111 @@
+COMMAND: F:/flutter-sdk/bin/flutter.bat --no-version-check test --no-pub --reporter expanded --timeout=30s test/runtime/engine_lifecycle_test.dart
+package:flutter_mermaid has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+00:00 +0: loading C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-a22xo4zs/test/runtime/engine_lifecycle_test.dart
+00:00 +0: stop_cancels_suspended_start
+00:00 +0 -1: stop_cancels_suspended_start [E]
+  Expected: empty
+    Actual: [Instance of 'LocalProcess']
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 167:5       main.<fn>
+  
+00:00 +0 -1: late_process_is_reclaimed
+00:00 +0 -2: late_process_is_reclaimed [E]
+  Expected: true
+    Actual: <false>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 179:5       main.<fn>
+  
+00:00 +0 -2: old_generation_cannot_mutate_new
+00:01 +0 -3: old_generation_cannot_mutate_new [E]
+  Expected: 'running'
+    Actual: 'crashed'
+     Which: is different.
+            Expected: running
+              Actual: crashed
+                      ^
+             Differ at offset 0
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 192:5       main.<fn>
+  
+00:01 +0 -3: restart_during_stop_targets_old_only
+00:02 +0 -4: restart_during_stop_targets_old_only [E]
+  Expected: true
+    Actual: <false>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 204:5       main.<fn>
+  
+00:02 +0 -4: listener_before_running
+00:02 +0 -5: listener_before_running [E]
+  Expected: true
+    Actual: <false>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 217:5       main.<fn>
+  
+00:02 +0 -5: exit_tail_completes_pending
+00:02 +0 -6: exit_tail_completes_pending [E]
+  Expected: <Instance of 'Map<String, dynamic>'>
+    Actual: RpcException:<引擎已退出>
+     Which: is not an instance of 'Map<String, dynamic>'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 232:5       main.<fn>
+  
+00:03 +0 -6: stdout_never_closes_bounded
+00:03 +0 -7: stdout_never_closes_bounded [E]
+  Expected: false
+    Actual: <true>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 242:5       main.<fn>
+  
+00:03 +0 -7: failed_operation_does_not_poison_lane
+00:03 +1 -7: fgs_order_old_stop_cannot_stop_new
+00:04 +1 -8: fgs_order_old_stop_cannot_stop_new [E]
+  Expected: <1>
+    Actual: <2>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 260:5       main.<fn>
+  
+00:04 +1 -8: stopping_blocks_start_until_cleanup
+00:05 +1 -9: stopping_blocks_start_until_cleanup [E]
+  Expected: <Instance of 'RpcException'>
+    Actual: <null>
+     Which: is not an instance of 'RpcException'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 269:5       main.<fn>
+  
+00:05 +1 -9: force_reset_after_cleanup_timeout
+00:05 +1 -10: force_reset_after_cleanup_timeout [E]
+  Expected: <Instance of 'RpcException'>
+    Actual: <null>
+     Which: is not an instance of 'RpcException'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 278:5       main.<fn>
+  
+00:05 +1 -10: Some tests failed.
+
+Failing tests:
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-a22xo4zs/test/runtime/engine_lifecycle_test.dart: exit_tail_completes_pending
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-a22xo4zs/test/runtime/engine_lifecycle_test.dart: fgs_order_old_stop_cannot_stop_new
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-a22xo4zs/test/runtime/engine_lifecycle_test.dart: force_reset_after_cleanup_timeout
+  C:/Users/12648/AppData/Local/Temp/pipocket-lifecycle-a22xo4zs/test/runtime/engine_lifecycle_test.dart: late_process_is_reclaimed
+  ... and 6 more
+TEMP_CLEANED

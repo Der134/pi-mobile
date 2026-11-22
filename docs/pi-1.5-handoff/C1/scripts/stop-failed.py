@@ -1,0 +1,3 @@
+from run import *
+cmd="""$prefix='C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-C1-4d515a5afae84ebab9d6b69fe7631625'; $all=Get-CimInstance Win32_Process; $owned=@($all | Where-Object { $_.Name -eq 'node.exe' -and ($_.ProcessId -in @(39748,38328) -or $_.ParentProcessId -in @(39748,38328)) -and $_.CommandLine.Contains($prefix) }); $owned | Select-Object ProcessId,ParentProcessId,Name,CommandLine | ConvertTo-Json -Depth 3; foreach($p in ($owned | Sort-Object ParentProcessId -Descending)){ Stop-Process -Id $p.ProcessId -ErrorAction SilentlyContinue }"""
+print(run('mcp-failed-harness-cleanup',['powershell.exe','-NoProfile','-Command',cmd],ROOT))

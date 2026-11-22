@@ -1,0 +1,335 @@
+--- a/REPORT.md
++++ b/REPORT.md
+@@ -1,36 +1,39 @@
+ # DS4-after-lead16 交付报告：六包主功能与配置消费者核验（FINAL16 组合）
++
++> **FACT leader补注**：原P2/P4/P7/P8启动dist/cli.js，属于未打包入口；leader以原断言改用App实际dist/bundle/cli.js独立复跑，结果另归lead/ds4-after-lead16-review-2026-11-06/。不能把两种入口混称。注册表与format策略的实施决定以该复审SCHEMA-DECISION.md为准；显式formats是现有API策略，不直接判为产品缺陷。
++
+ 
+ > worker：DS4（DeepSeek worker）｜时间：2026-11-06（Asia/Singapore）｜交付目录：docs/pi-1.5-handoff/deepseek-workers/DS4-after-lead16/
+ > **FACT 模型与工具记录**：本会话运行标识为 deepseek-v4.1-flash（DSH harness），思考开启；入口是否暴露推理档位无法从壳内确认，故档位记 **UNKNOWN**，不虚构 high。可用工具：run_code（Node 24.21 + 子进程）、pwsh、read/write/edit、git、python 3.14、flutter/dart（F:/flutter-sdk）。设备类 CU 工具虽在壳内声明，但按本轮规则 **零设备调用**。
+ > **FACT 共享边界**：根仓 HEAD 69ec483749f2139a548b6e2de4df968ca04e81b9（status 2275 行）、pipocket HEAD 7182ed947b97aba909dd39858d0ac0455b53262f（status 53 行）；开工与收尾相同，DS4 未写入两仓（checks/REPO-STATUS.json）。
+-> **FACT 独占 TEMP**：C:/Users/12648/AppData/Local/Temp/ds4a16-20261106-7f3a9c（实际工作根；另有同轮早期根 pi-ds4-20261106-0250-7f3a 因外部清除事件弃用）。
++> **FACT 独占 TEMP**：C:/Users/12648/AppData/Local/Temp/ds4a16-20261106-7f3a9c（实际工作根；另有同轮早期根 pi-ds4-20261106-0250-7f3a 因文件缺失事件（原因未归属）弃用）。
+ 
+ ## 0. 一句话结论
+ 
+-**FACT**：在 FINAL16 唯一源码输入（candidate-source.zip，7deca59b…，622 文件；pi.tgz 0b38ddf1…、npm.tgz cb7359b4…、manifest 16/1.5.0）上，本轮完成并实测：
+-- npm 真 CLI 11.19.0 + 嵌套六包扩展的**双闭包**（2406 CLI 成员 / 14879 扩展成员 / 17286 总成员；六包精确版本；powerline 最终 index.ts = ffb03250…，同时含 RPC 出口与共同 writer 锁）；
++**FACT**：在 FINAL16 唯一源码输入（candidate-source.zip，7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659，622 文件；pi.tgz 0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505、npm.tgz cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866、manifest 16/1.5.0）上，本轮完成并实测：
++- npm 真 CLI 11.19.0 + 嵌套六包扩展的**双闭包**（2406 CLI 成员 / 14879 扩展成员 / 17286 总成员；六包精确版本；powerline 最终 index.ts = ffb0325038f5052b9249c588e07b81134e06d084a016976331d34636d7f91973，同时含 RPC 出口与共同 writer 锁）；
+ - 六包逐包真实加载/注册归因（新增 24 工具/42 命令，全量 34/44；明确注册≠功能通过）与 FEATURES.json 分层；
+ - powerline 真实引擎矩阵 21/21：状态组件 model/context/cost/cwd/git、独立 queue key、5 次真实弹层、editorText 两条、队列 sent、取消仍 queued、切会话/重启清理、禁用不复活、偏好保留；原版 index（17a0223e）红例 exit 1/0 弹层；
+ - 配置写者回源：settings/auth/mcp 继承 DS1 共同锁，mcp.json 真实跨进程交错 5 轮双侧存活、无锁对照丢更新；models.json / engine_args.json 回源证明为单写者，**未加锁、未另造 writer**；
+ - C4 44 路径 44/44 解析且 14 文档行一致；accepted 组件测试 + 自产假 provider/model 字段的保存/清除/选择→落盘→重开消费（含磁盘等值断言）与真实 powerline 帧→App ExtUiBridge 解析测试全绿；
+ - web-access 真实三工具（受控本地 + 无凭证公网 IANA）+ /curator//websearch 边界；rpiv-ask 三类真实调用 + 四类协议弹层（并发/timeout）；rpiv-todo 四项 CRUD；
+-- schema 九反例逐原编号映射、asset16 pi-schema 47 文件与 fixed 后像逐字节一致（继承 4213 包级证据）、真实消费者（pi-ai validateToolArguments）**无 registry 通道**的证据：vocabulary 案例红、最小接口 shim 后绿；交付精确接口缺口与最小方案；
++- schema 九反例逐原编号映射、asset16 pi-schema 50 文件与 fixed 后像逐字节一致（继承 4213 包级证据）、真实消费者（pi-ai validateToolArguments）**无 registry 通道**的证据：vocabulary 案例红、最小接口 shim 后绿；交付精确接口缺口与最小方案；
+ - DS6 设备步骤与 DS5 窄增量/按包回归清单。
+ 
+ **FACT 边界**：本候选仍不是发布通过版。六包设备层、真实付费供应商/OAuth、lens 真实 13 工具与 Android 原生闭包、subagents 真实异步终态均 **UNKNOWN**（分别归 DS6/DS2/DS3）。schema 九项也不得扩大为“全部 JSON Schema 规范通过”。
+ 
+ ## 1. 输入完整性与环境事件
+ 
+-**FACT**：candidate-source.zip 大小 427334154、SHA256 = 7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659，testzip 无坏成员，622 成员（无绝对路径/越界/链接），解包 622 文件 546271380 B。内部资产：pi.tgz 0b38ddf1…（15063211 B）、npm.tgz cb7359b4…（51181628 B）、engine_manifest.json 31dfc95e…，解析 assetVersion 16 / piVersion 1.5.0。依据：checks/extract-verify.log、inner-assets.json、INPUTS.json。
++**FACT**：candidate-source.zip 大小 427334154、SHA256 = 7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659，testzip 无坏成员，622 成员（无绝对路径/越界/链接），解包 622 文件 546271380 B。内部资产：pi.tgz 0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505（15063211 B）、npm.tgz cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866（51181628 B）、engine_manifest.json 31dfc95e5fae222818249f2de6f5b644784d276b7eb6c8a85b0d1bd7d79752a2，解析 assetVersion 16 / piVersion 1.5.0。依据：checks/extract-verify.log、inner-assets.json、INPUTS.json。
+ 
+-**FACT｜环境事件（不隐瞒）**：第一次解包树在 02:39–02:48 本地之间被外部清除：runtime/pi（6422 文件）与 npm 树大部分消失，src（622）与 tools 仍在；无进程/删除事件可归因（FINAL16 已记录同类 TEMP-ATTRIBUTION 现象）。DS4 记录 checks/ENV-TEMP-INCIDENT.json，未归咎其他 worker/App，改用独立根 C:/Users/12648/AppData/Local/Temp/ds4a16-20261106-7f3a9c 重建并以该树完成全部证据；本交付不依赖丢失树。
++**FACT｜环境事件（不隐瞒）**：第一次解包树在 02:39–02:48 本地之间发生文件缺失（原因未归属）：runtime/pi（6422 文件）与 npm 树大部分消失，src（622）与 tools 仍在；无进程/删除事件可归因（FINAL16 已记录同类 TEMP-ATTRIBUTION 现象）。DS4 记录 checks/ENV-TEMP-INCIDENT.json，未归咎其他 worker/App，改用独立根 C:/Users/12648/AppData/Local/Temp/ds4a16-20261106-7f3a9c 重建并以该树完成全部证据；本交付不依赖丢失树。
+ 
+ ## 2. 步骤1：npm.tgz 双闭包与 powerline 身份（checks/P1-npm-double-closure.json，18/18）
+ 
+ **FACT（CLI 闭包）**：npm CLI package.json version=11.19.0；真实运行 node npm/bin/npm-cli.js --version → 11.19.0、exit 0；bin/npm-cli.js、bin/npx-cli.js、lib/cli.js、index.js、node_modules 齐备；bundleDependencies 全部存在；CLI 树未混入六包（0 处）。
+ **FACT（扩展闭包）**：npm/pipocket-extensions/node_modules 下六包精确版本 = pi-web-access 0.46.0、rpiv-ask 2.15.0、rpiv-todo 2.15.0、pi-lens 4.4.8、pi-powerline-footer 0.22.0、pi-subagents 0.84.0；六包声明 dependencies 全部可解析（缺 0）；缺的 optional 仅 @ast-grep 的 win32/darwin/linux 平台包（无 android 平台包，lens Android 仍 UNKNOWN）；peer 为宿主 pi 提供，由真实引擎加载路径验证。
+ **FACT（成员）**：npm.tgz = 17286 成员（CLI 子树 2406 + 根目录项、扩展子树 14879），与 NPM-V2-REPACK.json 预期一致；无链接成员。
+-**FACT（powerline 身份）**：最终 index.ts = ffb0325038f5052b9249c588e07b81134e06d084a016976331d34636d7f91973（141298 B）；原版 0.22.0 = 17a0223e…（136105 B）；C4 单补丁后像 = 006a9b6d…（138184 B）；最终 vs C4 后像 diffstat = 94 insertions/18 deletions，内容为 DS1 共同 writer 锁（withSettingsLock/acquireSettingsLockSync/stale 10000/拒绝无锁移动端写）。判据通过：**未退回**未加共同锁或未加 RPC 出口的原版。
++**FACT（powerline 身份）**：最终 index.ts = ffb0325038f5052b9249c588e07b81134e06d084a016976331d34636d7f91973（141298 B）；原版 0.22.0 = 17a0223ec5f70606002ed433a48e86048ce8bd604d9267339bce94cca76afefd（136105 B）；C4 单补丁后像 = 006a9b6d…（138184 B）；最终 vs C4 后像 diffstat = 94 insertions/18 deletions，内容为 DS1 共同 writer 锁（withSettingsLock/acquireSettingsLockSync/stale 10000/拒绝无锁移动端写）。判据通过：**未退回**未加共同锁或未加 RPC 出口的原版。
+ 
+ ## 3. 步骤2：FEATURES.json（六包分层）
+ 
+@@ -56,7 +59,7 @@
+ - settings.json：三写者（App SettingsManager→EngineService.settingsTransaction→Node helper proper-lockfile；pi FileSettingsStorage.withLock；powerline writePowerlineSetting）——跨进程合同存在，**继承 DS1 共同锁**，未另造 writer。
+ - auth.json：App 凭证写（同 helper，auth 用 stale 30000）与 pi auth-storage（lockSync/async stale 30s）——继承共同锁。
+ - mcp.json：App _updateMcpText（transaction→helper，stale 10000）与 pi editMcpServers（lockSync path realpath:false stale:10000）——继承共同锁；本轮真实交错：5 轮 App helper 与引擎 addMcpServerConfig 并发，**每轮双方键都存活**（最终 11 键）、无锁残留；无锁对照两进程读-改-写出现丢更新（2 键）→ 证明竞争真实且锁是区分项。
+-- models.json：App 唯一写者（_updateModels，无 transaction，ConfigStore 进程内队列+原子写）；引擎 model-config.js 只读（无 writeFileSync）——**跨进程写竞争不存在，不加锁**。
++- models.json：App 唯一写者（_updateModels，无 transaction，ConfigStore 进程内队列+原子写）；引擎 model-config.js 只读（无 writeFileSync）——**本轮审查路径未发现对同一 models.json 的第二写者，未增加锁**（不涵盖任意自定义扩展或外部编辑器）。
+ - engine_args.json：App 私有唯一写者；引擎 dist 对 engine_args 引用数 = 0——**不加锁**。
+ **FACT**：本轮无产品改动；无需改共同写入口，因此未提交 DS1 接口请求（若未来引擎/扩展出现 models 写入，需先交 DS1 接口）。
+ 
+@@ -71,18 +74,18 @@
+ 
+ **FACT（web-access，P7 14/14）**：受控本地 127.0.0.1 server：fetch_content 得 222 字符正文含 DS4-LOCAL-731；web_search(searxng) 1 个来源；source_check 1 源/≥1 段、状态 unclear(0.30)（不写成已证实）。无凭证公网：fetch_content iana.org 成功（3200 字符/154 行/标题 IANA）。失败保留：web_search(openai) 无凭证 → isError、0 successfulQueries。
+ **FACT（/curator 与 /websearch）**：/curator off 只写隔离 web-search.json workflow=none，未写浏览器降级键；/websearch 返回成功并 notify Opening web search curator…，本场景未额外触发模型轮次；但固定包源码在 curator 返回后会 sendMessage(triggerTurn:true, deliverAs:followUp) ⇒ 不能把 /websearch 说成纯本地零模型费用。
+-**FACT（web-activity）**：两轮真实运行均 0 个 web-activity setWidget 帧；源码 gate 在 TUI 快捷键。App 静态文案与实际 RPC 能力不一致（DS4A16-4 交 leader）。
++**FACT（web-activity）**：两轮真实运行均 0 个 web-activity setWidget 帧；源码 gate 在 TUI 快捷键。当前资产16的 engine_page.dart:927 已明确“RPC 默认不发送活动组件，检索结果见工具卡”；DS4A16-4 为旧判断，应按现有源码撤销提示错误，不新增 RPC 功能。
+ **FACT（ask）**：rpiv-ask 2.15.0 三次真实调用：select→Alpha；multiSelect 在 RPC 退化 input→1,3→含 One/Three；select 取消→declined/cancel。协议层四类弹层（自有 fixture、真实引擎）：select/confirm/input/editor 值分别 Beta/True/ds4-input/edited-ds4；并发两弹层均完成；select(timeout:600) 帧带 timeout=600，宿主不答约 600ms 后 resolve undefined。包级只产 select/input，confirm/editor 是宿主协议，不冒充包功能。
+ **FACT（todo）**：create→Created #1；list 含 DS4 probe task；update→completed；delete→删除；/todos→No todos yet；entry_appended customType=rpiv-todo-state ×3；overlay 只有 clear 帧（与固定包工厂语义一致）。
+ **FACT（边界）**：subagents 前后台/取消/终态归 DS3/DS6，lens 13 工具归 DS2/DS6；本轮只交注册与消费者约束，不拿 guide 顶主功能。
+ 
+ ## 8. 步骤7：schema 九反例与注册表可达性（checks/P10-schema-registry.json，7/7）
+ 
+-**FACT（继承与映射）**：asset16 pi-schema 包 47 个文件逐字节等于 lead/schema-nine-fix runtime-package-changes.json 的 after（changed 9 路径：coerce/compiler/content/explain/policies/resolver/formats/index + README + pipocket-patch.json）；因此 4213 包级套件（failures=[]，watched 九项 expected=actual）按字节继承。九行 originalId/原文/expected 原样保留，逐行给出 packageEvidence/relatedAdaptedCliCase/externalRegistryRequired/currentCliCoverage。
++**FACT（继承与映射）**：asset16 pi-schema 包 50 个文件逐字节等于 lead/schema-nine-fix runtime-package-changes.json 的 after（changed 9 路径：coerce/compiler/content/explain/policies/resolver/formats/index + README + pipocket-patch.json）；因此 4213 包级套件（failures=[]，watched 九项 expected=actual）按字节继承。九行 originalId/原文/expected 原样保留，逐行给出 packageEvidence/relatedAdaptedCliCase/externalRegistryRequired/currentCliCoverage。
+ **FACT（两种范围）**：本轮/既有 CLI 11 项是改编工具用例，不是原九项重放；不得用 11/11 宣称九项在动态消费者通过。
+ **FACT（注册表可达性调查）**：pi-schema compile(schema,{schemas}) 确实支持按 URI 注册文档/meta-schema（README:93-94、resolver.js:28、policies.js:32）；但真实消费者只有 pi-ai/dist/utils/validation.js:12 一处 compile，参数仅 {formats, coerce, unresolvedRefs:'reject'}，validateToolArguments(tool,toolCall) 无 registry 参数；唯一调用点在 pi-agent-core agent-loop.js:498；动态 MCP 工具在 extensions/mcp/tools.js:249 把 inputSchema 映射为 parameters、:250 另建 outputSchema（供 codemode 输出形状，不参与 compile 注册表）；pi-ai/agent-core/mcp dist 对 'schemas:' 选项匹配 0。
+ **FACT/INFERENCE（真实三项）**：用官方公开用例文件（已 vendored 并记 URL/哈希）构造消费者形状：vocabulary 案例在现有消费者下**红**（期望 valid，实际报 ≥10 断言失败）；两个 format-assertion 案例**结果碰巧绿**，但机制是 pi-ai 无条件传 formats（默认 dialect 下 format 本应是 annotation-only）——这不是 meta 注册表可达，且暴露一个语义偏差（DS4A16-3）。用最小接口 shim（仅把 schemas 传入 compile）后三项全绿 → 证明缺口恰在“注册表无法到达消费者”。
+-**FACT（最小方案，交 leader；本轮不改产品）**：推荐给 ToolDefinition 增加可选 schemas 注册表并让 validateToolArguments 读取后传入 compile（缓存需按 registry 身份或旁路）；备选模块级 registerSchemaDocuments。边界：MCP 线上无 meta-schema 通道，动态 MCP 工具仍覆盖不了原 1/2/3；扩展注册工具可达。
++**FACT（最小方案，交 leader；本轮不改产品）**：推荐给 ToolDefinition 增加可选 schemas 注册表并让 validateToolArguments 读取后传入 compile（缓存需按 registry 身份或旁路）；备选模块级 registerSchemaDocuments。边界：现有pi的MCP转换未传外部元schema文档；本轮未验证文档传入约定，不能断言整个协议无法承载元信息。扩展注册工具的新接口仍须实际贯通验证。
+ 
+ ## 9. 步骤8：交接
+ 
+@@ -102,11 +105,11 @@
+ | web-access | **FACT**：14/14 | P7-web-access.json |
+ | ask/todo/四类弹层 | **FACT**：21/21 | P8-ask-todo-dialogs.json |
+ | 配置写者 | **FACT**：6/6；5 轮交错双侧存活、无锁对照丢更新 | P9-config-writers.json |
+-| schema | **FACT**：7/7；47 文件继承、vocabulary 红、shim 绿、registry 不可达 | P10-schema-registry.json |
++| schema | **FACT**：7/7；50 文件继承、vocabulary 红、shim 绿、registry 不可达 | P10-schema-registry.json |
+ 
+ ## 11. 失败保留 / UNKNOWN（不得写成通过）
+ 
+-**FACT（失败保留）**：① web_search(openai) 无凭证 isError 原样保留；② web-activity 0 帧原样记录；③ powerline 原版红例 exit 1 保留；④ P10 vocabulary 消费者红例保留；⑤ 初始 TEMP 树被外部清除事件保留（ENV-TEMP-INCIDENT.json）；⑥ 早期一次 P4 首跑因该清除缺 jiti 报 MODULE_NOT_FOUND，未掩盖，重建后全绿。
++**FACT（失败保留）**：① web_search(openai) 无凭证 isError 原样保留；② web-activity 0 帧原样记录；③ powerline 原版红例 exit 1 保留；④ P10 vocabulary 消费者红例保留；⑤ 初始 TEMP 树发生文件缺失（原因未归属）事件保留（ENV-TEMP-INCIDENT.json）；⑥ 早期一次 P4 首跑在文件缺失后缺 jiti 报 MODULE_NOT_FOUND，未掩盖，重建后全绿。
+ 
+ **UNKNOWN**：六包物理设备层（DS6）；真实付费搜索供应商与 OAuth（用户授权）；pi-lens 真实 13 工具/Android 原生闭包（DS2/DS6）；pi-subagents 真实异步终态与父界面（DS3/DS6）；真实长会话下 powerline context/cost 数值一致性；schema 外部 meta 注册表的产品级最小接口是否被 leader 接受；本会话实际推理档位（壳未暴露）。
+ **FACT（范围保持）**：134 行 coverage 原编号/owner/数量未改、未自行改 C1 封表状态（本轮只交逐行证据补丁材料）；文档第二期（本地文字/图片预览、用户明确进模型、手机/平板）保留，未被一期删除或改成只读。
+@@ -119,7 +122,7 @@
+ 
+ ## 13. 复盘（给 leader 的可复用教训）
+ 
+-- **教训1**：同一台机上 TEMP 展开树可能在数分钟内被外部清除（FINAL16 已见同类）。对策：先记录剩余子集/时间戳，再换独立根重建，并让所有证据指向耐久交付或可复算哈希；不要把“刚解包成功”当稳定前提。
++- **教训1**：同一台机上 TEMP 展开树可能在数分钟内发生文件缺失（原因未归属）（FINAL16 已见同类）。对策：先记录剩余子集/时间戳，再换独立根重建，并让所有证据指向耐久交付或可复算哈希；不要把“刚解包成功”当稳定前提。
+ - **教训2**：注册 ≠ 功能；本轮把 24/42 明确降级为注册层，功能层逐包逐证据填。
+ - **教训3**：schema 的“包级套件通过”和“真实消费者通过”是两种范围；这次进一步发现 format 两例的消费者结果相符是“无条件 formats”偶然所致，不是注册表可达——报告时必须区分结果与机制。
+ - **教训4**：写者判断必须回源到“谁写、谁读、是否跨进程”，本轮 models/engine_args 因此明确不加锁，避免“文件名像配置就加锁”。
+--- a/DS5-NARROW-INCREMENT.md
++++ b/DS5-NARROW-INCREMENT.md
+@@ -1,11 +1,11 @@
+ # DS5 窄增量与按包回归清单（只基于 16 组合）
+ 
+-**FACT**：DS4-after-lead16 对共享源码/资产没有任何产品改动；唯一共同源码输入仍是 FINAL16/candidate-source.zip（7deca59b...）。本文件只说明 DS5 在 16 基础上打包/合并时必须保持什么、以及按包回归什么。
++**FACT**：DS4-after-lead16 对共享源码/资产没有任何产品改动；唯一共同源码输入仍是 FINAL16/candidate-source.zip（7deca59b387a33166145ebb2bc47a1e16ada78ca5eb5a9711f94ee2ef5349659）。本文件只说明 DS5 在 16 基础上打包/合并时必须保持什么、以及按包回归什么。
+ 
+ ## 1. 必须保持的资产身份
+ - pi.tgz = 0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505（assetVersion 16 / pi 1.5.0，24/42 六包树在 npm 内）。
+-- npm.tgz = cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866：npm CLI 11.19.0 的 2406 个 CLI 成员保持，六包固定在 npm/pipocket-extensions（14879 成员），总成员 17286；CLI 树不得混入六包。
+-- powerline 最终 index.ts = ffb0325038f5052b9249c588e07b81134e06d084a016976331d34636d7f91973；它同时含 C4 RPC 出口与 DS1 共同 writer 锁。不得退回原版 17a0223e...，也不得只用 C4 单补丁后像 006a9b6d...（缺共同锁）。
++- npm.tgz = cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866：npm CLI 11.19.0 的 2406 个 CLI 成员保持，六包固定在 npm/pipocket-extensions（14879 成员），总成员 17286；六包不得放入 npm/node_modules 覆盖 CLI 的依赖；只使用 npm/pipocket-extensions/node_modules。
++- powerline 最终 index.ts = ffb0325038f5052b9249c588e07b81134e06d084a016976331d34636d7f91973；它同时含 C4 RPC 出口与 DS1 共同 writer 锁。不得退回原版 17a0223ec5f70606002ed433a48e86048ce8bd604d9267339bce94cca76afefd，也不得只用 C4 单补丁后像（缺共同锁）。
+ - engine_manifest.json = 31dfc95e5fae222818249f2de6f5b644784d276b7eb6c8a85b0d1bd7d79752a2，解析 16/1.5.0；不能只改 manifest 不重打资产。
+ - App RPC/CLI 两条 env 都传 PIPOCKET_BUNDLED_PACKAGES_ROOT=<support>/npm/pipocket-extensions/node_modules；Android 选包策略保持独立 lens 优先、用户显式选择受保护。
+ 
+@@ -17,14 +17,18 @@
+ ## 3. 按包回归（同一 16 资产，主机即可）
+ - 加载/注册：六包单独加载各 exit 0、stderr 空；新增工具/命令数 = web-access 5/4、ask 1/0、todo 1/1、lens 13/9、powerline 0/9、subagents 4/19；全量 34/44。判据 = 24/42 只是注册，不是功能通过（见 FEATURES.json）。
+ - powerline：重跑六场景（queue-stash、widgets-off、state、queue-boundaries/restart、disabled、原版红例），PASS 标准 = P4-powerline-matrix.json 的 21 项 checks 全真；原版红例必须仍 exit 1/0 弹层。
+-- web-access：P7 13 项 checks 全真（受控本地三工具 + 无凭证 IANA + openai 无凭证失败保留 + web-activity 0 帧 + /websearch 边界）。
++- web-access：P7 14 项 checks 全真（受控本地三工具 + 无凭证 IANA + openai 无凭证失败保留 + web-activity 0 帧 + /websearch 边界）。
+ - ask/todo：P8 21 项 checks 全真（3 ask 调用、4 todo CRUD、四类协议、并发、timeout、entry_appended）。
+ - npm 双闭包：P1 全绿（版本、成员数、CLI 可运行、依赖闭包、六包版本、powerline 哈希/锁与 RPC 标记）。
+ - App 门禁：dart analyze = No issues found；accepted C4 组件测试 2 文件 + 自产往返测试 2 文件 + 真实帧解析测试 1 文件全绿；44 路径复核 44/44 且 14 文档行一致。
+ - 配置写者：P9 的 mcp 锁定交错全轮双侧存活、无锁对照丢更新；models.json/engine_args.json 保持单写者（不要加锁、不要另造 writer）；如需改共同写入口先走 DS1 接口。
+-- schema：pi-schema 包 47 个文件与 schema-nine-fix 的 after 哈希逐字节一致（继承 4213 包级证据）；但原九项≠本轮 CLI11，且真实消费者无法传 registry；不要对外宣称“全部 JSON Schema 规范通过”。
++- schema：pi-schema 包 50 个文件与 schema-nine-fix 的 after 哈希逐字节一致（继承 4213 包级证据）；但原九项≠本轮 CLI11，且真实消费者无法传 registry；不要对外宣称“全部 JSON Schema 规范通过”。
+ 
+ ## 4. 重打后的强制复跑
+ - 任何 pi.tgz/npm.tgz/App 资产字节变化 → 重跑 P1/P2/P4/P7/P8/P10 并重新冻结后像哈希；CSV 声明里不能引用旧哈希。
+ - 只改 manifest 或只改未使用 dist 文件 = 无效（本轮已用真实 CLI/RPC 入口验证）。
+ - 设备矩阵仍归 DS6；DS5 完成打包/合并后交 DS6 同包复测，不能拿主机结果替代设备结论。
++
++## leader复审补注
++
++**FACT**：本轮leader已在实际bundled CLI独立复跑P2/P4/P7/P8和真实App桥接；原未打包入口证据保留，不串算。schema产品接口由DS4下一轮按复审SCHEMA-DECISION.md实施，DS5只接窄增量、重建真实bundle并按改变后的字节重冻结，不直接将试验shim合入。
+--- a/DS6-DEVICE-STEPS.md
++++ b/DS6-DEVICE-STEPS.md
+@@ -3,7 +3,7 @@
+ **FACT**：本文件由 DS4-after-lead16 交给 DS6；DS4 本轮没有任何 adb/设备/安装/输入操作。所有期望值来自真实 pi 1.5.0 + 固定扩展树的主机 RPC 证据（P1/P2/P4/P7/P8/P9/P10）。设备层结论仍为 UNKNOWN，直到 DS6 按本文件实际采集。
+ 
+ ## 0. 门禁（每阶段都做，失败即停）
+-- 断言前台包名：mCurrentFocus 含本轮独立 debug 包名；不是就中止，零输入。
++- 用户已允许切换所需应用，可明确拉起目标包后开始本阶段；解析mCurrentFocus组件的完整包名并与本轮独立debug包名精确相等比较，禁止子串匹配。操作阶段不匹配时停止业务输入。
+ - 断言截图实际尺寸（方向只信截图，不用 wm size 作为唯一依据）；截图后先实际目视再继续。
+ - 每次点击前重新 dump，坐标只从 dump 取；禁用系统 BACK 键，页间切换用应用内导航。
+ - 只用自产假配置：probe- 前缀、假 key；不读用户 auth.json、不真实付费、不 OAuth、不输密码。
+@@ -11,10 +11,13 @@
+ - 同一轮清理：删除设备配置/夹具/独立包/转发并复读；不改系统 IME，需改则记录原值并还原。
+ 
+ ## 1. 资产身份读回（先做）
+-- 读回 App 支持目录下 npm/pipocket-extensions/node_modules/pi-powerline-footer/index.ts 的 SHA256，必须 = ffb0325038f5052b9249c588e07b81134e06d084a016976331d34636d7f91973。
+-- 读回 engine_manifest.json 必须是 assetVersion 16 / piVersion 1.5.0（sha 31dfc95e...）。
+-- 读回 pi.tgz / npm.tgz 的 SHA256 必须分别为 0b38ddf1... / cb7359b4...；若不是，停止并记录，不能拿旧包补证。
+-- 注意：不要用 C3/fixed-npm.tgz（只是扩展安装树）替换真正 npm CLI；npm CLI 全树与嵌套扩展应同时存在。
++- 期望值来自DS5本次冻结的source/APK/asset清单；下面16仅是当前输入，最终字节改变后不得继续套旧16哈希。
++- 先用pm path取得这个已核身份独立debug包的base.apk并拉回，核设备/交付/构建镜像三处SHA256与ZIP完整性；不读取其他App的数据。
++- 从该APK的assets/flutter_assets/assets/engine/读取engine_manifest.json、pi.tgz、npm.tgz，逐项SHA256与冻结清单比对。安装器不保证在支持目录保留这些归档/manifest；不能要求那里有同名文件，更不能为凑判据写进去。
++- 资产16时，manifest SHA256=31dfc95e5fae222818249f2de6f5b644784d276b7eb6c8a85b0d1bd7d79752a2，解析16/1.5.0；pi.tgz=0b38ddf132572fcaa4bfba1be1702f7687789d7d49e98a96b91b911b7ab3c505；npm.tgz=cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866。
++- 另读支持目录的.engine-assets-active.json及实际pi-apk/dist/bundle/cli.js、npm/bin/npm-cli.js、npm/package.json与嵌套powerline/index.ts。核marker版本和文件后像；marker内部hash按源码既定算法解释，不把它当SHA256。实际文件SHA256应与同一冻结归档成员比对。
++- powerline最终index.ts当前应为ffb0325038f5052b9249c588e07b81134e06d084a016976331d34636d7f91973。独立lens根和PIPOCKET_BUNDLED_PACKAGES_ROOT分别按DS5实际env/路径验证，不只看普通npm安装树。
++- C3/fixed-npm.tgz只是扩展安装树，不替代真正npm CLI；CLI与嵌套六包依赖闭包均须保留。
+ 
+ ## 2. pi-powerline-footer 0.22.0（本轮主机已 PASS，设备要复现同一出口）
+ 前置：隔离 home/cwd；模型用自产 faux 或本地假 provider，禁止真实计费。
+@@ -35,9 +38,9 @@
+ - ask：真实调用需要 provider 驱动；有 faux 时验证单选、多选（RPC 退化为 input）、取消三类弹层与回执。无 provider 时只验证对话框宿主：四类协议（select/confirm/input/editor）可用自产 probe 扩展在设备上触发，必须区分包级与协议级，不把协议验证冒充包功能。
+ - todo：/todos 是本地命令，无 provider 也应显示 No todos yet；有 faux 时 create/list/update/delete 四个工具结果与工具卡真实出现，状态 entry_appended 可见。编辑区 overlay 在 RPC 下只有清除帧，不应期待内容。
+ 
+-## 5. pi-lens 4.4.8 / pi-subagents 0.84（归 DS2/DS3 主功能，DS6 只做设备层配合）
+-- lens：只验证注册/命令可见、pi-lens-lsp 状态卡与 App 不崩；13 工具真实使用与 Android 原生闭包由 DS2 交证据，不能拿 guide 或静态文案代替。
+-- subagents：只验证工具卡与异步任务视图读取 run 目录/status.json；前后台/取消/父子界面终态由 DS3 交证据；PI_SUBAGENT_ASYNC_JSON 前缀帧 App 不解析，不要等它。
++## 5. pi-lens 4.4.8 / pi-subagents 0.84（接DS2/DS3方案，由DS6执行设备层）
++- lens：本DS4清单列注册/命令、pi-lens-lsp状态卡与App稳定性作为交叉检查；不能缩减DS2交给DS6的最终13工具/LSP/诊断/defer/suppress/写入恢复/原生路径矩阵。由DS6在同一最终包实际执行，不能拿guide或静态文案代替。
++- subagents：只验证工具卡与异步任务视图读取 run 目录/status.json；DS3准备前后台/取消/父子界面终态方案，由DS6在最终设备执行；PI_SUBAGENT_ASYNC_JSON 前缀帧 App 不解析，不要等它。
+ 
+ ## 6. C4 两行模型字段的设备复测
+ - 供应商页：用 probe- 假 key 保存一个自产 baseUrl（如 http://127.0.0.1:9/ds4-probe），保存后 models.json 有该 baseUrl，卡片出现“Base URL 已覆盖”；清除后该键消失、卡片不再显示覆盖；落盘文件保留 sentinel/模型/override 其他字段。
+--- a/checks/SCHEMA-ROW-EVIDENCE-PATCH.json
++++ b/checks/SCHEMA-ROW-EVIDENCE-PATCH.json
+@@ -1,14 +1,25 @@
+ {
+   "classification": "FACT (evidence patch only)",
+   "generatedAt": "2026-11-05T19:05:56.994Z",
+-  "note": "Per-line evidence patch for the 134-row coverage table. DS4 does NOT change any row's original numbering, owner, expected value or status; the leader decides after receiving evidence.",
++  "note": "Evidence only for existing coverage row schema-001. Counterexample IDs 0..8 below are subcases, not nine IDs/rows of the 134-row table; no owner/expected/status change.",
+   "rowsUntouched": 134,
+-  "rowsCoveredHere": 9,
++  "rowsCoveredHere": 1,
+   "originalExpectedChanged": false,
+   "ownerOrStatusChanged": false,
+-  "rows": [
++  "sourceEvidence": [
++    "checks/P10-schema-registry.json",
++    "checks/P1-npm-double-closure.json",
++    "FINAL16/SCHEMA-SCOPE.json (inherited mapping)",
++    "lead/schema-nine-fix/runtime-suite.json (inherited 4213 suite)"
++  ],
++  "targetCoverageRow": {
++    "id": "schema-001",
++    "owner": "C1",
++    "statusUpdate": null
++  },
++  "counterexampleCount": 9,
++  "counterexamples": [
+     {
+-      "originalId": 0,
+       "originalName": "draft2020-12/optional/cross-draft > refs to historic drafts are processed as historic drafts > first item not a string is valid",
+       "originalExpectedUnchanged": true,
+       "packageEvidence": {
+@@ -21,10 +32,10 @@
+       "externalRegistryRequired": false,
+       "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+       "consumerLevelEvidence": null,
+-      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input."
++      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
++      "counterexampleId": 0
+     },
+     {
+-      "originalId": 1,
+       "originalName": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: false > format-assertion: false: invalid string",
+       "originalExpectedUnchanged": false,
+       "packageEvidence": {
+@@ -44,10 +55,10 @@
+         "match": true,
+         "error": "Validation failed for tool \"probeFormatFalse\":\n  - value: expected format ipv4\n\nReceived arguments:\n{\n  \"value\": \"not-an-ipv4\"\n}"
+       },
+-      "leaderDecisionNeeded": "Outcome coincides (invalid rejected) in the real consumer only because pi-ai passes formats unconditionally; the custom metaschema is never read. Do NOT mark as registry-supported."
++      "leaderDecisionNeeded": "Outcome coincides (invalid rejected) in the real consumer only because pi-ai passes formats unconditionally; the custom metaschema is never read. Do NOT mark as registry-supported.",
++      "counterexampleId": 1
+     },
+     {
+-      "originalId": 2,
+       "originalName": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: true > format-assertion: true: invalid string",
+       "originalExpectedUnchanged": false,
+       "packageEvidence": {
+@@ -67,10 +78,10 @@
+         "match": true,
+         "error": "Validation failed for tool \"probeFormatTrue\":\n  - value: expected format ipv4\n\nReceived arguments:\n{\n  \"value\": \"not-an-ipv4\"\n}"
+       },
+-      "leaderDecisionNeeded": "Outcome coincides (invalid rejected) in the real consumer only because pi-ai passes formats unconditionally; the custom metaschema is never read. Do NOT mark as registry-supported."
++      "leaderDecisionNeeded": "Outcome coincides (invalid rejected) in the real consumer only because pi-ai passes formats unconditionally; the custom metaschema is never read. Do NOT mark as registry-supported.",
++      "counterexampleId": 2
+     },
+     {
+-      "originalId": 3,
+       "originalName": "draft2020-12/vocabulary > schema that uses custom metaschema with with no validation vocabulary > no validation: invalid number, but it still validates",
+       "originalExpectedUnchanged": true,
+       "packageEvidence": {
+@@ -90,10 +101,10 @@
+         "match": false,
+         "error": "Validation failed for tool \"probeVocabulary\":\n  - value.numberProperty: expected >= 10\n\nReceived arguments:\n{\n  \"value\": {\n    \"numberProperty\": 1\n  }\n}"
+       },
+-      "leaderDecisionNeeded": "RED at the real consumer without a registry (expected valid, actual invalid). Needs the minimal interface plan before any consumer-level pass claim; package-level evidence inherited."
++      "leaderDecisionNeeded": "RED at the real consumer without a registry (expected valid, actual invalid). Needs the minimal interface plan before any consumer-level pass claim; package-level evidence inherited.",
++      "counterexampleId": 3
+     },
+     {
+-      "originalId": 4,
+       "originalName": "draft7/optional/content > validation of string-encoded content based on media type > an invalid JSON document",
+       "originalExpectedUnchanged": false,
+       "packageEvidence": {
+@@ -106,10 +117,10 @@
+       "externalRegistryRequired": false,
+       "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+       "consumerLevelEvidence": null,
+-      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input."
++      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
++      "counterexampleId": 4
+     },
+     {
+-      "originalId": 5,
+       "originalName": "draft7/optional/content > validation of binary string-encoding > an invalid base64 string (% is not a valid character)",
+       "originalExpectedUnchanged": false,
+       "packageEvidence": {
+@@ -122,10 +133,10 @@
+       "externalRegistryRequired": false,
+       "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+       "consumerLevelEvidence": null,
+-      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input."
++      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
++      "counterexampleId": 5
+     },
+     {
+-      "originalId": 6,
+       "originalName": "draft7/optional/content > validation of binary-encoded media type documents > a validly-encoded invalid JSON document",
+       "originalExpectedUnchanged": false,
+       "packageEvidence": {
+@@ -138,10 +149,10 @@
+       "externalRegistryRequired": false,
+       "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+       "consumerLevelEvidence": null,
+-      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input."
++      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
++      "counterexampleId": 6
+     },
+     {
+-      "originalId": 7,
+       "originalName": "draft7/optional/content > validation of binary-encoded media type documents > an invalid base64 string that is valid JSON",
+       "originalExpectedUnchanged": false,
+       "packageEvidence": {
+@@ -154,10 +165,10 @@
+       "externalRegistryRequired": false,
+       "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+       "consumerLevelEvidence": null,
+-      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input."
++      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
++      "counterexampleId": 7
+     },
+     {
+-      "originalId": 8,
+       "originalName": "draft7/optional/cross-draft > refs to future drafts are processed as future drafts > missing bar is invalid",
+       "originalExpectedUnchanged": false,
+       "packageEvidence": {
+@@ -170,13 +181,8 @@
+       "externalRegistryRequired": false,
+       "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+       "consumerLevelEvidence": null,
+-      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input."
++      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
++      "counterexampleId": 8
+     }
+-  ],
+-  "sourceEvidence": [
+-    "checks/P10-schema-registry.json",
+-    "checks/P1-npm-double-closure.json",
+-    "FINAL16/SCHEMA-SCOPE.json (inherited mapping)",
+-    "lead/schema-nine-fix/runtime-suite.json (inherited 4213 suite)"
+   ]
+ }

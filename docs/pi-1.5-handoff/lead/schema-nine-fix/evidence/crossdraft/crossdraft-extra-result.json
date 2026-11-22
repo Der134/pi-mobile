@@ -1,0 +1,37 @@
+[
+  {
+    "name": "embedded 2019 inherits to child prefixItems",
+    "ok": true
+  },
+  {
+    "name": "embedded draft7 ignores dependentRequired",
+    "ok": true
+  },
+  {
+    "name": "draft7 refers to embedded2019 dependentRequired",
+    "ok": true
+  },
+  {
+    "name": "resource draft holds for reference through different bases",
+    "ok": true
+  },
+  {
+    "name": "2019 parse does not coerce ignored prefixItems",
+    "ok": true
+  },
+  {
+    "name": "2019 root coerce ignores prefixItems including optional nulls",
+    "ok": false,
+    "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   {}\n-   {\n-     field: null\n-   }\n  ]\n"
+  },
+  {
+    "name": "2019 root coerceTypes ignores prefixItems",
+    "ok": false,
+    "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   1\n-   '1'\n  ]\n"
+  },
+  {
+    "name": "shared JS subschema across resource contexts",
+    "ok": false,
+    "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n"
+  }
+]

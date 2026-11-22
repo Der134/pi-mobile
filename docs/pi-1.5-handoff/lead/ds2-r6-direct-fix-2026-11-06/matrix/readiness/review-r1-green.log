@@ -1,0 +1,25 @@
+00:00 +0: loading D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/app/test/runtime/engine_readiness_test.dart
+00:00 +0: real EngineService keeps live process separate from RPC readiness
+00:05 +0 -1: real EngineService keeps live process separate from RPC readiness [E]
+  Bad state: timeout: recovered
+  test\runtime\engine_readiness_test.dart 51:43  until
+  
+00:05 +0 -1: stop during running notification cannot publish checking afterwards
+00:06 +1 -1: stop during EngineRpcReadiness.ready notification creates no old retry
+00:06 +2 -1: stop during EngineRpcReadiness.unresponsive notification creates no old retry
+00:07 +3 -1: old generation get_state reply cannot mark new generation ready
+00:09 +4 -1: successful readiness stays quiet while idle and tracks a later get_state timeout
+00:10 +5 -1: unresponsive background does not run retries and foreground rechecks
+00:12 +6 -1: older timed-out probe cannot override a newer successful request
+00:13 +7 -1: stop during a user get_state timeout notification schedules no retry
+00:14 +8 -1: returning to foreground while a check is in flight does not duplicate it
+00:14 +9 -1: returning to foreground after success performs one fresh check
+00:15 +10 -1: newer get_state timeout is not hidden by older request success
+00:16 +11 -1: two timed-out prompt requests trigger one bounded connection check
+00:16 +12 -1: retry in flight survives a background foreground transition without duplicate
+00:17 +13 -1: actual resume pair performs only one get_state
+00:18 +14 -1: checking listener that backgrounds the app prevents the new foreground probe
+00:19 +15 -1: Some tests failed.
+
+Failing tests:
+  D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/app/test/runtime/engine_readiness_test.dart: real EngineService keeps live process separate from RPC readiness

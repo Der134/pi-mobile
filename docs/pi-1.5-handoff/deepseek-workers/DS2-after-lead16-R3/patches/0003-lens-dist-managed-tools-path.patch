@@ -1,0 +1,28 @@
+--- a/npm/node_modules/pi-lens/dist/index.js
++++ b/npm/node_modules/pi-lens/dist/index.js
+@@ -52943,8 +52943,25 @@
+         this.sweepFallbackCause = "probe-timeout";
+         this.sweepHostStallMs = 0;
+         this.sweepDurablyMissing = [];
+         const trustedProject = getProjectTrustState() === "trusted";
++        // PiPocket Android only: probe the managed tools dir by ABSOLUTE path first.
++        // ast-grep 0.51.0 on Android fails "Unable to get realpath of ast-grep"
++        // when argv[0] is a bare name, so the PATH candidates below can never answer.
++        if (process.platform === "android" && process.env.PIPOCKET_LENS_TOOLS_DIR) {
++          for (const managedName of ["ast-grep", "sg"]) {
++            const managedPath = path71.join(process.env.PIPOCKET_LENS_TOOLS_DIR, managedName);
++            try {
++              if (fs58.existsSync(managedPath) && await this.probeCommand(managedPath, [])) {
++                this.sgPath = managedPath;
++                this.sgArgsPrefix = [];
++                this.noteAvailable(startedAt, "ast-grep found in managed tools dir: " + managedPath);
++                return true;
++              }
++            } catch {
++            }
++          }
++        }
+         const pathCommand = await this.probeCommandCandidates([
+           ...trustedProject ? [
+             { cmd: "ast-grep", argsPrefix: [] },
+             { cmd: "sg", argsPrefix: [] }

@@ -1,0 +1,170 @@
+{
+  "scope": "Actual modified Device with explicit fake transport, no real device/model/subprocess calls",
+  "tests": 18,
+  "passed": 18,
+  "results": [
+    {
+      "name": "wrong-model",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: App current model/provider differs from the dedicated faux model"
+    },
+    {
+      "name": "wrong-provider",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: App current model/provider differs from the dedicated faux model"
+    },
+    {
+      "name": "stale-nonce",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: fresh current-state request was not confirmed: current-state response belongs to another request"
+    },
+    {
+      "name": "failed-response",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: App could not confirm current engine state"
+    },
+    {
+      "name": "bool-generation",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: current-state generationId must be a positive integer"
+    },
+    {
+      "name": "bool-schema",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: current-state schema is unsupported"
+    },
+    {
+      "name": "missing-leaf",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: current-state leafId is missing"
+    },
+    {
+      "name": "wrong-package-path",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: refusing unsafe session path: ''"
+    },
+    {
+      "name": "streaming-response",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: current-state isStreaming is busy or unknown"
+    },
+    {
+      "name": "compacting-response",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: current-state isCompacting is busy or unknown"
+    },
+    {
+      "name": "negative-stop-intent",
+      "passed": true,
+      "expectedModelSends": 0,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": "GateBlocked: send blocked: current-state stopIntent is invalid"
+    },
+    {
+      "name": "fresh-empty-session",
+      "passed": true,
+      "expectedModelSends": 1,
+      "actualModelSends": 1,
+      "localProbeSends": 1,
+      "enumerations": 0,
+      "decoyReads": 0,
+      "error": null
+    },
+    {
+      "name": "existing-user-session",
+      "passed": true,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "error": "new test run requires a dedicated empty session"
+    },
+    {
+      "name": "explicit-leaf-over-file-order",
+      "passed": true,
+      "actualModelSends": 1,
+      "localProbeSends": 1,
+      "error": null
+    },
+    {
+      "name": "missing-current-leaf",
+      "passed": true,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "error": "App active leaf is absent from the current session file"
+    },
+    {
+      "name": "wrong-header-id",
+      "passed": true,
+      "actualModelSends": 0,
+      "localProbeSends": 1,
+      "error": "current session file/header id differs from App state"
+    },
+    {
+      "name": "branch-only-selection-before-next-send",
+      "passed": true,
+      "actualModelSendsAfterFirst": 1,
+      "localProbeSends": 2,
+      "error": "bound user entry is no longer on the active branch"
+    },
+    {
+      "name": "resume-unexpected-draft-preserved",
+      "passed": true,
+      "modelSends": 0,
+      "localProbeSends": 0,
+      "draftPreserved": true,
+      "error": "send blocked: local state query requires the exact expected idle composer"
+    }
+  ]
+}

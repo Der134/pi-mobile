@@ -1,0 +1,720 @@
+
+line 9572
+9569: import * as fs4 from "node:fs";
+9570: import * as path8 from "node:path";
+9571: import { fileURLToPath as fileURLToPath2 } from "node:url";
+9572: function getPackageRoot(importMetaUrl) {
+9573:   const cached = packageRootCache.get(importMetaUrl);
+9574:   if (cached)
+9575:     return cached;
+9576:   let root = "";
+9577:   for (const dir of walkUpDirs(path8.dirname(realpathOrResolve(fileURLToPath2(importMetaUrl))))) {
+9578:     root = dir;
+9579:     if (fs4.existsSync(path8.join(dir, "package.json")))
+9580:       break;
+9581:   }
+9582:   packageRootCache.set(importMetaUrl, root);
+9583:   return root;
+9584: }
+9585: function resolvePackagePath(importMetaUrl, ...segments) {
+9586:   return path8.join(getPackageRoot(importMetaUrl), ...segments);
+9587: }
+9588: var packageRootCache;
+9589: var init_package_root = __esm({
+9590:   "dist/clients/package-root.js"() {
+9591:     "use strict";
+9592:     init_path_utils();
+9593:     packageRootCache = /* @__PURE__ */ new Map();
+9594:   }
+9595: });
+9596: 
+9597: // dist/clients/generated-artifacts.js
+9598: import * as fs5 from "node:fs";
+9599: import * as path9 from "node:path";
+9600: function pathSegments(filePath) {
+9601:   return path9.normalize(filePath).split(/[\\/]+/).filter(Boolean);
+9602: }
+9603: function basenameForShape(filePath) {
+9604:   return isWindowsPath(filePath) ? path9.win32.basename(filePath) : path9.basename(filePath);
+9605: }
+9606: function isGeneratedArtifactDirectoryName(dirName) {
+9607:   return GENERATED_DIR_NAMES.has(dirName.trim().toLowerCase());
+9608: }
+9609: function isDeclarationFile(filePath) {
+9610:   const base = basenameForShape(filePath).toLowerCase();
+9611:   return DECLARATION_FILE_PATTERNS.some((pattern) => pattern.test(base));
+9612: }
+9613: function hasStrongGeneratedArtifactPath(filePath) {
+9614:   const segments = pathSegments(filePath);
+9615:   const dirSegments = segments.slice(0, -1);
+9616:   if (dirSegments.some((segment) => isGeneratedArtifactDirectoryName(segment))) {
+9617:     return true;
+9618:   }
+9619:   const base = basenameForShape(filePath);
+9620:   if (LOCKFILE_NAMES.has(base.toLowerCase()))
+9621:     return true;
+9622:   return MINIFIED_BUNDLE_FILE_PATTERNS.some((pattern) => pattern.test(base));
+9623: }
+9624: function hasWeakGeneratedFileNamePattern(filePath) {
+9625:   const base = basenameForShape(filePath);
+9626:   return GENERATED_FILE_PATTERNS.some((pattern) => pattern.test(base));
+9627: }
+9628: function hasGeneratedArtifactContent(content) {
+9629:   const header = content.slice(0, DEFAULT_HEADER_BYTES);
+9630:   return GENERATED_HEADER_PATTERNS.some((pattern) => pattern.test(header));
+9631: }
+9632: function classifyMachineEmittedLineShape(content) {
+9633:   const contentLength = content.length;
+9634:   if (contentLength < MACHINE_EMITTED_LINE_SHAPE_MIN_CONTENT) {
+9635:     return { generated: false, meanLineLength: 0 };
+9636:   }
+9637:   let nonEmptyLineTotal = 0;
+9638:   let nonEmptyLineCount = 0;
+9639:   let currentLineLength = 0;
+9640:   for (let i = 0; i < contentLength; i++) {
+9641:     const code = content.charCodeAt(i);
+9642:     if (code === 10) {
+9643:       if (currentLineLength > 0) {
+9644:         nonEmptyLineTotal += currentLineLength;
+9645:         nonEmptyLineCount += 1;
+9646:       }
+9647:       currentLineLength = 0;
+9648:     } else if (code !== 13) {
+9649:       currentLineLength += 1;
+9650:     }
+9651:   }
+9652:   if (currentLineLength > 0) {
+9653:     nonEmptyLineTotal += currentLineLength;
+9654:     nonEmptyLineCount += 1;
+9655:   }
+9656:   if (nonEmptyLineCount === 0)
+
+line 14986
+14983: function resetUtf8ConsoleCodePageStateForTests() {
+14984:   utf8ConsoleCodePageApplied = false;
+14985: }
+14986: async function safeSpawnAsync(command, args, options) {
+14987:   const configuredTimeout = options?.timeout !== void 0 && Number.isFinite(options.timeout) && options.timeout >= 0 ? options.timeout : 3e4;
+14988:   const deadlineRemaining = options?.deadlineAt !== void 0 && Number.isFinite(options.deadlineAt) ? options.deadlineAt - Date.now() : Number.POSITIVE_INFINITY;
+14989:   const timeout = Math.max(0, Math.min(configuredTimeout, deadlineRemaining));
+14990:   const callerSignal = options?.signal ?? (options?.ignoreAmbientSignal ? void 0 : ambientAbortSignal);
+14991:   const scopedSignal = spawnAbortScope.getStore();
+14992:   const abortSignal = scopedSignal && callerSignal ? AbortSignal.any([scopedSignal, callerSignal]) : scopedSignal ?? callerSignal;
+14993:   return new Promise((resolve152) => {
+14994:     if (abortSignal?.aborted) {
+14995:       const cause = new Error("Spawn aborted before start");
+14996:       resolve152({
+14997:         stdout: "",
+14998:         stderr: "",
+14999:         status: null,
+15000:         error: cause,
+15001:         failure: "aborted",
+15002:         spawnFailure: new SpawnFailureError("killed", cause.message, cause)
+15003:       });
+15004:       return;
+15005:     }
+15006:     if (timeout <= 0) {
+15007:       const cause = new Error(`Process timed out after ${timeout}ms`);
+15008:       resolve152({
+15009:         stdout: "",
+15010:         stderr: "",
+15011:         status: null,
+15012:         error: cause,
+15013:         failure: "timeout",
+15014:         spawnFailure: new SpawnFailureError("timeout", cause.message, cause)
+15015:       });
+15016:       return;
+15017:     }
+15018:     let stdout = "";
+15019:     let stderr = "";
+15020:     let timedOut = false;
+15021:     let aborted = false;
+15022:     let killed = false;
+15023:     let outputTruncated = false;
+15024:     let killedForOutputCap2 = false;
+15025:     let observedOutputBytes = 0;
+15026:     let retainedOutputBytes = 0;
+15027:     let outputHandlerFailed = false;
+15028:     let streamingMatch = false;
+15029:     let resolved2 = false;
+15030:     let pendingSpawnError;
+15031:     let escalationTimer;
+15032:     let teardownStartedAtMs;
+15033:     let teardownEscalated = false;
+15034:     let closed = false;
+15035:     let rearmIdleGrace;
+15036:     const callerCap = options?.maxOutputBytes;
+15037:     const capFromCaller = callerCap !== void 0 && Number.isFinite(callerCap) && callerCap > 0;
+15038:     const maxOutputBytes = capFromCaller ? Math.floor(callerCap) : DEFAULT_MAX_OUTPUT_BYTES;
+15039:     const outputTruncationMarker = "\n...[output truncated]...\n";
+15040:     let retainedHead = [];
+15041:     let retainedTail = [];
+15042:     let retainedTailBytes = 0;
+15043:     let retainedTailLimit = 0;
+15044:     let truncationStream = "stderr";
+15045:     const streamingMatcher = options?.matchWhileStreaming;
+15046:     const streamingCarryBytes = streamingMatcher ? Math.max(0, streamingMatcher.source.length - 1) : 0;
+15047:     const streamingCarry = {
+15048:       stdout: "",
+15049:       stderr: ""
+15050:     };
+15051:     const bytePrefix = (text, bytes) => Buffer.from(text).subarray(0, bytes).toString();
+15052:     const byteSuffix = (text, bytes) => {
+15053:       const buffer = Buffer.from(text);
+15054:       return buffer.subarray(Math.max(0, buffer.byteLength - bytes)).toString();
+15055:     };
+15056:     const appendTail = (part, maxBytes) => {
+15057:       if (maxBytes <= 0)
+15058:         return;
+15059:       retainedTail.push({ stream: part.stream, text: part.text });
+15060:       retainedTailBytes += Buffer.byteLength(part.text);
+15061:       while (retainedTailBytes > maxBytes && retainedTail.length > 0) {
+15062:         const first = retainedTail[0];
+15063:         const excess = retainedTailBytes - maxBytes;
+15064:         const firstBytes = Buffer.byteLength(first.text);
+15065:         if (firstBytes <= excess) {
+15066:           retainedTail.shift();
+15067:           retainedTailBytes -= firstBytes;
+15068:         } else {
+15069:           first.text = byteSuffix(first.text, firstBytes - excess);
+15070:           retainedTailBytes -= excess;
+
+line 37404
+37401:     }
+37402:   }
+37403: }
+37404: async function getToolEnvironment() {
+37405:   const localBin = path53.join(TOOLS_DIR, "node_modules", ".bin");
+37406:   const currentPath = process.env.PATH || process.env.Path || process.env.path || "";
+37407:   const separator = process.platform === "win32" ? ";" : ":";
+37408:   const nodeDir = path53.dirname(process.execPath);
+37409:   const withNode = nodeDir ? `${nodeDir}${separator}${currentPath}` : currentPath;
+37410:   const augmentedPath = `${GITHUB_BIN_DIR}${separator}${localBin}${separator}${withNode}`;
+37411:   const env = {
+37412:     ...process.env,
+37413:     PATH: augmentedPath
+37414:   };
+37415:   if (process.platform === "win32") {
+37416:     env.Path = augmentedPath;
+37417:   }
+37418:   return env;
+37419: }
+37420: async function checkAllTools() {
+37421:   const results = [];
+37422:   for (const tool of TOOLS) {
+37423:     const path235 = await getToolPath(tool.id);
+37424:     results.push({
+37425:       id: tool.id,
+37426:       name: tool.name,
+37427:       installed: path235 !== void 0,
+37428:       path: path235
+37429:     });
+37430:   }
+37431:   return results;
+37432: }
+37433: function isKnownToolId(toolId) {
+37434:   return TOOLS.some((tool) => tool.id === toolId);
+37435: }
+37436: function getToolInstallStrategy(toolId) {
+37437:   return TOOLS.find((tool) => tool.id === toolId)?.installStrategy;
+37438: }
+37439: function resolveGitHubAsset(toolId, platform, arch) {
+37440:   const tool = TOOLS.find((t2) => t2.id === toolId);
+37441:   return tool?.github?.assetMatch(platform, arch);
+37442: }
+37443: function resolveGitHubAssetLauncher(toolId, _platform, assetName) {
+37444:   const tool = TOOLS.find((t2) => t2.id === toolId);
+37445:   return tool?.github ? launcherForGitHubAsset(tool.github, assetName) : void 0;
+37446: }
+37447: function resolveGitHubInstalledBinaryName(toolId, platform, assetName) {
+37448:   const tool = TOOLS.find((t2) => t2.id === toolId);
+37449:   if (!tool)
+37450:     return void 0;
+37451:   return getGitHubInstalledBinaryName(tool.binaryName ?? tool.id, platform, assetName);
+37452: }
+37453: function resolveGitHubArchiveBinaryCandidates(toolId, platform, assetName) {
+37454:   const tool = TOOLS.find((t2) => t2.id === toolId);
+37455:   if (!tool)
+37456:     return void 0;
+37457:   const binaryName = tool.github?.binaryInArchive ?? tool.binaryName ?? tool.id;
+37458:   return getArchiveBinaryCandidates(binaryName, platform, assetName);
+37459: }
+37460: function isAssetSidecar(name2) {
+37461:   const lower = name2.toLowerCase();
+37462:   return ASSET_SIDECAR_SUFFIXES.some((suffix) => lower.endsWith(suffix));
+37463: }
+37464: function pickReleaseAsset(assets, assetSubstring) {
+37465:   return assets.find((a) => a.name === assetSubstring) ?? assets.find((a) => a.name.includes(assetSubstring) && !isAssetSidecar(a.name));
+37466: }
+37467: function deriveHashiCorpReleaseAsset(tool, tagName, assetSubstring) {
+37468:   const product = tool.github?.hashiCorpReleaseProduct;
+37469:   if (!product || !tagName)
+37470:     return void 0;
+37471:   const version = tagName.replace(/^v/, "").trim();
+37472:   if (!version)
+37473:     return void 0;
+37474:   const assetName = `${product}_${version}_${assetSubstring}`;
+37475:   return {
+37476:     name: assetName,
+37477:     browser_download_url: `https://releases.hashicorp.com/${product}/${version}/${assetName}`
+37478:   };
+37479: }
+37480: function resolveDerivedHashiCorpReleaseAsset(toolId, tagName, platform, arch) {
+37481:   const tool = TOOLS.find((t2) => t2.id === toolId);
+37482:   if (!tool)
+37483:     return void 0;
+37484:   const assetSubstring = tool.github?.assetMatch(platform, arch);
+37485:   if (!assetSubstring)
+37486:     return void 0;
+37487:   return deriveHashiCorpReleaseAsset(tool, tagName, assetSubstring);
+37488: }
+
+line 39356
+39353:     }
+39354:   });
+39355: }
+39356: async function launchLSP(command, args = [], options = {}) {
+39357:   const cwd = String(options.cwd ?? process.cwd());
+39358:   const mergedEnv = { ...process.env, ...options.env };
+39359:   const augmentedPath = await buildAugmentedPath(resolvePathValue(mergedEnv));
+39360:   const ownerTag = await ownerTagForChildren({ timeoutMs: OWNER_TAG_READ_MS });
+39361:   const env = trustScopedEnvironment({
+39362:     ...mergedEnv,
+39363:     PATH: augmentedPath,
+39364:     ...isWindows2 ? { Path: augmentedPath } : {}
+39365:   }, cwd);
+39366:   if (ownerTag === void 0)
+39367:     delete env[OWNER_TAG_ENV];
+39368:   else
+39369:     env[OWNER_TAG_ENV] = ownerTag;
+39370:   const isBareCommand = !isFullyQualified(command) && !command.includes(path54.sep) && !command.includes("/");
+39371:   const isRelativePath = !isFullyQualified(command) && (command.includes(path54.sep) || command.includes("/"));
+39372:   const explicitCommand = isRelativePath ? path54.resolve(cwd, command) : command;
+39373:   const scannedCommandPath = isBareCommand ? findBinaryOnPath(command, env, cwd) : void 0;
+39374:   const resolvedCommand = scannedCommandPath ?? explicitCommand;
+39375:   let needsShell = computeNeedsShell(resolvedCommand);
+39376:   let spawnCommand = resolvedCommand;
+39377:   if (isBareCommand) {
+39378:     const globalBinPath = await findGlobalBinary(command);
+39379:     if (globalBinPath) {
+39380:       spawnCommand = globalBinPath;
+39381:       needsShell = computeNeedsShell(spawnCommand);
+39382:     }
+39383:   }
+39384:   const commandPresence = isWindows2 ? windowsCommandPresence({
+39385:     command,
+39386:     spawnCommand,
+39387:     isBareCommand,
+39388:     scannedCommandPath,
+39389:     cwd,
+39390:     env
+39391:   }) : "absent";
+39392:   if (isProjectLocalLspBinary(spawnCommand, cwd)) {
+39393:     refuseUntrustedLspExecution({
+39394:       kind: "project-local-binary",
+39395:       command,
+39396:       resolvedCommand: spawnCommand,
+39397:       cwd
+39398:     });
+39399:   }
+39400:   if (isBareCommand)
+39401:     refuseProjectLookup(command, spawnCommand, cwd, env);
+39402:   if (isWindows2 && /\.(cmd|bat)$/i.test(spawnCommand) && !isCmdShimValid(spawnCommand)) {
+39403:     logSessionStart2(`lsp cmd-shim-invalid: ${spawnCommand} target missing \u2014 skipping candidate`);
+39404:     const cause = Object.assign(new Error(`LSP .cmd shim target not found: ${spawnCommand}`), { code: "ENOENT" });
+39405:     throw await classifySpawnFailure(cause, { command, cwd });
+39406:   }
+39407:   if (isWindows2 && /\.ps1$/i.test(spawnCommand)) {
+39408:     const bypass = bypassPs1OnWindows(spawnCommand, args);
+39409:     if (bypass) {
+39410:       logSessionStart2(`lsp ps1-bypass: ${spawnCommand} \u2192 ${bypass.command} shell=${bypass.needsShell}`);
+39411:       spawnCommand = bypass.command;
+39412:       args = bypass.args;
+39413:       needsShell = bypass.needsShell;
+39414:     } else {
+39415:       logSessionStart2(`lsp ps1-bypass: no .cmd or JS entry found for ${spawnCommand}, spawn may hang`);
+39416:     }
+39417:   }
+39418:   let proc;
+39419:   try {
+39420:     proc = trySpawn(spawnCommand, args, cwd, env, needsShell);
+39421:   } catch (err) {
+39422:     if (isBareCommand) {
+39423:       const globalBinPath = await findGlobalBinary(command);
+39424:       if (globalBinPath && globalBinPath !== spawnCommand) {
+39425:         const needsShellGlobal = computeNeedsShell(globalBinPath);
+39426:         proc = trySpawn(globalBinPath, args, cwd, env, needsShellGlobal);
+39427:       } else {
+39428:         throw await classifySpawnFailure(err, { command, cwd });
+39429:       }
+39430:     } else {
+39431:       throw await classifySpawnFailure(err, { command, cwd });
+39432:     }
+39433:   }
+39434:   if (!proc.stdin || !proc.stdout || !proc.stderr) {
+39435:     throw new Error(`Failed to spawn LSP server: ${command}`);
+39436:   }
+39437:   if (proc.exitCode !== null || proc.killed) {
+39438:     const message = `LSP server ${command} exited immediately (code: ${proc.exitCode}). The binary may be missing or corrupted.`;
+39439:     const failure = new Error(message);
+39440:     if (proc.exitCode === 1 && isMissingWindowsStartupCommand(spawnCommand, commandPresence)) {
+
+line 42926
+42923: async function findAncestorFile(startDir, ...relativeSegments) {
+42924:   return findAncestorFileAmong(startDir, [relativeSegments]);
+42925: }
+42926: async function findAncestorFileAmong(startDir, candidateSegmentLists) {
+42927:   const fs154 = await import("node:fs/promises");
+42928:   const home = realpathOrResolve(os23.homedir());
+42929:   for (const currentDir of walkUpDirs(startDir, { spelling: true })) {
+42930:     if (isAtOrAboveHomeDir(realpathOrResolve(currentDir), home))
+42931:       break;
+42932:     for (const segments of candidateSegmentLists) {
+42933:       const candidate = path62.join(currentDir, ...segments);
+42934:       try {
+42935:         await fs154.access(candidate);
+42936:         return candidate;
+42937:       } catch {
+42938:       }
+42939:     }
+42940:   }
+42941:   return void 0;
+42942: }
+42943: function classicTsRepairState() {
+42944:   return getProcessSingleton(CLASSIC_TS_REPAIR_FAMILY, CLASSIC_TS_REPAIR_VERSION, () => ({ attempted: false }));
+42945: }
+42946: function resetClassicTsRepairGuard() {
+42947:   classicTsRepairState().attempted = false;
+42948: }
+42949: function typescriptDirsForTsc(tscPath) {
+42950:   const binDir = path62.dirname(tscPath);
+42951:   return [
+42952:     path62.join(binDir, "..", "typescript"),
+42953:     path62.join(binDir, "..", "..", "typescript"),
+42954:     // Windows npm-global: `<prefix>/tsc.cmd` beside `<prefix>/node_modules`.
+42955:     path62.join(binDir, "node_modules", "typescript")
+42956:   ];
+42957: }
+42958: async function typescriptVersionForTsc(tscPath) {
+42959:   if (!path62.isAbsolute(tscPath))
+42960:     return void 0;
+42961:   for (const dir of typescriptDirsForTsc(tscPath)) {
+42962:     let manifest;
+42963:     try {
+42964:       manifest = await readFile4(path62.join(dir, "package.json"), "utf8");
+42965:     } catch {
+42966:       continue;
+42967:     }
+42968:     let version;
+42969:     try {
+42970:       const parsed = JSON.parse(manifest);
+42971:       if (typeof parsed !== "object" || parsed === null || !("version" in parsed) || typeof parsed.version !== "string") {
+42972:         return void 0;
+42973:       }
+42974:       version = parsed.version;
+42975:     } catch {
+42976:       return void 0;
+42977:     }
+42978:     const majorText = version.split(".", 1)[0] ?? "";
+42979:     const major = /^\d+$/.test(majorText) ? Number(majorText) : Number.NaN;
+42980:     if (!Number.isFinite(major))
+42981:       return void 0;
+42982:     return { version, major };
+42983:   }
+42984:   return void 0;
+42985: }
+42986: async function hasTypescriptPackageDir(tscPath) {
+42987:   for (const dir of typescriptDirsForTsc(tscPath)) {
+42988:     if ((await stat2(dir).catch(() => void 0))?.isDirectory())
+42989:       return true;
+42990:   }
+42991:   return false;
+42992: }
+42993: async function absoluteCommandPath(command) {
+42994:   if (!command || path62.isAbsolute(command))
+42995:     return command;
+42996:   const found = await findCommandAsync(command);
+42997:   return found ? realpath(found).catch(() => void 0) : void 0;
+42998: }
+42999: async function findTsserverPath(root, allowInstall, options) {
+43000:   const fs154 = await import("node:fs/promises");
+43001:   const projectRoots = await Promise.all([root, options?.sessionRoot ?? process.cwd(), process.cwd()].map((dir) => fs154.realpath(dir).catch(() => path62.resolve(dir))));
+43002:   const admitCandidate = async (candidate, projectSupplied) => {
+43003:     try {
+43004:       const real = await fs154.realpath(candidate);
+43005:       if (path62.basename(real) !== "tsserver.js" || !(await fs154.stat(real)).isFile())
+43006:         return void 0;
+43007:       const manifest = JSON.parse(await fs154.readFile(path62.join(path62.dirname(real), "..", "package.json"), "utf8"));
+43008:       if (typeof manifest?.version !== "string" || !manifest.version)
+43009:         return void 0;
+43010:       return admitProjectSuppliedTsserver(real, options?.sessionRoot ?? process.cwd(), projectSupplied || projectRoots.some((dir) => isUnderDir(real, dir)), options?.projectCodeAllowed);
+
+line 42999
+42996:   const found = await findCommandAsync(command);
+42997:   return found ? realpath(found).catch(() => void 0) : void 0;
+42998: }
+42999: async function findTsserverPath(root, allowInstall, options) {
+43000:   const fs154 = await import("node:fs/promises");
+43001:   const projectRoots = await Promise.all([root, options?.sessionRoot ?? process.cwd(), process.cwd()].map((dir) => fs154.realpath(dir).catch(() => path62.resolve(dir))));
+43002:   const admitCandidate = async (candidate, projectSupplied) => {
+43003:     try {
+43004:       const real = await fs154.realpath(candidate);
+43005:       if (path62.basename(real) !== "tsserver.js" || !(await fs154.stat(real)).isFile())
+43006:         return void 0;
+43007:       const manifest = JSON.parse(await fs154.readFile(path62.join(path62.dirname(real), "..", "package.json"), "utf8"));
+43008:       if (typeof manifest?.version !== "string" || !manifest.version)
+43009:         return void 0;
+43010:       return admitProjectSuppliedTsserver(real, options?.sessionRoot ?? process.cwd(), projectSupplied || projectRoots.some((dir) => isUnderDir(real, dir)), options?.projectCodeAllowed);
+43011:     } catch {
+43012:       return void 0;
+43013:     }
+43014:   };
+43015:   const ancestorHit = await findAncestorFile(root, "node_modules", "typescript", "lib", "tsserver.js");
+43016:   if (ancestorHit) {
+43017:     const admittedAncestor = await admitCandidate(ancestorHit, true);
+43018:     if (admittedAncestor)
+43019:       return admittedAncestor;
+43020:   }
+43021:   const cwdCandidate = path62.join(process.cwd(), "node_modules", "typescript", "lib", "tsserver.js");
+43022:   try {
+43023:     await fs154.access(cwdCandidate);
+43024:     const admittedCwd = await admitCandidate(cwdCandidate, false);
+43025:     if (admittedCwd)
+43026:       return admittedCwd;
+43027:   } catch {
+43028:   }
+43029:   const tsserverForTsc = async (tscPath) => {
+43030:     if (!tscPath)
+43031:       return void 0;
+43032:     for (const dir of typescriptDirsForTsc(tscPath)) {
+43033:       const candidate = path62.join(dir, "lib", "tsserver.js");
+43034:       try {
+43035:         const admitted = await admitCandidate(candidate, false);
+43036:         if (admitted)
+43037:           return admitted;
+43038:       } catch {
+43039:       }
+43040:     }
+43041:     return void 0;
+43042:   };
+43043:   const installAllowed = canInstall(allowInstall);
+43044:   const discoveredTsc = await absoluteCommandPath(await ensureTool("typescript", { allowInstall: installAllowed }));
+43045:   const discoveredTsserver = await tsserverForTsc(discoveredTsc);
+43046:   if (discoveredTsserver || !discoveredTsc || !installAllowed || classicTsRepairState().attempted) {
+43047:     return discoveredTsserver;
+43048:   }
+43049:   const discoveredVersion = await typescriptVersionForTsc(discoveredTsc);
+43050:   const shim = !await hasTypescriptPackageDir(discoveredTsc);
+43051:   if (!shim && (!discoveredVersion || discoveredVersion.major < 7))
+43052:     return void 0;
+43053:   classicTsRepairState().attempted = true;
+43054:   logSessionStart(shim ? `lsp typescript: ${discoveredTsc} has no TypeScript package beside it; installing pinned classic fallback` : `lsp typescript: managed compiler resolved to TypeScript ${discoveredVersion?.version}, which ships no tsserver.js; reinstalling pinned classic fallback`);
+43055:   const repairedTsc = await absoluteCommandPath(await ensureTool("typescript", {
+43056:     allowInstall: true,
+43057:     forceReinstall: true
+43058:   }));
+43059:   return tsserverForTsc(repairedTsc);
+43060: }
+43061: async function findNativeTypeScriptLsp(root) {
+43062:   const home = realpathOrResolve(os23.homedir());
+43063:   for (const currentDir of walkUpDirs(root, { spelling: true })) {
+43064:     if (isAtOrAboveHomeDir(realpathOrResolve(currentDir), home))
+43065:       break;
+43066:     const typescriptDir = path62.join(currentDir, "node_modules", "typescript");
+43067:     const packageJsonPath = path62.join(typescriptDir, "package.json");
+43068:     let packageJsonText;
+43069:     try {
+43070:       packageJsonText = await readFile4(packageJsonPath, "utf8");
+43071:     } catch (error) {
+43072:       if (error.code !== "ENOENT") {
+43073:         return void 0;
+43074:       }
+43075:       try {
+43076:         const dirStat = await stat2(typescriptDir);
+43077:         if (dirStat.isDirectory())
+43078:           return void 0;
+43079:       } catch {
+43080:       }
+43081:       continue;
+43082:     }
+43083:     let version;
+
+line 43061
+43058:   }));
+43059:   return tsserverForTsc(repairedTsc);
+43060: }
+43061: async function findNativeTypeScriptLsp(root) {
+43062:   const home = realpathOrResolve(os23.homedir());
+43063:   for (const currentDir of walkUpDirs(root, { spelling: true })) {
+43064:     if (isAtOrAboveHomeDir(realpathOrResolve(currentDir), home))
+43065:       break;
+43066:     const typescriptDir = path62.join(currentDir, "node_modules", "typescript");
+43067:     const packageJsonPath = path62.join(typescriptDir, "package.json");
+43068:     let packageJsonText;
+43069:     try {
+43070:       packageJsonText = await readFile4(packageJsonPath, "utf8");
+43071:     } catch (error) {
+43072:       if (error.code !== "ENOENT") {
+43073:         return void 0;
+43074:       }
+43075:       try {
+43076:         const dirStat = await stat2(typescriptDir);
+43077:         if (dirStat.isDirectory())
+43078:           return void 0;
+43079:       } catch {
+43080:       }
+43081:       continue;
+43082:     }
+43083:     let version;
+43084:     try {
+43085:       const parsed = JSON.parse(packageJsonText);
+43086:       if (typeof parsed !== "object" || parsed === null || !("version" in parsed) || typeof parsed.version !== "string") {
+43087:         return void 0;
+43088:       }
+43089:       version = parsed.version;
+43090:     } catch {
+43091:       return void 0;
+43092:     }
+43093:     const majorText = version.split(".", 1)[0] ?? "";
+43094:     const major = /^\d+$/.test(majorText) ? Number(majorText) : Number.NaN;
+43095:     if (!Number.isFinite(major) || major < 7)
+43096:       return void 0;
+43097:     const localTsc = path62.join(currentDir, "node_modules", ".bin", "tsc");
+43098:     const candidates = process.platform === "win32" ? [`${localTsc}.cmd`, `${localTsc}.exe`, localTsc] : [localTsc];
+43099:     for (const command of candidates) {
+43100:       try {
+43101:         await access2(command);
+43102:         return {
+43103:           command,
+43104:           version,
+43105:           nodeModulesDir: path62.join(currentDir, "node_modules")
+43106:         };
+43107:       } catch {
+43108:       }
+43109:     }
+43110:     return void 0;
+43111:   }
+43112:   return void 0;
+43113: }
+43114: async function findEffectTsgoLsp(nodeModulesDir) {
+43115:   let release2;
+43116:   try {
+43117:     const manifest = JSON.parse(await readFile4(path62.join(nodeModulesDir, "@effect", "tsgo", "package.json"), "utf8"));
+43118:     release2 = typeof manifest === "object" && manifest !== null && "version" in manifest ? manifest.version : void 0;
+43119:   } catch {
+43120:     return void 0;
+43121:   }
+43122:   if (typeof release2 !== "string" || !release2)
+43123:     return void 0;
+43124:   const localBin = path62.join(nodeModulesDir, ".bin", "effect-tsgo");
+43125:   const candidates = process.platform === "win32" ? [`${localBin}.cmd`, `${localBin}.exe`, localBin] : [localBin];
+43126:   for (const command of candidates) {
+43127:     try {
+43128:       await access2(command);
+43129:       return { command, releaseTag: release2 };
+43130:     } catch {
+43131:     }
+43132:   }
+43133:   return void 0;
+43134: }
+43135: function dotnetToolCandidates(tool) {
+43136:   const home = os23.homedir();
+43137:   return [
+43138:     path62.join(PI_LENS_BIN_DIR2, `${tool}.exe`),
+43139:     path62.join(PI_LENS_BIN_DIR2, tool),
+43140:     path62.join(home, ".dotnet", "tools", `${tool}.exe`),
+43141:     path62.join(home, ".dotnet", "tools", tool),
+43142:     tool
+43143:   ].filter(Boolean);
+43144: }
+43145: function binExeVariants(dir, tool) {
+
+line 136928
+136925: init_latency_logger();
+136926: init_package_root();
+136927: var SKILLS_DIR_MISSING_KIND = "skills-dir-missing";
+136928: function checkSkillsHealth(skillsDir) {
+136929:   return classifyBundledResourceDir(skillsDir, (dir) => {
+136930:     const entries = fs83.readdirSync(dir, { withFileTypes: true });
+136931:     return scanEntriesForSkills(dir, entries, true).length;
+136932:   });
+136933: }
+136934: function resolveSkillPaths(importMetaUrl) {
+136935:   const packageRoot = getPackageRoot(importMetaUrl);
+136936:   const skillsDir = path98.join(packageRoot, "skills");
+136937:   const health = checkSkillsHealth(skillsDir);
+136938:   logLatency({
+136939:     type: "phase",
+136940:     phase: "skills_resolved",
+136941:     filePath: skillsDir,
+136942:     durationMs: 0,
+136943:     metadata: {
+136944:       status: health.status,
+136945:       entryCount: health.status === "healthy" ? health.entryCount : 0
+136946:     }
+136947:   });
+136948:   if (health.status !== "healthy") {
+136949:     const entryDir = path98.dirname(fileURLToPath6(importMetaUrl));
+136950:     const healthDescription = describeBundledResourceHealth(health, skillsDir, `no SKILL.md (or loadable .md) found under ${skillsDir}`);
+136951:     const notifyReason = `${healthDescription} (entry loaded from ${entryDir})`;
+136952:     const classification = health.status === "unreadable" ? `cannot read (${health.fsErrorCode})` : health.status === "empty" ? "no SKILL.md found" : "no such directory";
+136953:     const ledgerReason = `${classification} (entry loaded from ${entryDir})`;
+136954:     reportBundledResourceDirHealth(SKILLS_DIR_MISSING_KIND, skillsDir, health, "skills", ledgerReason, `pi-lens: registers zero skills \u2014 ${notifyReason}.`);
+136955:   }
+136956:   return [skillsDir];
+136957: }
+136958: 
+136959: // dist/index.js
+136960: init_widget_state();
+136961: 
+136962: // dist/clients/lsp-status.js
+136963: init_file_kinds();
+136964: init_server();
+136965: init_server_traits();
+136966: function selectLspStatus(aliveServerIds, failedServerIds, sessionKinds) {
+136967:   const aliveSet = new Set(aliveServerIds);
+136968:   const aliveLangExts = /* @__PURE__ */ new Set();
+136969:   for (const s of LSP_SERVERS) {
+136970:     if (isAuxiliary(s) || !aliveSet.has(s.id))
+136971:       continue;
+136972:     for (const ext2 of s.extensions)
+136973:       aliveLangExts.add(ext2.toLowerCase());
+136974:   }
+136975:   const sessionKindSet = new Set(sessionKinds);
+136976:   const failedIds = [];
+136977:   const seen = /* @__PURE__ */ new Set();
+136978:   for (const id of failedServerIds) {
+136979:     if (seen.has(id))
+136980:       continue;
+136981:     seen.add(id);
+136982:     const server = getServerById(id);
+136983:     if (!server || isAuxiliary(server))
+136984:       continue;
+136985:     const exts = server.extensions.map((e) => e.toLowerCase());
+136986:     if (exts.some((e) => aliveLangExts.has(e)))
+136987:       continue;
+136988:     const kinds = /* @__PURE__ */ new Set();
+136989:     for (const e of exts)
+136990:       for (const k of getFileKindsForExtension(e))
+136991:         kinds.add(k);
+136992:     if (![...kinds].some((k) => sessionKindSet.has(k)))
+136993:       continue;
+136994:     failedIds.push(id);
+136995:   }
+136996:   return { activeIds: [...aliveServerIds], failedIds };
+136997: }
+136998: 
+136999: // dist/clients/read-guard-branch.js
+137000: init_latency_logger();
+137001: init_read_guard_logger();
+137002: init_session_scope();
+137003: import { promises as fs92 } from "node:fs";
+137004: function branchToolResultIds(sessionManager) {
+137005:   const ids = /* @__PURE__ */ new Set();
+137006:   try {
+137007:     const branch = sessionManager?.getBranch?.();
+137008:     if (!Array.isArray(branch))
+137009:       return { ids, readable: false };
+137010:     for (const entry of branch) {
+137011:       const message = entry?.type === "message" ? entry.message : void 0;
+137012:       const id = sanitizeCorrelationId(message?.toolCallId);

@@ -1,0 +1,56 @@
+{
+  "pid": 6428,
+  "observedAtUnix": 1793971843.364014,
+  "commands": [
+    {
+      "args": [
+        "cat",
+        "/proc/6428/stat"
+      ],
+      "exit": 0,
+      "stdout": "6428 (pi) S 1 495 0 0 -1 4194368 153 0 0 0 0 0 0 0 10 -10 1 0 86145 33321361408 296808 18446744073709551615 98489698959360 98489698992832 140736302647904 0 0 0 1073478279 4096 1132588799 1 0 0 17 0 0 0 0 0 0 98489699024896 98489699024924 98490089312256 140736302650653 140736302651066 140736302651066 140736302657405 0\r\n",
+      "stderr": "",
+      "stdoutSha256": "32939f7593495c07f77312ca376ccc292e89d8e508b864cf711b6f0a96a76218"
+    },
+    {
+      "args": [
+        "cat",
+        "/proc/6428/status"
+      ],
+      "exit": 0,
+      "stdout": "Name:\tpi\r\nUmask:\t0077\r\nState:\tS (sleeping)\r\nTgid:\t6428\r\nNgid:\t0\r\nPid:\t6428\r\nPPid:\t1\r\nTracerPid:\t0\r\nUid:\t10218\t10218\t10218\t10218\r\nGid:\t10218\t10218\t10218\t10218\r\nFDSize:\t256\r\nGroups:\t3003 9997 20218 50218 \r\nKthread:\t0\r\nVmPeak:\t32540392 kB\r\nVmSize:\t32540392 kB\r\nVmLck:\t       0 kB\r\nVmPin:\t       0 kB\r\nVmHWM:\t 1217824 kB\r\nVmRSS:\t 1187232 kB\r\nRssAnon:\t 1148840 kB\r\nRssFile:\t    2816 kB\r\nRssShmem:\t   35576 kB\r\nVmData:\t18830612 kB\r\nVmStk:\t     136 kB\r\nVmExe:\t      36 kB\r\nVmLib:\t  242660 kB\r\nVmPTE:\t   15264 kB\r\nVmSwap:\t   32204 kB\r\nCoreDumping:\t0\r\nTHP_enabled:\t1\r\nuntag_mask:\t0xffffffffffffffff\r\nThreads:\t1\r\nSigQ:\t0/15657\r\nSigPnd:\t0000000000000000\r\nShdPnd:\t0000000000000000\r\nSigBlk:\tfffffe00bffbfa87\r\nSigIgn:\t0000002000001000\r\nSigCgt:\t0000004c4381eeff\r\nCapInh:\t0000000000000000\r\nCapPrm:\t0000000000000000\r\nCapEff:\t0000000000000000\r\nCapBnd:\t0000000000000000\r\nCapAmb:\t0000000000000000\r\nNoNewPrivs:\t0\r\nSeccomp:\t2\r\nSeccomp_filters:\t1\r\nSpeculation_Store_Bypass:\tvulnerable\r\nSpeculationIndirectBranch:\talways enabled\r\nCpus_allowed:\tf\r\nCpus_allowed_list:\t0-3\r\nMems_allowed:\t1\r\nMems_allowed_list:\t0\r\nvoluntary_ctxt_switches:\t1\r\nnonvoluntary_ctxt_switches:\t0\r\n",
+      "stderr": "",
+      "stdoutSha256": "3d7c7d6b1148401b53c5931cb11077ecedbd1bca137867be23ae374c8460f904"
+    },
+    {
+      "args": [
+        "cat",
+        "/proc/6428/cmdline"
+      ],
+      "exit": 0,
+      "stdout": "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64 /data/app/~~lv30oTKpg1nxWqgEhKxE-g==/com.pipocket.pipoc.codexlifecycle.debug-uEzHAdAogss0q1e2S4zdtg==/lib/arm64/libnode.so pi                                                                                                                                                                                                                                   ",
+      "stderr": "",
+      "stdoutSha256": "a23d00586543c6b9c4610d2426b341ff42baaf82c0361e4a0e7cf54b91abaf29"
+    },
+    {
+      "args": [
+        "readlink",
+        "/proc/6428/cwd"
+      ],
+      "exit": 0,
+      "stdout": "/data/data/com.pipocket.pipoc.codexlifecycle.debug/files\r\n",
+      "stderr": "",
+      "stdoutSha256": "512c7aabbd52b09b4bcafdd94bd619bfcd37dbf8aada4f7d9bfa0c95e89401be"
+    },
+    {
+      "args": [
+        "cat",
+        "files/logs/engine-2026-11-06.log"
+      ],
+      "exit": 0,
+      "stdout": "13:27:29 ════ 引擎启动（cwd=/data/user/0/com.pipocket.pipoc.codexlifecycle.debug/files）════\r\n13:28:45 [ext-ui setStatus] {\"type\":\"extension_ui_request\",\"id\":\"b0e86b50-192f-4d07-897a-bdb127493f23\",\"method\":\"setStatus\",\"statusKey\":\"pi-lens-lsp\",\"statusText\":\"\\u001b[39m\\u001b[2mLSP Inactive\\u001b[22;39m\"}\r\n13:28:55 [ext-ui setStatus] {\"type\":\"extension_ui_request\",\"id\":\"dfb1ae71-d274-4619-bfb9-2dcdaf8ffedf\",\"method\":\"setStatus\",\"statusKey\":\"pi-lens-lsp\",\"statusText\":\"\\u001b[39m\\u001b[2mLSP Inactive\\u001b[22;39m\"}\r\n13:29:44 ════ 引擎退出：已停止 code=-9 ════\r\n",
+      "stderr": "",
+      "stdoutSha256": "46c2c47f04e722bd956e6add4465178460f3a4c4b38aef5e62f2e61f80283cec"
+    }
+  ]
+}

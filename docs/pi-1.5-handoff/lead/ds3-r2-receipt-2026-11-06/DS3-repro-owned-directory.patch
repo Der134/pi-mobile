@@ -1,0 +1,43 @@
+--- a/tests/repro_r2.py
++++ b/tests/repro_r2.py
+@@ -12,6 +12,8 @@
+ import argparse
+ import hashlib
+ import json
++import os
++import tempfile
+ import sys
+ import time
+ from pathlib import Path
+@@ -169,12 +171,8 @@
+     return cfg, world, dev, transport
+ 
+ 
+-def test_same_phase_resend(mod, kind, results):
++def test_same_phase_resend(mod, kind, results, root: Path):
+     CaseD = mod["CaseD"]
+-    root = Path(r"D:/PiAndroidTemp/workspaces/DS3-r2-20261106-1055/checks/tmp-same-phase")
+-    import shutil
+-    if root.exists():
+-        shutil.rmtree(root)
+     cfg, world, dev1, tr1 = _scripted_case(mod, root)
+     case1 = CaseD(cfg, dev1, tag="RESUME-PHASE")
+     case1.d_preflight()
+@@ -406,13 +404,16 @@
+     ap.add_argument("--kind", required=True, choices=["r1b", "r2"])
+     ap.add_argument("--out", required=True)
+     args = ap.parse_args(argv)
++    output_parent = Path(args.out).resolve().parent
++    output_parent.relative_to(Path(os.environ["PI_ANDROID_WORKSPACE_ROOT"]).resolve())
+     tree = Path(args.tree).resolve()
+     mod = load(tree)
+     results = []
+     test_disconnect_unknown_to_pass(mod, args.kind, results)
+     test_e_cycle_old_pid_alive(mod, args.kind, results)
+     test_e_cycle_ps_unknown(mod, args.kind, results)
+-    test_same_phase_resend(mod, args.kind, results)
++    with tempfile.TemporaryDirectory(prefix="same-phase-", dir=output_parent) as owned:
++        test_same_phase_resend(mod, args.kind, results, Path(owned))
+     test_terminal_timeout_accept(mod, args.kind, results)
+     test_reobserve_layer_swap(mod, args.kind, results)
+     test_previously_fixed_gates(mod, args.kind, results)

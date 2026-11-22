@@ -1,0 +1,108 @@
+--- a/app/lib/lens_assets.dart
++++ b/app/lib/lens_assets.dart
+@@ -75,13 +75,26 @@
+     if (FileSystemEntity.typeSync(dest.path, followLinks: false) == FileSystemEntityType.link) {
+       throw const FileSystemException('lens 资产目录是符号链接');
+     }
+-    if (!_installer.isInstalled(support, name, version, const []) || !_matches(dest, files)) {
++    // 受管工具入口只有一个来源：nativeLibraryDir 的 ELF 必须用绝对路径执行。
++    // 目标必须是绝对路径，且链接只允许出现在下面声明的两个受管相对路径。
++    final managedTarget = native.absolute.path;
++    if (!Uri.file(managedTarget).isAbsolute) {
++      throw const FormatException('lens 原生工具路径必须是绝对路径');
++    }
++    final managedLinks = <String, String>{
++      'tools/node_modules/.bin/ast-grep': managedTarget,
++      'tools/node_modules/.bin/sg': managedTarget,
++    };
++    if (!_installer.isInstalled(support, name, version, const []) ||
++        !_matches(dest, files, managedLinks: managedLinks)) {
+       await _installer.install(support, name, archive, version, files.keys.toList(),
+         validateStage: (stage) {
+           if (!_matches(stage, files)) throw const FormatException('lens 暂存资产校验失败');
+         });
+     }
+-    if (!_matches(dest, files)) throw const FormatException('lens 安装资产校验失败');
++    if (!_matches(dest, files, managedLinks: managedLinks)) {
++      throw const FormatException('lens 安装资产校验失败');
++    }
+     await _removeStale(support);
+     final bin = Directory('${support.path}/$binName');
+     if (FileSystemEntity.typeSync(bin.path, followLinks: false) == FileSystemEntityType.link) {
+@@ -93,17 +106,56 @@
+       final type = FileSystemEntity.typeSync(path, followLinks: false);
+       if (type == FileSystemEntityType.link) {
+         final link = Link(path);
+-        if (link.targetSync() == native.path) continue;
++        if (link.targetSync() == managedTarget) continue;
+         link.deleteSync();
+       } else if (type != FileSystemEntityType.notFound) {
+         throw FileSystemException('lens 工具入口已被普通文件占用', path);
+       }
+-      Link(path).createSync(native.path);
++      Link(path).createSync(managedTarget);
++    }
++    // Android：ast-grep 0.51.0 用裸 argv[0] 时无法取得自己的 realpath（DS2-R2 实测
++    // "Unable to get realpath of ast-grep"；同一 ELF 用带路径分隔符的绝对形式正常）。
++    // pi-lens 既有的受管工具解析器只认 <TOOLS_DIR>/node_modules/.bin/<binary>，而
++    // LensRuntime.environment 已把 TOOLS_DIR 导出为 PIPOCKET_LENS_TOOLS_DIR。
++    // 所以把 nativeLibraryDir 的 ELF 以绝对链接放进该唯一受管目录，供 lens 绝对路径
++    // 发现；不删除未知普通文件/目录，非受管目标链接不做清理而是硬失败交恢复/重置。
++    final toolsDir = Directory('${dest.path}/tools');
++    final toolsType = FileSystemEntity.typeSync(toolsDir.path, followLinks: false);
++    if (toolsType == FileSystemEntityType.notFound) {
++      toolsDir.createSync(recursive: true);
++    } else if (toolsType != FileSystemEntityType.directory) {
++      throw const FileSystemException('lens 受管工具目录不可用');
++    }
++    final managedBin = Directory('${toolsDir.path}/node_modules/.bin');
++    final binType = FileSystemEntity.typeSync(managedBin.path, followLinks: false);
++    if (binType == FileSystemEntityType.notFound) {
++      managedBin.createSync(recursive: true);
++    } else if (binType != FileSystemEntityType.directory) {
++      throw const FileSystemException('lens 受管工具 bin 目录不可用');
++    }
++    for (final entry in managedLinks.entries) {
++      final toolPath = '${dest.path}/${entry.key}';
++      final toolType = FileSystemEntity.typeSync(toolPath, followLinks: false);
++      if (toolType == FileSystemEntityType.link) {
++        final link = Link(toolPath);
++        if (link.targetSync() == entry.value) continue;
++        final target = link.targetSync();
++        final stale = Uri.file(target).isAbsolute && !File(target).existsSync();
++        if (stale) {
++          link.deleteSync();
++        } else {
++          throw FileSystemException('lens 受管工具链接指向非受管目标', toolPath);
++        }
++      } else if (toolType != FileSystemEntityType.notFound) {
++        throw FileSystemException('lens 受管工具入口已被普通文件/目录占用', toolPath);
++      }
++      Link(toolPath).createSync(entry.value);
+     }
+     return LensRuntime(dest.path, bin.path);
+   }
+ 
+-  bool _matches(Directory root, Map<String, String> files) {
++  bool _matches(Directory root, Map<String, String> files,
++      {Map<String, String> managedLinks = const {}}) {
+     if (FileSystemEntity.typeSync(root.path, followLinks: false) != FileSystemEntityType.directory) return false;
+     for (final entry in files.entries) {
+       final parts = entry.key.split('/');
+@@ -119,9 +171,14 @@
+       if (sha256.convert(File(path).readAsBytesSync()).toString() != entry.value) return false;
+     }
+     for (final entry in root.listSync(recursive: true, followLinks: false)) {
+-      if (entry is Link) return false;
++      final relative = entry.path.substring(root.path.length + 1).replaceAll('\\', '/');
++      if (entry is Link) {
++        final target = managedLinks[relative];
++        if (target == null || files.containsKey(relative)) return false;
++        if (entry.targetSync() != target) return false;
++        continue;
++      }
+       if (entry is File) {
+-        final relative = entry.path.substring(root.path.length + 1).replaceAll('\\', '/');
+         if (relative != '.installed' && !files.containsKey(relative)) return false;
+       }
+     }

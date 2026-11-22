@@ -1,0 +1,95 @@
+{
+ "tree": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\work",
+ "results": {
+  "true-sample": {
+   "ok": true,
+   "status": "PASS",
+   "reasons": [],
+   "failedChecks": []
+  },
+  "old-same-serial-shape": {
+   "ok": false,
+   "status": "DISCONNECT_INCOMPLETE",
+   "reasons": [
+    "followup row bound to round"
+   ],
+   "failedChecks": [
+    "followup-row-bound-to-round"
+   ]
+  },
+  "wrong-round": {
+   "ok": false,
+   "status": "DISCONNECT_INCOMPLETE",
+   "reasons": [
+    "followup row bound to round"
+   ],
+   "failedChecks": [
+    "followup-row-bound-to-round"
+   ]
+  },
+  "late-old-row": {
+   "ok": false,
+   "status": "DISCONNECT_METADATA",
+   "reasons": [
+    "followup deliberateDisconnect",
+    "followup endsBeforeDone",
+    "followup row bound to round",
+    "request row modes",
+    "followup after tool request",
+    "followup toolIds match round"
+   ],
+   "failedChecks": [
+    "followup-deliberateDisconnect",
+    "followup-endsBeforeDone",
+    "followup-row-bound-to-round",
+    "request-row-modes",
+    "followup-after-tool-request",
+    "followup-toolIds-match-round"
+   ]
+  },
+  "reversed-order": {
+   "ok": false,
+   "status": "DISCONNECT_INCOMPLETE",
+   "reasons": [
+    "followup after tool request"
+   ],
+   "failedChecks": [
+    "followup-after-tool-request"
+   ]
+  },
+  "missing-followup": {
+   "ok": false,
+   "status": "DISCONNECT_METADATA",
+   "reasons": [
+    "missing deliberate-disconnect metadata fields: ['deliberateDisconnect', 'responseEndsDone', 'responseBytes', 'responseSha256']",
+    "fixture metadata lacks a positive derived responseBytes",
+    "fixture metadata lacks a 64-hex derived responseSha256",
+    "followup deliberateDisconnect",
+    "followup endsBeforeDone",
+    "followup row bound to round",
+    "request row modes",
+    "request row order"
+   ],
+   "failedChecks": [
+    "disconnect-metadata-fields",
+    "response-bytes-positive",
+    "response-sha256-shape",
+    "followup-deliberateDisconnect",
+    "followup-endsBeforeDone",
+    "followup-row-bound-to-round",
+    "request-row-modes",
+    "request-row-order"
+   ]
+  },
+  "wrong-tool-ids": {
+   "ok": false,
+   "status": "DISCONNECT_INCOMPLETE",
+   "reasons": [
+    "followup toolIds match round"
+   ],
+   "failedChecks": [
+    "followup-toolIds-match-round"
+   ]
+  }
+ }
+}

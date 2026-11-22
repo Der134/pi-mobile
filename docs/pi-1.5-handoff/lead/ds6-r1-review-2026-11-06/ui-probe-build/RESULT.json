@@ -1,0 +1,153 @@
+{
+  "scope": "UI collection probe only; no final acceptance, no devices",
+  "taskRoot": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb",
+  "commands": [
+    {
+      "name": "pub-get",
+      "argv": [
+        "F:/flutter-sdk/bin/flutter.bat",
+        "pub",
+        "get",
+        "--offline",
+        "--enforce-lockfile"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\source\\app",
+      "exit": 0,
+      "durationSeconds": 3.8834800720214844
+    },
+    {
+      "name": "analyze",
+      "argv": [
+        "F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+        "analyze"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\source\\app",
+      "exit": 0,
+      "durationSeconds": 24.52756357192993
+    },
+    {
+      "name": "build",
+      "argv": [
+        "F:/flutter-sdk/bin/flutter.bat",
+        "build",
+        "apk",
+        "--debug",
+        "--target-platform",
+        "android-arm64",
+        "--no-pub"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\source\\app",
+      "exit": 1,
+      "durationSeconds": 32.650667905807495
+    },
+    {
+      "name": "build-retry",
+      "argv": [
+        "F:/flutter-sdk/bin/flutter.bat",
+        "build",
+        "apk",
+        "--debug",
+        "--target-platform",
+        "android-arm64",
+        "--no-pub"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\source\\app",
+      "exit": 1,
+      "durationSeconds": 10.050319910049438
+    },
+    {
+      "name": "gradle-stacktrace",
+      "argv": [
+        "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\source\\app\\android\\gradlew.bat",
+        "help",
+        "--stacktrace",
+        "--offline",
+        "--no-daemon"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\source\\app\\android",
+      "exit": 1,
+      "durationSeconds": 10.35358476638794,
+      "onlyChange": "created the already-declared owned Android user/localappdata directories before retry"
+    },
+    {
+      "name": "build-fixed-env",
+      "argv": [
+        "F:/flutter-sdk/bin/flutter.bat",
+        "build",
+        "apk",
+        "--debug",
+        "--target-platform",
+        "android-arm64",
+        "--no-pub"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\source\\app",
+      "exit": 0,
+      "durationSeconds": 175.93943119049072
+    },
+    {
+      "name": "badging",
+      "argv": [
+        "D:\\Android\\sdk\\build-tools\\36.0.0\\aapt.exe",
+        "dump",
+        "badging",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\ui-probe-build\\pipocket-ui-probe-debug.apk"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\source\\app",
+      "exit": 0,
+      "durationSeconds": 0.0613102912902832
+    },
+    {
+      "name": "signature",
+      "argv": [
+        "D:\\Android\\sdk\\build-tools\\36.0.0\\apksigner.bat",
+        "verify",
+        "--verbose",
+        "--print-certs",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\ui-probe-build\\pipocket-ui-probe-debug.apk"
+      ],
+      "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\source\\app",
+      "exit": 0,
+      "durationSeconds": 0.6301302909851074
+    }
+  ],
+  "deviceCommands": 0,
+  "retainForParent": true,
+  "package": "com.pipocket.pipoc.leadinspect973396fcfbcb.debug",
+  "environment": {
+    "TEMP": "D:\\PiAndroidTemp\\temp",
+    "TMP": "D:\\PiAndroidTemp\\temp",
+    "TMPDIR": "D:\\PiAndroidTemp\\temp",
+    "GRADLE_USER_HOME": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\gradle",
+    "PUB_CACHE": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\pub-cache",
+    "ANDROID_USER_HOME": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\android-user",
+    "LOCALAPPDATA": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\local-appdata"
+  },
+  "androidDirectoryFix": {
+    "cause": "AndroidLocationsException: SDK_HOME appends .android while USER_HOME is the actual preferences folder; simultaneous same strings conflict",
+    "rawEvidence": "logs/gradle-stacktrace.stderr.txt",
+    "change": "remove only ANDROID_SDK_HOME from the current build child environment; retain owned ANDROID_USER_HOME",
+    "ANDROID_USER_HOME": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\android-user",
+    "ANDROID_SDK_HOME_present": false,
+    "globalEnvironmentChanged": false
+  },
+  "pass": true,
+  "apk": "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\ui-probe-build\\pipocket-ui-probe-debug.apk",
+  "apkSha256": "7b89de2e8fff109cdc491720e6dce78932844371d331f3483e89de198ee2b0e9",
+  "apkBytes": 192887497,
+  "sourceApp": "D:\\PiAndroidTemp\\workspaces\\lead-ui-probe-973396fcfbcb\\source\\app",
+  "sourceLibMembersUnchanged": 74,
+  "kernelMatchesBuiltOutput": true,
+  "kernelSha256": "cdf46ad33cf606545f47fe096289e6a075e842ca17e6a402fe3b4fe61389ffa3",
+  "assets": {
+    "pi.tgz": "74b423ee11749049bf69b7cfd92d21929557286077f16f4ac5010b2b1b48b749",
+    "npm.tgz": "cb7359b4d4caae2aca516b1345e2ffe32e5129fa915fa5c18f781f2588052866",
+    "engine_manifest.json": "9e9e4916673cf995227eb972a7b3e86bfd51819b1b586f59a07dc0b638d20e65",
+    "lens-assets.tgz": "de3ce94678b18f97894de14c14681f32f2df848175ce8134c47344e46349a563",
+    "lens-assets-manifest.json": "7ce8cf6a28937bf234072e6aa60285c737a1416c9f650311189100afd11d485c"
+  },
+  "assetsMatchSource": true,
+  "zipClean": true,
+  "certificateSha256": [
+    "597d880d722a22c8aaffd99e117f86fa62f0bd7c844040b4004bc922c1b81599"
+  ]
+}

@@ -1,0 +1,19 @@
+  PASS  真实 0.84 run 夹具齐全
+  PASS  对照：不看 status.json 时失败 run 被误判为已完成
+  PASS  status.json=failed ⇒ 异常（不再显示已完成）
+  PASS  失败 run 不显示为运行中
+  PASS  真实后台完成样本存在
+  PASS  真实 complete 状态不依赖摘要或进程日志
+  PASS  真实后台停止样本存在
+  PASS  真实 stopped 状态不误判运行中
+  PASS  停止状态优先于含 Ended 的日志
+  PASS  status=queued ⇒ 启动中
+  PASS  status=running ⇒ 运行中
+  PASS  status=completed + 日志 Ended ⇒ 已完成
+  PASS  status 损坏但无其他文件 ⇒ 状态未知（不抛异常，同 terminal 半写入口径）
+  PASS  status 损坏时回退日志判据（不抛异常）
+  PASS  无 status.json 的旧 run 保持旧行为
+
+async_runs_084_test: 全部通过
+Running build hooks...Running build hooks...
+exit=0

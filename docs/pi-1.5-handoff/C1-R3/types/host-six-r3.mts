@@ -1,0 +1,25 @@
+import {Type, type Static, type TSchema} from '@earendil-works/pi-ai';
+import {Type as LegacyType,type Static as LegacyStatic,type TSchema as LegacySchema} from '@mariozechner/pi-ai';
+import type {AgentTool,AgentToolParams} from '@earendil-works/pi-agent-core';
+import type {AgentTool as LegacyTool} from '@mariozechner/pi-agent-core';
+import {Text} from '@earendil-works/pi-tui';
+import {Text as LegacyText} from '@mariozechner/pi-tui';
+import {createReadTool,createWriteTool,createEditTool,createBashTool,createGrepTool,createFindTool,createLsTool} from '@earendil-works/pi-coding-agent';
+type Equal<A,B>=(<T>()=>T extends A?1:2) extends (<T>()=>T extends B?1:2)?true:false;
+type Assert<T extends true>=T;
+const shape=Type.Object({path:Type.String()});const legacy=LegacyType.Object({path:LegacyType.String()});
+type Mapping=Assert<Equal<Static<typeof shape>,LegacyStatic<typeof legacy>>>;
+type Tools=Assert<Equal<AgentTool<typeof shape>,LegacyTool<typeof shape>>>;
+const schema:TSchema=shape;const aliasSchema:LegacySchema=shape;
+const text=new Text('C1-R3',0,0);const alias:LegacyText=text;
+const read=createReadTool('.'),write=createWriteTool('.'),edit=createEditTool('.'),bash=createBashTool('.'),grep=createGrepTool('.'),find=createFindTool('.'),ls=createLsTool('.');
+type Read=Assert<Equal<Parameters<typeof read.execute>[1]['path'],string>>;
+type Write=Assert<Equal<Parameters<typeof write.execute>[1]['content'],string>>;
+type Edit=Assert<Equal<Parameters<typeof edit.execute>[1]['path'],string>>;
+type Bash=Assert<Equal<Parameters<typeof bash.execute>[1]['command'],string>>;
+type Grep=Assert<Equal<Parameters<typeof grep.execute>[1]['pattern'],string>>;
+type Find=Assert<Equal<Parameters<typeof find.execute>[1]['pattern'],string>>;
+type Ls=Assert<Equal<Parameters<typeof ls.execute>[1]['path'],string|undefined>>;
+// @ts-expect-error Static must reject numeric paths through either namespace.
+const wrong:AgentToolParams<typeof shape>={path:1};
+void [schema,aliasSchema,alias,wrong];

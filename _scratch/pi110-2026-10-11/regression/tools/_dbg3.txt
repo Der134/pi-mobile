@@ -1,0 +1,11 @@
+rh.pi is pimod: True
+rh.pi.sh: fake_sh
+pimod.sh: fake_sh
+rh.pi.dump src:
+def dump(tag='ui'):
+    sh('uiautomator', 'dump', '/sdcard/_ui.xml')
+    p = os.path.join(SHOTS, tag + '.xml')
+    pull('/sdcard/_ui.xml', p)
+    sh('rm', '/sdcard/_ui.xml')
+    return io.open(p, encoding='utf-8', errors='ignore').read()
+

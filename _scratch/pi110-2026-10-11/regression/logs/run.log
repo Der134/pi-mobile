@@ -1,0 +1,62 @@
+gate | 
+gate | ================ 阶段 gate ================
+gate | === PiPocket 平板 pi1.1.0 零成本回归 · 前台安全门 ===
+gate |   设备 = 02888C1205441540（平板 Xiaomi Pad 7S Pro；手机 02888C1205441540 之外的设备一律不碰）
+gate |   [gate:start] foreground=Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}
+gate |   [gate:start] shot_size=(2136, 3200)
+gate |   首屏 nonwhite=0.4168 scrims=0
+gate |   残留检测 {'选择模型': 0, '选择主题': 0, '已中止': 2}
+gate |   IME 基线 = 'com.iflytek.inputmethod.miui/.FlyIME'
+chat | 
+chat | ================ 阶段 chat ================
+chat |   [gate:chat] foreground=Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}
+chat |   [gate:chat] shot_size=(2136, 3200)
+chat |   [chat] 长内容节点(>400字符)=0  关键字计数={'工具调用': 0, '执行成功': 1, 'bash': 5, 'read': 1, 'write': 0, 'edit': 0}
+chat |   聊天页可点项 = ['$0.00', '5 轮 · 8 步 · 167 tok/s&#10;50.5k tok · 缓存命中 94.2%', 'bash&#10;执行成功 · 12.1s ✓', 'deepseek · deepseek-flash', '上下文 1%', '会话', '分叉', '复制', '复制最后回复', '展开完整输出（2 行）', '引擎', '思考 关', '智能体团队&#10;3', '更多', '添加附件', '聊天']
+chat |   截图 nonwhite=0.4168
+sessions | 
+sessions | ================ 阶段 sessions ================
+sessions |   [gate:sessions] foreground=Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}
+sessions |   [gate:sessions] shot_size=(2136, 3200)
+sessions |   截图 nonwhite=0.3003
+sessions |   前 5 条会话候选 = ['U色the八十tool 润：EchoPI110 | 今天 20:31 · 6 条 · <$0.01 | 工作区 · /s', 'Use the subagent tool with agent scout and async false. The ', 'subagent-scout-38a1e5a7-b785-46bc-ac76-9dc6c63123b4-1 | 今天 1', 'subagent-scout-cb3a8a2e-3a15-40e2-baae-86e68f9b36c1-1 | 今天 1', 'Use the subagent tool with agent scout and async false to re']
+engine | 
+engine | ================ 阶段 engine ================
+engine |   [gate:engine] foreground=Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}
+engine |   [gate:engine] shot_size=(2136, 3200)
+engine |   版本卡 = pi 版本 | 1.1.0 | assetVersion 10 | Node | 26.4.0 | arm64-v8a | 上下文 | 0% | 当前会话 | 本会话花费 | $0.00 | 与聊天统计条同源
+engine |   滚动第 0 屏：节点=41 内容 y 范围=[0, 3200]
+engine |   滚动第 1 屏：节点=41 内容 y 范围=[0, 3200]
+engine |   滚动第 2 屏：节点=41 内容 y 范围=[0, 3200]
+engine |   滚动第 3 屏：节点=41 内容 y 范围=[0, 3200]
+engine |   滚动第 4 屏：节点=41 内容 y 范围=[0, 3200]
+settings | 
+settings | ================ 阶段 settings ================
+settings |   [gate:settings] foreground=Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}
+settings |   [gate:settings] shot_size=(2136, 3200)
+settings |   设置首页左侧分组/卡 = ['MCP 协议生态&#10;NEW&#10;(1.0.4)', 'Shell', 'Shell&#10;2', 'v1.3.0', 'π', '上下文与信任&#10;3', '会话', '会话&#10;2', '会话与上下文', '体验与系统', '供应商凭证', '供应商凭证&#10;3', '关于&#10;2', '内置工具&#10;10']
+settings |   Scrim box=(0, 0, 2136, 1400) ⇒ 点 (1068,168) 关闭
+settings |   工具页说明 = read | bash | powershell | edit | write | grep | find | ls | codemode | tool_search | 关闭中的工具下次启动不再注册（--no-builtin-tools / --exclude-tools 等高级排除可用 defaultTools 全
+themes | 
+themes | ================ 阶段 themes ================
+themes |   [gate:themes] foreground=Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}
+themes |   [gate:themes] shot_size=(2136, 3200)
+themes |   设置页「App 主题（当前：PiPoC 暖白典雅）」box=(780, 2641, 2081, 2976)
+themes |   当前主题名 = PiPoC 暖白典雅
+themes |   第 0 屏主题卡 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+themes | !! 异常：'<' not supported between instances of 'int' and 'tuple'
+themes | Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\_scratch\pi110-2026-10-11\regression\tools\run.py", line 780, in main
+    fn()
+    ~~^^
+  File "F:\workspace\pi-mobile\_scratch\pi110-2026-10-11\regression\tools\run.py", line 447, in s_themes
+    m = _measure_card(img, hit[0], n)
+  File "F:\workspace\pi-mobile\_scratch\pi110-2026-10-11\regression\tools\run.py", line 361, in _measure_card
+    if best is None or d < best[2]:
+                       ^^^^^^^^^^^
+TypeError: '<' not supported between instances of 'int' and 'tuple'
+
+wrap | 
+wrap | ================ 阶段 wrap ================
+wrap |   [gate:wrap] foreground=Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}
+wrap |   [gate:wrap] shot_size=(2136, 3200)

@@ -1,0 +1,33 @@
+gate	前台包名含 com.pipocket.pipoc	PASS	Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}	dumpsys window displays → mCurrentFocus
+gate	截图尺寸 = 2136x3200（竖屏）	PASS	2136x3200	screencap -p 实测
+gate	启动时无残留模态	PASS	无 Scrim 节点	shots/gate_home.xml
+chat	rail「聊天」可点	PASS	tap 成功	shots/rail_聊天.xml
+chat	底栏 4 项可点（聊天/会话/引擎/设置）	PASS	4/4 ['会话', '引擎', '聊天', '设置']	shots/chat_page.xml
+chat	输入框存在（class=android.widget.EditText）	PASS	["(378, 2955, 1949, 3060) class=EditText hint='输入消息，或继续输入命令名…'"]	shots/chat_page.xml
+chat	聊天记录渲染（历史消息/工具卡可见）	PASS	命中节点数=4，长内容节点=0	shots/chat_page.xml + shots/ch01_chat.png
+chat	聊天页非空白（nonwhite 健康）	PASS	nonwhite=0.4168	shots/ch01_chat.png
+sessions	会话列表能打开且会话数可见	PASS	可点长文本行=17	shots/sessions_page.xml + shots/ss01_sessions.png
+sessions	会话页无错误文案	PASS	命中=[]	shots/sessions_page.xml
+engine	引擎运行中	PASS	引擎运行中
+前台 Service · specialUse · 已自愈 0 次（退避 1s/2s/4s ×3） · 电池白名单 ✓ · 上次自检 1.7s ✓	shots/engine_page.xml
+engine	无「资产已过期」横幅	PASS	过期节点=0（可点=0）[]	shots/engine_page.xml
+engine	引擎页可读到 pi 版本/assetVersion	PASS	['pi 版本 | 1.1.0 | assetVersion 10 | Node | 26.4.0 | arm64-v8a | 上下文 | 0% | 当前会话 | 本会话花费 | $0.00 | 与聊天统计条同源']	shots/engine_page.xml
+engine	引擎页工具/技能计数卡渲染（工具 ×N）	PASS	工具×10 扩展×0 技能×2	shots/engine_page.xml
+engine	引擎页日志卡渲染（展开完整日志 N 行）	PASS	日志行数=400	shots/engine_page.xml
+engine	引擎页滚动行为已取证（滚不动 = 内容近满屏，非空白/非卡死）	PASS	首屏 y_top=0 末屏 y_top=0 节点数 41→41（5 次滑动后位置未变）	shots/eg_scroll*.png + shots/engine_scroll*.xml
+engine	引擎页可读到页尾卡片（等价「滚到底」）	PASS	页尾卡 = ['工作区 | 49 个会话在此目录 | /storage/emulated/0/p', '更换工作区…', '内嵌引擎自检（node 执行链路） | 运行 | 点击「运行」在 App 沙盒内', '供应商凭证 | Key 只落 App 私有目录，永不外传、界面永不回显 | 前往']	shots/engine_page.xml + shots/eg_scroll4.png
+settings	设置页能打开且结构可见（分组/卡 ≥5）	PASS	30 项：['MCP 协议生态&#10;NEW&#10;(1.0.4)', 'Shell', 'Shell&#10;2', 'v1.3.0', 'π', '上下文与信任&#10;3', '会话', '会话&#10;2']	shots/set_top.xml + shots/st01_settings_top.png
+settings	聊天页模型键可见（模型选择器入口）	PASS	deepseek · deepseek-flash	shots/set_chat_formodel.xml
+settings	模型选择器能打开且列出模型	PASS	模型数=11 例=['deepseek/deepseek-flash / DeepSeek V4.1 Flash', 'deepseek/deepseek-v4-pro / DeepSeek V4 Pro', 'moonshotai-cn/kimi-k2.6 / Kimi K2.6', 'moonshotai-cn/kimi-k2.7-code / Kimi K2.7 Code']	shots/picker_open.xml + shots/st02_model_picker.png
+settings	列表含 opencode-go/claude-haiku-5-5	PASS	['opencode-go/claude-haiku-5-5 / Claude Haiku 5.5']	shots/picker_open.xml
+settings	选择器零写入关闭（点 Scrim，不动任何模型行）	PASS	关闭后 Scrim 消失=True	shots/picker_after.xml
+settings	未触发模型切换（无「已切换」回显）	PASS	无	shots/picker_after_state.xml
+settings	找到「内置工具」卡	PASS	box=(228, 310, 723, 400) desc='内置工具&#10;10'	shots/set_scroll*.xml
+settings	工具开关 10 行齐（read/bash/powershell/edit/write/grep/find/ls/codemode/tool_search）	PASS	读到 10 行：['bash', 'codemode', 'edit', 'find', 'grep', 'ls', 'powershell', 'read', 'tool_search', 'write']	shots/tools_page.xml
+settings	工具开关状态与期望一致（5 开 / 5 关）	PASS	实际={"read": true, "bash": true, "powershell": true, "edit": true, "write": true, "grep": false, "find": false, "ls": false, "codemode": false, "tool_search": false} 偏差={}	shots/tools_page.xml + shots/st03_tools.png
+themes	主题选择器打开且列出主题卡	PASS	22 张：[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]	shots/th_sheet_s0.xml + shots/th_sheet_s0.png
+wrap	收尾前台仍是 PiPocket	PASS	Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainActivity}	dumpsys window displays
+wrap	收尾截图尺寸仍 2136x3200	PASS	2136x3200	shots/zz_final.png
+wrap	收尾无残留模态/选择器	FAIL	Scrim 数=1	shots/wrap_final.xml
+wrap	IME 未被本轮改动	PASS	基线='com.iflytek.inputmethod.miui/.FlyIME' 收尾='com.iflytek.inputmethod.miui/.FlyIME'	adb shell settings get secure default_input_method
+wrap	主题与打开前一致（本轮只读未写配置）	FAIL	打开前='PiPoC 暖白典雅' 收尾=None	shots/wrap_theme*.xml

@@ -1,0 +1,691 @@
+--- a/docs/OPEN-ITEMS.json
++++ b/docs/OPEN-ITEMS.json
+@@ -3,32 +3,40 @@
+   "id": "DEVICE-C-D-E-BOTH-STAGES",
+   "status": "OPEN",
+   "owner": "DS6",
+-  "observation": "Case C(early), C(tool-started), D and E are host-verified only (real CLI + file-backed scripted transport, SIMULATED). No device exit code, XML, PNG, session file or process evidence exists.",
+-  "source": "checks/cli-suite-r2.json",
++  "observation": "Case C(early), C(tool-started), D and E are host-verified only (real CLI subprocess + file-backed scripted transport, SIMULATED). No device exit code, XML, PNG, session file or process evidence exists in R3.",
++  "source": "checks/cli-suite-r3.json, checks/FINAL-CHECKS.json",
+   "closeWhen": "run case-c, case-c-tools, case-d, case-e on the frozen debug APK; keep exit code, raw XML, reviewed PNG+sha256, session file, full ps/proc record for every terminal state"
+  },
+  {
+   "id": "C-EARLY-TRUNCATION-OPEN-SEMANTICS",
+   "status": "OPEN",
+   "owner": "DS6/leader",
+-  "observation": "Leader ruled: the archived early truncation (empty arguments, no toolResult) only supports a narrow transport observation. The original tool_started / image_kept / cancel_recovery items stay OPEN; the script never PASSes this stage and reports them explicitly (OPEN_EARLY_TRUNCATION, non-zero exit).",
+-  "source": "fixtures/CONTRACT-DISCONNECT.json, checks/cli-suite-r2.json case-c-early",
++  "observation": "Leader ruled: the archived early truncation (empty arguments, no toolResult) only supports a narrow transport observation. The original tool_started / image_kept / cancel_recovery items stay OPEN; case-c never PASSes this stage and reports them explicitly (OPEN_EARLY_TRUNCATION, non-zero exit). R3 did not rename or close them.",
++  "source": "fixtures/CONTRACT-DISCONNECT.json, checks/cli-suite-r3.json case-c-early",
+   "closeWhen": "device evidence for the tool-started stage, or an explicit leader ruling on the early stage"
+  },
+  {
+-  "id": "C-TOOL-STARTED-STAGE-DEVICE-SHAPE",
++  "id": "C-TOOL-STARTED-STAGE-SCOPE",
+   "status": "UNKNOWN",
+   "owner": "DS6",
+-  "observation": "The tool-started truncation stage (tools complete, follow-up cut) is a controlled-fixture construction plus archived toolResult evidence; the device card order/terminal state/images for this stage are unproven. Missing labels/arguments/images/toolResults fail at the target gate.",
+-  "source": "checks/faux-metadata-check.json, checks/faux-equivalence/equivalence.json",
+-  "closeWhen": "device case-c-tools run with real fixture metadata rows and a reviewed terminal screenshot"
++  "observation": "The only PASS-able interrupt stage is 'tools completed (FINAL+image), the follow-up response is cut'. It is a completed-tool sub-case only: it does not prove cancellation while a tool is running, nor image-kept behaviour of a running tool, nor a device late old-generation frame. The R3 request contract (two distinct HTTP requests, real toolCallIds) is proven on real Node loopback + CLI but not on a device.",
++  "source": "checks/real-request-contract.json, checks/faux-metadata/run1/metadata-check.json, docs/REQUEST-CONTRACT.md",
++  "closeWhen": "device case-c-tools run with real fixture metadata rows and a reviewed terminal screenshot; separate evidence for running-tool cancellation"
++ },
++ {
++  "id": "DEVICE-FOLLOWUP-REQUEST-TIMING",
++  "status": "UNKNOWN",
++  "owner": "DS6",
++  "observation": "The R3 bounded wait (fixtureFollowupSeconds, default 120s) and the fake-world follow-up delay are controlled constructions. The archived C3 fixture source records tool delays of 1.2/1.6/2.0 s before the final result, but no R3 device run observed the real follow-up request arriving after tool execution.",
++  "source": "tools/ds3r1/lifecycle_extra.py (_await_round_fixture_rows), tools/ds3r1/fakeworld.py (followup_delay_ms), FINAL16 tablet/fixture-source/probe-engine16.ts",
++  "closeWhen": "device case-c-tools: tool request row then a separate follow-up row with consecutive per-request serials and this round's three real toolCallIds; missing follow-up must time out (never pass)"
+  },
+  {
+   "id": "E-STALE-OLD-GENERATION-FRAME",
+   "status": "UNKNOWN",
+   "owner": "DS6/leader",
+   "observation": "Case E proves completed-round restart isolation, full engine process identity (pid+startTime+argv) and old-PID death; it does NOT prove the device rejects a late old-generation frame. Host injection must never be reported as that device evidence.",
+-  "source": "REPORT.md section 2.2, DS6-RUNBOOK-R2.md",
++  "source": "REPORT.md section 5, docs/DS6-RUNBOOK-R3.md",
+   "closeWhen": "device-origin late old-generation frame + rejection evidence collected safely, or leader rules it not applicable"
+  },
+  {
+@@ -36,15 +44,23 @@
+   "status": "OPEN",
+   "owner": "DS6",
+   "observation": "Host tests simulate the approval protocol (PNG sha) but are not a real human visual review. The script binds each screenshot to APK+run+round+card state and refuses a changed page; the actual looking at the image is DS6's step.",
+-  "source": "REPORT.md section 4",
++  "source": "REPORT.md section 4/5",
+   "closeWhen": "DS6: real screenshots viewed by the operator before --resume --approve-visual, with the original files archived"
++ },
++ {
++  "id": "REAL-PROCESS-KILL",
++  "status": "UNKNOWN",
++  "owner": "DS6/leader",
++  "observation": "Both R3 recovery boundaries (round-persisted-phase-open, send-persisted-round-not-saved) are CONSTRUCTED cross-process boundary simulations built with the file-backed world/driver, not a real process kill. They prove the adoption logic, not kill durability.",
++  "source": "checks/cli-suite-r3.json (neg-phase-crash-resume, neg-phase-crash-early-adopt)",
++  "closeWhen": "a real cross-process interruption on the device with the same persisted boundaries, or leader accepts the constructed boundary scope"
+  },
+  {
+   "id": "SUBAGENT-STATUS-JSON",
+   "status": "OPEN",
+   "owner": "DS6/leader",
+   "observation": "No pi-subagents run this round; real status.json remains the terminal source when a subagent scenario runs, and the overall subagent acceptance stays OPEN.",
+-  "source": "DS3-after-lead16-R1b OPEN-ITEMS",
++  "source": "DS3-after-lead16-R1b/R2 OPEN-ITEMS",
+   "closeWhen": "real subagent status.json + parent card + process/persistent data captured, or the scenario is explicitly not applicable with reason"
+  },
+  {
+@@ -80,11 +96,19 @@
+   "closeWhen": "leader only"
+  },
+  {
+-  "id": "R2-REVIEW-GATES",
++  "id": "R2-REVIEW-FINDINGS",
+   "status": "FIXED-IN-SCRIPT-ONLY",
+-  "owner": "DS3-after-lead16-R2",
+-  "observation": "The two leader repro defects and the four source-level holes listed in the R1b review are reproduced on R1b and rejected by R2; 37/37 negatives, 41/41 CLI checks, 16/16 red-script expectations. Script-level evidence only.",
+-  "source": "checks/leader-repro-r1b.log, checks/reds-before-r2.json, checks/reds-after-r2.json",
+-  "closeWhen": "leader review of the R2 patches and DS6 device execution"
++  "owner": "DS3-after-lead16-R3",
++  "observation": "The R2 review's P1 (real per-request serial vs verifier contract, K3 immediate read) and P2 (CLI recovery progress gate, metadata/equivalence client-side response gates) are fixed in the script/test tooling and proven on real Node loopback + real CLI subprocess. Script-level only.",
++  "source": "checks/real-request-contract.json, checks/cli-suite-r3.json, checks/metadata/run1/metadata-check.json, checks/equivalence/run1/equivalence.json",
++  "closeWhen": "leader review of the R3 patches and DS6 device execution"
++ },
++ {
++  "id": "R3-RESPONSE-GATE-500-REJECTION",
++  "status": "PROVEN-ON-HOST",
++  "owner": "DS3-after-lead16-R3",
++  "observation": "HTTP500 / wrong byte length / wrong sha / wrong end marker / wrong order / missing row are rejected by the new gate via explicit fault injection (not by running a real 500 server).",
++  "source": "checks/metadata/run1/metadata-check.json negatives, checks/equivalence/run1/equivalence.json negatives",
++  "closeWhen": "not required; if a real fault server run is wanted it must be a separate labelled experiment"
+  }
+ ]
+--- a/docs/REPORT.md
++++ b/docs/REPORT.md
+@@ -1,88 +1,194 @@
+-# DS3-after-lead16-R2 交付报告：截断阶段、同阶段恢复、超时/进程/截图门返工
++# DS3-after-lead16-R3 交付报告：真实两请求合同、恢复/进展门与响应验收门
+ 
+-**FACT｜结论**：本轮按 leader 对 R1b 的接收审查（ds-r1-receipt-2026-11-06/REVIEW.md）返工：先重建 R1b 的 51 文件精确后像并运行 leader 的 repro-ds3-r1b.py，复现“断流未知仍 PASS”和“旧 PID 已非 App 子进程仍 stopped/started”两个红例；另从 REVIEW 列出的源码漏洞补齐同阶段恢复重发、超时后接受、C4/_reobserve 层级、E7 只核 PID 四项反例。修复后同一目标门全部拒绝，37/37 sealed negatives、41/41 跨进程 CLI 检查、9/9 faux 元数据与 10/10 原/派生响应字节一致性通过。**本任务不操作设备**：全部为宿主 SIMULATED 证据，不能当设备 PASS；原 running/binding 与重复卡旧例确已拒绝，未误报为仍假通过。
++**FACT｜结论**：本轮按 leader 对 DS3-R2 的复审（`D:/PiAndroidDispatch/pi-1.5-final-dispatch-20261106-r2/REVIEW.md`）
++只修测试工具与证据门，不重做产品功能、不操作设备、不另派 worker。核心修复：① 受控 faux 的
++逐 HTTP 请求序号与真实服务一致，工具请求与 follow-up 是两次不同请求，验证器按现有 roundId/
++caseId/sentAtMs、首行 index+serial 与**会话真实 toolCallIds** 绑定，不再要求两行 serial 相等；
++② K3 在现有有界等待内等本轮 follow-up 真正到达，缺失即超时非通过；③ CLI 恢复测试断言
++driver/resume 的指定持久化边界与 PAUSED 状态，并补“sends 已持久化、round 未保存”的更早
++领养断点；④ faux 元数据/等价检查改为以**客户端实际收到的字节**为准，并带显式故障门。
++全门在**新 D 任务根从封存输入重建**后通过（8/8 门 exit0，语义门全真）：37/37 负例、
++14/14 R1b 红例（6 defect 复现）、20/20 R3 目标门、CLI 71/71（原 41/41 历史检查全保留 +
++30/30 新检查）、faux 元数据 45/45、等价 16/16（10 对客户端字节对）、真实 Node 两请求合同
++18/18 断言。**产品字节 0 改动；本 worker 不改 assetVersion；这不是设备 PASS。**
+ 
+ ## 0. 模型、环境与能力
+ 
+-- **FACT**：会话暴露运行模型 `deepseek-v4.1-flash`；思考开关/档位 **UNKNOWN**（入口无档位显示，未虚构 high）。
+-- **FACT**：入口 `D:/PiAndroidDispatch/pi-1.5-r1-review-20261106/Run-DS3.cmd`（内部 Use-ProjectTemp.cmd）；Verify-Environment.py PASS（TEMP/TMP/TMPDIR=D:/PiAndroidTemp/temp，workspaceRoot=D:/PiAndroidTemp/workspaces，Python/Node/PowerShell 子进程落点一致）；任务根 `D:/PiAndroidTemp/workspaces/DS3-r2-20261106-1055`（本轮新建独占）。未读用户凭证、未付费、未提交/发布、未操作设备。
++- **FACT**：实际执行环境经 `Run-DS3.cmd`→官方 `Use-ProjectTemp.cmd` 进入；
++  `Verify-Environment.py` PASS：TEMP/TMP/TMPDIR=`D:/PiAndroidTemp/temp`、
++  `PI_ANDROID_WORKSPACE_ROOT=D:/PiAndroidTemp/workspaces`，Python/Node/PowerShell 子进程
++  临时落点一致；任务根 `D:/PiAndroidTemp/workspaces/DS3-r3-20261106-1244-05269849`（唯一）。
++  工具版本：Python 3.14.7、Node 24.21.0、git 2.55.0。
++- **UNKNOWN**：会话入口未显示运行模型 id 与思考档位，故模型/档位记 UNKNOWN，不虚构 high；
++  具备本地文件、终端与子进程能力（本轮实际使用），无设备操作。
++- **FACT**：未读用户 auth.json/真实凭证、未付费、未提交/发布、未写共享 App；全部为宿主
++  SIMULATED/受控证据。
+ 
+-## 1. 输入与基线（FACT）
++## 1. 输入与身份（FACT）
+ 
+ | 输入 | 证据 | 结果 |
+ |---|---|---|
+-| 37ae 封存脚本基线 | checks/rebuild-r1b.json、checks/patch-verification.json | 43 成员、sha256=37aeed0d…；全新解包与封存清单逐字节一致 |
+-| R1b 交付双补丁后像 | checks/rebuild-r1b.json | 51/51 文件、每步 check/apply/hash、与 R1b post-image.json 全部匹配（treeSha256=69ffb03a…） |
+-| leader repro | checks/leader-repro-r1b.log | 在 R1b 上复现 `DISCONNECT_UNKNOWN_TO_PASS` 与 `E_CYCLE_OLD_PID_STILL_ALIVE`（旧 PID 200 已 ppid=1，仍返回 stopped/started） |
+-| FINAL16 脱敏夹具 | checks/fixture-source-hashes.json | faux-server 0ea05fed…、probe 4059744c…、image 3778b71d…（46,259 B）、settings 5e149f04…、engine_args 2eacd550…、owner 19379b01… |
+-| 双仓状态 | INPUTS.json | 根仓/pipocket HEAD 与 dirty 数见文件；只读未触碰 |
++| 37ae 封存脚本基线 | `checks/input-rebuild-setup.json`；run A `inputs.zip37` | `candidate-script-source.zip` sha256=`37aeed0d…`、43 成员、CRC/成员安全通过 |
++| R2 交付（397 列明文件） | `checks/input-rebuild-setup.json` | 清单 sha256=`17b33133…`、397 列明成员逐哈希匹配、清单自身不自含（实际 398 文件） |
++| R2 双补丁 | 同上 | `DS3-R2-baseline-narrow.patch`=`9b5ab0e2…`；`DS3-R2-lifecycle-additions.patch`=`a167672a…`；check/apply 全 0 |
++| R2 精确后像 | run A `inputs.r2PostImageTree` | 51 文件、treeSha256=`778abdd6…`；新解包+双补丁逐文件一致 |
++| leader 目录小修 | dispatch `CORRECTION.json`/`DS3-repro-owned-directory.patch` | 补丁 sha=`e3ce813a…`；apply 后 `repro_r2.py`= `a35a7f5b…`（后像匹配） |
++| R1b 红侧树 | run A `inputs.r1bTree`；`checks/r1b-rebuild.json` | 37ae+两 R1b 补丁 → 51 文件、treeSha256=`69ffb03a…` |
++| FINAL16 脱敏夹具 | `checks/fixture-source-hashes.json` | faux-server `0ea05fed…`、probe `4059744c…`、image `3778b71d…`(46,259B)、settings/engine_args/owner 逐哈希 |
++| R3 工具补丁 | `checks/post-image-r3.json` | `patches/DS3-R3-request-contract.patch` sha=`198e4a00…`；4 个原工具文件；check/apply 后 51 文件、treeSha256=`c46e7190…` |
+ 
+-## 2. 本轮判据修复（补丁 + 后像）
++**FACT｜链**：封存 37ae →R2 两补丁→ R2 后像 →R3 工具补丁→ R3 后像；R1b 链单独重建用于
++红例。**没有**复用/覆盖任何封存或 R2 交付字节。
+ 
+-### 2.1 基线窄补丁 `patches/DS3-R2-baseline-narrow.patch`（6 个既有文件）
++## 2. 本轮修复
+ 
+-- **`cases.py`**
+-  - `_send_mode`：把逻辑轮绑定到 phase 并写 `phaseRounds[phaseIndex]` **先于任何设备输入**；恢复时先查本阶段既有 round 记录，再查 `sends.json` 持久项并“领养”它（`_round_row_from_persisted`），**绝不再分配 r03/重发**；同一轮防重放、prepare nonce、会话绑定、APK、run 身份全部保留。
+-  - `_terminal`：超时**必抛异常**，不再把末次快照交给 `_accept`；错误信息附带只作诊断的 `verify_round` 状态（如 OLD_CARDS_ONLY），旧负例的目标原因仍可核，但任何诊断状态都不能通过。
+-  - `_screenshot(tag, round_id, extra_binding)` + `_pre_approve_check(pending)` 钩子：截图绑定卡片哈希/数量/图片数；提交审批前重新快照当前页面，页面/卡片集合变化即 BLOCKED。
+-  - `FixtureLog.require_round` 支持 followup 过滤与 interrupt-tools 模式。
+-- **`device.py`**：审批额外键中，页面状态键由用例钩子对活页面复核（run 身份键仍严格比较）；安装 APK 仅在提交阶段要求本进程新核。
+-- **`expectations.py`**：拆成两个阶段验证器：
+-  - `verify_early_truncation`：**永不 PASS**，返回 `OPEN_EARLY_TRUNCATION`；缺 label/图片/空 arguments 只记 OPEN；错非空 arguments 直接拒绝；缺图在该目标门即失败；tool-started/image-kept/cancel-recovery 明确列为 OPEN。
+-  - `verify_tool_started_truncation`：唯一可 PASS 的断流阶段。要求三卡 label ABC、mode interrupt-tools、权威 success 终态、各自 FINAL、三卡均有图、无 assistant final；每个 toolCallId 恰一卡、参数 label/mode 精确、三条 toolResult 文本/图片精确绑定；follow-up 行 deliberateDisconnect=true/responseEndsDone=false 且工具请求行 responseEndsDone=true、两行按序绑定本轮；稳定连续观测；旧卡保留、重复卡拒绝。
+-- **`session_probe.py` / `layout.py`**：保留上一轮 toolResult/可见文本能力。
+-- **`fakeworld.py`（测试用 SIMULATED world）**：新增 interrupt-tools 阶段（工具请求完成→卡片 FINAL+图；follow-up 截断→无 assistant final；fixture 两行元数据）、显式 watch PID 的 ps/proc 模拟、行尾与卡片轮次差异。
++### 2.1 P1：真实逐请求序号 + 本轮 toolCallIds 合同（原工具代码修复，单列补丁）
+ 
+-### 2.2 新增补丁 `patches/DS3-R2-lifecycle-additions.patch`（8 个新文件）
++`patches/DS3-R3-request-contract.patch`（基线=R2 后像；只改 4 个文件）：
+ 
+-- **CaseC（early，阶段一）**：仅采集窄运输截断观察；C3 绑定单行元数据并拒绝 follow-up 行/正文；C4 连续稳定；C5 截图暂停（绑定卡片状态）；C6 审批后重观察 + `verify_early_truncation`，**返回 OPEN_EARLY_TRUNCATION 非通过 exit(1)**，证据列出 openItems。
+-- **CaseCTools（tool_started，阶段二）**：K3 绑定工具请求行+follow-up 行（派生元数据、无正文）；K4 稳定终态；K5 截图暂停；K6 审批后重观察 + `verify_tool_started_truncation`（完整原 expected，可 PASS）；K7-K10 同会话后续 success 轮：独立轮身份、严格 toolResult 绑定、旧断流卡逐哈希保留、id 不相交、K9 再次截图暂停；K11 证据。
+-- **CaseD**：D7/D10 截图改绑卡片状态；D8/D11 审批后连续稳定观测并核对旧卡/会话/截图绑定；D9 新轮仍在同阶段恢复语义下复用；D11 不再单快照接受。
+-- **CaseE**：停止以旧 PID 的显式 `ps+/proc` 查询判定（reparented 到 PID1 仍活 → FAILED；ps 不可读 → BLOCKED）；重启要求 pid+startTime 新身份；E7 审批后连续稳定观测并比较 **pid+startTime+argv0**（同 PID 但 startTime/argv 变化 = 不同进程 → 拒绝），App pid 跨暂停不变。
+-- **process_identity.py**：保留完整 ps 表（行数/sha256/pid,pid,ppid,name，候选与 watch 行保留 argv），watch_pids 逐个查 ps 行与 `/proc/<pid>/stat`、`cmdline`；不再只按“App 子进程”过滤后宣布停止。
+-- **受控 faux 服务端** `fixtures/faux-server-r2.mjs`：FINAL16 夹具源派生（原五模式响应字节 10/10 与原件一致），新增 interrupt-tools 阶段元数据：工具请求行正常结束，follow-up 行 deliberateDisconnect=true/endsDone=false。
++- **`tools/ds3r1/expectations.py`**（`verify_tool_started_truncation`）：followup 绑定改为
++  **两次不同请求**：`tool_request.serial == bound.serial`、`followup.serial == bound.serial + 1`、
++  index 紧邻；新增 `request-row-modes`、`request-row-order`（tool 行 followup=false /
++  followup 行 true）、`followup-after-tool-request`（append 次序 + 相对 sentAtMs 的时间边界）、
++  `followup-toolIds-match-round`（followup 行 toolIds 必须等于该 round 会话真实三 toolCallId）。
++  不再允许同 serial，也不放松为任意后续行；缺 follow-up 仍是明确拒绝。
++- **`tools/ds3r1/lifecycle_extra.py`**：新增 `_await_round_fixture_rows`（有界等待，默认
++  `fixtureFollowupSeconds=120s`，每轮做一次真实观测），K3 用它等 follow-up 行；超时给出
++  “missing follow-up is a timeout, never a pass”的 BLOCKED；K3 增核两请求 serial 连续、index
++  紧邻、时间次序、toolIds 三唯一 ID，并把等待历史/序号写入 `run_state.fixtureWait`。
++- **`tools/ds3r1/fakeworld.py`**：请求序号改为**逐请求递增**（`request_serial`），首请求与
++  follow-up 拿相邻 serial；follow-up 行在工具结果出现后经**有界延迟**（默认 40ms，可配）才追加，
++  并携带真实 `toolIds`/`messageCount`/`at`；不再复用同 serial 掩盖冲突。附测试用显式故障注入：
++  `omit_followup_row`、`followup_serial_skip`、`late_old_row`、`hold_send_effect`。
++- **`tools/ds3r1/cases.py`**：新增 `_persisted_send_session`，`_resume_verify` 在 run-state
++  无 session 时使用**本轮唯一未完成 persisted send（sends.json）绑定的会话**做恢复身份检查；
++  这样“Device.send 已持久化 sends.json、round 记录/phase 未提交”的更早断点能真正进入领养分支
++  （`gate=adopted-from-persisted-send`），而不是被空会话门拦死或重发。
+ 
+-## 3. 红→绿记录（FACT）
++### 2.2 P2：恢复与进展门
+ 
+-| 目标门 | R1b 观察（复现） | R2 观察（拒绝原因） |
++- **`tests/phase_crash_driver.py`**：两种具名边界——`committed`（完整 send phase 返回后退出）与
++  `held`（`Device.send` 已写 sends.json，但 send-effect 窗口内未确认，`_send_mode` 在 round
++  记录/phase 提交前退出）。driver 必须输出 `DRIVER-STOPPED-AFTER-SEND` + roundId/caseId/
++  phaseIndex/sendsPersisted/roundsPersisted 身份一致；不一致 driver 自身非 0。
++- **`tests/run_cli_suite_r2.py`**：resume 必须到达**指定** `PAUSED_FOR_VISUAL_REVIEW`（exit 3、
++  phaseIndex=6、pendingVisual.tag=`D-resumed-terminal`、绑定 round=`case-d-success-r01`），
++  且 round 恢复 gate 分别等于 `allowed` / `adopted-from-persisted-send`；之后逐次批准到最终
++  PASS；每个边界恢复的 r01 只发送一次。旧 4 项历史检查原样保留。FakeWorld 的 `held` 故障注入
++  让 UI 在窗口内保持 idle（composer 清空、无 stop、无运行卡），resume 仍可重新核验。
++- **`tests/repro_r2.py` 同阶段用例**：不再吞任意 `execute()` 异常后只凭发送数报绿；必须
++  `caught is None`、sends 恰 1、rounds 仅 r01、status=PAUSED/exit3、phaseIndex=6、
++  pending tag/round 精确匹配。真实观测结果见 run A `checks/repro-r3.json`。
++
++### 2.3 响应/meta/等价门
++
++- **`tests/faux-metadata-check.mjs`**：5 次真实 loopback 请求，逐请求按**客户端收到的
++  `arrayBuffer`** 断言 status=200、实际字节长度、实际 SHA256、实际 SSE `[DONE]`/截断状态，并与
++  服务端行逐行对应（serial 逐请求 +1、mode/followup 一致）；保留“仅派生元数据/无正文/无凭证”。
++  显式故障门：HTTP500、错字节长度、错 SHA、错结束标志、错序、缺行各必须被同一验证器拒绝。
++  服务端在发送**前**写日志，因此日志本身从不被当作客户端已收到证据。
++- **`tests/faux-equivalence-check.mjs`**：FINAL16 原服务端（D 副本，哈希核验）与派生服务端各跑
++  **两轮**真实 loopback；10 对（5 模式×followup）以客户端实际字节比较：两边都 200、长度/SHA/
++  结束标志一致；耐久 JSON 逐对记录 status/bytes/SHA256/结束标志，不落正文。故障门：两边同 500、
++  单侧错正文/hash、缺一对均被拒绝。
++- **`tests/real_request_contract.py`**（新）：起真实 Node faux 服务端，发工具请求 + follow-up
++  两次真实 HTTP 请求，取服务端派生元数据喂入**真实**验证器：R2 后像树错误拒绝真样本且把旧
++  同 serial 形状当 PASS（缺陷复现），R3 树 PASS 真样本并拒绝旧同 serial/错轮/迟到旧行/反序/
++  缺 follow-up/错 toolIds。
++- **`tests/build_fixtures.py`**：在 D 副本内从固定输入生成 `work/fixtures`（派生服务端 + 原件
++  字节副本），并加静态不变量：日志行之前只有 mode 正则与 interrupt-tools 截断注入两处差异，
++  原五模式响应生成代码不变（动态字节一致由等价检查证明）。
++
++### 2.4 保留的 leader 目录小修
++
++`tests/repro_r2.py` 保持 leader 后像（显式路径 + 原子唯一 `TemporaryDirectory`，只清理自有
++子目录，旧硬编码根完全移除）。本轮隔离核验见 `checks/repro-isolation-check.json`：源码对旧根
++路径 0 引用、旧根不存在、相邻哨兵字节前后一致、运行后无残留 `same-phase-*` 子目录、输出父目录
++在本轮 workspace 下。
++
++## 3. 红→绿记录（FACT，全部为宿主/受控状态调用）
++
++| 目标门 | 旧观察（R2/旧测试） | R3 观察（同一判据） |
+ |---|---|---|
+-| 断流未知转 PASS（leader） | 无 label/图、错 arguments、空 toolResults → PASS | DISCONNECT_BINDING（参数/内容/绑定），非通过 |
+-| 空 arguments/无图断流 | PASS（旧判据允许 UNKNOWN） | OPEN_EARLY_TRUNCATION + 缺图/OPEN 记录，非通过 exit1 |
+-| 旧 PID reparent 到 PID1 仍活（leader） | e_cycle 返回 stopped/started | DeviceError：old engine PID 仍 alive（reparented=True） |
+-| 同阶段“sent 后、phaseIndex 未推进”恢复 | 分配新轮 r02 并再发一次（2 sends） | 领养 persisted send，总发送=1，rounds 仅 r01 |
+-| _terminal 超时后接受 | terminalTimeouts 存在仍经 _resolve/_accept 通过 | 超时即抛错，末次快照永不接受 |
+-| C4 stable.cardHashes 与 _reobserve 层级不一致 | 暂停后换另一组三卡仍被接受 | 统一读取层级 + 卡片哈希/数量/图片数比较，拒绝 |
+-| E7 同 PID 但 startTime/argv 变化 | 只比 PID → 通过 | 全身份（pid+startTime+argv0）比较 → 拒绝 |
+-| 截图后换卡、同 sha 批准不同状态 | 可继续 | pre-approve 活页面复核 → BLOCKED，无进度 |
+-| 缺图在断流目标门 | 由后续成功轮缺图失败冒充 | tool-started 目标门直接 MISSING_IMAGE；early 门也记缺图失败 |
++| 真实 Node 两请求元数据 → `verify_tool_started_truncation` | R2 验证器拒绝真样本（唯一失败 `followup-row-bound-to-round`，serial 3/4≠相等）；旧同 serial(3/3) 形状被 PASS | R3 PASS 真样本；同 serial 旧形状/错轮/迟到旧行/反序/缺 followup/错 toolIds → `DISCONNECT_INCOMPLETE` 等拒绝 |
++| K3 发送后立即读两行 | FakeWorld 同 serial 两行即刻存在，掩盖真实时序 | FakeWorld 逐请求 serial + 有界延迟；K3 有界等待（实测 waitedPolls≥1、到达差 ≥200ms），缺行/错 serial/迟到旧行 → BLOCKED |
++| CLI 恢复 | 只断言发送数/轮 ID，任意错误后 sends=1 仍算绿；只覆盖完整 send phase 返回后的边界 | 两种边界（round 已持久化 / sends 已持久化-round 未保存）均到指定 PAUSED(phase6,tag) 且最终 PASS；round gate 分别为 `allowed`/`adopted-from-persisted-send`；r01 恰一次发送 |
++| 同阶段恢复反例 | 捕获任意 execute 异常后凭 sends 判绿 | 指定 PAUSED 状态/phase/pending 绑定；异常或无进展即失败 |
++| faux 元数据 | 5 次 status 均 200 但未断言客户端 status/hash/结束标志；只比较服务端预写 flags 与 hash 形状 | 45/45：逐请求客户端 status/字节/SHA/结束标志与行一致；6 个显式故障全部被拒 |
++| faux 等价 | 只比较两边 status/text；两边同 500 也满足；耐久 JSON 仅 10 布尔 | 16/16：两边 200 + 客户端字节一致 + 10 对耐久记录；同 500/单侧错正文/错结束/缺对全部被拒 |
++| 错误放反例 | （R2 误接受同 serial 样本） | 保留为 `TOOL-STARTED-OLD-SAME-SERIAL-MISPLACED` 反例，同一判据下被拒；真实注入与显式故障分标，异常不算通过 |
+ 
+-证据：checks/leader-repro-r1b.log、checks/reds-before-r2.json（R1b：6 项 defect 复现，14/14 命中期望；另 6 项旧判据以目标状态拒绝，无任意异常）、checks/reds-after-r2.json（R2：16/16，0 defect）。
++**FACT｜异常≠通过**：新增门均区分“目标状态拒绝”与“任意异常”；`repro_r2.py` 的
++`_verdict_test` 明确把异常记为不满足；Node 检查的负数门是显式故障注入并记录失败检查名。
+ 
+-## 4. 验证（FACT）
++## 4. 完整重跑与数量（FACT）
+ 
+-| 检查 | 入口 | 结果 |
++**重跑入口**：`python -B tests/run_all_r3.py`（在交付目录执行；写入新的唯一 D 任务根）。
++它先校验交付自身 `SHA256.json`，再重建 R3/R2-pristine/R1b 三棵树、跑全门、按语义聚合一个
++退出码。可用 `--base <新的 D workspace 子目录>` 指定根。
++
++| 门 | 入口 | R3 结果 |
+ |---|---|---|
+-| sealed 37 negatives（未改 expected） | `python -B -m ds3r1.cli negatives` on work | **37/37、realSubprocessCalls=0**（checks/negatives-37.json） |
+-| 真实 CLI 跨进程正向/暂停续跑/负向 | `python -B tests/run_cli_suite_r2.py` | **41/41**：case-c early 非通过 OPEN、case-c-tools PASS（2 暂停）、case-d PASS（2 暂停，sends 1→2→2）、case-e PASS（1 暂停，旧 PID 死、新身份、E7 后身份不变）、swap-sha BLOCKED、E7 同 PID 换 startTime→FAILED、缺图→FAILED、元数据缺失→BLOCKED、阶段崩溃恢复 1 次发送（checks/cli-suite-r2.json） |
+-| 受控 faux 元数据（真实 Node 链） | `node tests/faux-metadata-check.mjs` | 9/9：early/tool-started 两阶段元数据正确、无正文/凭据（checks/faux-metadata-check.json） |
+-| 原/派生响应字节一致性 | `node tests/faux-equivalence-check.mjs` | 10/10 请求（5 模式 × followup）字节一致（checks/faux-equivalence/equivalence.json） |
+-| 补丁可复现 | fresh 37ae 解包 → check/apply 两补丁，两次 | exit 全 0；后像与 work 逐文件一致；两次树哈希相同（checks/patch-verification.json） |
+-| 后像 | checks/post-image-r2.json | 51 文件逐哈希 + treeSha256 |
++| 重建三树 | `run_all_r3.py`（37ae→R2→R3；37ae→R1b） | 三树逐文件哈希匹配；后像 R3=`c46e7190…`、R2=`778abdd6…`、R1b=`69ffb03a…` |
++| R1b 红例 | `tests/repro_r2.py --kind r1b` | **14/14**，6 defect 复现（历史一致） |
++| R3 目标门 | `tests/repro_r2.py --kind r2` | **20/20**，0 defect（R2 历史 16 + 4 个请求合同反例） |
++| 封存 37 负例 | `tests/run_negatives.py` | **37/37**、realSubprocessCalls=0（历史数量不变） |
++| 跨进程 CLI | `tests/run_cli_suite_r2.py` | **71/71** = 原 **41/41** + 新增 **30/30** |
++| 真实两请求合同 | `tests/real_request_contract.py` | 9 客户端断言 + 9 红/绿/负期望全真 |
++| faux 元数据 | `node tests/faux-metadata-check.mjs <新目录>` | **45/45**（原 9 项语义被更强客户端检查涵盖，另 6 显式故障门） |
++| faux 等价 | `node tests/faux-equivalence-check.mjs <新目录>` | **16/16**、10 对客户端字节对、两轮一致（原 10 对保留） |
++| 目录隔离 | `checks/repro-isolation-check.json` | 哨兵不变、无残留子目录、旧根 0 引用 |
+ 
+-**FACT｜人工目视边界**：宿主测试中的 `--approve-visual` 是**协议模拟**（按 PNG sha 走流程），不声称真实人工目视；真实目视仍由 DS6 按 runbook 执行并保留原图与哈希。
++**FACT｜原数量不改**：37 负例、41 CLI、9 元数据、10 等价对的历史数字在
++`checks/FINAL-CHECKS.json.historicalR2Counts` 单列且全部维持；新门新增数量另列
++（`newR3Counts`）。**未跑项单列**：设备层、真实人工目视、真实进程被杀、真实旧代晚帧、
++512K 语义 label、subagent status.json、Android 模拟器 host transport——见
++`checks/FINAL-CHECKS.json.notRun`，不并入绿例。
+ 
+-## 5. 未决（UNKNOWN / OPEN，不自行关闭）
++**FACT｜本次最终重跑**：run A 从交付目录执行，base
++`D:/PiAndroidTemp/workspaces/DS3-r3-replay-20261106-130836-7e7f34a2`，8/8 门 exit0、
++语义门全真（`allPassed=true`）；其证据已复制进本交付 `checks/`、`logs/` 与
++`OPERATIONS.jsonl`。交付 `SHA256.json` 生成后另做封存后重跑（见
++`checks/SEAL-VERIFY-FINAL.json`）。
+ 
+-- **UNKNOWN｜设备 C/D/E 两阶段**：从未在设备运行；设备退出码、原始 XML、PNG、会话、进程证据均缺，由 DS6 在冻结 debug 包上取得。
+-- **OPEN｜early 断流阶段的 tool_started/image_kept/cancel_recovery**：leader 已裁定不得由新契约自设 UNKNOWN 关闭；本脚本对该阶段**只输出非通过 OPEN 结果**，三项保持 OPEN，等待设备真实采集或 leader 裁定。
+-- **UNKNOWN｜tool-started 阶段的设备形态**：设备上工具请求/跟随请求、卡片顺序、终态与图片是否与受控夹具一致未证；脚本缺任一必要字段即 FAILED/BLOCKED，不 PASS。
+-- **UNKNOWN｜旧代迟到帧**：CaseE 仍只证已完成轮重启隔离与进程身份；设备真实旧代晚帧与拒绝证据未取得，保持 UNKNOWN。
+-- **UNKNOWN｜512K 语义 label、subagent status.json**：交 DS6；无设备证据不归因 185 秒，不截断产品内容；真实 status.json 仍为 subagent 终态来源，整体验收 OPEN。
+-- **FACT｜原始/脱敏类型**：fixtures/FIXTURE-TYPES.json 分 RAW_ARCHIVED_READ_ONLY / CONTROLLED_FIXTURE_SOURCE / CONTROLLED_FIXTURE_METADATA / SIMULATED_RUN_LOG / REDACTED_PROJECTION_NOT_REPLAYABLE；本轮未收集可回放用户原始帧，未改产品脱敏策略。
++## 5. C 阶段范围与命名（如实，不改原 expected）
+ 
+-## 6. 交付与清理
++- **FACT**：`case-c-tools` 的 `interrupt-tools` 只是“三个工具成功结束（FINAL+图）之后，
++  follow-up 响应被截断”的**已完成工具子场景**；它不能关闭 early、也不能证明“工具运行中取消”
++  或“旧代晚帧已通过”。
++- **FACT**：`case-c`（early）按原判据**永不 PASS**，只返回 `OPEN_EARLY_TRUNCATION`；原
++  `tool_started`/`image_kept`/`cancel_recovery` 三项保持 **OPEN**。
++- **FACT**：设备层、真实人工目视、真实进程被杀/晚帧均未取得，保持 UNKNOWN；不得用本轮
++  host 绿例替代。runbook 中 host 模拟 transport 一律标 **SIMULATED**；将来若真实 Android
++  模拟器实测另列“Android 模拟器”，不把全部一律称 SIMULATED 或冒充实体设备。
++- **FACT**：ABC 唯一卡/图/参数/toolResult/终态、后续轮旧卡保留与 id 不相交等原硬门全部保留；
++  R3 只新增请求合同/等待/恢复进展/响应字节门，未改 expected 语义。
+ 
+-- 交付目录：`F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS3-after-lead16-R2/`（新目录，不改 R1b 与任何封存）。
+-- 内容：REPORT.md、INPUTS.json、CHANGED_FILES.json、OPERATIONS.jsonl、OPEN-ITEMS.json、DS6-RUNBOOK-R2.md、patches/、tests/、fixtures/、checks/、logs/、SHA256.json（不自包含，双读复核）。
+-- **FACT｜清理**：耐久归档并双读后，按精确解析路径删除本任务 D 盘根；结果与空间变化见 checks/cleanup.json。
+-- **FACT｜不自行批准交付**：设备关闭、early 阶段 OPEN 项裁定与最终接收由 leader/DS6 决定。
++## 6. 未决（UNKNOWN / OPEN，不自行关闭）
++
++- **UNKNOWN｜设备 C/D/E 两阶段**：无任何设备命令；真实退出码、XML、PNG、会话、进程证据仍缺。
++- **OPEN｜early 阶段的 tool_started/image_kept/cancel_recovery**：维持 OPEN，等待设备真实采集或
++  leader 裁定。
++- **UNKNOWN｜真实设备 follow-up 时序**：本轮的等待上界与延迟是受控模拟；真实设备上工具执行
++  1.2/1.6/2.0s 后才发 follow-up 的形态未在本轮实测（旧 C3 夹具源有 1.2/1.6/2.0s 记录，但不在
++  本轮设备证据内）。
++- **UNKNOWN｜真实进程被杀**：两种边界均为“构造的跨进程边界模拟”，不是真实 kill。
++- **UNKNOWN｜真实人工目视**：host `--approve-visual` 是协议模拟；真实目视由 DS6。
++- **UNKNOWN｜512K 语义 label、subagent status.json、旧代晚帧**：交 DS6/leader。
++- **ASSUMPTION**：宿主机 loopback/子进程时序在本轮机器上稳定（已用有界等待＋超时非通过处理，
++  被证伪只会使相应门 BLOCKED，不会误 PASS）。
++
++## 7. 交付、边界与清理
++
++- 交付目录（新）：`F:/workspace/pi-mobile/docs/pi-1.5-handoff/deepseek-workers/DS3-after-lead16-R3/`。
++- 产品字节：**FACT｜0 改动**；无 `app/lib`、无 APK/assetVersion 变更；未提交/发布；未写共享
++  App。DS5 可继续不依赖本脚本的源集成；DS6 仍需等脚本与最终包经 leader 接收；设备层、真实
++  目视、512K、subagent status.json 仍 UNKNOWN。
++- 清理：证据复制进交付并双读后，按精确解析路径删除本轮 D 任务根与 replay base；记录见
++  `checks/cleanup.json`（交付后生成）。被自动审批拒绝即停，不改壳/改名绕过。
++- **UNKNOWN**：最终全门设备验收与正式发布仍待对应证据；本 worker 不自行批准交付。
++
++**INFERENCE｜复盘（供 leader，不改长期记忆）**：① 模拟数据必须与真实服务采用同一请求身份
++语义（逐请求 serial），否则测试会在“同 serial”上自洽而掩盖真实拒真；② 测试成功必须验证
++出口与进展（指定 PAUSED/phase/身份），不能只看副作用没增加；③ 响应验收必须取客户端实际
++字节，服务端预写日志不能证明客户端收到。对应规则可由 leader 决定是否升级到 AGENTS。
+--- a/docs/TESTS-README.md
++++ b/docs/TESTS-README.md
+@@ -1,27 +1,66 @@
+-# DS3-R2 tests (reproducible)
++# DS3-R3 tests（可复现）
+ 
+-Host-only; never touches a device and never makes a real model call.
++Host-only；不触碰设备、不发起真实模型调用、不读真实凭证。所有带输出的运行必须发生在
++**新的、唯一的 D 盘任务根**：`D:/PiAndroidTemp/workspaces/...`，`TEMP/TMP/TMPDIR` 为
++`D:/PiAndroidTemp/temp`（经 `Run-DS3.cmd`→官方 `Use-ProjectTemp.cmd`）。
+ 
+-## Rebuild and run
++## 一键重跑（推荐）
+ 
+-1. Extract the sealed candidate-script-source.zip
+-   (SHA256 37aeed0d5450afa9d41016414a1586eb6eee902303083c464e884253391356fd) to
+-   <scratch>/work/.
+-2. Apply patches/DS3-R2-baseline-narrow.patch then
+-   patches/DS3-R2-lifecycle-additions.patch with
+-   `git -c core.autocrlf=false apply --check` then `apply`.
+-3. The tree must equal checks/post-image-r2.json file by file.
+-4. Put this tests/ directory and a sealed R1b tree at <scratch>/r1b/ next to <scratch>/work/.
+-   Then:
+-   - python -B tests/repro_r2.py --tree <scratch>/r1b --kind r1b --out reds-before.json
+-   - python -B tests/repro_r2.py --tree <scratch>/work --kind r2 --out reds-after.json
+-   - python -B tests/run_negatives.py <scratch>/work <negatives.json>
+-   - python -B tests/run_cli_suite_r2.py   (cross-process CLI + breakpoints; SIMULATED)
+-   - node tests/faux-metadata-check.mjs <new-log-dir>       (9 checks)
+-   - node tests/faux-equivalence-check.mjs <new-dir>        (10/10 byte identity vs original)
+-   - python -B tests/phase_crash_driver.py <cfg> <world> <tag>  (used by the crash test)
++```
++python -B tests/run_all_r3.py
++# 或指定新的空目录：
++python -B tests/run_all_r3.py --base D:/PiAndroidTemp/workspaces/DS3-r3-replay-manual
++```
+ 
+-Expected: reds-before 14/14 with 6 defect reproductions; reds-after 16/16 with 0 defects;
+-negatives 37/37; CLI suite 41/41; faux metadata 9/9; equivalence 10/10.
+-SIMULATED labels are never device evidence, and host approvals are protocol simulations,
+-not a real human visual review.
++它会：校验本交付 `SHA256.json` → 新建唯一 D 根 → 校验 37ae 封存 zip 与 R2/R1b 补丁 →
++重建 R3/R2-pristine/R1b 三棵树（逐文件哈希比对交付后像）→ 生成 fixtures → 依次跑
++R1b 红例、R3 目标门、37 负例、CLI 套件、真实 Node 两请求合同、faux 元数据、faux 等价 →
++按退出码**和**语义汇总到 `checks/FINAL-CHECKS.json`，任一门失败即整体非 0。
++它从不写交付目录或封存输入；每个 patch 都是 `git -c core.autocrlf=false apply --check`
++后再 apply。
++
++## 分项命令（在重跑 base 内执行）
++
++```
++python -B tests/build_fixtures.py
++python -B tests/repro_r2.py --tree <base>/r1b  --kind r1b --out <base>/checks/repro-r1b.json
++python -B tests/repro_r2.py --tree <base>/work --kind r2  --out <base>/checks/repro-r3.json
++python -B tests/run_negatives.py <base>/work <base>/checks/negatives-37.json
++python -B tests/run_cli_suite_r2.py
++python -B tests/real_request_contract.py --out <base>/checks/real-request-contract.json
++node tests/faux-metadata-check.mjs <base>/checks/metadata/run1
++node tests/faux-equivalence-check.mjs <base>/checks/equivalence/run1
++python -B tests/build_patches_r3.py [--staging <交付目录>]
++python -B tests/verify_hashes.py
++```
++
++注意：
++
++- `repro_r2.py` 的 `--out` 父目录必须在 `PI_ANDROID_WORKSPACE_ROOT` 下；它只创建/清理
++  自己的唯一 `TemporaryDirectory` 子目录，旧任务根路径已从源码移除（见
++  `checks/repro-isolation-check.json`）。
++- `faux-metadata-check.mjs` / `faux-equivalence-check.mjs` 的目录参数必须是**不存在的新目录**；
++  脚本不会 `rmSync` 任何既有目录。请给每次运行新的唯一子目录。
++- 真实 Node 合同测试会自行选空闲 loopback 端口，只监听 `127.0.0.1`，日志目录同样必须不存在。
++
++## 预期数量（R3）
++
++| 项 | R3 | 历史（R2，原样保留） |
++|---|---|---|
++| R1b 红例 | 14/14，6 defect | 14/14，6 defect |
++| R3 目标门 | 20/20 | 16/16 |
++| 封存负例 | 37/37 | 37/37 |
++| CLI 套件 | 71/71（原 41 + 新 30） | 41/41 |
++| 真实两请求合同 | 9 客户端断言 + 9 红/绿/负期望 | 无此门 |
++| faux 元数据 | 45/45（含 6 显式故障门） | 9/9（被更强客户端检查涵盖） |
++| faux 等价 | 16/16、10 对客户端字节对（含 4 故障门） | 10/10 对 |
++
++`checks/FINAL-CHECKS.json` 的 `historicalR2Counts` 单列历史数量，`newR3Counts` 单列新门；
++`notRun` 单列本轮未跑项（设备层、真实目视、真实杀进程、旧代晚帧、512K、subagent、模拟器）。
++
++## 边界
++
++- host 的 `--approve-visual` 是协议模拟，不是真实人工目视。
++- `phase_crash_driver.py` 的两种边界是**构造的跨进程边界模拟**，不是真实进程被杀。
++- `interrupt-tools` 只是“工具成功结束后 follow-up 截断”子场景；early 阶段永不 PASS，
++  原 tool_started/image_kept/cancel_recovery 保持 OPEN。
+--- /dev/null
++++ b/docs/DS6-RUNBOOK-R3.md
+@@ -0,0 +1,110 @@
++# DS6 执行手册 R3：C/D/E 两阶段断流、真实两请求合同、恢复与截图门
++
++**FACT｜基线**：脚本基线 = 封存 37ae（`37aeed0d…`）+ 两个 R2 补丁（先 baseline-narrow，后
++lifecycle-additions）+ 本交付 R3 工具补丁 `DS3-R3-request-contract.patch`（在 R2 后像上
++check/apply；后像 `checks/post-image-r3.json`，treeSha256=`c46e7190…`，51 文件）。
++交付测试工具以本交付 `tests/` 为准。**本 worker 未执行任何设备命令**；本手册不改变 DS6 的设备
++唯一操作者身份。
++
++## 0. 硬门（每次必须满足；失败即停，不降门）
++
++1. 只用 leader/DS5 接受的同一冻结 debug APK；preflight/resume 新拉 base.apk 复核，APK 变更即
++   BLOCKED。
++2. 每次点击前重新 dump；禁系统 BACK；只走应用内导航；前台包名/截图尺寸断言不符即停。
++3. 截图后必须**真正目视原图**，再以相同身份 `--resume --approve-visual <png sha256>`；脚本绑定
++   APK/run/轮次/卡片状态，未审、旧图、暂停后换卡/换身份都不得继续。
++4. 每个全新 case 用全新空会话 + 新 gateStateRoot/tag；同一 case 续跑才 `--resume`。
++5. `/probe-state` 新 nonce 证明当前 faux model/provider、单 session、活动 leaf；localProbe 与
++   modelSend 分开计数。
++6. 逻辑轮身份 scenario-mode-rNN 持久；同轮重发仍被 `Device.send_blockers`/`StateStore` 拒绝；
++   **同阶段“已发送但 phaseIndex 未推进”的恢复必须领养既有记录，不得重发**；不得清 sends/换
++   run nonce 绕过。
++7. 不得改载荷、缩 512000 或放大既有 timeout（largeTimeoutSeconds=240 保留）；设备 large
++   185.17 s 失败如实保留。
++8. **host 模拟 transport 一律标 SIMULATED**，不能当设备 PASS；不得把测试里的协议审批说成真实
++   人工目视。将来若使用真实 Android 模拟器，须另列“Android 模拟器”并注明独占，不把全部一律
++   称 SIMULATED 或冒充实体设备。
++
++## 1. C 断流：两阶段分开采集（R3 修订）
++
++### 1.1 case-c（early 阶段，永不可 PASS）
++
++`python -B -m ds3r1.cli_lifecycle case-c --config <cfg> --tag <TAG-C-early>`
++
++- 判据：stop 消失 + 连续稳定 dump；三张新卡有权威终态；无 FINAL/无 assistant final；三条唯一
++  工具 id 属本轮；fixture 行 `deliberateDisconnect=true`、`responseEndsDone=false`、正
++  responseBytes、64-hex sha、无正文；缺 label/图/anchor 只记 OPEN；错非空 arguments 直接拒绝。
++- 结果：**必须是非通过**（phase `OPEN_EARLY_TRUNCATION`，exit 1）。原 tool_started /
++  image_kept / cancel_recovery 三项保持 **OPEN**，不能由任何总 PASS 关闭。
++
++### 1.2 case-c-tools（tool_started 阶段，唯一可 PASS 的断流子场景）
++
++`python -B -m ds3r1.cli_lifecycle case-c-tools --config <cfg> --tag <TAG-C-tools>`
++
++- 判据：三卡 label ABC、mode interrupt-tools、权威 success 终态、各自 FINAL、三卡均有图、无
++  assistant final；每个 toolCallId 恰一卡且 name/arguments(label,mode)/toolResult 文本与图片
++  精确绑定；稳定观测；K5 截图暂停=`C-tools-terminal`，审批后重核同一卡片状态；K7–K10 同会话
++  success 轮独立身份、旧断流卡保留、id 不相交、K9 截图暂停。
++- **R3 新增（真实两请求合同，必须同时成立）**：
++  1. 服务端每 HTTP 请求一个递增 serial；工具请求与 follow-up 是**两次不同请求**，
++     `followup.serial == tool_request.serial + 1`、index 紧邻。
++  2. 工具行 `followup=false`、`responseEndsDone=true`；follow-up 行 `followup=true`、
++     `deliberateDisconnect=true`、`responseEndsDone=false`、`responseTruncated=true`。
++  3. follow-up 行 `toolIds` 必须精确等于本轮会话**真实三个 toolCallId**（唯一）且
++     `at >= 工具行 at`。
++  4. K3 在 `fixtureFollowupSeconds`（默认 120s；建议设备上保留 60–120s）内有界等待本轮
++     follow-up **真正到达**；缺失即超时 BLOCKED，**不是通过**；不得在发送后立即要求两行。
++- 缺 label/图/arguments/toolResults/元数据、同 serial、错轮/迟到旧行/反序/缺 follow-up、
++  换卡、超时、单次偶合 → FAILED/BLOCKED，不能 PASS。
++- 服务端：本交付 `fixtures/faux-server-r2.mjs`（原五模式响应字节与 FINAL16 原件 10/10 一致，
++  只加派生元数据；不冒充真实供应商）。
++
++## 2. D 后台/恢复
++
++D5 在 HOME 紧邻之前重核精确前台包（不符→BLOCKED 零输入）；D6 回前台后连续稳定观测、旧三卡
++hash/内容保留、无重复、同一会话 path+sha256 未变；D7 截图暂停（绑定卡片状态）；D8 审批后
++重复核；D9 第二轮独立身份；D10 再截图暂停；D11 审批后连续稳定观测 + 严格判据 + 旧卡保留 +
++新旧 toolId 不相交。等待超时/单快照/偶然符合都不得 PASS。
++
++**R3 恢复边界**：若设备在“Device.send 已写 sends.json、round 记录/phase 未提交”处中断，恢复
++进程必须用 persisted send 的会话身份通过 resume check，然后**领养**该轮（记录 gate=
++`adopted-from-persisted-send`），不得重发；若在完整 send phase 返回后中断，则直接用已保存 round
++继续（gate=`allowed`）。两者宿主已用构造边界验证，真实杀进程仍 UNKNOWN。
++
++## 3. E 引擎身份与终态截图
++
++- 停止：记录旧引擎 pid+startTime+argv+parent；点停止后要求页面文案 + **显式旧 PID 查询**：
++  ps 行（即便已 reparent 到 PID1）或 `/proc/<pid>/stat` 仍活即 FAILED；ps 不可读 BLOCKED；
++  不能仅凭“过滤后无 App 子进程”宣布停止。
++- 启动：要求新身份（pid+startTime 与旧不同），App pid 不变。
++- E5 第二轮独立身份、旧卡保留、id 不相交；E6 截图暂停；E7 审批后连续稳定观测 + 全身份比较
++  （pid+startTime+argv0）+ 卡片状态与截图绑定一致；同 PID 但 startTime/argv 变化视为不同进程 → 拒绝。
++- **范围收窄**：E 只证已完成轮重启隔离与进程身份；**设备旧代迟到帧保持 UNKNOWN**，宿主注入
++  不能冒充。
++
++## 4. 每个终态必须单列的产物（缺一不得 PASS）
++
++1. 父端卡片：终止时原始尺寸截图+sha256、XML 语义树、三卡 label/partial/FINAL/图片可见性、
++   同轮 toolCallId 对齐；截图必须已被操作者目视。
++2. 真实 subagent status.json（仅当确有 pi-subagents 运行）；否则写“不适用+原因”，整体
++   subagent 验收保持 OPEN。
++3. 进程：App/引擎 pid、startTime、argv、退出码；停止前后完整 ps 与旧 PID 查询记录；不能只看
++   runner exit。
++4. 持久数据：session 路径+sha256+leaf/toolCallId；配置删除复读。
++5. 服务端：**本轮两条请求行**（工具请求 + follow-up）各自的 serial/mode/followup/
++   deliberateDisconnect/responseEndsDone/responseBytes/responseSha256；serial 必须相邻不同、
++   follow-up toolIds 为本轮三真实 id；不得保存正文。
++6. 时间：尤其 large 实际耗时；仍 185 s 级未完成则保留 STILL_RUNNING 与截图，不改超时通过。
++
++## 5. 交接口径
++
++- 原始宿主 wire 计数边界：此前宿主 large 证据为 555 条 JSON 记录 = 554 事件 + 1 RPC 响应；
++  只说明本机链路收尾，不构成完整设备页面证据。
++- **UNKNOWN**：设备 C/D/E 两阶段、early 阶段语义、设备 follow-up 真实时序、真实杀进程、旧代
++  晚帧、subagent status.json、512K 语义 label、Android 模拟器 transport 仍缺证据；任何设备结果
++  以 DS6 原始输出与退出码为准。
++- **FACT**：本 worker 仅交付补丁级/宿主级验证，不自行批准设备 PASS。
++
++**FACT｜清理**：同轮删除自己推入的 nonce 远端根（核 owner/canonical/全成员，禁通配前缀）、
++停 server、撤自建 reverse（禁 remove-all）、删自建独立 debug 包/夹具；IME 改过必还原复读；
++共享正式包不得卸载/清数据。host 测试的 D 任务根在本轮证据归档双读后按精确路径清理。
+--- /dev/null
++++ b/docs/REQUEST-CONTRACT.md
+@@ -0,0 +1,64 @@
++# 真实两请求合同（REQUEST CONTRACT，R3）
++
++**FACT｜来源**：派生受控 faux 服务端 `fixtures/faux-server-r2.mjs`（源=FINAL16 固定输入，
++派生哈希 `931d38f6…`）；真实 loopback 实测见 `checks/real-request-contract.json`、
++`checks/metadata/run1/metadata-check.json`。旧 R2 归档的客户端实验里，工具请求 serial=3、
++follow-up serial=4（`independent-code/actual-metadata-sample.json`），即**每个 HTTP 请求一个
++递增 serial**，同轮两请求必然不同号。
++
++## 1. 服务端行为
++
++1. 每个 `POST /v1/chat/completions` 请求使模块级 `serial` 自增一次；响应体 SSE 的 tool call
++   id 为 `c1-r2-<serial>-<A|B|C>`。
++2. 一轮工具调用 = **两次不同请求**：
++   - **工具请求**（`followup=false`）：返回 3 个 toolCall（分片 arguments）+ `data: [DONE]`；
++     `responseEndsDone=true`，`deliberateDisconnect=false`。
++   - **follow-up 请求**（`followup=true`，消息里带 `role=tool` 的 tool 结果）：返回最终回答；
++     对 `interrupt-tools` 阶段该响应被服务端**故意截断**（65%），无 `[DONE]`：
++     `deliberateDisconnect=true`、`responseEndsDone=false`、`responseTruncated=true`。
++3. 每请求追加一行**派生元数据**（绝不含正文）：
++   `serial, mode, followup, url, at, responseBytes, responseSha256, messageCount, toolIds,
++   deliberateDisconnect, responseEndsDone, responseTruncated`。
++   `toolIds` = 该请求消息中 `role=tool` 的 `tool_call_id` 列表：工具请求为空，follow-up 为
++   上一请求生成的三个真实 toolCallId。
++4. **重要**：该行在发送响应**之前**写入日志。因此日志只能证明“服务端准备发送什么”，
++   **不能**证明客户端收到；R3 元数据/等价检查一律以客户端实际 `arrayBuffer` 的
++   长度/SHA256/结束标志与行比对（`tests/faux-metadata-check.mjs`）。
++
++## 2. 验证器绑定规则（`verify_tool_started_truncation`）
++
++`round_info.fixtureRequest = {serial, index}` 记录**本轮工具请求行**（`_send_mode` 发送后
++`FixtureLog.require_round` 绑定）。判定必须同时满足：
++
++| 检查 | 条件 | 不满足时 |
++|---|---|---|
++| `followup-row-bound-to-round` | `tool_request.serial == bound.serial`、`tool_request.fixtureIndex == bound.index`、`followup.serial == bound.serial + 1`、`followup.fixtureIndex == bound.index + 1` | `DISCONNECT_INCOMPLETE` |
++| `request-row-modes` | 两行 `mode` 都等于本轮期望 mode（`interrupt-tools`） | `DISCONNECT_INCOMPLETE` |
++| `request-row-order` | 工具行 `followup=false`，follow-up 行 `followup=true` | `DISCONNECT_INCOMPLETE` |
++| `followup-after-tool-request` | 两行 `at` 为整数、`followup.at >= tool_request.at`，且工具行 `at >= sentAtMs - 3000`（时间边界） | `DISCONNECT_INCOMPLETE` |
++| `followup-toolIds-match-round` | `followup.toolIds` 为该轮**会话真实三个 toolCallId**（唯一、精确集合） | `DISCONNECT_INCOMPLETE` |
++| `followup-deliberateDisconnect` / `followup-endsBeforeDone` | follow-up 行 `deliberateDisconnect=true`、`responseEndsDone=false` | `DISCONNECT_METADATA` |
++| `tool-request-completed` | 工具行 `responseEndsDone=true` | `DISCONNECT_METADATA` |
++
++另外保留原有硬门：三卡 label ABC、各自 FINAL 且唯一、三卡均有图、卡片内容/图片与
++toolResult 精确绑定、id 覆盖恰一次、无 assistant final、稳定观测、旧卡保留、无重复卡。
++
++## 3. 反例（同一判据，均被拒）
++
++| 样本 | 结果 |
++|---|---|
++| 旧 R2 形状：两行同 serial（3/3） | `followup-row-bound-to-round` 失败 → 拒绝（R2 曾误 PASS） |
++| 错轮：bound 指向别的请求行 | 拒绝 |
++| 迟到旧行：follow-up 用上一轮旧行（serial 不连续/时间更早） | 拒绝 |
++| 反序：follow-up 时间早于工具行 | 拒绝 |
++| 缺 follow-up 行 | K3 有界等待超时 → `BLOCKED`；验证器缺行 → 拒绝 |
++| toolIds 与会话真实 toolCallId 不一致 | 拒绝 |
++| 真实 Node 生成的真样本（serial 3/4） | R3 PASS；R2 旧验证器错误拒绝 |
++
++## 4. CLI 侧（case-c-tools K3）
++
++K3 发送后**不能**立即要求两行。它调用 `_await_round_fixture_rows`：在
++`fixtureFollowupSeconds`（默认 120s，测试中可调小）内做有界轮询，每轮一次真实观测；本轮
++follow-up 行未到达 → 超时 `GateBlocked`（缺失不是通过）。到达后核 serial 连续、index 紧邻、
++时间次序、toolIds 三唯一 ID，记录 `waitedPolls`/到达差；随后 K4 稳定终态、K5 截图暂停、
++K6 用真实会话绑定再跑完整验证器。
+--- a/docs/DS6-RUNBOOK-R2.md
++++ /dev/null
+@@ -1,53 +0,0 @@
+-# DS6 执行手册 R2：C/D/E 两阶段断流、恢复、进程与截图门
+-
+-**FACT｜基线**：脚本基线 = 已封存 37aeed0d… + 本交付两个 R2 补丁（先 baseline-narrow，后 lifecycle-additions），在精确 37ae 解包上 check/apply 两次后像逐字节一致（checks/patch-verification.json）。本手册不改变 DS6 的设备唯一操作者身份；本 worker 未执行任何设备命令。
+-
+-## 0. 硬门（每次必须满足；失败即停，不降门）
+-
+-1. 只用 leader/DS5 接受的同一冻结 debug APK；脚本每次 preflight/resume 新拉 base.apk 复核，APK 变更即 BLOCKED。
+-2. 每次点击前重新 dump；禁系统 BACK；只走应用内导航；前台/尺寸断言不符即停。
+-3. 截图后必须**真正目视原图**，再以相同身份 `--resume --approve-visual <png sha256>`。脚本同时绑定 APK/run/轮次/卡片状态；未审、旧图、暂停后换卡/换身份都不得继续。
+-4. 每个全新 case 用全新空会话 + 新 gateStateRoot/tag；同一 case 续跑才 --resume。
+-5. 发送前 /probe-state 新 nonce 证明当前 faux model/provider、单 session、活动 leaf；localProbe 与 modelSend 分开计数。
+-6. 逻辑轮身份 scenario-mode-rNN 持久；同一轮重发仍被 Device.send_blockers/StateStore 拒绝；**同阶段“已发送但 phaseIndex 未推进”的恢复必须领养既有记录，不得重发 r03**；不得清 sends/换 run nonce 绕过。
+-7. 不得改载荷、缩 512000 或放大既有 timeout（largeTimeoutSeconds=240 保留）；设备 large 185.17 s 失败如实保留。
+-8. 宿主/模拟器结果一律标 SIMULATED，不能当设备 PASS；不得把测试里的协议审批说成真实人工目视。
+-
+-## 1. C 断流：两个阶段必须分开采集（R2 核心）
+-
+-- **case-c（early 阶段）**：`python -B -m ds3r1.cli_lifecycle case-c --config <cfg> --tag <TAG-C-early>`
+-  - 判据：stop 消失 + 连续稳定 dump；三张新卡有权威终态；无 FINAL/无 assistant final；三条唯一工具 id 属本轮；fixture 行 `deliberateDisconnect=true`、`responseEndsDone=false`、正 responseBytes、64-hex sha、无正文；缺 label/图/anchor 只记 OPEN；**错非空 arguments 直接拒绝**。
+-  - 结果：**必须是非通过**（phase `OPEN_EARLY_TRUNCATION`，exit 1）。它只提供“狭窄运输截断”观察；原 tool_started / image_kept / cancel_recovery 三项保持 OPEN，不能由任何总 PASS 关闭。
+-- **case-c-tools（tool_started 阶段）**：`case-c-tools --config <cfg> --tag <TAG-C-tools>`
+-  - 判据（可 PASS 的唯一断流阶段）：三卡 label ABC、mode interrupt-tools、权威 success 终态、各自 FINAL、三卡均有图、无 assistant final；每个 toolCallId 恰一卡且 name/arguments(label,mode)/toolResult 文本与图片存在性精确绑定；fixture 两行：工具请求行 responseEndsDone=true，follow-up 行 deliberateDisconnect=true/responseEndsDone=false，且两行按序绑定本轮；连续稳定观测；C5 截图暂停=C-tools-terminal，审批后重核同一卡片状态；K7-K10 同会话 success 轮独立身份、旧断流卡保留、id 不相交、K9 截图暂停。
+-  - 缺 label/图/arguments/toolResults/元数据、换卡、超时、单次偶合 → FAILED/BLOCKED，不能 PASS。
+-- 服务端：用本交付派生服务器 `fixtures/faux-server-r2.mjs`（原五模式响应字节与 FINAL16 原件 10/10 一致；只加派生元数据）。派生服务器不冒充真实供应商。
+-
+-## 2. D 后台/恢复
+-
+-D5 在 HOME **紧邻之前**重核精确前台包（不符→BLOCKED 零输入）；D6 回前台后连续稳定观测、旧三卡 hash/内容保留、无重复、同一会话 path+sha256 未变；D7 截图暂停（绑定卡片状态）；D8 审批后重复核；D9 第二轮独立身份；D10 再截图暂停；D11 审批后连续稳定观测 + 严格判据 + 旧卡保留 + 新旧 toolId 不相交。等待超时/单快照/偶然符合都不得 PASS。
+-
+-## 3. E 引擎身份与终态截图
+-
+-- 停止：先记录旧引擎 pid+startTime+argv+parent；点停止后要求页面文案 + **显式旧 PID 查询**：ps 行（即便已 reparent 到 PID1）或 `/proc/<pid>/stat` 仍活即 FAILED；ps 不可读 BLOCKED；不能仅凭“过滤后无 App 子进程”宣布停止。
+-- 启动：要求新身份（pid+startTime 与旧不同；argv 可同路径但身份仍以 pid+startTime 为准），App pid 不变。
+-- E5 第二轮独立身份、旧卡保留、id 不相交；E6 截图暂停；E7 审批后连续稳定观测 + 全身份比较（pid+startTime+argv0）+ 卡片状态与截图绑定一致；同 PID 但 startTime/argv 变化视为不同进程 → 拒绝。
+-- **范围收窄**：E 仍只证已完成轮重启隔离与进程身份；**设备旧代迟到帧保持 UNKNOWN**，宿主注入不能冒充。
+-
+-## 4. 每个终态必须单列的产物（缺一不得 PASS）
+-
+-1. 父端卡片：终止时原始尺寸截图+sha256、XML 语义树、三卡 label/partial/FINAL/图片可见性、同轮 toolCallId 对齐；截图必须已被操作者目视。
+-2. 真实 subagent status.json（仅当确有 pi-subagents 运行）；否则写“不适用+原因”，整体 subagent 验收保持 OPEN。
+-3. 进程：App/引擎 pid、startTime、argv、退出码；停止前/后完整 ps 与旧 PID 查询记录；不能只看 runner exit。
+-4. 持久数据：session 路径+sha256+leaf/toolCallId；配置删除复读。
+-5. 服务端：本轮 serial 的请求行 + mode + followup + deliberateDisconnect/responseEndsDone/responseBytes/responseSha256；不得保存正文。
+-6. 时间：尤其 large 实际耗时；仍 185 s 级未完成则保留 STILL_RUNNING 与截图，不改成超时通过。
+-
+-## 5. 交接口径（修订）
+-
+-- 原始宿主 wire 计数边界：此前宿主 large 证据为 **555 条 JSON 记录 = 554 事件 + 1 RPC 响应**；只说明本机链路收尾，不构成完整设备页面证据。
+-- 组件组合（reducer→产品卡片/宿主页面重建合同）不能替代完整设备页面。
+-- **UNKNOWN**：设备 C/D/E 两阶段、early 阶段语义、旧代晚帧、subagent status.json、512K 语义 label 开销仍缺证据；任何设备结果以 DS6 原始输出与退出码为准。
+-- **FACT**：本 worker 仅交付补丁级/宿主级验证，不自行批准设备 PASS。
+-
+-**FACT｜清理**：同轮删除自己推入的 nonce 远端根（核 owner/canonical/全成员，禁通配前缀）、停 server、撤自建 reverse（禁 remove-all）、删自建独立 debug 包/夹具；IME 改过必还原复读；共享正式包不得卸载/清数据。

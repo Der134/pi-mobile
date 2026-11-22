@@ -1,0 +1,67 @@
+{
+  "classification": "FACT",
+  "traceSha256": "81330db1d1ce9fc27d6df519b0cba10a126a015c64a93995cb042a7f7fd92baa",
+  "bytes": 2608741,
+  "rows": 181,
+  "phaseCounts": {
+    "send": 23,
+    "line": 129,
+    "response": 23,
+    "signal": 1,
+    "process-exit": 1,
+    "fail-pending": 1,
+    "pending-cleared": 1,
+    "writer-close-begin": 1,
+    "writer-close-ok": 1
+  },
+  "generationCounts": {
+    "1": 103,
+    "2": 78
+  },
+  "lifecycleWhiteList": [
+    {
+      "phase": "signal",
+      "generation": 1,
+      "at": "2026-11-05T12:52:29.608861",
+      "pid": 23441,
+      "signal": "SIGTERM",
+      "sent": true
+    },
+    {
+      "phase": "process-exit",
+      "generation": 1,
+      "at": "2026-11-05T12:52:29.651882",
+      "pid": 23441,
+      "code": 143
+    },
+    {
+      "phase": "writer-close-begin",
+      "generation": 1,
+      "at": "2026-11-05T12:52:29.654783",
+      "pid": 23441
+    },
+    {
+      "phase": "writer-close-ok",
+      "generation": 1,
+      "at": "2026-11-05T12:52:29.657712",
+      "pid": 23441
+    }
+  ],
+  "scan": {
+    "scope": "fixed 3-family syntactic scan, not universal secret discovery",
+    "unmaskedLongTokenPatterns": 0,
+    "unmaskedBearerPatterns": 0,
+    "jsonCredentialFields": 0,
+    "unmaskedJsonCredentialFields": 0
+  },
+  "rawFramesPrintedOrCopied": false,
+  "unsafeLegacyTracesRead": false,
+  "rawJsonValidation": {
+    "lineRawCount": 129,
+    "lineRawValid": 123,
+    "lineRawInvalid": 6,
+    "invalidLineRowsAllToolcallDelta": true,
+    "lifecycleRawValid": 4,
+    "completeProtocolReplayEligible": false
+  }
+}

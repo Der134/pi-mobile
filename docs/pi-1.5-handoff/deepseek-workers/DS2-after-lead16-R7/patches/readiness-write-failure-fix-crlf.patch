@@ -1,0 +1,43 @@
+--- a/lib/engine_service.dart
++++ b/lib/engine_service.dart
+@@ -75,6 +75,13 @@
+ /// prove that the engine did not execute the request.
+ class RpcNotWrittenException extends RpcException {
+   const RpcNotWrittenException(super.message);
++}
++
++/// The request failed while writing to the engine's stdin (e.g. a broken sink).
++/// Unlike a "not running" rejection this is a transport failure on a live
++/// generation, so readiness must surface it and re-check.
++class RpcWriteFailedException extends RpcNotWrittenException {
++  const RpcWriteFailedException(super.message);
+ }
+ 
+ class EngineService {
+@@ -1308,6 +1315,17 @@
+       }
+       return reply;
+     } catch (error) {
++      // A newer get_state that failed to reach the wire supersedes the older
++      // probe: its reply must not publish readiness. Surface the transport
++      // failure and schedule the bounded retry instead of sticking at checking.
++      if (cmd['type'] == 'get_state' &&
++          (error is RpcWriteFailedException || error is SocketException) &&
++          _publishes(g) && g.acceptingRpc && !g.exitSeen && epoch == _readinessEpoch) {
++        _readinessEpoch++;
++        _readinessTimer?.cancel();
++        rpcReadiness.value = EngineRpcReadiness.failed;
++        _scheduleReadinessProbe(g);
++      }
+       if (cmd['type'] == 'get_state' && error is RpcException && error.message == '命令超时: get_state' &&
+           _publishes(g) && g.acceptingRpc && !g.exitSeen && epoch == _readinessEpoch) {
+         _readinessEpoch++;
+@@ -1356,7 +1374,7 @@
+       g.pending.remove(id); pending.timer?.cancel();
+       g.diagSentAt.remove(id); g.diagSentType.remove(id);
+       pending.completer.completeError(
+-          e is StateError ? RpcNotWrittenException('$e') : e, stack);
++          e is StateError ? RpcWriteFailedException('$e') : e, stack);
+     }
+     return pending.completer.future;
+   }

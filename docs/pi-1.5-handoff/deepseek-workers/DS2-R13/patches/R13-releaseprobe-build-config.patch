@@ -1,0 +1,16 @@
+--- android/app/build.gradle.kts (R12 baseline)
++++ android/app/build.gradle.kts (R13 releaseprobe test config)
+@@ -64,7 +64,12 @@
+             signingConfig = signingConfigs.getByName("debug")
+         }
+         release {
+-            signingConfig = signingConfigs.getByName("release")
++            // DS2-R13 测试专用：真正的 release 构建（Dart asserts 关闭、AOT）+
++            // 与 debug 包相同的 applicationId 和 debug keystore，用于在同一份 App 数据上
++            // 覆盖安装验证 release 语义；不代表产品发布配置。
++            signingConfig = signingConfigs.getByName("debug")
++            applicationIdSuffix = ".leadrecheck.debug"
++            versionNameSuffix = "-releaseprobe"
+             ndk {
+                 abiFilters.clear()
+                 abiFilters.add("arm64-v8a")

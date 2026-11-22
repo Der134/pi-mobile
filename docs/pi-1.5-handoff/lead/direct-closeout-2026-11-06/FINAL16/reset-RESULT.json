@@ -1,0 +1,58 @@
+{
+  "mode": "reset",
+  "argv": [
+    "F:/flutter-sdk/bin/flutter.bat",
+    "test",
+    "--no-pub",
+    "--machine",
+    "--concurrency=1",
+    "test/runtime/lens_public_reset_test.dart"
+  ],
+  "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final16-runtime-20261106-s7oxxhnw\\repo\\app",
+  "startedAt": "2026-11-06T01:55:23.886525+08:00",
+  "seconds": 7.353558600007091,
+  "exit": 1,
+  "fileCount": 1,
+  "counts": {
+    "success": 0,
+    "failure": 0,
+    "error": 1,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "name": "loading C:/Users/12648/AppData/Local/Temp/pipocket-final16-runtime-20261106-s7oxxhnw/repo/app/test/runtime/lens_public_reset_test.dart",
+      "suiteID": 0,
+      "hidden": true,
+      "result": "success",
+      "skipped": false
+    },
+    {
+      "name": "public resetEngineAssets + real ensureLens keeps the documented quarantine scope",
+      "suiteID": 0,
+      "hidden": false,
+      "result": "error",
+      "skipped": false
+    }
+  ],
+  "errors": [
+    {
+      "testID": 3,
+      "error": "Bad state: lens 资产准备失败（FileSystemException: Cannot create link, path = 'C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-final16-runtime-20261106-s7oxxhnw\\test-temp\\ds2r2-public-reset-c6de9753/support/pipocket-lens-bin/ast-grep' (OS Error: 客户端没有所需的特权。, errno = 1314)）；可在引擎页点「重置引擎资产」重新安装",
+      "stackTrace": "dart:io                      _Link.createSync\nlib\\lens_assets.dart 101:18  LensAssets._ensureOnce\n",
+      "isFailure": false,
+      "type": "error",
+      "time": 5159
+    }
+  ],
+  "prints": [
+    {
+      "testID": 3,
+      "messageType": "print",
+      "message": "R2-QUARANTINE-SCOPE kept=.pipocket-lens-assets-old-111-1,.pipocket-lens-assets-old-222-1,.pipocket-lens-assets-staging-333-1,pipocket-lens-assets,pipocket-lens-bin trimmed=engine-pi-npm",
+      "type": "print",
+      "time": 5104
+    }
+  ],
+  "scope": "actual frozen Flutter runtime/host application entries; declared fake platform/process/controlled fixture boundaries; no device/native Android execution, paid provider, OAuth, or user configuration"
+}

@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "path": "app/test/host/ds1_r1_contract_host.dart",
+      "beforeSha256": "939bd21ef2765a00703a11d58f428b9d3a6968c0991e9229d2abcd989262e372",
+      "afterSha256": "c65655706b5af130c6a7a09f4ba37f6a473a637ac3d9f47b43965431914fc38e"
+    },
+    {
+      "path": "app/test/host/ds1_r2_exception_host.dart",
+      "beforeSha256": "0ee0b14b3fd6bd7eef873daf1ff50e08cd398119720c9b28fb4efd46b142cdd3",
+      "afterSha256": "3581b45706a7af8eae60a17a69dbe0356f2778c05dd31998f6fc1f4cf019dd13"
+    },
+    {
+      "path": "app/test/host/leader_exception_classification_test.dart",
+      "beforeSha256": null,
+      "afterSha256": "68f5c65f42cd97030fdbac3238ecd48cf959907603e6b933fa9087b8d096d3ed"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS1\\tests-existing-contract-adaptation.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS1\\tests-existing-contract-adaptation.patch"
+      ],
+      "exit": 0
+    }
+  ],
+  "patchSha256": "140cf0cca89bcd26f60966f1e6e52412878727c593fd90bb1bf931950569de91",
+  "gateReason": "First-save explicitly prepares same lock runtime; unavailable archive must fail closed; legacy leader assertion updates only changed exception category"
+}

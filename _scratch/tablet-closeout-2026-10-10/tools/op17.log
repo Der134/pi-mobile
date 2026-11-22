@@ -1,0 +1,20 @@
+=== OP17 2026-10-10 12:03:05 ===
+01_cd_default            header='pi agent/default' card='pi agent/default' ??='pi agent/default' => PASS
+op17_01_cd_default                     size=(3200, 2136) nonwhite=0.4769 OK
+?? Download ????? -> '??????? ?? 12:02 ? 0 ? ? ?'
+02_switch_to_download    header='0/Download' card='Download' ??='0/Download' => **FAIL**
+     raw (220, 327, 840, 412) '??? ? /storage/emulated/0/Download'
+     raw (220, 412, 840, 612) '??????? ?? 12:03 ? 0 ? ? ? ??? ? /storage/emulated/0/Download'
+     raw (220, 612, 840, 697) '??? ? /storage/emulated/0/pi agent/default'
+     raw (1053, 136, 1250, 173) '?/0/Download'
+     raw (933, 337, 2398, 467) '????????/storage/emulated/0/pi agent/default'
+     raw (933, 467, 2398, 650) '? ????????????????????????? ??????/storage/emulated/0/pi agent/default'
+op17_02_switch_to_download             size=(3200, 2136) nonwhite=0.3699 OK
+?? pi agent/default ? hi -> 'hi 10-05 ? 128 ? ? $0.05'
+03_switch_to_default     header='pi agent/default' card='pi agent/default' ??='pi agent/default' => PASS
+op17_03_switch_to_default              size=(3200, 2136) nonwhite=0.4757 OK
+????? menu=True confirm=True
+99_restored              header='pi agent/default' card='pi agent/default' ??='pi agent/default' => PASS
+op17_99_restored                       size=(3200, 2136) nonwhite=0.5187 OK
+???/cd=PASS ?Download=FAIL ?default=PASS ??=PASS
+done

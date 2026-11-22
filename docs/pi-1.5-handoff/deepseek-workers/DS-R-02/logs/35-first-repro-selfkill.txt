@@ -1,0 +1,19 @@
+# First independent fault-matrix attempt: self-kill evidence (P2-01)
+
+Command shape: Run-DS-R.cmd pwsh.exe -NoProfile -ExecutionPolicy Bypass -File <myroot>\scripts\run-gates-fault-r4.ps1 -Root 'D:\PiAndroidTemp\workspaces\DS-R-20261106135656-aa32\repro\ds1r4\root'
+
+Observed: the suite generated all 15 case summary JSONs in <myroot>/checks/gates-fault/, then at the
+residual-process scan (scripts/run-gates-fault-r4.ps1:206-210) it matched processes whose command line
+contains the exact -Root string (its own driver pwsh / cmd wrapper / harness subprocess) and executed
+taskkill /PID <pid> /T /F on them. The harness job reported:
+
+  subprocess failed before reporting an outcome: Error: subprocess-local: Windows Job runner exited
+  with exit code 1 before proving its managed range empty
+
+No aggregate RUN-GATES-FAULT-R4.json was written. Rerunning the same script with only the default -Root
+changed to a forward-slash path (and invoked without -Root) completed 15/59 with failures=0; that is the
+archived independent run. The delivered evidence was produced with the author's default forward-slash
+root, so its numbers are unaffected; the defect is in repro robustness / over-broad process matching.
+
+Minimal fix: normalize path separators before Contains(); exclude $PID and its ancestor chain; restrict
+matches to probes/entry/run-dir command-line patterns or a tracked PID set; add a deliberate leak positive test.

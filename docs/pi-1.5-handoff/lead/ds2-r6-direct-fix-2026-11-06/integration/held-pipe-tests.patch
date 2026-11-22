@@ -1,0 +1,53 @@
+--- a/app/test/runtime/engine_lifecycle_test.dart
++++ b/app/test/runtime/engine_lifecycle_test.dart
+@@ -343,9 +343,15 @@
+     final p = f.launcher.processes.single..keepStdout = true;
+     final response = outcome(f.service.rpc({'type': 'hold'}));
+     await tick();
+-    await outcome(f.service.stop()).timeout(const Duration(milliseconds: 3300));
++    final stopped = await outcome(f.service.stop()).timeout(const Duration(milliseconds: 3300));
+     expect(await response, isA<RpcException>());
+-    expect(p.out.hasListener, isFalse);
++    expect(stopped, isA<RpcException>());
++    expect(f.service.status.value, EngineStatus.stopping);
++    expect(p.out.hasListener, isTrue);
++    p.keepStdout = false;
++    await p.out.close();
++    await f.service.forceReset();
++    expect(f.service.status.value, EngineStatus.stopped);
+   });
+ 
+   test('failed_operation_does_not_poison_lane', () async {
+--- /dev/null
++++ b/app/test/runtime/held_pipe_stop_test.dart
+@@ -0,0 +1,30 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/engine_service.dart';
++import 'engine_lifecycle_test.dart' as fixture;
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  test('stop remains unconfirmed while output is held and retries after closure', () async {
++    final f = fixture.Fixture();
++    try {
++      await f.service.start();
++      final p = f.launcher.processes.single..keepStdout = true;
++      final error = await fixture.outcome(f.service.stop());
++      print('HELD_PIPE error=$error status=${f.service.status.value} listener=${p.out.hasListener}');
++      expect(error, isA<RpcException>());
++      expect(f.service.status.value, EngineStatus.stopping);
++      expect(f.service.canStart, isFalse);
++      expect(p.out.hasListener, isTrue);
++      p.keepStdout = false;
++      await p.out.close();
++      await f.service.forceReset();
++      expect(f.service.status.value, EngineStatus.stopped);
++      expect(f.service.canStart, isTrue);
++      await f.service.start();
++      expect(f.service.isRunning, isTrue);
++      await f.service.stop();
++    } finally {
++      await f.dispose();
++    }
++  });
++}

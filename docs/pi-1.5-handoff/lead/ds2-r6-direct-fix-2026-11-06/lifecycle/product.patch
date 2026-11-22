@@ -1,0 +1,13 @@
+diff --git a/app/lib/engine_service.dart b/app/lib/engine_service.dart
+index 9c7fbad..d4d2865 100644
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -823,7 +823,7 @@ fi
+       if (_publishes(g) && !g.exitSeen) await action();
+     }, markerOnly: markerOnly);
+     try {
+-      await Future.any<void>([_bounded(work, const Duration(seconds: 1)),
++      await Future.any<void>([_bounded(work, Duration(seconds: markerOnly ? 1 : 3)),
+         attempt.cancelled.future.then<void>((_) => throw const RpcException('启动已取消'))]);
+     } catch (e) {
+       if (_publishes(g)) warning.value = '$label：$e';

@@ -1,0 +1,412 @@
+--- a/tools/ds3r1/cases.py
++++ b/tools/ds3r1/cases.py
+@@ -325,6 +325,12 @@
+     def _resume_verify(self):
+         bound = self.run_state.get("session") or {}
+         bound_arg = bound if bound.get("path") else None
++        if bound_arg is None:
++            # early cross-process boundary: the process died after Device.send persisted
++            # sends.json but before the round record (and run_state.session) was saved.
++            # The persisted send entry carries the bound session, so the resume identity
++            # check re-verifies THAT session instead of demanding an empty one.
++            bound_arg = self._persisted_send_session()
+         try:
+             rec = self.device.resume_check("resume", bound_session=bound_arg)
+         except ResumeRejected as exc:
+@@ -333,6 +339,35 @@
+         self.run_state["resumeCheck"] = rec
+         self._save()
+         return None
++
++    def _persisted_send_session(self):
++        """Return the bound session of this run's unfinished persisted send, if any.
++
++        Device.send writes sends.json before the phase commits.  A resumed process that
++        has no run_state.session must adopt that persisted identity to pass the resume
++        check; a missing bound session still fails closed.
++        """
++        sends = self.device.state.load_sends()
++        prefix = self.tag + "-"
++        known = {rec.get("caseId") for rec in (self.run_state.get("rounds") or {}).values()}
++        candidates = []
++        for case_id, entry in sends.items():
++            if not case_id.startswith(prefix) or case_id in known:
++                continue
++            session = entry.get("session") if isinstance(entry, dict) else None
++            if isinstance(session, dict) and session.get("path"):
++                candidates.append((int(entry.get("sentAtMs") or 0), case_id, entry))
++        if not candidates:
++            return None
++        _, case_id, entry = max(candidates)
++        session = dict(entry["session"])
++        session["adoptedFromPersistedSend"] = True
++        session["caseId"] = case_id
++        self.run_state["resumeAdoptedSession"] = {
++            "caseId": case_id, "sentAtMs": entry.get("sentAtMs"),
++            "sessionPath": session.get("path"), "prepareId": entry.get("prepareId"),
++            "mode": entry.get("mode")}
++        return session
+ 
+     def execute(self, visual_approval=None):
+         pending = self.run_state.get("pendingVisual")
+--- a/tools/ds3r1/expectations.py
++++ b/tools/ds3r1/expectations.py
+@@ -681,20 +681,55 @@
+             tool_request.get("responseEndsDone"))
+     if round_info is not None and round_info.get("fixtureRequest"):
+         bound = round_info["fixtureRequest"]
++        bound_serial = bound.get("serial")
++        bound_index = bound.get("index")
++        tool_serial = tool_request.get("serial")
++        follow_serial = followup.get("serial")
++        tool_index = tool_request.get("fixtureIndex")
++        follow_index = followup.get("fixtureIndex")
++        # DS3-R3: the real controlled server increments serial per HTTP request.  The
++        # tool request and the follow-up are two DIFFERENT requests, so the follow-up is
++        # the next request (serial+1) and the immediately next logged row - never the
++        # same serial, never an older/late row, never any later row of another round.
+         require("followup-row-bound-to-round",
+-                followup.get("serial") == bound.get("serial")
+-                and isinstance(bound.get("index"), int)
+-                and followup.get("fixtureIndex") == bound.get("index") + 1,
+-                {"serial": followup.get("serial"), "index": followup.get("fixtureIndex"),
+-                 "toolRequestIndex": bound.get("index")})
+-        require("tool-request-row-bound",
+-                isinstance(tool_request.get("serial"), int)
+-                and isinstance(tool_request.get("fixtureIndex"), int)
+-                and isinstance(followup.get("fixtureIndex"), int)
+-                and tool_request.get("fixtureIndex") == followup.get("fixtureIndex") - 1,
+-                {"toolSerial": tool_request.get("serial"),
+-                 "toolIndex": tool_request.get("fixtureIndex"),
+-                 "followupIndex": followup.get("fixtureIndex")})
++                isinstance(bound_serial, int) and isinstance(bound_index, int)
++                and tool_serial == bound_serial
++                and tool_index == bound_index
++                and isinstance(follow_serial, int) and follow_serial == bound_serial + 1
++                and isinstance(follow_index, int) and follow_index == bound_index + 1,
++                {"toolSerial": tool_serial, "toolIndex": tool_index,
++                 "followupSerial": follow_serial, "followupIndex": follow_index,
++                 "boundSerial": bound_serial, "boundIndex": bound_index})
++        require("request-row-modes",
++                tool_request.get("mode") == expected_mode
++                and followup.get("mode") == expected_mode,
++                {"toolRequestMode": tool_request.get("mode"),
++                 "followupMode": followup.get("mode"),
++                 "expected": expected_mode})
++        require("request-row-order",
++                tool_request.get("followup") is False
++                and followup.get("followup") is True,
++                {"toolRequestFollowup": tool_request.get("followup"),
++                 "followupFollowup": followup.get("followup")})
++        first_at = tool_request.get("at")
++        follow_at = followup.get("at")
++        round_sent = round_info.get("sentAtMs")
++        require("followup-after-tool-request",
++                isinstance(first_at, int) and isinstance(follow_at, int)
++                and follow_at >= first_at
++                and (not isinstance(round_sent, int) or first_at >= round_sent - 3000),
++                {"toolRequestAt": first_at, "followupAt": follow_at,
++                 "sentAtMs": round_sent})
++        round_ids = ([t.get("id") for t in (binding.get("toolCalls") or [])]
++                     if isinstance(binding, dict) else [])
++        row_ids = followup.get("toolIds")
++        row_ids_sorted = sorted(str(x) for x in row_ids) if isinstance(row_ids, list) else None
++        round_ids_sorted = sorted(str(x) for x in round_ids if x)
++        require("followup-toolIds-match-round",
++                isinstance(row_ids, list) and len(row_ids) == 3
++                and len(set(str(x) for x in row_ids)) == 3
++                and row_ids_sorted == round_ids_sorted,
++                {"rowIds": row_ids, "sessionToolIds": round_ids})
+     stable = stable or {}
+     consecutive = int(stable.get("consecutive") or 0)
+     minimum = int(contract["minimumStablePolls"])
+--- a/tools/ds3r1/fakeworld.py
++++ b/tools/ds3r1/fakeworld.py
+@@ -70,7 +70,12 @@
+                     "foreground_pkg", "app_pid", "engine_pid", "last_engine_pid",
+                     "engine_start_ticks", "engine_generation", "ps_mode", "decoy_node_pid",
+                     "tool_results", "fixture_metadata", "interrupt_images", "fixture_rounds",
+-                    "session_tamper", "engine_stop_leaves_process", "engine_restart_same_pid")
++                    "session_tamper", "engine_stop_leaves_process", "engine_restart_same_pid",
++                    # DS3-R3: one serial per HTTP request (never per round), a delayed
++                    # follow-up request row, and a held send-effect for the early boundary.
++                    "request_serial", "followup_pending", "followup_not_before_ms",
++                    "followup_round_index", "followup_delay_ms", "hold_send_effect",
++                    "hold_polls")
+ 
+     def __init__(self, config, **opts):
+         self.cfg = config
+@@ -130,6 +135,20 @@
+         self.session_tamper = opts.get("session_tamper")  # None | drop_tool_result | ...
+         self.engine_stop_leaves_process = bool(opts.get("engine_stop_leaves_process", False))
+         self.engine_restart_same_pid = bool(opts.get("engine_restart_same_pid", False))
++        # --- DS3-R3 request identity: the controlled server increments one serial per
++        # HTTP request.  The tool request and its follow-up are therefore two different
++        # requests with consecutive serials, and the follow-up row only appears after a
++        # bounded delay (the tools have to execute first).
++        self.request_serial = int(opts.get("request_serial", 0))
++        self.followup_pending = False
++        self.followup_not_before_ms = 0
++        self.followup_round_index = None
++        self.followup_delay_ms = int(opts.get("followup_delay_ms", 40))
++        self.hold_send_effect = bool(opts.get("hold_send_effect", False))
++        self.hold_polls = int(opts.get("hold_polls", 60))
++        self.omit_followup_row = bool(opts.get("omit_followup_row", False))
++        self.followup_serial_skip = bool(opts.get("followup_serial_skip", False))
++        self.late_old_row = bool(opts.get("late_old_row", False))
+ 
+     # ------------------------------------------------------------ state persistence
+     def to_state(self) -> dict:
+@@ -250,7 +269,7 @@
+         nodes.append(_node("android.widget.Button", desc="添加附件", clickable=True,
+                            bounds=_bounds(1000, 2488, 1180, 2632)))
+         render_cards = list(self.cards)
+-        if self.running:
++        if self.running and not self._held_send_effect():
+             for label in "ABC":
+                 output = "partial-%s-3" % label
+                 desc = ("工具 c1_multi，运行中\nc1_multi\n运行中 · 6.0s\n"
+@@ -442,19 +461,35 @@
+         import time as _time
+         sent_ms = int(_time.time() * 1000)
+         self.sends.append((mode, text))
++        # One serial per HTTP request, exactly like the controlled server: the tool
++        # request and its follow-up are two different requests.
++        self.request_serial += 1
++        first_serial = self.request_serial
+         # Stage semantics of the controlled truncation:
+         #   interrupt       -> the first response is cut before tools complete (early)
+         #   interrupt-tools -> the tool request completes, the follow-up answer is cut
+         truncated_first = mode == "interrupt"
+         self._append_fixture_row(mode, sent_ms, followup=False,
+-                                 truncated=truncated_first)
++                                 truncated=truncated_first, serial=first_serial,
++                                 tool_ids=[], message_count=2)
++        if self.late_old_row:
++            # fault injection: an old round's row is appended late, right where this
++            # round's follow-up should be - serial/time/append-order must reject it.
++            self._append_fixture_row(mode, sent_ms - 60000, followup=True,
++                                     truncated=True, serial=max(1, first_serial - 1),
++                                     tool_ids=["stale-ID"], message_count=4)
+         index = len(self.session_users)
+         self.user_ts.append(sent_ms)
+         self.session_users.append(text)
+         for label in "ABC":
+             self.tool_calls.append(("c1-r2-%d-%s" % (index + 1, label), label, mode, index))
++        # A held send effect neither clears the composer nor shows a stop marker until
++        # hold_polls observations have passed, so the send gate cannot confirm the
++        # effect inside its own window.  The process then stops AFTER sends.json was
++        # written but BEFORE the round record/phase commit (early cross-process
++        # boundary), with the UI left idle so a resumed process can re-verify it.
+         self.composer = ""
+-        self.stop_visible = True
++        self.stop_visible = False if self.hold_send_effect else True
+         self.running = mode
+         self.polls_since_send = 0
+         self.scrolled_away = False
+@@ -462,12 +497,23 @@
+             path, raw = self.concurrent_session_on_send
+             self.other_sessions[path] = raw
+ 
+-    def _append_fixture_row(self, mode, sent_ms, followup, truncated):
+-        """Append one derived-metadata row (never request/response bodies)."""
++    def _append_fixture_row(self, mode, sent_ms, followup, truncated, serial=None,
++                            tool_ids=None, message_count=None):
++        """Append one derived-metadata row (never request/response bodies).
++
++        DS3-R3: the row carries the per-request serial (the controlled server increments
++        it for every HTTP request), the returned tool ids of the follow-up request and the
++        request's message count; the follow-up is a separate request row.
++        """
+         if not self.cfg.get("fixtureRequestLog") or self.opts.get("suppress_fixture_log"):
+             return None
+-        row = {"at": sent_ms, "mode": mode, "serial": len(self.sends),
+-               "followup": bool(followup)}
++        row = {"at": sent_ms, "mode": mode,
++               "serial": int(serial if serial is not None else 0),
++               "followup": bool(followup),
++               "messageCount": message_count if message_count is not None else (
++                   4 if followup else 2)}
++        if tool_ids is not None:
++            row["toolIds"] = list(tool_ids)
+         if self.fixture_metadata == "ok":
+             row.update({
+                 "deliberateDisconnect": bool(truncated),
+@@ -500,11 +546,38 @@
+         self.stop_visible = False
+         self.running = None
+ 
++    def _held_send_effect(self):
++        """True while the send-effect fault injection hides the running/terminal state."""
++        return (self.hold_send_effect and self.running is not None
++                and self.polls_since_send <= self.hold_polls)
++
++    def _advance_followup(self):
++        """Append the follow-up request row only after the bounded tool delay."""
++        if not self.followup_pending:
++            return
++        import time as _time
++        now_ms = int(_time.time() * 1000)
++        if now_ms < self.followup_not_before_ms:
++            return
++        self.followup_pending = False
++        self.request_serial += 1
++        if self.followup_serial_skip:
++            self.request_serial += 1     # fault injection: not the next request
++        index = self.followup_round_index
++        ids = [tc[0] for tc in self.tool_calls if tc[3] == index]
++        self._append_fixture_row("interrupt-tools", now_ms, followup=True, truncated=True,
++                                 serial=self.request_serial, tool_ids=ids,
++                                 message_count=4)
++
+     def _advance(self):
++        self._advance_followup()
+         if not self.running:
+             return
+         self.polls_since_send += 1
+         if self.never_finish:
++            return
++        if self.hold_send_effect and self.polls_since_send <= self.hold_polls:
++            # fault injection: the send effect is invisible for this many observations
+             return
+         if self.polls_since_send < self.terminal_after_polls:
+             return
+@@ -517,12 +590,14 @@
+         self.cards.extend(new)
+         if mode != "abort" and mode in ASSISTANT_FINAL and not self.missing_final:
+             self.assistant.append(ASSISTANT_FINAL[mode])
+-        if mode == "interrupt-tools":
+-            # tools completed (cards with FINAL + image already rendered); the follow-up
+-            # answer is the truncated request, so no assistant final is appended.
++        if mode == "interrupt-tools" and not self.omit_followup_row:
++            # the tools have now produced their results; the app sends the follow-up
++            # request only after a bounded delay (it is a second HTTP request).
+             import time as _time
+-            self._append_fixture_row(mode, int(_time.time() * 1000), followup=True,
+-                                     truncated=True)
++            self.followup_pending = True
++            self.followup_round_index = len(self.session_users) - 1
++            self.followup_not_before_ms = (int(_time.time() * 1000)
++                                           + self.followup_delay_ms)
+         self.stop_visible = False
+         self.running = None
+ 
+--- a/tools/ds3r1/lifecycle_extra.py
++++ b/tools/ds3r1/lifecycle_extra.py
+@@ -50,6 +50,7 @@
+     "pollSeconds": 5.0,
+     "stablePolls": 3,
+     "disconnectSettleSeconds": 120.0,
++    "fixtureFollowupSeconds": 120.0,
+     "modeTimeoutSeconds": 150.0,
+     "resumeUiSeconds": 60.0,
+     "backgroundSettleSeconds": 5.0,
+@@ -310,6 +311,33 @@
+             out.append({"index": nxt, "row": rows[nxt]})
+         return out
+ 
++    def _await_round_fixture_rows(self, tag, record, expected=2, timeout=None):
++        """Wait (bounded) for the follow-up request row of THIS round to arrive.
++
++        A real tool request returns before the tool has executed; the app then sends the
++        follow-up request.  Reading the log immediately after the send therefore cannot
++        require both rows yet, and a missing row is a timeout (never a pass).  Each loop
++        performs a real observation so the file-backed world advances exactly like the
++        app polling the device.
++        """
++        timeout = float(self._cfg("fixtureFollowupSeconds")
++                        if timeout is None else timeout)
++        interval = float(self._cfg("pollSeconds"))
++        deadline = time.time() + timeout
++        history = []
++        rows = self._round_fixture_rows(record)
++        while len(rows) < expected and time.time() < deadline:
++            self.device.snapshot("%s-wait-%02d" % (tag, len(history)))
++            rows = self._round_fixture_rows(record)
++            history.append({"at": now_iso(), "rows": len(rows),
++                            "indices": [item["index"] for item in rows],
++                            "serials": [item["row"].get("serial") for item in rows]})
++            if len(rows) >= expected:
++                break
++            self.device.sleep(interval)
++        return rows, {"timeoutSeconds": timeout, "polls": len(history),
++                      "history": history[-8:]}
++
+     def _check_fixture_metadata(self, rows):
+         """Typed derived metadata only; never request/response bodies."""
+         problems = []
+@@ -543,11 +571,13 @@
+         record = self._send_mode(
+             "K3", "interrupt-tools",
+             self.cfg.get("promptInterruptTools", "C1R2 interrupt-tools"))
+-        rows = self._round_fixture_rows(record)
+-        problems = self._check_fixture_metadata(rows)
++        rows, wait = self._await_round_fixture_rows("K3", record, expected=2)
++        problems = list(self._check_fixture_metadata(rows))
+         if len(rows) != 2:
+-            problems.append("expected the tool request row and the truncated follow-up "
+-                            "row, got %d" % len(rows))
++            problems.append("the bound follow-up request row did not arrive within %.1fs "
++                            "(%d observed row(s), %d poll(s)); a missing follow-up is a "
++                            "timeout, never a pass"
++                            % (float(wait["timeoutSeconds"]), len(rows), wait["polls"]))
+         first = rows[0]["row"] if len(rows) >= 1 else {}
+         follow = rows[1]["row"] if len(rows) >= 2 else {}
+         if first and first.get("followup") is not False:
+@@ -563,13 +593,41 @@
+         if follow and follow.get("mode") != record.get("mode"):
+             problems.append("the follow-up row mode %r != round mode %r"
+                             % (follow.get("mode"), record.get("mode")))
++        if first and follow:
++            first_serial, follow_serial = first.get("serial"), follow.get("serial")
++            if not (isinstance(first_serial, int) and first_serial > 0
++                    and follow_serial == first_serial + 1):
++                problems.append("the tool request and the follow-up must be two distinct "
++                                "HTTP requests with consecutive serials, got %r/%r"
++                                % (first_serial, follow_serial))
++            if rows[0]["index"] + 1 != rows[1]["index"]:
++                problems.append("the follow-up row is not the immediately next logged "
++                                "request (indices %r)" % ([item["index"] for item in rows],))
++            first_at, follow_at = first.get("at"), follow.get("at")
++            if not (isinstance(first_at, int) and isinstance(follow_at, int)
++                    and follow_at >= first_at):
++                problems.append("the follow-up row time %r is not after the tool request "
++                                "row time %r (append order/time boundary)"
++                                % (follow_at, first_at))
++            row_ids = follow.get("toolIds")
++            if not (isinstance(row_ids, list) and len(row_ids) == 3
++                    and len(set(str(x) for x in row_ids)) == 3 and all(row_ids)):
++                problems.append("the follow-up row must list exactly this round's three "
++                                "returned tool ids, got %r" % (row_ids,))
+         metadata = {
+             "toolRequest": {"serial": first.get("serial"),
+                             "fixtureIndex": rows[0]["index"] if len(rows) >= 1 else None,
++                            "at": first.get("at"),
++                            "mode": first.get("mode"),
++                            "followup": first.get("followup"),
+                             "responseEndsDone": first.get("responseEndsDone"),
+                             "deliberateDisconnect": first.get("deliberateDisconnect")},
+             "followup": {"serial": follow.get("serial"),
+                          "fixtureIndex": rows[1]["index"] if len(rows) >= 2 else None,
++                         "at": follow.get("at"),
++                         "mode": follow.get("mode"),
++                         "followup": follow.get("followup"),
++                         "toolIds": follow.get("toolIds"),
+                          "deliberateDisconnect": follow.get("deliberateDisconnect"),
+                          "responseEndsDone": follow.get("responseEndsDone"),
+                          "responseBytes": follow.get("responseBytes"),
+@@ -577,11 +635,13 @@
+         }
+         self.run_state["disconnectTools"] = metadata
+         self.run_state["toolsRoundId"] = record["roundId"]
++        self.run_state["fixtureWait"] = wait
+         self._save()
+         if problems:
+             raise GateBlocked(problems)
+         return {"sent": True, "roundId": record["roundId"], "stage": "tool_started",
+-                "rows": len(rows)}
++                "rows": len(rows), "waitedPolls": wait["polls"],
++                "serials": [first.get("serial"), follow.get("serial")]}
+ 
+     def k_observe(self):
+         record = self._require_round(self.run_state.get("toolsRoundId"))

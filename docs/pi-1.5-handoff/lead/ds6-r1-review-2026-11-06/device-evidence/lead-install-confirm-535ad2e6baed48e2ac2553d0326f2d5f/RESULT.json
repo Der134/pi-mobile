@@ -1,0 +1,116 @@
+{
+  "scope": "user explicitly requested continue-install; normal install only",
+  "folder": "D:\\PiAndroidTemp\\workspaces\\lead-install-confirm-535ad2e6baed48e2ac2553d0326f2d5f",
+  "driver": [
+    "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\disk-cleanup-2026-11-06\\Use-ProjectTemp.cmd",
+    "python",
+    "-X",
+    "utf8",
+    "-B",
+    "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\install-own-probe.py",
+    "--apk",
+    "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds6-r1-review-2026-11-06\\ui-probe-build\\pipocket-ui-probe-debug.apk",
+    "--sha256",
+    "7b89de2e8fff109cdc491720e6dce78932844371d331f3483e89de198ee2b0e9",
+    "--package",
+    "com.pipocket.pipoc.leadinspect973396fcfbcb.debug"
+  ],
+  "samples": [
+    {
+      "argv": [
+        "C:/Users/12648/AppData/AndroidCLI/android.exe",
+        "--sdk",
+        "D:/Android/sdk",
+        "layout",
+        "--device",
+        "02888C1205441540",
+        "--full",
+        "--flat",
+        "--no-idle",
+        "--output",
+        "D:\\PiAndroidTemp\\workspaces\\lead-install-confirm-535ad2e6baed48e2ac2553d0326f2d5f\\layout-0.json"
+      ],
+      "exit": 0,
+      "layout": "D:\\PiAndroidTemp\\workspaces\\lead-install-confirm-535ad2e6baed48e2ac2553d0326f2d5f\\layout-0.json",
+      "continueButtons": []
+    },
+    {
+      "argv": [
+        "C:/Users/12648/AppData/AndroidCLI/android.exe",
+        "--sdk",
+        "D:/Android/sdk",
+        "layout",
+        "--device",
+        "02888C1205441540",
+        "--full",
+        "--flat",
+        "--no-idle",
+        "--output",
+        "D:\\PiAndroidTemp\\workspaces\\lead-install-confirm-535ad2e6baed48e2ac2553d0326f2d5f\\layout-1.json"
+      ],
+      "exit": 0,
+      "layout": "D:\\PiAndroidTemp\\workspaces\\lead-install-confirm-535ad2e6baed48e2ac2553d0326f2d5f\\layout-1.json",
+      "continueButtons": []
+    },
+    {
+      "argv": [
+        "C:/Users/12648/AppData/AndroidCLI/android.exe",
+        "--sdk",
+        "D:/Android/sdk",
+        "layout",
+        "--device",
+        "02888C1205441540",
+        "--full",
+        "--flat",
+        "--no-idle",
+        "--output",
+        "D:\\PiAndroidTemp\\workspaces\\lead-install-confirm-535ad2e6baed48e2ac2553d0326f2d5f\\layout-2.json"
+      ],
+      "exit": 0,
+      "layout": "D:\\PiAndroidTemp\\workspaces\\lead-install-confirm-535ad2e6baed48e2ac2553d0326f2d5f\\layout-2.json",
+      "continueButtons": [
+        {
+          "class": "android.widget.Button",
+          "resource-id": "android:id/button2",
+          "text": "继续安装",
+          "interactions": [
+            "CLICKABLE",
+            "FOCUSABLE"
+          ],
+          "bounds": "[663,1761][1052,1887]",
+          "center": "[857,1824]"
+        }
+      ]
+    }
+  ],
+  "taps": [
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "input",
+        "tap",
+        "857",
+        "1824"
+      ],
+      "exit": 0,
+      "sourceLayout": "D:\\PiAndroidTemp\\workspaces\\lead-install-confirm-535ad2e6baed48e2ac2553d0326f2d5f\\layout-2.json",
+      "sourceNode": {
+        "class": "android.widget.Button",
+        "resource-id": "android:id/button2",
+        "text": "继续安装",
+        "interactions": [
+          "CLICKABLE",
+          "FOCUSABLE"
+        ],
+        "bounds": "[663,1761][1052,1887]",
+        "center": "[857,1824]"
+      },
+      "action": "continue install only; no checkbox or policy change"
+    }
+  ],
+  "driverPid": 21264,
+  "driverExit": 0
+}

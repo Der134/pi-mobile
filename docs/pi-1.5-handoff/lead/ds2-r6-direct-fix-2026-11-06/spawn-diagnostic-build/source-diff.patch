@@ -1,0 +1,26 @@
+--- a/lib/engine_service.dart
++++ b/lib/engine_service.dart
+@@ -712,19 +712,22 @@
+         extraArgs.insert(0, '--approve');
+       }
+       final heapNodeOptions = await engineHeapNodeOptions();
++      final diagnosticTraceDir = '${support.path}/probe-spawn-0a5c31e9b24d489cbf7e02a934c76d81';
++      final diagnosticNodeOptions = (((extra['env'] as Map?) ?? const {})['NODE_OPTIONS']?.toString() ?? heapNodeOptions ?? '');
+       final spec = LaunchSpec(spawnCwd: spawnCwd, supportPath: support.path,
+         home: home, libs: libs, nodeBin: nodeBin.path, cliPath: cliPath,
+         engineArgs: [...extraArgs, '--mode', 'rpc'], stopIntent: intent,
+         generationId: ++_generationSequence, env: {
+           ...Platform.environment, 'LD_LIBRARY_PATH': libs, 'OPENSSL_CONF': '/dev/null',
+           'HOME': support.path, 'PI_CODING_AGENT_DIR': home, 'BASH_ENV': bashEnv,
+-          'NODE_OPTIONS': ?heapNodeOptions,
+           'TMPDIR': tempDir.path,
+           'PIPOCKET_NODE_BIN': nodeBin.path,
+           'PIPOCKET_BUNDLED_PACKAGES_ROOT': '${support.path}/npm/pipocket-extensions/node_modules',
+           'PATH': '$nodeShimDir:${Platform.environment['PATH'] ?? ''}',
+           for (final e in ((extra['env'] as Map?) ?? const {}).entries)
+             e.key.toString(): e.value.toString(),
++          'NODE_OPTIONS': '$diagnosticNodeOptions --require=$diagnosticTraceDir/preload.cjs'.trim(),
++          'PI_POCKET_TRACE_ROOT': diagnosticTraceDir,
+           if (lens != null) ...{
+             ...lens.environment,
+             'PATH': '${lens.bin}:$nodeShimDir:${((extra['env'] as Map?) ?? const {})['PATH'] ?? Platform.environment['PATH'] ?? ''}',

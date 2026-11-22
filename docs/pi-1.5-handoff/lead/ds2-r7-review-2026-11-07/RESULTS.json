@@ -1,0 +1,71 @@
+{
+  "product_after_images_unchanged": {
+    "lib/engine_orphan_cleanup.dart": true,
+    "lib/engine_service.dart": true,
+    "test/runtime/engine_orphan_cleanup_test.dart": true,
+    "test/runtime/engine_readiness_test.dart": true,
+    "test/runtime/readiness_probe_engine.dart": true,
+    "test/runtime/readiness_r6_write_red_test.dart": true,
+    "lib/ui/engine_page.dart": true,
+    "lib/ui/theme_signature.dart": true
+  },
+  "independent_tests": {
+    "orphan_review": {
+      "exit": 1,
+      "red_cases": 3,
+      "log": "orphan-review-red.log"
+    },
+    "existing_four_files": {
+      "exit": 1,
+      "passed": 58,
+      "failed": 2,
+      "log": "existing-tests.log"
+    },
+    "readiness_single_rerun": {
+      "exit": 0,
+      "passed": 22,
+      "log": "readiness-rerun.log"
+    },
+    "analyze_lib": {
+      "exit": 0,
+      "no_issues": true,
+      "log": "analyze.log"
+    }
+  },
+  "matrix_scope": [
+    {
+      "name": "matrix-events.jsonl",
+      "run_id": "7c16880a9e694915bbe1ef8effbdacb7",
+      "nonce": "64afdfc56fd4492cba3655476949c762db1f6cd6b02343d8a6ce59203be5de7e",
+      "series_id": "6ee70e05c83e4a459fc275c4b6235dc0",
+      "navigation_failure_kind": [
+        "fallback_success"
+      ],
+      "contains_CRCRLF": true
+    },
+    {
+      "name": "events-repeat-20261107-025933-r1.jsonl",
+      "run_id": "7c16880a9e694915bbe1ef8effbdacb7",
+      "nonce": "64afdfc56fd4492cba3655476949c762db1f6cd6b02343d8a6ce59203be5de7e",
+      "series_id": "6ee70e05c83e4a459fc275c4b6235dc0",
+      "navigation_failure_kind": [],
+      "contains_CRCRLF": true
+    },
+    {
+      "name": "events-repeat-20261107-031546-r2.jsonl",
+      "run_id": "7c16880a9e694915bbe1ef8effbdacb7",
+      "nonce": "64afdfc56fd4492cba3655476949c762db1f6cd6b02343d8a6ce59203be5de7e",
+      "series_id": "6ee70e05c83e4a459fc275c4b6235dc0",
+      "navigation_failure_kind": [
+        "fallback_success"
+      ],
+      "contains_CRCRLF": true
+    }
+  ],
+  "audit_attempt_notes": [
+    "Initial JSONL parser rejected CRCRLF blank transport lines; subsequent parser ignores blank lines and preserves original bytes.",
+    "Initial replay expected tests not supplied by worker product patches; reviewer test-only completion now reproduces all eight after-images.",
+    "Initial inline cleanup command failed parsing before execution; corrected quoting then removed only the two verified task roots. No execution-policy rejection occurred for this cleanup."
+  ],
+  "disposition": "PARTIAL_EVIDENCE_ONLY; product cleanup rejected pending fixes; no device actions during review"
+}

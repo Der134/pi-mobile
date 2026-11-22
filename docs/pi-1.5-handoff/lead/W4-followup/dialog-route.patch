@@ -1,0 +1,13 @@
+--- a/app/lib/extension_ui_host.dart
++++ b/app/lib/extension_ui_host.dart
+@@ -271,7 +271,9 @@
+     _sub = widget.stream.listen((_) {
+       if (!mounted) return;
+       final route = ModalRoute.of(context);
+-      if (route != null && route.isCurrent) Navigator.of(context).pop();
++      if (route != null && route.isActive) {
++        route.navigator?.removeRoute(route);
++      }
+     });
+   }
+ 

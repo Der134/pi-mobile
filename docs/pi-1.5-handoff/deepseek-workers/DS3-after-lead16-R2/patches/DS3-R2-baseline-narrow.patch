@@ -1,0 +1,1756 @@
+--- a/tools/ds3r1/cases.py
++++ b/tools/ds3r1/cases.py
+@@ -75,7 +75,8 @@
+         return out
+ 
+     def mode_of(self, row):
+-        if row.get("mode") in ("success", "error", "abort", "large", "interrupt"):
++        if row.get("mode") in ("success", "error", "abort", "large", "interrupt",
++                                "interrupt-tools"):
+             return row["mode"]
+         body = row.get("body") or {}
+         for msg in body.get("messages") or []:
+@@ -89,20 +90,39 @@
+     def baseline(self):
+         return len(self.rows())
+ 
+-    def require_round(self, mode, baseline, sent_ms, skew_ms=3000):
++    def require_round(self, mode, baseline, sent_ms, skew_ms=3000, round_id=None,
++                      followup=None):
++        """Bind this round to exactly one new fixture request row.
++
++        A row is eligible only if it was appended after the round's pre-send baseline,
++        its timestamp is not older than this send (an old round's row is never reused),
++        its mode matches, and (when the server records one) its roundId matches.
++        """
+         rows = self.rows()
+         new = rows[baseline:]
+         if len(rows) < baseline:
+             return {"ok": False, "reason": "fixture log shrank (restarted?)"}
++        rejected = []
+         for i, row in enumerate(new):
+             at = row.get("at")
+             if at is not None and at < sent_ms - skew_ms:
++                rejected.append({"index": baseline + i, "reason": "older than this send"})
+                 continue
+-            if self.mode_of(row) == mode:
+-                return {"ok": True, "index": baseline + i, "serial": row.get("serial"),
+-                        "newRows": len(new)}
++            if self.mode_of(row) != mode:
++                rejected.append({"index": baseline + i, "reason": "mode mismatch"})
++                continue
++            row_round = row.get("roundId")
++            if round_id is not None and row_round is not None and row_round != round_id:
++                rejected.append({"index": baseline + i, "reason": "roundId mismatch"})
++                continue
++            if followup is not None and bool(row.get("followup")) != bool(followup):
++                rejected.append({"index": baseline + i, "reason": "followup filter mismatch"})
++                continue
++            return {"ok": True, "index": baseline + i, "serial": row.get("serial"),
++                    "newRows": len(new), "rowRoundId": row_round,
++                    "rejected": rejected}
+         return {"ok": False, "reason": "no new fixture request with mode %r after send" % mode,
+-                "newRows": len(new)}
++                "newRows": len(new), "rejected": rejected}
+ 
+ 
+ class CaseRunner:
+@@ -196,6 +216,81 @@
+         self.run_state["phases"].append(row)
+         return row
+ 
++    # ---------------- logical round identity (DS3-R1) ----------------
++    def _next_round(self, mode):
++        """Return (roundId, roundIndex) for the next logical round of this scenario.
++
++        The id is scenario+mode+index, persisted in run-state before any device input,
++        so a resumed process reuses the same id / case id (never mints a new one) and
++        the sealed duplicate gates (StateStore.record_send, Device.send_blockers) still
++        refuse a second send of the same round.
++        """
++        planned = self.run_state.get("plannedRound") or {}
++        if planned.get("mode") == mode and planned.get("scenario") == self.case_type \
++                and not planned.get("sent"):
++            return planned["roundId"], int(planned["roundIndex"])
++        counter = self.run_state.setdefault("roundCounter", {})
++        index = int(counter.get(mode, 0)) + 1
++        round_id = "%s-%s-r%02d" % (self.case_type, mode, index)
++        counter[mode] = index
++        self.run_state["plannedRound"] = {
++            "roundId": round_id, "mode": mode, "scenario": self.case_type,
++            "roundIndex": index, "plannedAt": now_iso(), "sent": False}
++        self._save()
++        return round_id, index
++
++    def _round_record(self, round_id):
++        return (self.run_state.get("rounds") or {}).get(round_id)
++
++    def _rounds_of(self, mode):
++        return [r for r in (self.run_state.get("rounds") or {}).values()
++                if r.get("mode") == mode and r.get("scenario") == self.case_type]
++
++    def _round_of(self, mode):
++        rounds = self._rounds_of(mode)
++        if len(rounds) != 1:
++            raise GateBlocked(["expected exactly one persisted %r round of %r, got %d"
++                               % (mode, self.case_type, len(rounds))])
++        return rounds[0]
++
++    def _require_round(self, round_id):
++        """Fail-closed replay check of a logical round before its own action.
++
++        Verifies the persisted send record is this round's own: scenario, tag+round case
++        id, bound session path, and the cross-process sends.json entry (an old round's
++        record or an old prepare nonce can never stand in for this round).
++        """
++        record = self._round_record(round_id)
++        if not record:
++            raise GateBlocked(["logical round %r has no persisted send record" % round_id])
++        problems = []
++        if record.get("roundId") != round_id:
++            problems.append("record roundId %r != %r" % (record.get("roundId"), round_id))
++        if record.get("scenario") != self.case_type:
++            problems.append("record scenario %r != %r" % (record.get("scenario"), self.case_type))
++        expected_case = "%s-%s" % (self.tag, round_id)
++        if record.get("caseId") != expected_case:
++            problems.append("record caseId %r != %r" % (record.get("caseId"), expected_case))
++        session = record.get("session") or {}
++        if not session.get("path"):
++            problems.append("record has no bound session path")
++        run_session = (self.run_state.get("session") or {}).get("path")
++        if run_session and session.get("path") and session["path"] != run_session:
++            problems.append("round session %r is not the run session %r"
++                            % (session.get("path"), run_session))
++        persisted = self.device.state.load_sends().get(expected_case)
++        if not isinstance(persisted, dict):
++            problems.append("cross-process sends.json has no %r entry (replay check)"
++                            % expected_case)
++        elif persisted.get("caseId") != expected_case:
++            problems.append("persisted send entry does not belong to this round")
++        elif record.get("prepareId") and persisted.get("prepareId") != record.get("prepareId"):
++            problems.append("persisted send entry was prepared with an old nonce %r != %r"
++                            % (persisted.get("prepareId"), record.get("prepareId")))
++        if problems:
++            raise GateBlocked(problems)
++        return record
++
+     def _finish(self, status):
+         self.run_state["finalStatus"] = status
+         self.run_state["finishedAt"] = now_iso()
+@@ -220,7 +315,12 @@
+                                   else phase_index),
+                 "deviceSerial": self.cfg.get("deviceSerial"),
+                 "package": self.cfg.get("package"),
+-                "transport": self.transport_kind}
++                "transport": self.transport_kind,
++                # DS3-R1: a screenshot pause binds the physical APK and the logical round
++                # too, so an image from another APK/round can never be approved.
++                "apkSha256": getattr(self.device, "installed_apk_verified", None),
++                "expectedApkSha256": self.cfg.get("apkSha256"),
++                "roundId": self.run_state.get("currentRoundId")}
+ 
+     def _resume_verify(self):
+         bound = self.run_state.get("session") or {}
+@@ -254,9 +354,10 @@
+                 return {"status": STATUS_PAUSED, "exitCode": EXIT_PAUSED,
+                         "pendingVisual": pending, "evidence": self.device.evidence}
+             try:
++                self._pre_approve_check(pending)
+                 self.device.approve_visual(visual_approval,
+                                            self._run_binding(pending.get("phaseIndex")))
+-            except DeviceError as exc:
++            except (DeviceError, GateBlocked) as exc:
+                 self._record_phase("visual-approval", STATUS_BLOCKED, error=str(exc))
+                 return self._finish(STATUS_BLOCKED)
+             self.run_state["screenshots"][pending["tag"]] = pending
+@@ -319,11 +420,13 @@
+             raise DeviceError("composer is not empty after reset: %r" % snap.composer_text)
+         return snap
+ 
+-    def _resolve_offscreen(self, tag, expected_text, baseline_cards, mode, session_binding):
++    def _resolve_offscreen(self, tag, expected_text, baseline_hashes, mode, session_binding,
++                           baseline_cards_meta=None, round_info=None):
+         """Actually scroll to the bottom and look for the round target."""
+         attempts = []
+         snap = self.device.snapshot(tag + "-initial")
+-        verdict = verify_round(mode, snap, baseline_cards, session_binding)
++        verdict = verify_round(mode, snap, baseline_hashes, session_binding,
++                               baseline_cards=baseline_cards_meta, round_info=round_info)
+         if verdict.ok:
+             return snap, verdict, attempts
+         max_scrolls = int(self.cfg.get("offscreenMaxScrolls", 10))
+@@ -332,26 +435,36 @@
+             attempts.append({"i": i, "changed": moved["changed"],
+                              "backToBottomVisible": moved["backToBottomVisible"]})
+             snap = moved["snapshot"]
+-            session_binding = session_binding or self._bind(tag, mode)
+-            verdict = verify_round(mode, snap, baseline_cards, session_binding)
++            session_binding = session_binding or self._bind(tag, round_info or mode)
++            verdict = verify_round(mode, snap, baseline_hashes, session_binding,
++                                   baseline_cards=baseline_cards_meta, round_info=round_info)
+             if verdict.ok:
+                 return snap, verdict, attempts
+             if not moved["changed"] and not moved["backToBottomVisible"]:
+                 break
+         return snap, verdict, attempts
+ 
+-    def _bind(self, tag, mode):
+-        send = self.run_state.get("sends", {}).get(mode)
++    def _bind(self, tag, send):
++        """Bind exactly this round's tool calls.  Accepts a round record (or a legacy
++        mode string for the sealed A/B call sites)."""
++        if isinstance(send, str):
++            send = self.run_state.get("sends", {}).get(send)
+         if not send:
+-            return None
++            return {"error": "no persisted send record for this round"}
+         binding = send.get("session")
+         if not isinstance(binding, dict) or not binding.get("path"):
+             return {"error": "no bound session path recorded for this round"}
+         try:
+-            return self.device.session.bind_round(binding, send["prompt"], send["sentAtMs"],
+-                                                  self.cfg["fakeProvider"], self.cfg["fakeModel"])
++            out = self.device.session.bind_round(binding, send["prompt"], send["sentAtMs"],
++                                                 self.cfg["fakeProvider"], self.cfg["fakeModel"])
+         except (SessionProbeError, RuntimeError) as exc:
+             return {"error": str(exc)}
++        out["roundId"] = send.get("roundId")
++        out["roundIndex"] = send.get("roundIndex")
++        out["scenario"] = send.get("scenario")
++        out["prompt"] = send.get("prompt")
++        out["sentAtMs"] = send.get("sentAtMs")
++        return out
+ 
+     def _terminal(self, tag, mode, baseline_cards, timeout, require_final=True):
+         def done(snap):
+@@ -364,61 +477,210 @@
+         snap, history = self.device.poll_until(tag, done, timeout=timeout)
+         if snap is None:
+             last = history[-1] if history else {}
++            self.run_state.setdefault("terminalTimeouts", []).append(
++                {"tag": tag, "mode": mode, "polls": len(history), "last": last,
++                 "at": now_iso()})
++            self._save()
+             if last.get("stopVisible"):
+-                raise DeviceError("%s: STILL_RUNNING after %.0fs (%d polls)" % (tag, timeout, len(history)))
+-            snap = self.device.snapshot(tag + "-last")
+-            self.run_state.setdefault("terminalTimeouts", []).append({"tag": tag, "polls": len(history)})
++                raise DeviceError("%s: STILL_RUNNING after %.0fs (%d polls)"
++                                  % (tag, timeout, len(history)))
++            diagnostic = None
++            try:
++                # Diagnostic only: classify the timeout state, never accept this snapshot.
++                last_snap = self.device.snapshot(tag + "-timeout-diagnostic")
++                diagnostic = verify_round(mode, last_snap, baseline_cards, None).status
++            except Exception:  # noqa: BLE001 - diagnostics must not mask the timeout
++                diagnostic = None
++            raise DeviceError("%s: a terminal state was not observed within %.0fs "
++                              "(%d polls); the last snapshot is never accepted as a "
++                              "terminal (diagnostic=%s)" % (tag, timeout, len(history),
++                                                            diagnostic))
+         return snap
+ 
+-    def _send_mode(self, tag, mode, prompt):
++    # ---------------- phase-scoped round reuse (DS3-R2) ----------------
++    def _phase_round_id(self):
++        key = str(self.run_state.get("phaseIndex", 0))
++        return (self.run_state.get("phaseRounds") or {}).get(key)
++
++    def _round_row_from_persisted(self, round_id, mode, persisted):
++        """Rebuild the run-state round record from the persisted send gate entry.
++
++        This is the 'sent persisted, phase not committed' recovery path: Device.send
++        writes sends.json before the phase returns, so a process that dies before the
++        phase commit adopts that record instead of allocating and sending a new round.
++        """
++        planned = self.run_state.get("plannedRound") or {}
++        expected_case = "%s-%s" % (self.tag, round_id)
++        problems = []
++        if not isinstance(persisted, dict):
++            problems.append("no persisted send entry")
++        else:
++            if persisted.get("caseId") != expected_case:
++                problems.append("persisted caseId %r != %r"
++                                % (persisted.get("caseId"), expected_case))
++            if persisted.get("mode") != mode:
++                problems.append("persisted mode %r != %r" % (persisted.get("mode"), mode))
++            if not (persisted.get("session") or {}).get("path"):
++                problems.append("persisted send has no bound session")
++            if not persisted.get("prepareId"):
++                problems.append("persisted send has no prepare nonce")
++        if problems:
++            raise GateBlocked(["cannot adopt the persisted send for round %r: %s"
++                               % (round_id, "; ".join(problems))])
++        return {"prompt": persisted.get("prompt"), "mode": mode, "roundId": round_id,
++                "roundIndex": int(planned.get("roundIndex") or 0),
++                "scenario": self.case_type, "sentAtMs": persisted.get("sentAtMs"),
++                "caseId": expected_case, "prepareId": persisted.get("prepareId"),
++                "baselineCardHashes": persisted.get("baselineCardHashes") or [],
++                "baselineCards": persisted.get("baselineCards") or [],
++                "baselineUserCount": persisted.get("baselineUserCount"),
++                "uiProviderLabels": persisted.get("uiProviderLabels"),
++                "fixtureRequest": None, "gate": "adopted-from-persisted-send",
++                "snapshotSha256": persisted.get("snapshotSha256"),
++                "session": persisted.get("session")}
++
++    def _send_mode(self, tag, mode, prompt, round_id=None):
++        """Send exactly one model round, idempotent across a phase restart.
++
++        DS3-R2: the logical round is bound to its phase before the send and the binding
++        is persisted before any device input.  If the process dies after Device.send
++        persisted its gate record but before the phase commits, the resumed process
++        adopts that record and never sends a second time (r03/re-send is impossible
++        without clearing state or changing the case id).
++        """
++        phase_key = str(self.run_state.get("phaseIndex", 0))
++        phase_rounds = self.run_state.setdefault("phaseRounds", {})
++        reuse_id = round_id or phase_rounds.get(phase_key)
++        if reuse_id:
++            existing = self._round_record(reuse_id)
++            if existing is not None:
++                self._require_round(reuse_id)
++                self.run_state["currentRoundId"] = reuse_id
++                self._save()
++                return existing
++            expected_case = "%s-%s" % (self.tag, reuse_id)
++            persisted = self.device.state.load_sends().get(expected_case)
++            if isinstance(persisted, dict):
++                record = self._round_row_from_persisted(reuse_id, mode, persisted)
++                self.run_state.setdefault("rounds", {})[reuse_id] = record
++                self.run_state.setdefault("sends", {}).setdefault(mode, record)
++                self.run_state["currentRoundId"] = reuse_id
++                planned = self.run_state.get("plannedRound") or {}
++                if planned.get("roundId") == reuse_id:
++                    planned["sent"] = True
++                    self.run_state["plannedRound"] = planned
++                if persisted.get("session"):
++                    self.run_state["session"] = persisted["session"]
++                self._save()
++                return record
++            # nothing was sent for this phase yet: retry with the same id (not a new one)
++            round_id = reuse_id
++            planned = self.run_state.get("plannedRound") or {}
++            round_index = int(planned.get("roundIndex") or 0) \
++                if planned.get("roundId") == round_id else 0
++        elif round_id is None:
++            round_id, round_index = self._next_round(mode)
++        else:
++            planned = self.run_state.get("plannedRound") or {}
++            round_index = int(planned.get("roundIndex") or 0) \
++                if planned.get("roundId") == round_id else 0
++        if phase_rounds.get(phase_key) and phase_rounds[phase_key] != round_id:
++            raise GateBlocked(["phase %r is bound to round %r, not %r (wrong round)"
++                               % (phase_key, phase_rounds[phase_key], round_id)])
++        existing = self._round_record(round_id)
++        if existing is not None:
++            raise GateBlocked(["logical round %r was already sent in this run; each "
++                               "logical round is sent exactly once" % round_id])
++        phase_rounds[phase_key] = round_id
++        self._save()   # phase->round mapping persisted BEFORE any device input
+         self.device.tap_composer(tag + "-focus")
+         self.device.clear_composer(tag + "-clear")
+         self.device.type_text(tag + "-type", prompt)
+-        baseline = self.device.snapshot(tag + "-pre-send")
+-        case_id = "%s-%s" % (self.tag, mode)
++        case_id = "%s-%s" % (self.tag, round_id)
+         bound = self.run_state.get("session") or {}
+         bound_arg = bound if bound.get("path") else None
+         fixture_baseline = self.fixture.baseline()
+         send = self.device.send(case_id, prompt, mode, tag, bound_session=bound_arg)
+         fixture_check = None
+         if self.cfg.get("fixtureRequestLog"):
+-            fixture_check = self.fixture.require_round(mode, fixture_baseline, send["sentAtMs"])
++            fixture_check = self.fixture.require_round(mode, fixture_baseline, send["sentAtMs"],
++                                                       round_id=round_id)
+             if not fixture_check.get("ok"):
+                 raise DeviceError("this round was not observed in the fixture request log: %r"
+                                   % fixture_check)
+-        record = {"prompt": prompt, "mode": mode, "sentAtMs": send["sentAtMs"],
+-                  "caseId": case_id, "prepareId": send["prepareId"],
++        record = {"prompt": prompt, "mode": mode, "roundId": round_id,
++                  "roundIndex": round_index, "scenario": self.case_type,
++                  "sentAtMs": send["sentAtMs"], "caseId": case_id,
++                  "prepareId": send["prepareId"],
+                   "baselineCardHashes": send["baselineCardHashes"],
++                  "baselineCards": send.get("baselineCards")
++                  or [c.to_dict() for c in self.device.snapshot(tag + "-baseline-cards").cards],
+                   "baselineUserCount": send.get("baselineUserCount"),
+                   "uiProviderLabels": send.get("uiProviderLabels"),
+                   "fixtureRequest": fixture_check, "gate": "allowed",
+                   "snapshotSha256": send["snapshotSha256"], "session": send["session"]}
+-        self.run_state.setdefault("sends", {})[mode] = record
++        rounds = self.run_state.setdefault("rounds", {})
++        rounds[round_id] = record
++        # Legacy mode-keyed view for the sealed A/B readers; first round only, so a
++        # later round of the same mode can never overwrite the earlier record.
++        self.run_state.setdefault("sends", {}).setdefault(mode, record)
++        self.run_state["currentRoundId"] = round_id
++        planned = self.run_state.get("plannedRound") or {}
++        if planned.get("roundId") == round_id:
++            planned["sent"] = True
++            planned["sentAt"] = now_iso()
++            self.run_state["plannedRound"] = planned
+         self.run_state["session"] = send["session"]
+         self._save()
+         return record
+ 
+-    def _screenshot(self, tag):
+-        self.device.screenshot(tag, self._run_binding(self.run_state["phaseIndex"]))
+-
+-    def _accept(self, tag, mode, record, timeout, resolution=True):
++    def _screenshot(self, tag, round_id=None, extra_binding=None):
++        if round_id is not None:
++            self._require_round(round_id)
++            self.run_state["currentRoundId"] = round_id
++            self._save()
++        binding = self._run_binding(self.run_state["phaseIndex"])
++        if extra_binding:
++            binding.update(extra_binding)
++        self.device.screenshot(tag, binding)
++
++    def _pre_approve_check(self, pending):
++        """Hook for a state re-verification immediately before a screenshot pause is
++        committed.  The sealed A/B cases keep the no-op; the C/D/E additions override it
++        so an approval cannot carry a different page than the one that was captured."""
++        return None
++
++    def _accept(self, tag, mode, record, timeout, resolution=True, baseline_cards=None):
+         baseline = record["baselineCardHashes"]
+         snap = self._terminal(tag + "-terminal", mode, baseline, timeout=timeout)
+-        session_binding = self._bind(tag, mode)
++        session_binding = self._bind(tag, record)
+         if resolution:
+-            snap, verdict, scroll_attempts = self._resolve_offscreen(tag, None, baseline, mode, session_binding)
++            snap, verdict, scroll_attempts = self._resolve_offscreen(
++                tag, None, baseline, mode, session_binding,
++                baseline_cards_meta=baseline_cards if baseline_cards is not None
++                else record.get("baselineCards"), round_info=record)
+         else:
+             scroll_attempts = []
+-            verdict = verify_round(mode, snap, baseline, session_binding)
+-        self.run_state.setdefault("verdicts", {})[mode] = {
++            verdict = verify_round(mode, snap, baseline, session_binding,
++                                   baseline_cards=baseline_cards if baseline_cards is not None
++                                   else record.get("baselineCards"),
++                                   round_info=record)
++        entry = {
+             "status": verdict.status, "ok": verdict.ok, "checks": verdict.checks,
+             "reasons": verdict.reasons, "scrollAttempts": scroll_attempts,
++            "roundId": record.get("roundId"),
+             "sessionBinding": None if session_binding is None else {
+                 "path": session_binding.get("sessionPath") or session_binding.get("path"),
+                 "sha256": session_binding.get("sessionSha256") or session_binding.get("sha256"),
+                 "toolIds": [t.get("id") for t in session_binding.get("toolCalls", [])],
+                 "assistantTexts": session_binding.get("assistantTexts"),
+                 "error": session_binding.get("error")}}
++        verdicts = self.run_state.setdefault("verdicts", {})
++        if record.get("roundId"):
++            verdicts[record["roundId"]] = entry
++        # legacy mode key for the sealed A/B readers; first round only so a later round
++        # of the same mode never overwrites the earlier record
++        verdicts.setdefault(mode, entry)
+         self._save()
+         if not verdict.ok:
+             raise DeviceError("%s acceptance failed: %s reasons=%r"
+@@ -459,7 +721,7 @@
+         return {"sent": True, "mode": "large"}
+ 
+     def a_observe(self):
+-        record = self.run_state["sends"]["large"]
++        record = self._round_of("large")
+         snap = self._terminal("A4", "large", record["baselineCardHashes"],
+                               timeout=float(self.cfg.get("largeTimeoutSeconds", 240)))
+         self.run_state["terminalSnapshotA"] = snap.to_dict()
+@@ -473,7 +735,7 @@
+         self._screenshot("A-terminal")
+ 
+     def a_accept(self):
+-        record = self.run_state["sends"]["large"]
++        record = self._round_of("large")
+         return self._accept("A5", "large", record, timeout=10)
+ 
+     def a_evidence(self):
+@@ -533,7 +795,7 @@
+ 
+     def b_abort_send(self):
+         self._send_mode("B3", "abort", self.cfg.get("promptAbort", "C1R2 abort"))
+-        record = self.run_state["sends"]["abort"]
++        record = self._round_of("abort")
+         snap, history = self.device.poll_until(
+             "B3-partial",
+             lambda s: s.stop_visible and len(new_cards(s, record["baselineCardHashes"])) >= 3,
+@@ -567,7 +829,7 @@
+         self._screenshot("B-abort-terminal")
+ 
+     def b_abort_accept(self):
+-        record = self.run_state["sends"]["abort"]
++        record = self._round_of("abort")
+         snap = self.device.snapshot("B7-abort-accept")
+         binding = self._bind("B7", "abort")
+         verdict = verify_round("abort", snap, record["baselineCardHashes"], binding)
+@@ -604,7 +866,7 @@
+         return {"sent": True}
+ 
+     def b_success_accept(self):
+-        record = self.run_state["sends"]["success"]
++        record = self._round_of("success")
+         return self._accept("B10", "success", record,
+                             timeout=float(self.cfg.get("modeTimeoutSeconds", 150)))
+ 
+@@ -613,7 +875,7 @@
+         return {"sent": True}
+ 
+     def b_error_accept(self):
+-        record = self.run_state["sends"]["error"]
++        record = self._round_of("error")
+         return self._accept("B12", "error", record,
+                             timeout=float(self.cfg.get("modeTimeoutSeconds", 150)))
+ 
+@@ -667,7 +929,7 @@
+         return {"sent": True, "variant": self.variant}
+ 
+     def b_large_observe(self):
+-        record = self.run_state["sends"]["large"]
++        record = self._round_of("large")
+         snap = self._terminal("B16", "large", record["baselineCardHashes"],
+                               timeout=float(self.cfg.get("largeTimeoutSeconds", 240)))
+         self.run_state["largeTerminalSnapshot"] = snap.to_dict()
+@@ -681,7 +943,7 @@
+         self._screenshot("B-large-terminal")
+ 
+     def b_large_accept(self):
+-        record = self.run_state["sends"]["large"]
++        record = self._round_of("large")
+         return self._accept("B18", "large", record, timeout=10)
+ 
+     def b_evidence(self):
+--- a/tools/ds3r1/device.py
++++ b/tools/ds3r1/device.py
+@@ -442,10 +442,41 @@
+         if not run_binding:
+             raise DeviceError("visual approval requires the current run binding (run/phase identity)")
+         saved_binding = pending.get("runBinding") or {}
+-        for key in ("identitySha256", "caseType", "variant", "tag", "phaseIndex",
+-                    "deviceSerial", "package", "transport"):
++        fixed_keys = ("identitySha256", "caseType", "variant", "tag", "phaseIndex",
++                      "deviceSerial", "package", "transport")
++        for key in fixed_keys:
+             if saved_binding.get(key) != run_binding.get(key):
+                 raise DeviceError("visual approval belongs to another run/phase: %s saved=%r current=%r"
++                                  % (key, saved_binding.get(key), run_binding.get(key)))
++        # DS3-R1: an image must be bound to the physical APK and the logical round it was
++        # taken for.  A missing binding, a replaced APK or a different round can never be
++        # approved, so a stale/foreign screenshot cannot continue the run.
++        if not saved_binding.get("roundId"):
++            raise DeviceError("visual approval is not bound to a logical round")
++        if not saved_binding.get("apkSha256"):
++            raise DeviceError("visual approval is not bound to the installed APK")
++        # The pre-resume validation pass (commit=False) runs before resume_check has
++        # re-pulled the APK, so it compares the binding with the configured APK; the
++        # committing approval additionally requires the freshly verified install.
++        if self.installed_apk_verified is None:
++            if commit:
++                raise DeviceError("installed APK is not verified in this process; "
++                                  "refusing visual approval")
++            if saved_binding.get("apkSha256") != self.cfg.get("apkSha256"):
++                raise DeviceError("screenshot APK binding %r differs from the configured APK %r"
++                                  % (saved_binding.get("apkSha256"), self.cfg.get("apkSha256")))
++        elif saved_binding.get("apkSha256") != self.installed_apk_verified:
++            raise DeviceError("installed APK %r differs from the screenshot APK binding %r"
++                              % (self.installed_apk_verified, saved_binding.get("apkSha256")))
++        for key in sorted(set(saved_binding) - set(fixed_keys)
++                          - {"apkSha256", "expectedApkSha256"}):
++            if key not in run_binding:
++                # page-state keys (card hashes/counts/image counts) are re-verified by
++                # the case's pre-approval hook against the live page, not by the run
++                # identity binding here.
++                continue
++            if saved_binding.get(key) != run_binding.get(key):
++                raise DeviceError("visual approval belongs to another run/round/APK: %s saved=%r current=%r"
+                                   % (key, saved_binding.get(key), run_binding.get(key)))
+         if not commit:
+             return pending
+@@ -504,6 +535,9 @@
+             problems.append(str(exc))
+         try:
+             digest = self.verify_installed_apk(tag + "-apk")
++            # A fresh pull in THIS process is the only install identity the send gate
++            # accepts; without this assignment a resumed process could never send again.
++            self.installed_apk_verified = digest
+             rec["apkSha256"] = digest
+             rec["apkExpected"] = self.cfg["apkSha256"]
+             if digest != self.cfg["apkSha256"]:
+@@ -668,7 +702,9 @@
+                   "preparePayloadSha256": prep.payload_sha,
+                   "snapshotSha256": sha256_bytes(json.dumps(snap.to_dict(), ensure_ascii=False,
+                                                             sort_keys=True).encode("utf8")),
+-                  "baselineCardHashes": baseline_cards, "baselineUserCount": baseline_users,
++                  "baselineCardHashes": baseline_cards,
++                  "baselineCards": [c.to_dict() for c in snap.cards],
++                  "baselineUserCount": baseline_users,
+                   "uiProviderLabels": list(snap.provider_buttons),
+                   "expectProviderLabels": list(self.expected_provider_labels),
+                   "apkSha256": self.installed_apk_verified, "serial": self.serial,
+--- a/tools/ds3r1/expectations.py
++++ b/tools/ds3r1/expectations.py
+@@ -1,12 +1,30 @@
+ """Acceptance verdicts, derived from the original fixture semantics.
+ 
+-Authority: C3-R3/c1-device-fixture-slow/probe-c1-r2.ts (tool outcomes) and
+-C3-R4/final/device-fixture/faux-server.mjs (assistant text "C1 final <mode>").
+-No expectation in this file may be relaxed to make a run pass; negative tests
+-in ds3r1/negatives.py pin each relaxation (missing final, still running, zero
+-images, error-B FINAL) as a failing case.
++Authority for shapes/semantics (read-only archived evidence):
++  C3-R3/phone-c1-trace-success/session-0.jsonl  (toolCall + toolResult + assistant final)
++  C3-R3/phone-c1-trace-error/session-0.jsonl
++  C3-R4/final/phone-stop-recovery/session-0.jsonl (abort)
++  deepseek DS3 fixtures/archived-session-interrupt.jsonl (truncated stream: toolCall
++  arguments {} and NO toolResult, NO assistant final)
++  C3-R3/c1-device-fixture-slow/probe-c1-r2.ts and C3-R4/final/device-fixture/faux-server.mjs
++  (tool outcomes / "C1 final <mode>")
++
++DS3-R1 hardening (this file):
++  - a round is accepted only if its new cards bind to this round's own tool calls and
++    tool results (one card per toolCallId, exact model text, exact image presence);
++  - pre-round cards must be preserved byte-identically and may not be duplicated;
++    duplicate card content always fails (set(card_hash) must never collapse duplicates);
++  - a failed or missing session binding never passes;
++  - the server-truncated (interrupt) round has its own contract: the archived real
++    session proves the stream is cut before tool results, so card labels/images are
++    NOT guaranteed by the protocol (kept UNKNOWN), while terminal state, no-FINAL,
++    round-bound session tool ids, deliberate-disconnect metadata and stable
++    observation are hard requirements.
++No expectation here may be relaxed to make a run pass.
+ """
+ from __future__ import annotations
++
++from collections import Counter
+ 
+ from . import layout as L
+ 
+@@ -17,7 +35,45 @@
+                  "large": {"A": "success", "B": "success", "C": "success"},
+                  "error": {"A": "success", "B": "error", "C": "success"},
+                  "abort": {"A": "error", "B": "error", "C": "error"}}
++STRICT_BINDING_MODES = ("success", "large")
+ ERROR_B_TEXT = "C1 error B"
++
++# Contract for the server-deliberate-disconnect round (case-c).  Derived from the
++# archived real interrupt session: the SSE stream is truncated before tool results,
++# so toolCall arguments are {} and there is no toolResult/assistant-final at all.
++INTERRUPT_CONTRACT = {
++    "scope": "server-side deliberate SSE truncation, split into two stages; a single "
++             "stage may not stand in for the other",
++    "stages": {
++        "early": {
++            "meaning": "stream cut before the tool calls complete; the archived real "
++                       "session has empty arguments, no toolResult and no assistant final",
++            "status": "OPEN_EARLY_TRUNCATION",
++            "mayPass": False,
++            "note": "narrow transport-truncation observation only; the original "
++                    "tool-started / image-kept / cancel-recovery items stay OPEN",
++        },
++        "tool_started": {
++            "meaning": "tool calls complete and execute (toolResults with images exist) "
++                       "but the follow-up answer is cut before the assistant final",
++            "expectedCardCount": 3,
++            "cardTerminals": "success",
++            "finalsPerLabel": True,
++            "imagesRequiredOnAllCards": True,
++            "requireNoAssistantFinal": True,
++            "mayPass": True,
++        },
++    },
++    "minimumStablePolls": 2,
++    "requiredFixtureFields": ["deliberateDisconnect", "responseEndsDone", "responseBytes",
++                              "responseSha256"],
++    "forbiddenFixtureFields": ["body", "request", "response", "messages", "content",
++                               "authorization", "apiKey"],
++    "unknowns": [
++        "early-truncation card label/mode text (archived session has empty arguments)",
++        "whether an early-truncated tool execution can render an image on the device",
++    ],
++}
+ 
+ 
+ class Verdict:
+@@ -47,13 +103,149 @@
+     return {"name": name, "ok": bool(ok), "detail": detail}
+ 
+ 
+-def verify_round(mode, snap, baseline_hashes, session_binding=None):
++def _clean_text(text) -> str:
++    cleaned = L.IMAGE_MARKER_RE.sub("", str(text or ""))
++    cleaned = L.IMAGE_META_RE.sub("", cleaned)
++    return cleaned.strip()
++
++
++def _expected_card_text(result) -> str:
++    parts = []
++    for text in (result or {}).get("texts") or []:
++        cleaned = _clean_text(text)
++        if cleaned:
++            parts.append(cleaned)
++    return "".join(parts).strip()
++
++
++def _duplicate_card_count(snap) -> int:
++    hashes = [c.sha for c in snap.cards]
++    return len(hashes) - len(set(hashes))
++
++
++def _baseline_state(snap, baseline_hashes, baseline_cards):
++    """Check pre-round cards are preserved exactly once and no old card was mutated."""
++    checks, reasons = [], []
++    curr = Counter(c.sha for c in snap.cards)
++    base = Counter(baseline_hashes or [])
++    missing = {h: (curr.get(h, 0), n) for h, n in base.items() if curr.get(h, 0) != n}
++    checks.append(_check("baseline-cards-preserved", not missing,
++                         {"baseline": len(base), "missingOrChanged": list(missing)[:5]}))
++    if missing:
++        reasons.append("pre-round card content was removed/changed/duplicated: %r"
++                       % (list(missing)[:5],))
++    if baseline_cards:
++        expected = [c.get("descSha256") for c in baseline_cards if c.get("descSha256")]
++        lost = [sha for sha in expected if curr.get(sha, 0) != 1]
++        checks.append(_check("baseline-card-content-unchanged", not lost,
++                             {"expected": len(expected), "lost": lost[:5]}))
++        if lost:
++            reasons.append("pre-round card content changed: %d card(s) differ" % len(lost))
++    return checks, reasons
++
++
++def strict_tool_binding(mode, cards, binding, round_info=None):
++    """Exact per-toolCallId binding of cards to this round's tool calls and results.
++
++    Returns (checks, reasons, binding_failed).  Only the model-authored text and the
++    image presence are compared; image bytes never leave the device/session.
++    """
++    checks, reasons = [], []
++    failed = False
++
++    def require(name, ok, detail=None):
++        nonlocal failed
++        checks.append(_check(name, ok, detail))
++        if not ok:
++            reasons.append(name.replace("-", " "))
++            failed = True
++
++    if not isinstance(binding, dict):
++        require("session-binding-available", False, "no session binding dict")
++        return checks, reasons, True
++    if binding.get("error"):
++        require("session-binding-available", False, binding.get("error"))
++        return checks, reasons, True
++    require("session-binding-available", True, None)
++    if round_info is not None and round_info.get("roundId"):
++        require("binding-round-id", binding.get("roundId") == round_info["roundId"],
++                {"binding": binding.get("roundId"), "round": round_info.get("roundId")})
++
++    tool_calls = binding.get("toolCalls") or []
++    tool_results = binding.get("toolResults") or []
++    ids = [t.get("id") for t in tool_calls]
++    require("three-unique-tool-ids",
++            len(ids) == 3 and len(set(ids)) == 3 and all(ids), ids)
++    require("tool-names-c1_multi",
++            len(tool_calls) == 3 and all(t.get("name") == "c1_multi" for t in tool_calls),
++            [t.get("name") for t in tool_calls])
++    arg_pairs = {}
++    for call in tool_calls:
++        args = call.get("arguments")
++        args = args if isinstance(args, dict) else {}
++        arg_pairs[call.get("id")] = (args.get("label"), args.get("mode"))
++    mislabeled = {tid: {"label": label, "mode": m} for tid, (label, m) in arg_pairs.items()
++                  if label not in ("A", "B", "C") or m != mode}
++    require("tool-arguments-label-mode", not mislabeled, mislabeled)
++    labels = [pair[0] for pair in arg_pairs.values()]
++    require("tool-labels-ABC", sorted(labels) == ["A", "B", "C"], labels)
++
++    results_by_id = {}
++    for result in tool_results:
++        results_by_id.setdefault(result.get("toolCallId"), []).append(result)
++    require("one-tool-result-per-id",
++            len(tool_results) == 3 and set(results_by_id) == set(ids)
++            and all(len(v) == 1 for v in results_by_id.values()),
++            {"toolCallIds": sorted(k for k in results_by_id if k), "count": len(tool_results)})
++
++    by_label = {}
++    duplicate_labels = []
++    for card in cards:
++        if not card.label:
++            continue
++        if card.label in by_label:
++            duplicate_labels.append(card.label)
++        by_label[card.label] = card
++    require("card-labels-unique", not duplicate_labels and len(by_label) == 3,
++            {"labels": sorted(by_label), "duplicates": duplicate_labels})
++    require("one-card-per-tool-id",
++            len(cards) == 3 and len(ids) == 3 and len(by_label) == 3,
++            {"cards": len(cards), "toolIds": len(ids)})
++
++    mismatches = {}
++    for tid, (label, _mode) in arg_pairs.items():
++        card = by_label.get(label)
++        if card is None:
++            mismatches[tid] = "no card carries this tool call's label"
++            continue
++        rows = results_by_id.get(tid) or []
++        if len(rows) != 1:
++            mismatches[tid] = "no unique tool result for this id"
++            continue
++        result = rows[0]
++        expected_text = _expected_card_text(result)
++        if card.visible_text != expected_text:
++            mismatches[tid + ":text"] = {"card": card.visible_text[:200],
++                                         "result": expected_text[:200]}
++        expected_image = int(result.get("imageCount") or 0) > 0
++        if card.has_image != expected_image:
++            mismatches[tid + ":image"] = {"cardHasImage": card.has_image,
++                                          "resultImageCount": result.get("imageCount")}
++        if card.terminal != "success" and mode != "error":
++            mismatches[tid + ":terminal"] = card.terminal
++    require("card-content-bound-to-tool-result", not mismatches, mismatches)
++    return checks, reasons, failed
++
++
++def verify_round(mode, snap, baseline_hashes, session_binding=None, baseline_cards=None,
++                 round_info=None):
+     """Strict acceptance for one round.  Returns a Verdict.
+ 
+     Order matters: a still-running round fails before any text/card reasoning.
+     """
+     checks = []
+     reasons = []
++    binding_failed = False
+     if mode not in TOOL_TERMINAL:
+         return Verdict("USAGE_ERROR", False, [_check("known-mode", False, mode)],
+                        ["unknown mode %r" % mode])
+@@ -63,15 +255,30 @@
+                        ["round is still running: stop button visible"])
+     checks.append(_check("stop-button-absent", True))
+ 
++    duplicates = _duplicate_card_count(snap)
++    checks.append(_check("no-duplicate-card-content", duplicates == 0,
++                         {"cards": len(snap.cards), "duplicates": duplicates}))
+     cards = new_cards(snap, baseline_hashes)
+-    checks.append(_check("three-new-cards", len(cards) == 3,
+-                         {"count": len(cards), "labels": sorted(c.label for c in cards)}))
++    baseline_count = len(baseline_hashes or [])
++    total_ok = len(snap.cards) == baseline_count + 3
++    checks.append(_check("total-card-count", total_ok,
++                         {"now": len(snap.cards), "baseline": baseline_count}))
+     if len(cards) != 3:
+         old_only = len(snap.cards) > 0 and len(cards) == 0
+         status = "OLD_CARDS_ONLY" if old_only else "WRONG_CARDS"
+         return Verdict(status, False, checks,
+                        ["expected exactly 3 new tool cards for this round, got %d "
+-                        "(baseline cards=%d)" % (len(cards), len(baseline_hashes or []))])
++                        "(baseline cards=%d)" % (len(cards), baseline_count)])
++    if duplicates:
++        return Verdict("DUPLICATE_CARDS", False, checks,
++                       ["%d tool card(s) duplicate another card's content; duplicate "
++                        "cards must never be collapsed or accepted" % duplicates])
++    if not total_ok:
++        reasons.append("card count %d != baseline %d + 3: pre-round cards must be kept and "
++                       "exactly three new cards added" % (len(snap.cards), baseline_count))
++    base_checks, base_reasons = _baseline_state(snap, baseline_hashes, baseline_cards)
++    checks.extend(base_checks)
++    reasons.extend(base_reasons)
+ 
+     labels = sorted((c.label or "?") for c in cards)
+     checks.append(_check("labels-ABC", labels == ["A", "B", "C"], labels))
+@@ -84,10 +291,6 @@
+ 
+     by_label = {c.label: c for c in cards if c.label}
+     expected_terminals = TOOL_TERMINAL[mode]
+-    # Images are required on completed cards and on every aborted card (archived
+-    # evidence shows partial-<label>-3 + image).  For error-mode B the fixture
+-    # raises after the partials; the archived UI has no error-B card to prove
+-    # whether the image survives, so its image state is recorded, not required.
+     if mode == "abort":
+         image_required = list(by_label)
+     else:
+@@ -128,25 +331,23 @@
+             return Verdict("MISSING_IMAGE", False, checks, reasons)
+         return Verdict("ABORT_TERMINAL_INCOMPLETE", False, checks, reasons)
+ 
+-    # success / error / large: per-label FINAL where the fixture returns FINAL
+     final_missing = {}
+     for label, c in by_label.items():
+         wants_final = expected_terminals.get(label) == "success"
+         has_final = label in c.finals
++        others = [marker for marker in c.finals if marker != label]
+         if wants_final and not has_final:
+             final_missing[label] = "missing FINAL-%s" % label
+         if not wants_final and has_final:
+             final_missing[label] = "unexpected FINAL-%s on a failing tool" % label
++        if others:
++            final_missing[label] = "card carries other cards' FINAL markers: %r" % (others,)
+     checks.append(_check("final-markers-per-label", not final_missing, final_missing))
+     if final_missing:
+         reasons.append("FINAL markers wrong: %r" % (final_missing,))
+ 
+     if mode == "error":
+         b = by_label.get("B")
+-        # The archived UI has no error-B card to prove whether the thrown
+-        # "C1 error B" text is rendered inside the card, so the authoritative
+-        # facts are the failing terminal and the absence of FINAL-B.  The error
+-        # text is recorded when present, never required.
+         b_ok = bool(b and b.terminal == "error" and "B" not in b.finals)
+         checks.append(_check("error-b-is-real-error", b_ok,
+                              None if b is None else {"terminal": b.terminal,
+@@ -161,29 +362,358 @@
+     if not found:
+         reasons.append("assistant final %r not found on the current page" % (expected_assistant,))
+ 
+-    if session_binding is not None:
+-        tool_ids = [t.get("id") for t in session_binding.get("toolCalls", [])]
+-        expected_labels = sorted(by_label)
+-        id_labels = sorted((tid or "?")[-1] for tid in tool_ids if tid)
+-        ids_ok = len(tool_ids) == 3 and id_labels == expected_labels
+-        checks.append(_check("session-tool-ids-match-round", ids_ok,
+-                             {"toolIds": tool_ids, "labels": id_labels}))
+-        if not ids_ok:
+-            reasons.append("session tool ids %r do not match this round's labels %r"
+-                           % (tool_ids, expected_labels))
+-        if expected_assistant:
+-            session_texts = session_binding.get("assistantTexts") or []
+-            if not any(expected_assistant in t for t in session_texts):
+-                reasons.append("session assistant text does not contain %r" % (expected_assistant,))
++    if session_binding is None:
++        checks.append(_check("session-binding-available", False,
++                             "no session binding was supplied for this round"))
++        reasons.append("no session binding: this round's tool calls cannot be bound")
++        binding_failed = True
++    else:
++        if mode in STRICT_BINDING_MODES:
++            strict_checks, strict_reasons, failed = strict_tool_binding(
++                mode, cards, session_binding, round_info=round_info)
++            checks.extend(strict_checks)
++            reasons.extend(strict_reasons)
++            binding_failed = failed
++        else:
++            # error/abort: keep the archived id/label association; toolResult text is
++            # only recorded (the archived abort UI stores images outside toolResult).
++            binding_ok = isinstance(session_binding, dict) and not session_binding.get("error")
++            checks.append(_check("session-binding-available", binding_ok,
++                                 None if binding_ok else session_binding))
++            if not binding_ok:
++                reasons.append("session binding failed: %r"
++                               % (session_binding if not isinstance(session_binding, dict)
++                                  else session_binding.get("error"),))
++                binding_failed = True
++            tool_ids = [t.get("id") for t in (session_binding.get("toolCalls") or [])] \
++                if isinstance(session_binding, dict) else []
++            expected_labels = sorted(by_label)
++            id_labels = sorted((tid or "?")[-1] for tid in tool_ids if tid)
++            ids_ok = len(tool_ids) == 3 and id_labels == expected_labels
++            checks.append(_check("session-tool-ids-match-round", ids_ok,
++                                 {"toolIds": tool_ids, "labels": id_labels}))
++            if not ids_ok:
++                reasons.append("session tool ids %r do not match this round's labels %r"
++                               % (tool_ids, expected_labels))
++
++    if session_binding is not None and isinstance(session_binding, dict) \
++            and not session_binding.get("error"):
++        if round_info is not None and round_info.get("roundId"):
++            checks.append(_check("binding-round-id",
++                                 session_binding.get("roundId") == round_info["roundId"],
++                                 {"binding": session_binding.get("roundId"),
++                                  "round": round_info.get("roundId")}))
++            if session_binding.get("roundId") != round_info["roundId"]:
++                reasons.append("session binding belongs to round %r, not %r"
++                               % (session_binding.get("roundId"), round_info["roundId"]))
++                binding_failed = True
+ 
+     if not reasons:
+         return Verdict("PASS", True, checks)
++    if image_missing:
++        return Verdict("MISSING_IMAGE", False, checks, reasons)
++    if final_missing:
++        return Verdict("MISSING_TOOL_TERMINAL", False, checks, reasons)
++    if binding_failed:
++        return Verdict("BINDING_INCOMPLETE", False, checks, reasons)
+     if not found:
+         return Verdict("MISSING_ASSISTANT_FINAL", False, checks, reasons)
+-    if final_missing:
+-        return Verdict("MISSING_TOOL_TERMINAL", False, checks, reasons)
++    if mode == "error" and not by_label.get("B"):
++        return Verdict("ERROR_B_EXPECTATION_MISMATCH", False, checks, reasons)
++    return Verdict("WRONG_ROUND", False, checks, reasons)
++
++
++def _metadata_checks(checks, reasons, required, forbidden, discard, contract):
++    missing_fields = [key for key in required if key not in discard]
++    checks.append(_check("disconnect-metadata-fields", not missing_fields, missing_fields))
++    if missing_fields:
++        reasons.append("missing deliberate-disconnect metadata fields: %r" % (missing_fields,))
++    bad_payload = [key for key in forbidden if key in discard]
++    checks.append(_check("disconnect-metadata-no-payload", not bad_payload, bad_payload))
++    if bad_payload:
++        reasons.append("fixture metadata carries request/response payload fields: %r"
++                       % (bad_payload,))
++    size = discard.get("responseBytes")
++    checks.append(_check("response-bytes-positive", isinstance(size, int) and size > 0, size))
++    if not isinstance(size, int) or size <= 0:
++        reasons.append("fixture metadata lacks a positive derived responseBytes")
++    digest = str(discard.get("responseSha256") or "")
++    good_sha = len(digest) == 64 and all(ch in "0123456789abcdef" for ch in digest)
++    checks.append(_check("response-sha256-shape", good_sha, digest[:8] + "..."))
++    if not good_sha:
++        reasons.append("fixture metadata lacks a 64-hex derived responseSha256")
++    return bool(missing_fields or bad_payload or not isinstance(size, int)
++                or size <= 0)
++
++
++def _binding_checks(checks, reasons, binding, round_info):
++    """Round-bound unique tool ids; returns (tool_ids, interface_ok)."""
++    if not isinstance(binding, dict) or binding.get("error"):
++        checks.append(_check("session-binding-available", False,
++                             None if not isinstance(binding, dict) else binding.get("error")))
++        reasons.append("session binding failed: %r"
++                       % (binding if not isinstance(binding, dict) else binding.get("error"),))
++        return [], False
++    checks.append(_check("session-binding-available", True, None))
++    tool_calls = binding.get("toolCalls") or []
++    tool_ids = [t.get("id") for t in tool_calls]
++    ids_ok = len(tool_ids) == 3 and len(set(tool_ids)) == 3 and all(tool_ids)
++    checks.append(_check("three-unique-tool-ids", ids_ok, tool_ids))
++    if not ids_ok:
++        reasons.append("expected three unique tool ids, got %r" % (tool_ids,))
++    names_ok = len(tool_calls) == 3 and all(t.get("name") == "c1_multi"
++                                            for t in tool_calls)
++    checks.append(_check("tool-names-c1_multi", names_ok,
++                         [t.get("name") for t in tool_calls]))
++    if not names_ok:
++        reasons.append("tool names are not exactly c1_multi: %r"
++                       % ([t.get("name") for t in tool_calls],))
++    if round_info is not None and round_info.get("roundId"):
++        round_ok = binding.get("roundId") == round_info["roundId"]
++        checks.append(_check("binding-round-id", round_ok,
++                             {"binding": binding.get("roundId"),
++                              "round": round_info.get("roundId")}))
++        if not round_ok:
++            reasons.append("binding belongs to round %r, not %r"
++                           % (binding.get("roundId"), round_info["roundId"]))
++    return tool_ids, ids_ok and names_ok
++
++
++def verify_early_truncation(snap, baseline_hashes, binding, disconnect, stable,
++                            baseline_cards=None, round_info=None, contract=None):
++    """Stage 1 - the stream died before the tool calls completed.
++
++    This stage can NEVER return PASS: it only supports a narrow transport-truncation
++    observation.  Missing labels/images/toolResults are recorded as OPEN, never as a
++    passing check; wrong non-empty arguments are rejected outright.  The original
++    tool-started / image-kept / cancel-recovery expectations stay OPEN.
++    """
++    contract = dict(INTERRUPT_CONTRACT if contract is None else contract)
++    checks, reasons = [], []
++    interface_failed = False
++
++    def flag(name, ok, detail=None):
++        checks.append(_check(name, ok, detail))
++        if not ok:
++            reasons.append(name.replace("-", " "))
++
++    if snap.stop_visible:
++        checks.append(_check("stop-button-absent", False, "stop button still visible"))
++        return Verdict("DISCONNECT_STILL_RUNNING", False, checks,
++                       ["the truncated round is still running"])
++    flag("stop-button-absent", True)
++    flag("assistant-final-absent",
++         not snap.find_assistant_final("C1 final interrupt"), None)
++    duplicates = _duplicate_card_count(snap)
++    flag("no-duplicate-card-content", duplicates == 0, {"duplicates": duplicates})
++    cards = new_cards(snap, baseline_hashes)
++    flag("disconnect-card-count", len(cards) == 3,
++         {"count": len(cards), "protocolNote": "archived interrupt session has three toolCalls"})
++    base_checks, base_reasons = _baseline_state(snap, baseline_hashes, baseline_cards)
++    checks.extend(base_checks)
++    reasons.extend(base_reasons)
++    running = [c.label for c in cards if c.terminal is None]
++    flag("disconnect-cards-terminal", not running, running)
++    labelled = [c.label for c in cards if c.label]
++    if labelled:
++        flag("disconnect-labels-consistent",
++             len(labelled) == len(cards) and sorted(labelled) == ["A", "B", "C"], labelled)
++    else:
++        checks.append(_check("disconnect-labels-open", True,
++                             "OPEN: labels are not guaranteed at this stage (archived "
++                             "real session has empty arguments)"))
++        reasons.append("OPEN: early-truncation card labels are not decidable")
++    missing_images = [c.label or "?" for c in cards if not c.has_image]
++    flag("disconnect-images-present", not missing_images,
++         {"missing": missing_images,
++          "note": "a missing image is rejected at this target gate as well"})
++    tool_ids, interface_ok = _binding_checks(checks, reasons, binding, round_info)
++    interface_failed = not interface_ok
++    tool_calls = (binding.get("toolCalls") or []) if isinstance(binding, dict) else []
++    non_empty = [t for t in tool_calls if (t.get("arguments") or {})]
++    if non_empty:
++        bad = {}
++        for call in non_empty:
++            args = call.get("arguments") or {}
++            label, mode = args.get("label"), args.get("mode")
++            if call.get("name") != "c1_multi" or label not in ("A", "B", "C") \
++                    or mode not in ("interrupt", "interrupt-tools"):
++                bad[call.get("id")] = {"name": call.get("name"), "arguments": args}
++        flag("non-empty-arguments-consistent", not bad, bad)
++        interface_failed = interface_failed or bool(bad)
++        checks.append(_check("arguments-stage", True,
++                             {"note": "non-empty arguments mean this row may belong to the "
++                                      "tool-started stage; the early gate stays OPEN"}))
++    else:
++        checks.append(_check("empty-arguments-recorded", True,
++                             {"note": "archived early truncation has empty arguments; a "
++                                      "narrow transport observation only"}))
++    results = (binding.get("toolResults") or []) if isinstance(binding, dict) else []
++    checks.append(_check("tool-results-observed", True,
++                         {"toolResults": len(results),
++                          "note": "presence means tools executed (tool-started stage), "
++                                  "not a passing early observation"}))
++    discard = disconnect if isinstance(disconnect, dict) else {}
++    metadata_problem = _metadata_checks(checks, reasons,
++                                        contract["requiredFixtureFields"],
++                                        contract["forbiddenFixtureFields"], discard, contract)
++    flag("deliberateDisconnect", discard.get("deliberateDisconnect") is True,
++         discard.get("deliberateDisconnect"))
++    flag("responseEndsDone-false", discard.get("responseEndsDone") is False,
++         discard.get("responseEndsDone"))
++    if round_info is not None and round_info.get("fixtureRequest"):
++        bound = round_info["fixtureRequest"]
++        flag("disconnect-row-bound-to-round",
++             discard.get("serial") == bound.get("serial")
++             and discard.get("fixtureIndex") == bound.get("index"),
++             {"rowSerial": discard.get("serial"), "boundSerial": bound.get("serial")})
++    stable = stable or {}
++    consecutive = int(stable.get("consecutive") or 0)
++    minimum = int(contract["minimumStablePolls"])
++    flag("stable-observation", consecutive >= minimum,
++         {"consecutivePolls": consecutive, "required": minimum})
++    flag("stable-card-set", sorted(stable.get("cardHashes") or []) == sorted(snap.card_hashes()),
++         {"stable": stable.get("cardHashes"), "current": sorted(snap.card_hashes())})
++    reasons.append("OPEN: this early-truncation stage cannot pass; tool-started, "
++                   "image-kept and cancel-recovery items remain OPEN")
++    if running:
++        return Verdict("DISCONNECT_RUNNING_CARD", False, checks, reasons)
++    if metadata_problem or discard.get("deliberateDisconnect") is not True \
++            or discard.get("responseEndsDone") is not False:
++        return Verdict("DISCONNECT_METADATA", False, checks, reasons)
++    if interface_failed:
++        return Verdict("DISCONNECT_BINDING", False, checks, reasons)
++    if consecutive < minimum:
++        return Verdict("DISCONNECT_UNSTABLE", False, checks, reasons)
++    return Verdict("OPEN_EARLY_TRUNCATION", False, checks, reasons)
++
++
++def verify_tool_started_truncation(snap, baseline_hashes, binding, disconnect, stable,
++                                   baseline_cards=None, round_info=None, contract=None,
++                                   expected_mode="interrupt-tools"):
++    """Stage 2 - tools completed (results + images) but the follow-up answer was cut.
++
++    This is the only interrupt stage that may PASS, and only when the original
++    expectations hold: three labelled/terminal/FINAL/image-bearing cards bound to this
++    round's own tool calls/results, no assistant final, deliberate-disconnect metadata
++    on the follow-up request, and a stable observation.  Missing labels, images,
++    arguments or tool results are failures here, never silent UNKNOWN passes.
++    """
++    contract = dict(INTERRUPT_CONTRACT if contract is None else contract)
++    stage = contract["stages"]["tool_started"]
++    checks, reasons = [], []
++    interface_failed = False
++
++    def require(name, ok, detail=None):
++        nonlocal interface_failed
++        checks.append(_check(name, ok, detail))
++        if not ok:
++            reasons.append(name.replace("-", " "))
++
++    if snap.stop_visible:
++        checks.append(_check("stop-button-absent", False, "stop button still visible"))
++        return Verdict("DISCONNECT_STILL_RUNNING", False, checks,
++                       ["the tool-started truncated round is still running"])
++    require("stop-button-absent", True)
++    require("assistant-final-absent",
++            not snap.find_assistant_final("C1 final interrupt-tools"), None)
++    duplicates = _duplicate_card_count(snap)
++    require("no-duplicate-card-content", duplicates == 0, {"duplicates": duplicates})
++    if duplicates:
++        return Verdict("DUPLICATE_CARDS", False, checks, reasons)
++    cards = new_cards(snap, baseline_hashes)
++    require("disconnect-card-count", len(cards) == int(stage["expectedCardCount"]),
++            {"count": len(cards), "expected": stage["expectedCardCount"]})
++    base_checks, base_reasons = _baseline_state(snap, baseline_hashes, baseline_cards)
++    checks.extend(base_checks)
++    reasons.extend(base_reasons)
++    by_label = {c.label: c for c in cards if c.label}
++    require("labels-ABC", sorted(by_label) == ["A", "B", "C"], sorted(by_label))
++    if sorted(by_label) != ["A", "B", "C"]:
++        return Verdict("DISCONNECT_LABELS_MISSING", False, checks, reasons)
++    modes = {label: card.mode for label, card in by_label.items()}
++    require("card-modes-match-stage", all(mode == expected_mode for mode in modes.values()),
++            modes)
++    terminal_missing = [label for label, card in by_label.items() if card.terminal is None]
++    require("cards-terminal", not terminal_missing, terminal_missing)
++    wrong_terminal = {label: card.terminal for label, card in by_label.items()
++                      if card.terminal != stage["cardTerminals"]}
++    require("cards-terminal-success", not wrong_terminal, wrong_terminal)
++    image_missing = [label for label, card in by_label.items() if not card.has_image]
++    require("cards-have-image", not image_missing, image_missing)
++    finals_ok = {}
++    for label, card in by_label.items():
++        if label not in card.finals:
++            finals_ok[label] = "missing FINAL-%s" % label
++        others = [marker for marker in card.finals if marker != label]
++        if others:
++            finals_ok[label] = "foreign FINAL markers: %r" % (others,)
++    require("finals-per-label", not finals_ok, finals_ok)
++    tool_ids, ids_ok = _binding_checks(checks, reasons, binding, round_info)
++    if not ids_ok:
++        interface_failed = True
++    if isinstance(binding, dict) and not binding.get("error"):
++        strict_checks, strict_reasons, strict_failed = strict_tool_binding(
++            expected_mode, cards, binding, round_info=round_info)
++        checks.extend(strict_checks)
++        reasons.extend(strict_reasons)
++        interface_failed = interface_failed or strict_failed
++        results = binding.get("toolResults") or []
++        require("tool-results-present", len(results) == 3, {"count": len(results)})
++        require("tool-results-have-image",
++                len(results) == 3 and all(int(r.get("imageCount") or 0) > 0 for r in results),
++                [r.get("imageCount") for r in results])
++    else:
++        interface_failed = True
++    discard = disconnect if isinstance(disconnect, dict) else {}
++    followup = discard.get("followup") if isinstance(discard.get("followup"), dict) else {}
++    tool_request = discard.get("toolRequest") if isinstance(discard.get("toolRequest"),
++                                                            dict) else {}
++    metadata_problem = _metadata_checks(checks, reasons,
++                                        contract["requiredFixtureFields"],
++                                        contract["forbiddenFixtureFields"], followup, contract)
++    require("followup-deliberateDisconnect",
++            followup.get("deliberateDisconnect") is True,
++            followup.get("deliberateDisconnect"))
++    require("followup-endsBeforeDone", followup.get("responseEndsDone") is False,
++            followup.get("responseEndsDone"))
++    require("tool-request-completed", tool_request.get("responseEndsDone") is True,
++            tool_request.get("responseEndsDone"))
++    if round_info is not None and round_info.get("fixtureRequest"):
++        bound = round_info["fixtureRequest"]
++        require("followup-row-bound-to-round",
++                followup.get("serial") == bound.get("serial")
++                and isinstance(bound.get("index"), int)
++                and followup.get("fixtureIndex") == bound.get("index") + 1,
++                {"serial": followup.get("serial"), "index": followup.get("fixtureIndex"),
++                 "toolRequestIndex": bound.get("index")})
++        require("tool-request-row-bound",
++                isinstance(tool_request.get("serial"), int)
++                and isinstance(tool_request.get("fixtureIndex"), int)
++                and isinstance(followup.get("fixtureIndex"), int)
++                and tool_request.get("fixtureIndex") == followup.get("fixtureIndex") - 1,
++                {"toolSerial": tool_request.get("serial"),
++                 "toolIndex": tool_request.get("fixtureIndex"),
++                 "followupIndex": followup.get("fixtureIndex")})
++    stable = stable or {}
++    consecutive = int(stable.get("consecutive") or 0)
++    minimum = int(contract["minimumStablePolls"])
++    require("stable-observation", consecutive >= minimum,
++            {"consecutivePolls": consecutive, "required": minimum})
++    require("stable-card-set",
++            sorted(stable.get("cardHashes") or []) == sorted(snap.card_hashes()),
++            {"stable": stable.get("cardHashes"), "current": sorted(snap.card_hashes())})
++    if not reasons:
++        return Verdict("PASS", True, checks, [])
++    if terminal_missing:
++        return Verdict("DISCONNECT_RUNNING_CARD", False, checks, reasons)
+     if image_missing:
+         return Verdict("MISSING_IMAGE", False, checks, reasons)
+-    if mode == "error" and not by_label.get("B"):
+-        return Verdict("ERROR_B_EXPECTATION_MISMATCH", False, checks, reasons)
+-    return Verdict("WRONG_ROUND", False, checks, reasons)
+\ No newline at end of file
++    if metadata_problem or not followup or followup.get("deliberateDisconnect") is not True \
++            or followup.get("responseEndsDone") is not False:
++        return Verdict("DISCONNECT_METADATA", False, checks, reasons)
++    if interface_failed:
++        return Verdict("DISCONNECT_BINDING", False, checks, reasons)
++    if consecutive < minimum:
++        return Verdict("DISCONNECT_UNSTABLE", False, checks, reasons)
++    return Verdict("DISCONNECT_INCOMPLETE", False, checks, reasons)
+--- a/tools/ds3r1/fakeworld.py
++++ b/tools/ds3r1/fakeworld.py
+@@ -64,7 +64,13 @@
+                     "model", "provider", "stop_visible", "running", "polls_since_send",
+                     "scrolled_away", "engine_state", "layout_calls", "tap_calls", "sends",
+                     "user_ts", "other_sessions", "session_path", "apk_content",
+-                    "chip_provider", "chip_wide", "probe_state", "local_probes")
++                    "chip_provider", "chip_wide", "probe_state", "local_probes",
++                    # DS3-R1 additions: foreground window, simulated process identities,
++                    # fixture metadata mode and fault-injection knobs for the new gates.
++                    "foreground_pkg", "app_pid", "engine_pid", "last_engine_pid",
++                    "engine_start_ticks", "engine_generation", "ps_mode", "decoy_node_pid",
++                    "tool_results", "fixture_metadata", "interrupt_images", "fixture_rounds",
++                    "session_tamper", "engine_stop_leaves_process", "engine_restart_same_pid")
+ 
+     def __init__(self, config, **opts):
+         self.cfg = config
+@@ -108,6 +114,22 @@
+         self.pending_png = None
+         self.probe_state = None
+         self.local_probes = []
++        # --- process/foreground simulation (device-shaped ps/proc replies) ---
++        self.foreground_pkg = opts.get("foreground_pkg")
++        self.app_pid = int(opts.get("app_pid", 4100))
++        self.engine_pid = int(opts.get("engine_pid", 4401))
++        self.last_engine_pid = self.engine_pid
++        self.engine_start_ticks = int(opts.get("engine_start_ticks", 120000))
++        self.engine_generation = int(opts.get("engine_generation", 1))
++        self.ps_mode = opts.get("ps_mode", "ok")   # ok | fail | timeout | empty | decoy_only
++        self.decoy_node_pid = int(opts.get("decoy_node_pid", 0))
++        self.tool_results = bool(opts.get("tool_results", True))
++        self.fixture_metadata = opts.get("fixture_metadata", "ok")  # ok | missing | wrong | stale
++        self.interrupt_images = bool(opts.get("interrupt_images", False))
++        self.fixture_rounds = []
++        self.session_tamper = opts.get("session_tamper")  # None | drop_tool_result | ...
++        self.engine_stop_leaves_process = bool(opts.get("engine_stop_leaves_process", False))
++        self.engine_restart_same_pid = bool(opts.get("engine_restart_same_pid", False))
+ 
+     # ------------------------------------------------------------ state persistence
+     def to_state(self) -> dict:
+@@ -122,6 +144,7 @@
+         state["tool_calls"] = [list(x) for x in self.tool_calls]
+         state["user_ts"] = list(self.user_ts)
+         state["other_sessions"] = dict(self.other_sessions)
++        state["fixture_rounds"] = list(self.fixture_rounds)
+         return state
+ 
+     def load_state(self, state: dict) -> None:
+@@ -137,34 +160,51 @@
+         self.tool_calls = [tuple(x) for x in state.get("tool_calls", [])]
+         self.user_ts = list(state.get("user_ts", []))
+         self.other_sessions = dict(state.get("other_sessions") or {})
++        self.fixture_rounds = list(state.get("fixture_rounds") or [])
+         self.opts = dict(self.opts)
+ 
+     # ------------------------------------------------------------ UI content
+-    def _card_desc(self, label, mode, terminal, output, image=True):
++    def _card_desc(self, label, mode, terminal, output, image=True, index=0):
+         out = output
+         if image and self.include_images:
+             out = out + (ABORT_IMAGE if mode == "abort" else IMAGE_NOTE)
++        # Each round renders its own duration, exactly like real tool cards, so two
++        # rounds never produce byte-identical card content (duplicates stay detectable).
+         return ARCHIVED_CARD_STYLE.format(terminal="成功" if terminal == "success" else "失败",
+-                                          duration="6.0", label=label, mode=mode,
++                                          duration="%.1f" % (6.0 + 0.1 * index),
++                                          label=label, mode=mode,
+                                           output=out if out.endswith("\n") else out + "\n")[:-1]
+ 
+-    def _make_round_cards(self, mode):
++    def _make_round_cards(self, mode, index=0):
+         built = []
+         if mode == "abort":
+             for label in "ABC":
+                 desc = self._card_desc(label, "abort", "error", "partial-%s-3" % label,
+-                                       image=not self.abort_zero_images)
++                                       image=not self.abort_zero_images, index=index)
+                 built.append(desc)
+         elif mode == "error":
+             for label in "ABC":
+                 if label == "B":
+                     output = "FINAL-B" if self.error_b_final else "partial-B-3"
+-                    built.append(self._card_desc(label, "error", "error", output))
++                    built.append(self._card_desc(label, "error", "error", output,
++                                                 image=False, index=index))
+                 else:
+-                    built.append(self._card_desc(label, "error", "success", "FINAL-%s" % label))
++                    built.append(self._card_desc(label, "error", "success",
++                                                 "FINAL-%s" % label, index=index))
++        elif mode == "interrupt":
++            # Archived real interrupt session: the stream is cut before tool results, so
++            # the toolCall arguments are {} and the UI cannot be assumed to know
++            # label/mode or to render an image.  Cards are terminal (error).
++            for label in "ABC":
++                desc = ('工具 c1_multi，执行失败，耗时 0.0s\n'
++                        '入参: {}\npartial-%s-3' % label)
++                if self.interrupt_images and self.include_images:
++                    desc = desc + "\n" + IMAGE_NOTE + "\n" + ABORT_IMAGE
++                built.append(desc)
+         else:
+             for label in "ABC":
+-                built.append(self._card_desc(label, mode, "success", "FINAL-%s" % label))
++                built.append(self._card_desc(label, mode, "success", "FINAL-%s" % label,
++                                             index=index))
+         return built
+ 
+     def _visible_provider_label(self):
+@@ -271,13 +311,41 @@
+             calls = [tc for tc in self.tool_calls if tc[3] == i]
+             assistant_id = "a%d" % i
+             content = [{"type": "text", "text": "C1 prefix " + calls[0][2]}] if calls else []
++            calls_are_truncated = any(tc[2] == "interrupt" for tc in calls)
+             content += [{"type": "toolCall", "id": tc[0], "name": "c1_multi",
+-                         "arguments": {"label": tc[1], "mode": tc[2]}} for tc in calls]
++                         "arguments": {} if calls_are_truncated
++                         else {"label": tc[1], "mode": tc[2]}} for tc in calls]
+             rows.append({"type": "message", "id": assistant_id, "parentId": leaf,
+                          "timestamp": self._ts_iso(ts_ms + 200),
+                          "message": {"role": "assistant", "timestamp": ts_ms + 200,
+                                      "content": content}})
+             leaf = assistant_id
++            if self.tool_results and not calls_are_truncated:
++                for tc in calls:
++                    tid, label, mode = tc[0], tc[1], tc[2]
++                    with_image = mode in ("success", "large", "interrupt-tools") or \
++                        (mode == "error" and label in ("A", "C"))
++                    if mode == "abort":
++                        text = "C1 abort " + label
++                    elif mode == "error" and label == "B":
++                        text = "FINAL-B" if self.error_b_final else "C1 error B"
++                    else:
++                        text = "FINAL-" + label
++                    parts = [{"type": "text", "text": text}]
++                    if with_image:
++                        parts.append({"type": "image",
++                                      "data": base64.b64encode(
++                                          b"\x89PNG\r\n\x1a\nFAKE-IMAGE").decode("ascii")})
++                        parts.append({"type": "text", "text": IMAGE_NOTE})
++                    result_id = "t%d%s" % (i, label)
++                    rows.append({"type": "message", "id": result_id, "parentId": leaf,
++                                 "timestamp": self._ts_iso(ts_ms + 300),
++                                 "message": {"role": "toolResult", "toolCallId": tid,
++                                             "toolName": "c1_multi", "content": parts}})
++                    if self.session_tamper == "drop_tool_result" and label == "B":
++                        rows.pop()
++                        continue
++                    leaf = result_id
+             for mode, final in ASSISTANT_FINAL.items():
+                 if any(tc[2] == mode and tc[3] == i for tc in calls) and not self.missing_final:
+                     final_id = "f%d%s" % (i, mode)
+@@ -305,8 +373,19 @@
+         if self.page == "engine":
+             if self.engine_state == "running" and abs(y - 650) < 200 and x < 400:
+                 self.engine_state = "stopped"
++                self.last_engine_pid = self.engine_pid
++                if not self.engine_stop_leaves_process:
++                    self.engine_pid = None      # the engine process is really gone
++                self.engine_generation += 1
+             elif self.engine_state == "stopped" and abs(y - 650) < 200 and x < 400:
+                 self.engine_state = "running"
++                if self.engine_restart_same_pid:
++                    self.engine_pid = self.last_engine_pid   # identity reuse defect
++                else:
++                    self.engine_pid = self.last_engine_pid + 137
++                    self.engine_start_ticks += 1000  # new start identity
++                self.last_engine_pid = self.engine_pid
++                self.engine_generation += 1
+             elif y > 2800:
+                 self.page = {"聊天": "chat", "引擎": "engine", "会话": "chat", "设置": "engine"}.get(
+                     self._last_nav_from_x(x), "engine")
+@@ -356,17 +435,19 @@
+             self.local_probes.append({"nonce": probe[1], "modelRequestsBefore": len(self.sends)})
+             self.composer = ""
+             return
+-        m = re.search(r"C1R2 (success|error|abort|large)", text)
++        m = re.search(r"C1R2 (interrupt-tools|interrupt|success|error|abort|large)", text)
+         if not m:
+             return
+         mode = m.group(1)
+         import time as _time
+         sent_ms = int(_time.time() * 1000)
+         self.sends.append((mode, text))
+-        if self.cfg.get("fixtureRequestLog") and not self.opts.get("suppress_fixture_log"):
+-            row = {"at": sent_ms, "mode": mode, "serial": len(self.sends), "followup": False}
+-            with open(self.cfg["fixtureRequestLog"], "a", encoding="utf8", newline="\n") as f:
+-                f.write(json.dumps(row) + "\n")
++        # Stage semantics of the controlled truncation:
++        #   interrupt       -> the first response is cut before tools complete (early)
++        #   interrupt-tools -> the tool request completes, the follow-up answer is cut
++        truncated_first = mode == "interrupt"
++        self._append_fixture_row(mode, sent_ms, followup=False,
++                                 truncated=truncated_first)
+         index = len(self.session_users)
+         self.user_ts.append(sent_ms)
+         self.session_users.append(text)
+@@ -381,10 +462,41 @@
+             path, raw = self.concurrent_session_on_send
+             self.other_sessions[path] = raw
+ 
++    def _append_fixture_row(self, mode, sent_ms, followup, truncated):
++        """Append one derived-metadata row (never request/response bodies)."""
++        if not self.cfg.get("fixtureRequestLog") or self.opts.get("suppress_fixture_log"):
++            return None
++        row = {"at": sent_ms, "mode": mode, "serial": len(self.sends),
++               "followup": bool(followup)}
++        if self.fixture_metadata == "ok":
++            row.update({
++                "deliberateDisconnect": bool(truncated),
++                "responseEndsDone": not truncated,
++                "responseBytes": len(mode) * 997 + (311 if not followup else 197),
++                "responseSha256": _sha(("fixture-response:%s:%s" % (mode, followup)).encode("utf8")),
++                "responseTruncated": bool(truncated),
++                "engineGeneration": self.engine_generation,
++                "enginePid": self.engine_pid,
++            })
++        elif self.fixture_metadata == "stale":
++            row.update({"at": sent_ms - 600000, "deliberateDisconnect": bool(truncated),
++                        "responseEndsDone": not truncated, "responseBytes": 12345,
++                        "responseSha256": _sha(b"stale")})
++        elif self.fixture_metadata == "wrong":
++            row.update({"deliberateDisconnect": not truncated,
++                        "responseEndsDone": True, "responseBytes": 0,
++                        "responseSha256": "not-a-sha256"})
++        elif self.fixture_metadata == "missing":
++            pass
++        self.fixture_rounds.append(row)
++        with open(self.cfg["fixtureRequestLog"], "a", encoding="utf8", newline="\n") as f:
++            f.write(json.dumps(row) + "\n")
++        return row
++
+     def _settle_abort(self):
+         if self.running != "abort":
+             return
+-        self.cards.extend(self._make_round_cards("abort"))
++        self.cards.extend(self._make_round_cards("abort", len(self.session_users) - 1))
+         self.stop_visible = False
+         self.running = None
+ 
+@@ -399,12 +511,18 @@
+         mode = self.running
+         if mode == "abort":
+             return
+-        new = self._make_round_cards(mode)
++        new = self._make_round_cards(mode, len(self.session_users) - 1)
+         if self.reuse_old_cards:
+             new = list(self.cards[:3])
+         self.cards.extend(new)
+-        if mode != "abort" and not self.missing_final:
++        if mode != "abort" and mode in ASSISTANT_FINAL and not self.missing_final:
+             self.assistant.append(ASSISTANT_FINAL[mode])
++        if mode == "interrupt-tools":
++            # tools completed (cards with FINAL + image already rendered); the follow-up
++            # answer is the truncated request, so no assistant final is appended.
++            import time as _time
++            self._append_fixture_row(mode, int(_time.time() * 1000), followup=True,
++                                     truncated=True)
+         self.stop_visible = False
+         self.running = None
+ 
+@@ -449,10 +567,53 @@
+     def _focus_line(self, package, activity="com.pipocket.pipocket.MainActivity"):
+         return "mCurrentFocus=Window{1 u0 %s/%s}" % (package, activity)
+ 
++    # ------------------------------------------------------------ process simulation
++    def _pid_row(self, pid):
++        pid = int(pid)
++        if pid == self.app_pid:
++            return {"pid": pid, "ppid": 1, "name": self.cfg["package"],
++                    "argv": [self.cfg["package"]], "start": 100000}
++        if self.engine_pid and pid == int(self.engine_pid):
++            pkg = self.cfg["package"]
++            return {"pid": pid, "ppid": self.app_pid, "name": "libnode.so",
++                    "argv": ["/data/app/%s-1/lib/arm64/libnode.so" % pkg,
++                             "/data/data/%s/files/engine/pi.js" % pkg],
++                    "start": self.engine_start_ticks}
++        if self.decoy_node_pid and pid == self.decoy_node_pid:
++            return {"pid": pid, "ppid": 1, "name": "node",
++                    "argv": ["/system/bin/node", "--worker"], "start": 77777}
++        return None
++
++    def _proc_stat(self, pid, row):
++        # field 22 is starttime; the parser splits after the last ')'.
++        return "%d (%s) S %d %s 20 0 8 0 %d 0 0" % (
++            row["pid"], row["name"], row["ppid"], "0 " * 13, row["start"])
++
++    def _ps_output(self, with_o):
++        rows = []
++        for pid in (self.app_pid, self.engine_pid, self.decoy_node_pid or None):
++            if pid is None:
++                continue
++            row = self._pid_row(pid)
++            if row is not None:
++                rows.append(row)
++        if with_o:
++            lines = ["PID PPID NAME ARGS"]
++            for row in rows:
++                lines.append("%d %d %s %s" % (row["pid"], row["ppid"], row["name"],
++                                              " ".join(row["argv"])))
++        else:
++            lines = ["USER PID PPID VSZ RSS WCHAN ADDR S NAME"]
++            for row in rows:
++                lines.append("u0_a123 %d %d 123456 23456 0 0 S %s"
++                             % (row["pid"], row["ppid"], row["name"]))
++        return ("\n".join(lines) + "\n").encode()
++
+     def _shell(self, args):
+         if args[:2] == ["dumpsys", "window"]:
+-            pkg = self.cfg["package"]
+-            variant = self.focus_variant
++            pkg = self.foreground_pkg or self.cfg["package"]
++            variant = self.focus_variant if (self.foreground_pkg or "exact_fg") == "exact_fg" \
++                else self.focus_variant
+             if variant == "exact":
+                 lines = [self._focus_line(pkg)]
+             elif variant == "prefix-other":
+@@ -482,9 +643,35 @@
+         if args[:1] == ["am"] and "start" in args:
+             self.page = "chat"
+             self.composer = ""
++            self.foreground_pkg = None       # the app comes back to the foreground
+             return {"exit": 0}
+         if args[:1] == ["settings"]:
+             return {"exit": 0, "stdout": b"com.iflytek.inputmethod/.FlyIME\n"}
++        if args[:1] == ["ps"]:
++            # Simulated process table.  DS3-R1 process identity gates must be able to
++            # tell the app's own engine child from a decoy or an unknown ps result.
++            if self.ps_mode == "fail":
++                return {"exit": 1, "stderr": b"ps: permission denied"}
++            if self.ps_mode == "timeout":
++                return {"exit": 124, "stderr": b"ps timed out"}
++            if self.ps_mode == "empty":
++                return {"exit": 0, "stdout": b""}
++            return {"exit": 0, "stdout": self._ps_output("-o" in args)}
++        if args[:1] == ["cat"] and len(args) >= 2:
++            path = args[1]
++            if path.startswith("/proc/") and path.endswith("/stat"):
++                pid = path.split("/")[2]
++                row = self._pid_row(pid)
++                if row is None:
++                    return {"exit": 1, "stderr": b"no such process"}
++                return {"exit": 0, "stdout": (self._proc_stat(pid, row) + "\n").encode()}
++            if path.startswith("/proc/") and path.endswith("/cmdline"):
++                pid = path.split("/")[2]
++                row = self._pid_row(pid)
++                if row is None:
++                    return {"exit": 1, "stderr": b"no such process"}
++                return {"exit": 0, "stdout": ("\x00".join(row["argv"]) + "\x00").encode()}
++            return {"exit": 1, "stderr": b"no such file"}
+         if args[:1] == ["input"]:
+             op = args[1] if len(args) > 1 else ""
+             if op == "tap":
+@@ -497,6 +684,8 @@
+                 code = args[2]
+                 if code == "KEYCODE_DEL":
+                     self.composer = self.composer[:-1]
++                elif code in ("3", "KEYCODE_HOME"):
++                    self.foreground_pkg = self.opts.get("home_package", "com.android.launcher3")
+                 return {"exit": 0}
+             if op == "swipe":
+                 if not self.stop_visible:
+--- a/tools/ds3r1/layout.py
++++ b/tools/ds3r1/layout.py
+@@ -39,6 +39,13 @@
+ FINAL_RE = re.compile(r"FINAL-([A-Z])")
+ PARTIAL_RE = re.compile(r"partial-([A-Z])-(\d+)")
+ IMAGE_MARKERS = ("[Image: original ", "图片 · image/")
++# Archived real card rendering (C3-R3 phone dumps): the model image text marker and the
++# UI image meta line.  They are removed before comparing card text with the session
++# toolResult text, so the comparison is exact on the model-authored text only.
++IMAGE_MARKER_RE = re.compile(
++    r"\[Image: original \d+x\d+, displayed at \d+x\d+\. "
++    r"Multiply coordinates by [0-9.]+ to map to original image\.\]")
++IMAGE_META_RE = re.compile(r"图片 · image/png · 约 [0-9.]+ KB（点图放大）")
+ 
+ 
+ class LayoutInvalid(RuntimeError):
+@@ -142,6 +149,18 @@
+     @property
+     def partials(self):
+         return PARTIAL_RE.findall(self.output_text)
++
++    @property
++    def visible_text(self) -> str:
++        """Model-authored card text with image rendering markers removed."""
++        text = IMAGE_MARKER_RE.sub("", self.output_text)
++        text = IMAGE_META_RE.sub("", text)
++        return text.strip()
++
++    @property
++    def image_marker_count(self) -> int:
++        return len(IMAGE_MARKER_RE.findall(self.output_text)) + \
++            len(IMAGE_META_RE.findall(self.output_text))
+ 
+     def to_dict(self):
+         return {"label": self.label, "mode": self.mode, "terminal": self.terminal,
+--- a/tools/ds3r1/session_probe.py
++++ b/tools/ds3r1/session_probe.py
+@@ -212,13 +212,15 @@
+                    if isinstance(row, dict) and row.get("type") and row.get("id")]
+         if not entries:
+             return {"header": header, "leafId": None, "provider": None, "modelId": None,
+-                    "thinkingLevel": None, "users": [], "toolCalls": [], "assistantTexts": [],
+-                    "chainIds": [], "rowCount": len(rows), "sha256": _sha(raw), "bytes": len(raw)}
++                    "thinkingLevel": None, "users": [], "toolCalls": [], "toolResults": [],
++                    "assistantTexts": [], "chainIds": [], "rowCount": len(rows),
++                    "sha256": _sha(raw), "bytes": len(raw)}
+         by_id = {row["id"]: (idx, row) for idx, row in entries}
+         if explicit_leaf and leaf_id is None:
+             return {"header": header, "leafId": None, "provider": None, "modelId": None,
+-                    "thinkingLevel": None, "users": [], "toolCalls": [], "assistantTexts": [],
+-                    "chainIds": [], "rowCount": len(rows), "sha256": _sha(raw), "bytes": len(raw)}
++                    "thinkingLevel": None, "users": [], "toolCalls": [], "toolResults": [],
++                    "assistantTexts": [], "chainIds": [], "rowCount": len(rows),
++                    "sha256": _sha(raw), "bytes": len(raw)}
+         if explicit_leaf and leaf_id not in by_id:
+             raise SessionProbeError("App active leaf is absent from the current session file")
+         leaf = by_id[leaf_id][1] if explicit_leaf else entries[-1][1]
+@@ -239,9 +241,9 @@
+             current = by_id[parent][1]
+         chain.reverse()
+         state = {"header": header, "leafId": leaf["id"], "provider": None, "modelId": None,
+-                 "thinkingLevel": None, "users": [], "toolCalls": [], "assistantTexts": [],
+-                 "chainIds": [row["id"] for row in chain], "rowCount": len(rows),
+-                 "sha256": _sha(raw), "bytes": len(raw)}
++                 "thinkingLevel": None, "users": [], "toolCalls": [], "toolResults": [],
++                 "assistantTexts": [], "chainIds": [row["id"] for row in chain],
++                 "rowCount": len(rows), "sha256": _sha(raw), "bytes": len(raw)}
+         for row in chain:
+             kind = row.get("type")
+             if kind == "model_change":
+@@ -280,6 +282,30 @@
+                             state["assistantTexts"].append({
+                                 "entryId": row["id"], "text": part["text"],
+                                 "userIndex": user_index})
++                elif role == "toolResult":
++                    # Archived real sessions (C3-R3 phone traces) carry one toolResult
++                    # message per toolCallId: text/image parts only.  Only derived
++                    # metadata is kept; image bytes never enter evidence.
++                    content = msg.get("content")
++                    if not isinstance(content, list):
++                        continue
++                    user_index = len(state["users"]) - 1
++                    texts, images, image_bytes = [], 0, 0
++                    for part in content:
++                        if not isinstance(part, dict):
++                            continue
++                        if part.get("type") == "text" and part.get("text"):
++                            texts.append(part["text"])
++                        elif part.get("type") == "image":
++                            images += 1
++                            data = part.get("data")
++                            if isinstance(data, str):
++                                image_bytes += len(data) * 3 // 4
++                    state["toolResults"].append({
++                        "entryId": row["id"], "toolCallId": msg.get("toolCallId"),
++                        "toolName": msg.get("toolName"), "texts": texts,
++                        "imageCount": images, "imageBytesApprox": image_bytes,
++                        "userIndex": user_index})
+         return state
+ 
+     # ------------------------------------------------------------------ binding
+@@ -416,10 +442,12 @@
+             raise SessionProbeError("bound user text %r != prompt %r" % (users[0]["text"], prompt))
+         user_index = state["users"].index(users[0])
+         tool_calls = [t for t in state["toolCalls"] if t["userIndex"] == user_index]
++        tool_results = [t for t in state["toolResults"] if t["userIndex"] == user_index]
+         texts = [t["text"] for t in state["assistantTexts"] if t["userIndex"] == user_index]
+         return {"sessionPath": path, "sessionSha256": state["sha256"],
+                 "provider": state["provider"], "modelId": state["modelId"],
+-                "toolCalls": tool_calls, "assistantTexts": texts,
++                "toolCalls": tool_calls, "toolResults": tool_results,
++                "assistantTexts": texts,
+                 "userCount": len(state["users"]), "userEntryId": user_entry,
+                 "leafId": state["leafId"], "branchIds": state["chainIds"]}
+ 

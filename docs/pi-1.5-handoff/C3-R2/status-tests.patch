@@ -1,0 +1,46 @@
+diff --git a/app/lib/async_runs.dart b/app/lib/async_runs.dart
+index 9b84ae3..4c8bea7 100644
+--- a/app/lib/async_runs.dart
++++ b/app/lib/async_runs.dart
+@@ -321,10 +321,8 @@ String _state(String? logText, String? terminalText, String? statusText,
+     if (s == 'partial') return '部分完成';
+     if (s == 'rejected') return '已拒绝';
+     return '状态未知';
+-  } else if ((statusText ?? '').trim().isNotEmpty &&
+-      (logText ?? '').isEmpty &&
+-      (terminalText ?? '').isEmpty) {
+-    // status.json 存在但损坏/无 state，且没有任何其它判据 ⇒ 状态未知（不要猜运行中）。
++  } else if (statusText != null) {
++    // status.json 存在但损坏/无 state，不能用旧日志猜测终态。
+     return '状态未知';
+   }
+   final ended = _field(logText, 'Ended');
+diff --git a/app/test/logic/async_runs_084_test.dart b/app/test/logic/async_runs_084_test.dart
+index 579b42f..4cc0b6d 100644
+--- a/app/test/logic/async_runs_084_test.dart
++++ b/app/test/logic/async_runs_084_test.dart
+@@ -79,9 +79,22 @@ void main() {
+   final completed = parseAsyncRun(runId: 'x', statusText: st('completed'), logText: logText, ageSeconds: 5);
+   check(completed?.state == '已完成', 'status=completed + 日志 Ended ⇒ 已完成');
+   check(p('not-json')?.state == '状态未知', 'status 损坏但无其他文件 ⇒ 状态未知（不抛异常，同 terminal 半写入口径）');
+-  check(parseAsyncRun(runId: 'x', statusText: 'not-json', logText: logText)?.state == '已完成',
+-      'status 损坏时回退日志判据（不抛异常）');
++  check(parseAsyncRun(runId: 'x', statusText: 'not-json', logText: logText, terminalText: terminalText)?.state == '状态未知',
++      '损坏状态与真实失败 run 的日志和 terminal 并存时不误报成功');
++  check(parseAsyncRun(runId: 'x', statusText: '', logText: logText, terminalText: terminalText)?.state == '状态未知',
++      '空状态文件与真实失败 run 的日志和 terminal 并存时不误报成功');
+ 
++  // 合成状态只验证 App 对源码契约的处理，不表示这些终态已由上游运行产生。
++  for (final entry in {
++    'paused': '已暂停',
++    'partial': '部分完成',
++    'rejected': '已拒绝',
++    'future_unknown': '状态未知',
++  }.entries) {
++    final result = parseAsyncRun(runId: 'x', statusText: st(entry.key));
++    check(result?.state == entry.value && result?.state != '已完成',
++        '合成状态 ${entry.key} 无日志/terminal ⇒ ${entry.value}');
++  }
+   // ④ 兼容旧 run：没有 status.json 时行为不变。
+   final old = parseAsyncRun(runId: 'old', logText: logText, terminalText: terminalText);
+   check(old?.state == '已完成', '无 status.json 的旧 run 保持旧行为');

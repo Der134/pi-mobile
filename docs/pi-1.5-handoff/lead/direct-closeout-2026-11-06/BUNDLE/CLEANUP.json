@@ -1,0 +1,21 @@
+{
+  "status": "RETAINED_POLICY_REJECTION",
+  "attemptedAction": "Native PowerShell Remove-Item -LiteralPath -Recurse -Force, after verifying exact absolute ownership paths stay inside system TEMP",
+  "automaticReview": "CreateProcess rejected: blocked by policy",
+  "commandStarted": false,
+  "retried": false,
+  "alternateShellOrMethodUsed": false,
+  "targets": [
+    {
+      "path": "C:/Users/12648/AppData/Local/Temp/pipocket-bundle-closeout-20261106-knfg8ys6",
+      "owner": "bundle_runtime_closeout self-created 2026-11-06",
+      "status": "retained"
+    },
+    {
+      "path": "C:/Users/12648/AppData/Local/Temp/pipocket-bundle-reproduce-20261106-6uco9jqq",
+      "owner": "bundle_runtime_closeout self-created 2026-11-06",
+      "status": "retained"
+    }
+  ],
+  "boundary": "No deletion or retry of any old or newly rejected TEMP root; final bundle archive and evidence are complete"
+}

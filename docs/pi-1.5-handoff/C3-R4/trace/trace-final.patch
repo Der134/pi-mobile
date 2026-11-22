@@ -1,0 +1,69 @@
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -1027,7 +1027,27 @@
+   }
+ 
+   /// 严格按 \n 切帧、剥行尾 \r（rpc.md framing 要求）
++  // C3-R3 diagnostic build only. Never enabled in normal builds.
++  void _c3Trace(EngineGeneration g, String phase,
++      {String? id, String? raw, bool? completed}) {
++    if (!const bool.fromEnvironment('C3_R3_TRACE')) return;
++    try {
++      final row = <String, dynamic>{
++        'phase': phase,
++        'generation': g.generationId,
++        'pendingIds': g.pending.keys.toList(),
++        'id': id,
++        'completed': completed,
++        'raw': raw,
++        'at': DateTime.now().toIso8601String(),
++      };
++      File('${g.spec.supportPath}/probe-c3-r3-rpc.jsonl')
++          .writeAsStringSync('${jsonEncode(row)}\n', mode: FileMode.append);
++    } catch (_) {}
++  }
++
+   void _onLine(EngineGeneration g, String raw) {
++    _c3Trace(g, _owns(g) ? 'line' : 'stale-line', raw: raw);
+     if (!_owns(g)) return;
+     final diagFrames = g.diagFrames && _publishes(g);
+     final diagSentAt = g.diagSentAt;
+@@ -1085,6 +1105,8 @@
+       final rid = obj['id'] as String;
+       final pending = g.pending.remove(rid);
+       pending?.timer?.cancel();
++      _c3Trace(g, 'response', id: rid,
++          completed: pending != null && !pending.completer.isCompleted);
+       if (pending != null && !pending.completer.isCompleted) pending.completer.complete(obj);
+       // ISSUE-061 Phase-4：诊断开启时，compact/abort 的**响应帧**与时间差落盘。
+       // 「有出帧行、没有对应的入帧行」= 请求发出去了但对端没答（provider stall /
+@@ -1179,6 +1201,7 @@
+     catch (e, stack) { return Future.error(RpcNotWrittenException('$e'), stack); }
+     final pending = EnginePending();
+     g.pending[id] = pending;
++    _c3Trace(g, 'send', id: id, raw: frame);
+     final diagFrames = g.diagFrames;
+     final diagSentAt = g.diagSentAt;
+     final diagSentType = g.diagSentType;
+@@ -1193,6 +1216,7 @@
+     if (timeout != null) {
+       pending.timer = scheduler.timer(timeout, () {
+       if (identical(g.pending.remove(id), pending)) {
++        _c3Trace(g, 'timeout', id: id, completed: true);
+         g.diagSentAt.remove(id); g.diagSentType.remove(id);
+         pending.completer.completeError(RpcException('命令超时: ${cmd['type']}'));
+       }
+@@ -1210,11 +1234,13 @@
+   }
+ 
+   void _failPending(EngineGeneration g, RpcException error) {
++    _c3Trace(g, 'fail-pending');
+     for (final pending in g.pending.values) {
+       pending.timer?.cancel();
+       if (!pending.completer.isCompleted) pending.completer.completeError(error);
+     }
+     g.pending.clear(); g.diagSentAt.clear(); g.diagSentType.clear();
++    _c3Trace(g, 'pending-cleared');
+   }
+ 
+   /// `get_session_stats` 的上下文百分比（0~100）。

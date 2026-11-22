@@ -1,0 +1,136 @@
+{
+ "cards": [
+  {
+   "label": "A",
+   "mode": "interrupt-tools",
+   "terminal": "success",
+   "output": "FINAL-A [Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]"
+  },
+  {
+   "label": "B",
+   "mode": "interrupt-tools",
+   "terminal": "success",
+   "output": "FINAL-B [Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]"
+  },
+  {
+   "label": "C",
+   "mode": "interrupt-tools",
+   "terminal": "success",
+   "output": "FINAL-C [Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]"
+  }
+ ],
+ "binding": {
+  "toolCalls": [
+   {
+    "id": "c1-r2-3-A",
+    "name": "c1_multi",
+    "arguments": {
+     "label": "A",
+     "mode": "interrupt-tools"
+    }
+   },
+   {
+    "id": "c1-r2-3-B",
+    "name": "c1_multi",
+    "arguments": {
+     "label": "B",
+     "mode": "interrupt-tools"
+    }
+   },
+   {
+    "id": "c1-r2-3-C",
+    "name": "c1_multi",
+    "arguments": {
+     "label": "C",
+     "mode": "interrupt-tools"
+    }
+   }
+  ],
+  "toolResults": [
+   {
+    "toolCallId": "c1-r2-3-A",
+    "toolName": "c1_multi",
+    "texts": [
+     "FINAL-A",
+     "[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]"
+    ],
+    "imageCount": 1
+   },
+   {
+    "toolCallId": "c1-r2-3-B",
+    "toolName": "c1_multi",
+    "texts": [
+     "FINAL-B",
+     "[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]"
+    ],
+    "imageCount": 1
+   },
+   {
+    "toolCallId": "c1-r2-3-C",
+    "toolName": "c1_multi",
+    "texts": [
+     "FINAL-C",
+     "[Image: original 4096x2048, displayed at 2000x1000. Multiply coordinates by 2.05 to map to original image.]"
+    ],
+    "imageCount": 1
+   }
+  ],
+  "roundId": "case-c-tools-interrupt-tools-r01"
+ },
+ "metadata": {
+  "toolRequest": {
+   "serial": 3,
+   "fixtureIndex": 2,
+   "at": 1793947908007,
+   "mode": "interrupt-tools",
+   "followup": false,
+   "responseEndsDone": true,
+   "deliberateDisconnect": false
+  },
+  "followup": {
+   "serial": 4,
+   "fixtureIndex": 3,
+   "at": 1793947908039,
+   "mode": "interrupt-tools",
+   "followup": true,
+   "toolIds": [
+    "c1-r2-3-A",
+    "c1-r2-3-B",
+    "c1-r2-3-C"
+   ],
+   "deliberateDisconnect": true,
+   "responseEndsDone": false,
+   "responseBytes": 177,
+   "responseSha256": "81bcf04053f63dca900d5cc83833c4140ae52fa9b570935dde01c1529388dbd3"
+  }
+ },
+ "round_info": {
+  "roundId": "case-c-tools-interrupt-tools-r01",
+  "caseId": "REAL-case-c-tools-interrupt-tools-r01",
+  "sentAtMs": 1793947907507,
+  "fixtureRequest": {
+   "serial": 3,
+   "index": 2
+  }
+ },
+ "stable": {
+  "consecutive": 3,
+  "cardHashes": [
+   "real-card-A",
+   "real-card-B",
+   "real-card-C"
+  ]
+ },
+ "warmup": {
+  "rows": 2,
+  "serials": [
+   1,
+   2
+  ]
+ },
+ "toolCallIds": [
+  "c1-r2-3-A",
+  "c1-r2-3-B",
+  "c1-r2-3-C"
+ ]
+}

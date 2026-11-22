@@ -1,0 +1,762 @@
+--- a/tools/check-cli-entry.py
++++ b/tools/check-cli-entry.py
+@@ -204,14 +204,16 @@
+                        "exitCode": (second.get("json") or {}).get("exitCode"),
+                        "evidenceClass": (second.get("json") or {}).get("evidenceClass"),
+                        "worldSends": len(state_after.get("sends") or []),
+-                       "sendTaps": send_taps,
++                       "totalSendTaps": send_taps,
++                       "localProbeSends": len(state_after.get("local_probes") or []),
+                        "resultEvidenceClass": (result_json or {}).get("evidenceClass"),
+                        "cwd": "delivery-root",
+-                       "expected": {"exit": 0, "status": "PASS", "sendTaps": 1}}
++                       "expected": {"exit": 0, "status": "PASS", "modelSends": 1,
++                                    "totalTapsEqualModelPlusLocalProbe": True}}
+     results["pass"]["pass"] = bool(second["exit"] == 0
+                                    and (second.get("json") or {}).get("status") == "PASS"
+                                    and len(state_after.get("sends") or []) == 1
+-                                   and send_taps == 1
++                                   and send_taps == 1 + len(state_after.get("local_probes") or [])
+                                    and (result_json or {}).get("evidenceClass") == "SIMULATED")
+     if SEALED_DELIVERY:
+         results["relativeConfigParity"] = {
+@@ -325,21 +327,9 @@
+         "configAbsolute": "[IO.Path]::GetFullPath" in wrapper_text,
+     }
+     ast = parse_wrapper(wrapper) if wrapper.is_file() else {"available": False}
+-    wrapper_run = None
+-    ps = powershell_exe()
+-    if ps and wrapper.is_file():
+-        out_wrapper = work / "WRAPPER-NEGATIVES.json"
+-        env = dict(os.environ)
+-        env["PYTHONPATH"] = str(HERE)
+-        env["PATH"] = str(Path(PYTHON).parent) + os.pathsep + env.get("PATH", "")
+-        proc = subprocess.run([ps, "-NoProfile", "-File", str(wrapper),
+-                               "-Action", "negatives", "-OutPath", str(out_wrapper)],
+-                              cwd=str(work), env=env, capture_output=True, text=True,
+-                              encoding="utf8", errors="replace", timeout=300)
+-        wrapper_run = {"exit": proc.returncode, "stdout": (proc.stdout or "")[-2000:],
+-                       "stderr": (proc.stderr or "")[-2000:],
+-                       "created": out_wrapper.is_file(),
+-                       "scope": "actual PowerShell wrapper execution; no execution-policy bypass"}
++    wrapper_run = {"status": "NOT_EXECUTED",
++                   "scope": "AST and equivalent Python module action only",
++                   "reason": "A prior signature-policy rejection is recorded; do not retry through another shell."}
+     results["wrapper"] = {
+         "ast": ast, "contract": contract,
+         "moduleParity": {"exit": neg["exit"],
+--- a/tools/check-timestamp-binding.py
++++ b/tools/check-timestamp-binding.py
+@@ -53,6 +53,11 @@
+             lines = ["%s  %s" % (sha(raw), path) for path, raw in sorted(self.raw_by_path.items())]
+             return SimpleNamespace(exit=0, stdout=("\n".join(lines) + ("\n" if lines else "")).encode(),
+                                    stderr=b"", text=lambda: "\n".join(lines) + ("\n" if lines else ""))
++        if name == "current-session":
++            path = tail[-1].split()[3].rstrip(";")
++            raw = self.raw_by_path.get(path)
++            return SimpleNamespace(exit=0 if raw is not None else 44,
++                                   stdout=raw or b"", stderr=b"", text=lambda: "")
+         if name == "session-cat":
+             path = tail[-1]
+             raw = self.raw_by_path.get(path)
+@@ -98,11 +103,16 @@
+     # ---------------- green ----------------
+     new_stub = StubRunAdb({})
+     # before the send the current session file does not exist yet
+-    pre = new.SessionProbe(new_stub, PKG).snapshot()
++    rows = [json.loads(line) for line in raw.splitlines()]
++    user = next(r for r in rows if r.get("type") == "message" and r.get("message", {}).get("role") == "user")
++    # Explicit synthetic App identity boundary; timestamp bytes remain the real archive.
++    current = {"path": PATH, "sessionId": rows[0]["id"], "leafId": user["parentId"],
++               "model": {"provider": "probe-c1-r2", "id": "c1-r2"}}
++    pre = new.SessionProbe(new_stub, PKG).current_snapshot(current)
+     new_stub.raw_by_path[PATH] = raw
+     probe = new.SessionProbe(new_stub, PKG)
+     binding = probe.bind_send(pre, "C1R2 interrupt", 1793854099000,
+-                              "probe-c1-r2", "c1-r2")
++                              "probe-c1-r2", "c1-r2", baseline_user_count=0)
+     round_state = probe.bind_round(binding, "C1R2 interrupt", 1793854099000,
+                                    "probe-c1-r2", "c1-r2")
+     green = {
+--- a/tools/ds3r1/cases.py
++++ b/tools/ds3r1/cases.py
+@@ -235,6 +235,14 @@
+         return None
+ 
+     def execute(self, visual_approval=None):
++        pending = self.run_state.get("pendingVisual")
++        if pending is not None and visual_approval:
++            try:
++                self.device.approve_visual(visual_approval,
++                    self._run_binding(pending.get("phaseIndex")), commit=False)
++            except DeviceError as exc:
++                self._record_phase("visual-approval", STATUS_BLOCKED, error=str(exc))
++                return self._finish(STATUS_BLOCKED)
+         if self.resume_mode and not self._resume_verified:
+             rejected = self._resume_verify()
+             if rejected is not None:
+--- a/tools/ds3r1/device.py
++++ b/tools/ds3r1/device.py
+@@ -182,9 +182,7 @@
+                "transportKind": self.transport_kind,
+                "ime": ime}
+         try:
+-            snap = self.session.snapshot()
+-            rec["sessionFiles"] = snap["fileCount"]
+-            rec["sessionSnapshotSha256"] = snap["snapshotSha256"]
++            rec["sessionIdentityPending"] = True
+         except SessionProbeError as exc:
+             rec["sessionProbeError"] = str(exc)
+         self._write(tag + "-preflight.json", rec)
+@@ -368,7 +366,7 @@
+             return {"skipped": True, "composerText": ""}
+         self.tap_composer(tag + "-focus")
+         self._adb(tag + "-select-all", ["shell", "input", "keyevent", "KEYCODE_MOVE_END"])
+-        for _ in range(160):
++        for _ in range(len(snap.composer_text)):
+             self._adb(tag + "-del", ["shell", "input", "keyevent", "KEYCODE_DEL"], allow_fail=True)
+ 
+     def type_text(self, tag, text):
+@@ -420,7 +418,7 @@
+         self.state.write_pending_visual(entry)
+         raise VisualReviewPaused(entry)
+ 
+-    def approve_visual(self, digest, run_binding=None):
++    def approve_visual(self, digest, run_binding=None, *, commit=True):
+         pending = self.state.load_pending_visual()
+         if pending is None:
+             raise DeviceError("no pending visual review")
+@@ -449,6 +447,8 @@
+             if saved_binding.get(key) != run_binding.get(key):
+                 raise DeviceError("visual approval belongs to another run/phase: %s saved=%r current=%r"
+                                   % (key, saved_binding.get(key), run_binding.get(key)))
++        if not commit:
++            return pending
+         self.state.clear_pending_visual()
+         record = {"approvedSha256": digest, "path": path, "approvedAt": now_iso(),
+                   "actualFileSha256": actual, "runBinding": dict(run_binding)}
+@@ -513,17 +513,15 @@
+             problems.append(str(exc))
+         if bound_session and bound_session.get("path"):
+             try:
+-                rec["session"] = self.session.verify_binding(
+-                    bound_session, self.cfg["fakeProvider"], self.cfg["fakeModel"])
++                self.session.check_binding_prefix(bound_session)
+             except SessionProbeError as exc:
+                 problems.append("bound session identity check failed at resume: %s" % exc)
+-        else:
++        if not problems:
+             try:
+-                snap = self.session.snapshot()
+-                rec["sessionSnapshot"] = {"fileCount": snap["fileCount"],
+-                                          "sha256": snap["snapshotSha256"]}
+-            except SessionProbeError as exc:
+-                rec["sessionSnapshotError"] = str(exc)
++                before = self.probe_current_state(tag + "-probe", bound_session=bound_session)
++                rec["currentState"] = before["current"]
++            except (SessionProbeError, GateBlocked, DeviceError) as exc:
++                problems.append("current session identity check failed at resume: %s" % exc)
+         rec["problems"] = problems
+         self._write(tag + "-check.json", rec)
+         if problems:
+@@ -535,6 +533,53 @@
+         # Read commands return their exit code; SessionProbe turns a non-zero exit
+         # into SessionProbeError so the caller can fail closed with a clear reason.
+         return self._adb(name, tail, timeout=timeout, allow_fail=True)
++
++    def probe_current_state(self, tag, restore_prompt="", bound_session=None):
++        ready = self.snapshot(tag + "-baseline")
++        if (ready.page() != "chat" or ready.composer is None or ready.stop_visible
++                or ready.composer_text != restore_prompt):
++            raise GateBlocked(["local state query requires the exact expected idle composer"])
++        provider_reasons = self._provider_blockers(ready)
++        if provider_reasons:
++            raise GateBlocked(provider_reasons)
++        nonce = uuid.uuid4().hex
++        command = "/probe-state " + nonce
++        self.clear_composer(tag + "-clear")
++        self.tap_composer(tag + "-focus")
++        self.type_text(tag + "-type", command)
++        prepared = self.prepare(tag + "-prepare")
++        snap = L.Snapshot(prepared.prepare_id, prepared.nonce, prepared.nodes,
++                          prepared.payload_sha, prepared.raw_len)
++        if snap.page() != "chat" or snap.composer_text != command or snap.stop_visible or not snap.send_clickable:
++            raise GateBlocked(["cannot confirm exact idle local /probe-state command"])
++        self.tap_node(tag + "-local-probe", snap.buttons[L.SEND_BUTTON], L.SEND_BUTTON)
++        deadline = time.time() + 40
++        current, error = None, None
++        for _ in range(400):
++            if time.time() >= deadline:
++                break
++            try:
++                current = self.session.current_state(nonce)
++                break
++            except SessionProbeError as exc:
++                error = str(exc)
++                if "not available" not in error and "another request" not in error:
++                    raise GateBlocked([error])
++            self.sleep(0.1)
++        if current is None:
++            raise GateBlocked(["fresh current-state request was not confirmed: %s" % error])
++        self._write(tag + "-current-state.json", current)
++        if current["model"] != {"provider": self.cfg["fakeProvider"], "id": self.cfg["fakeModel"]}:
++            raise GateBlocked(["App current model/provider differs from the dedicated faux model"])
++        if bound_session and (current["path"] != bound_session.get("path") or
++                              current["sessionId"] != bound_session.get("sessionId")):
++            raise GateBlocked(["App selected another session before model send"])
++        before = self.session.current_snapshot(current, bound=bound_session)
++        if restore_prompt:
++            self.clear_composer(tag + "-restore-clear")
++            self.tap_composer(tag + "-restore-focus")
++            self.type_text(tag + "-restore-type", restore_prompt)
++        return before
+ 
+     def _provider_blockers(self, snapshot):
+         reasons = []
+@@ -583,19 +628,23 @@
+         bound_verify = None
+         if bound_session and bound_session.get("path"):
+             try:
+-                bound_verify = self.session.verify_binding(
+-                    bound_session, self.cfg["fakeProvider"], self.cfg["fakeModel"])
++                self.session.check_binding_prefix(bound_session)
++                bound_verify = dict(bound_session)
+             except SessionProbeError as exc:
+                 reasons.append("bound session identity check failed: %s" % exc)
+         return reasons, bound_verify
+ 
+     def send(self, case_id, prompt, mode, tag, bound_session=None):
++        # Validate visible controls before issuing even the safe local probe.
+         prep = self.prepare(tag + "-prepare")
+         snap = L.Snapshot(prep.prepare_id, prep.nonce, prep.nodes, prep.payload_sha, prep.raw_len)
+-        try:
+-            pre_session = self.session.snapshot()
+-        except SessionProbeError as exc:
+-            raise GateBlocked(["cannot snapshot App session files before sending: %s" % exc])
++        initial_reasons, _ = self.send_blockers(snap, case_id, prompt, bound_session)
++        if initial_reasons:
++            raise GateBlocked(initial_reasons)
++        pre_session = self.probe_current_state(tag + "-probe", restore_prompt=prompt,
++                                               bound_session=bound_session)
++        prep = self.prepare(tag + "-model-prepare")
++        snap = L.Snapshot(prep.prepare_id, prep.nonce, prep.nodes, prep.payload_sha, prep.raw_len)
+         reasons, bound_verify = self.send_blockers(snap, case_id, prompt, bound_session)
+         self._write(tag + "-sendcheck.json",
+                     {"caseId": case_id, "prompt": prompt, "mode": mode,
+@@ -610,9 +659,7 @@
+         if reasons:
+             raise GateBlocked(reasons)
+         baseline_cards = sorted(snap.card_hashes())
+-        baseline_users = None
+-        if bound_session and bound_session.get("userCount") is not None:
+-            baseline_users = int(bound_session["userCount"])
++        baseline_users = pre_session["baselineUserCount"]
+         sent_ms = int(time.time() * 1000)
+         send_node = snap.buttons[L.SEND_BUTTON]
+         self.tap_node(tag + "-tap-send", send_node, L.SEND_BUTTON)
+--- a/tools/ds3r1/fakeworld.py
++++ b/tools/ds3r1/fakeworld.py
+@@ -64,7 +64,7 @@
+                     "model", "provider", "stop_visible", "running", "polls_since_send",
+                     "scrolled_away", "engine_state", "layout_calls", "tap_calls", "sends",
+                     "user_ts", "other_sessions", "session_path", "apk_content",
+-                    "chip_provider", "chip_wide")
++                    "chip_provider", "chip_wide", "probe_state", "local_probes")
+ 
+     def __init__(self, config, **opts):
+         self.cfg = config
+@@ -106,6 +106,8 @@
+         self.concurrent_session_on_send = opts.get("concurrent_session_on_send")
+         self.pending_layout = None
+         self.pending_png = None
++        self.probe_state = None
++        self.local_probes = []
+ 
+     # ------------------------------------------------------------ state persistence
+     def to_state(self) -> dict:
+@@ -340,6 +342,20 @@
+         text = self.composer.strip()
+         if not text:
+             return
++        probe = re.fullmatch(r"/probe-state ([A-Za-z0-9_-]{16,96})", text)
++        if probe:
++            import time as _time
++            rows = [json.loads(line) for line in self._session_jsonl().splitlines()]
++            self.probe_state = {"schemaVersion": 1, "requestNonce": probe[1],
++                "ok": self.engine_state == "running", "completedAtMs": int(_time.time() * 1000),
++                "enginePid": 4401, "generationId": 1, "stopIntent": 0,
++                "sessionFile": "/data/data/" + self.cfg["package"] + "/" + self.session_path,
++                "sessionId": rows[0]["id"], "leafId": rows[-1].get("id"),
++                "model": {"provider": self.provider, "id": self.model},
++                "isStreaming": self.stop_visible, "isCompacting": False}
++            self.local_probes.append({"nonce": probe[1], "modelRequestsBefore": len(self.sends)})
++            self.composer = ""
++            return
+         m = re.search(r"C1R2 (success|error|abort|large)", text)
+         if not m:
+             return
+@@ -500,6 +516,9 @@
+             if rest and rest[0] == "sh" and len(rest) >= 3 and rest[1] == "-c":
+                 command = rest[2]
+                 files = self.session_files()
++                if command.startswith("if test -e "):
++                    path = command.split()[3].rstrip(";")
++                    return {"exit": 0, "stdout": files[path]} if path in files else {"exit": 44}
+                 if "sha256sum" in command and not self.no_sha256sum:
+                     lines = sorted("%s  %s" % (_sha(raw), path) for path, raw in files.items())
+                     return {"exit": 0, "stdout": ("\n".join(lines) + ("\n" if lines else "")).encode()}
+@@ -514,6 +533,8 @@
+                 return {"exit": 1, "stderr": ("unknown run-as shell command " + command).encode()}
+             if rest and rest[0] == "cat" and len(rest) >= 2:
+                 path = rest[1]
++                if path == "files/ds6-current-state.json":
++                    return {"exit": 0, "stdout": json.dumps(self.probe_state).encode()} if self.probe_state else {"exit": 1}
+                 files = self.session_files()
+                 if path in files:
+                     return {"exit": 0, "stdout": files[path]}
+--- a/tools/ds3r1/identity.py
++++ b/tools/ds3r1/identity.py
+@@ -18,7 +18,7 @@
+ import json
+ import os
+ 
+-SCHEMA = 2
++SCHEMA = 3
+ 
+ 
+ class RunIdentityError(RuntimeError):
+--- a/tools/ds3r1/negatives.py
++++ b/tools/ds3r1/negatives.py
+@@ -99,12 +99,22 @@
+     return out
+ 
+ 
++def all_send_taps(transport):
++    return [c for c in tap_argvs(transport)
++            if 1150 < int(c[6]) < 1400 and 2400 < int(c[7]) < 2700]
++
++
+ def send_taps(transport):
+-    out = []
+-    for c in tap_argvs(transport):
+-        x, y = int(c[6]), int(c[7])
+-        if 1150 < x < 1400 and 2400 < y < 2700:
+-            out.append(c)
++    """Model sends only; local /probe-state taps remain in all_send_taps/calls."""
++    out, local = [], False
++    for call in transport.calls:
++        if len(call) > 5 and call[3:6] == ["shell", "input", "text"]:
++            local = str(call[6]).startswith("/probe-state%s")
++        if (len(call) > 7 and call[3:6] == ["shell", "input", "tap"]
++                and 1150 < int(call[6]) < 1400 and 2400 < int(call[7]) < 2700):
++            if not local:
++                out.append(call)
++            local = False
+     return out
+ 
+ 
+@@ -344,16 +354,16 @@
+ 
+     attempt("provider-visible-mismatch", {"provider": "probe-other-provider"}, "visible provider chip")
+     attempt("model-wide-chip-mismatch", {"model": "other-model", "chip_wide": True}, "visible provider chip")
+-    attempt("model-narrow-only", {"model": "other-model"}, "active branch model")
++    attempt("model-narrow-only", {"model": "other-model"}, "App current model/provider")
+     expect = {
+         "providerVisibleBlocked": True,
+         "modelWideChipBlocked": True,
+-        "modelNarrowNotVisibleBlocksLater": True,
++        "modelNarrowNotVisibleBlocksBeforeModelSend": True,
+     }
+     actual = {
+         "providerVisibleBlocked": results[0]["blockedBeforeTap"] and results[0]["needleSeen"],
+         "modelWideChipBlocked": results[1]["blockedBeforeTap"] and results[1]["needleSeen"],
+-        "modelNarrowNotVisibleBlocksLater": (results[2]["send"] == "SessionBindingError"),
++        "modelNarrowNotVisibleBlocksBeforeModelSend": results[2]["blockedBeforeTap"] and results[2]["needleSeen"],
+     }
+     return {"expected": expect, "actual": {"checks": actual, "attempts": results},
+             "pass": all(actual.values())}
+@@ -536,7 +546,8 @@
+     result, dev, transport, cfg, case = _run_a({}, tag="HAPPY-A")
+     record = case.run_state["sends"]["large"]
+     binding = record.get("session") or {}
+-    snap_after = case.device.session.snapshot()["files"]
++    raw = case.device.session.read(binding["path"])
++    snap_after = {binding["path"]: {"sha256": _sha(raw), "bytes": len(raw)}}
+     bind_round = case._bind("check", "large")
+     return {"expected": {"status": "PASS", "exit": 0, "approvals": 1,
+                          "sessionBound": True, "oneSend": True},
+@@ -923,7 +934,7 @@
+     world = FakeWorld(cfg, other_sessions={decoy_path: decoy_raw.decode("utf8")})
+     result, dev, transport, case = run_case(cfg, world, CaseA, tag="SESS-DECOY")
+     binding = (case.run_state.get("sends", {}).get("large") or {}).get("session") or {}
+-    session_files = sorted(case.device.session.snapshot()["files"])
++    session_files = sorted(world.session_files())
+     return {"expected": {"status": "PASS", "boundIsChangedFile": True,
+                          "decoyNotBound": True, "decoyUntouched": True},
+             "actual": {"status": result.get("status"), "exit": result.get("exitCode"),
+@@ -942,29 +953,22 @@
+                     and decoy_path in session_files}
+ 
+ 
+-def t_session_concurrent_write_blocked():
++def t_unrelated_session_write_never_read():
+     root = tempfile.mkdtemp(prefix="sess-concurrent-")
+     cfg = make_config(root)
+-    decoy_path = ("files/pihome/sessions/--data-data-com.pipocket.pipoc.debug-files--/"
+-                  "9999-12-31T23-59-59-999Z_other.jsonl")
+-    decoy_raw = _make_branch_session("probe-other-provider", "other-model",
+-                                     "probe-c1-r2", "c1-r2")
+-    world = FakeWorld(cfg, concurrent_session_on_send=(decoy_path, decoy_raw))
++    other = "files/pihome/sessions/other/private.jsonl"
++    world = FakeWorld(cfg, concurrent_session_on_send=(other, b"PRIVATE-UNRELATED-SESSION\n"))
+     result, dev, transport, case = run_case(cfg, world, CaseA, tag="SESS-CONCURRENT")
+-    sends = dev.state.load_sends()
+-    return {"expected": {"status": "FAILED", "exit": 1, "bindingErrorRecorded": True,
+-                         "noPass": True},
+-            "actual": {"status": result.get("status"), "exit": result.get("exitCode"),
+-                       "worldSends": len(world.sends),
+-                       "sendRecordKeys": sorted(sends),
+-                       "bindingError": ((list(sends.values())[0] or {}).get("sessionBindingError")
+-                                        if sends else None),
+-                       "phases": [(p["name"], p["status"]) for p in
+-                                  (result.get("result") or {}).get("phases", [])]},
+-            "pass": result.get("status") == STATUS_FAILED and result.get("exitCode") == EXIT_FAIL
+-                    and bool(sends) and any("expected exactly one session file" in
+-                                            str((v or {}).get("sessionBindingError", ""))
+-                                            for v in sends.values())}
++    binding = case.run_state.get("sends", {}).get("large", {}).get("session", {})
++    enumerations = [c for c in transport.calls if any("find files/pihome/sessions" in str(p) for p in c)]
++    reads = [c for c in transport.calls if other in c]
++    return {"expected": {"status": "PASS", "unrelatedReads": 0, "enumerations": 0,
++                         "boundCurrentSessionOnly": True},
++            "actual": {"status": result.get("status"), "unrelatedReads": len(reads),
++                       "enumerations": len(enumerations), "boundPath": binding.get("path"),
++                       "modelSends": len(world.sends), "localProbes": len(world.local_probes)},
++            "pass": result.get("status") == STATUS_PASS and not reads and not enumerations
++                    and binding.get("path") == world.session_path and len(world.sends) == 1}
+ 
+ 
+ def t_session_branch_model_change():
+@@ -1023,14 +1027,15 @@
+     world.session_users.append("C1R2 intruder")
+     resumed, dev2, tr2, case2 = resume_from_pause(cfg, world, CaseA, "SESS-RESUME", sha)
+     return {"expected": {"paused": "PAUSED_FOR_VISUAL_REVIEW", "resumed": "BLOCKED",
+-                         "reasonSession": True, "zeroAppInput": True},
++                         "reasonSession": True, "zeroModelSend": True, "localProbeMayRun": True},
+             "actual": {"paused": paused.get("status"),
+                        "resumed": resumed.get("status"), "exit": resumed.get("exitCode"),
+                        "reason": (resumed.get("result", {}).get("phases") or [{}])[-1].get("error"),
+-                       "appInputs": len(input_commands(tr2))},
++                       "appInputs": len(input_commands(tr2)), "modelSendTaps": len(send_taps(tr2)),
++                       "localProbeSends": len(world.local_probes) - 1},
+             "pass": paused.get("status") == STATUS_PAUSED and _blocked(resumed)
+                     and "bound session" in json.dumps(resumed)
+-                    and len(input_commands(tr2)) == 0}
++                    and len(send_taps(tr2)) == 0 and len(world.sends) == 1}
+ 
+ 
+ def t_focus_exact_and_collisions():
+@@ -1061,19 +1066,19 @@
+                               for c in collisions)}
+ 
+ 
+-def t_session_snapshot_fallback():
+-    root = tempfile.mkdtemp(prefix="sess-fallback-")
++def t_current_session_without_hash_enumeration():
++    root = tempfile.mkdtemp(prefix="sess-nohash-")
+     cfg = make_config(root)
+     world = FakeWorld(cfg, no_sha256sum=True)
+-    result, dev, transport, case = run_case(cfg, world, CaseA, tag="SESS-FALLBACK")
++    result, dev, transport, case = run_case(cfg, world, CaseA, tag="SESS-NOHASH")
+     binding = (case.run_state.get("sends", {}).get("large") or {}).get("session") or {}
+-    return {"expected": {"status": "PASS", "snapshotMethod": "cat-fallback"},
+-            "actual": {"status": result.get("status"), "exit": result.get("exitCode"),
+-                       "snapshotMethod": binding.get("snapshotMethod"),
+-                       "boundPath": binding.get("path")},
+-            "pass": result.get("status") == STATUS_PASS
+-                    and binding.get("snapshotMethod") == "cat-fallback"
+-                    and bool(binding.get("path"))}
++    enumerations = [c for c in transport.calls if any("find files/pihome/sessions" in str(p) for p in c)]
++    return {"expected": {"status": "PASS", "snapshotMethod": "confirmed-current-file", "enumerations": 0},
++            "actual": {"status": result.get("status"), "snapshotMethod": binding.get("snapshotMethod"),
++                       "boundPath": binding.get("path"), "enumerations": len(enumerations)},
++            "pass": result.get("status") == STATUS_PASS and not enumerations
++                    and binding.get("snapshotMethod") == "confirmed-current-file"
++                    and binding.get("path") == world.session_path}
+ 
+ 
+ # ------------------------------------------------------------------ suite driver
+@@ -1110,11 +1115,11 @@
+     ("visual-approval-tampered-blocked", t_visual_approval_tampered_blocked),
+     ("session-visible-provider-mismatch-blocked", t_session_visible_provider_mismatch_blocked),
+     ("session-newest-decoy-not-used", t_session_newest_decoy_not_used),
+-    ("session-concurrent-write-blocked", t_session_concurrent_write_blocked),
++    ("unrelated-session-write-never-read", t_unrelated_session_write_never_read),
+     ("session-branch-model-change", t_session_branch_model_change),
+     ("session-resume-recheck-blocked", t_session_resume_recheck_blocked),
+     ("focus-exact-and-collisions", t_focus_exact_and_collisions),
+-    ("session-snapshot-fallback", t_session_snapshot_fallback),
++    ("current-session-without-hash-enumeration", t_current_session_without_hash_enumeration),
+ ]
+ 
+ 
+--- a/tools/ds3r1/session_probe.py
++++ b/tools/ds3r1/session_probe.py
+@@ -25,10 +25,6 @@
+ import re
+ 
+ SESSION_ROOT = "files/pihome/sessions"
+-LIST_CMD = ["exec-out", "run-as", "{pkg}", "sh", "-c",
+-            "find " + SESSION_ROOT + " -type f -name '*.jsonl' 2>/dev/null"]
+-HASH_CMD = ["exec-out", "run-as", "{pkg}", "sh", "-c",
+-            "find " + SESSION_ROOT + " -type f -name '*.jsonl' -exec sha256sum {} + 2>/dev/null"]
+ CAT_CMD = ["exec-out", "run-as", "{pkg}", "cat", "{path}"]
+ SAFE_PATH = re.compile(r"^files/pihome/sessions/[A-Za-z0-9._/%-]+\.jsonl$")
+ 
+@@ -80,21 +76,6 @@
+             return None
+ 
+     # ------------------------------------------------------------------ file access
+-    def list_files(self):
+-        res = self._run("session-list", LIST_CMD)
+-        if res.exit != 0:
+-            raise SessionProbeError("session list failed: exit=%s stderr=%s"
+-                                    % (res.exit, res.stderr[:200]))
+-        paths = []
+-        for line in res.text().splitlines():
+-            path = line.strip()
+-            if not path:
+-                continue
+-            self.assert_safe_path(path)
+-            if path not in paths:
+-                paths.append(path)
+-        return sorted(paths)
+-
+     @staticmethod
+     def assert_safe_path(path):
+         path = str(path or "")
+@@ -111,49 +92,85 @@
+             raise SessionProbeError("session cat failed for %s: exit=%s" % (path, res.exit))
+         return res.stdout
+ 
+-    def snapshot(self) -> dict:
+-        """Exact content snapshot of every session file (content-addressed, no mtime)."""
+-        files = {}
+-        method = "sha256sum"
+-        res = self._run("session-hashes", HASH_CMD)
+-        parsed = None
+-        if res.exit == 0:
+-            parsed = {}
+-            ok = True
+-            for line in res.text().splitlines():
+-                line = line.strip()
+-                if not line:
+-                    continue
+-                parts = line.split(None, 1)
+-                if len(parts) != 2 or not re.fullmatch(r"[0-9a-f]{64}", parts[0]):
+-                    ok = False
++    def current_state(self, nonce: str) -> dict:
++        """Read a response to this run's debug-only local /probe-state command."""
++        result = self._run("current-state", ["exec-out", "run-as", "{pkg}", "cat",
++                                             "files/ds6-current-state.json"])
++        if result.exit != 0:
++            raise SessionProbeError("current-state response is not available")
++        try:
++            state = json.loads(result.stdout)
++        except (ValueError, TypeError):
++            raise SessionProbeError("current-state response is not JSON")
++        if not isinstance(state, dict) or type(state.get("schemaVersion")) is not int or state["schemaVersion"] != 1:
++            raise SessionProbeError("current-state schema is unsupported")
++        if state.get("requestNonce") != nonce:
++            raise SessionProbeError("current-state response belongs to another request")
++        if state.get("ok") is not True:
++            raise SessionProbeError("App could not confirm current engine state")
++        for key in ("completedAtMs", "enginePid", "generationId"):
++            if type(state.get(key)) is not int or state[key] <= 0:
++                raise SessionProbeError("current-state %s must be a positive integer" % key)
++        if type(state.get("stopIntent")) is not int or state["stopIntent"] < 0:
++            raise SessionProbeError("current-state stopIntent is invalid")
++        for key in ("isStreaming", "isCompacting"):
++            if state.get(key) is not False:
++                raise SessionProbeError("current-state %s is busy or unknown" % key)
++        if not isinstance(state.get("sessionId"), str) or not state["sessionId"]:
++            raise SessionProbeError("current-state sessionId is missing")
++        if "leafId" not in state:
++            raise SessionProbeError("current-state leafId is missing")
++        if state.get("leafId") is not None and (not isinstance(state["leafId"], str) or not state["leafId"]):
++            raise SessionProbeError("current-state leafId is invalid")
++        model = state.get("model")
++        if not isinstance(model, dict) or any(not isinstance(model.get(key), str) or not model[key]
++                                               for key in ("provider", "id")):
++            raise SessionProbeError("current-state model identity is missing")
++        absolute = state.get("sessionFile")
++        path = None
++        if isinstance(absolute, str):
++            for prefix in ("/data/user/0/" + self.package + "/", "/data/data/" + self.package + "/"):
++                if absolute.startswith(prefix):
++                    path = absolute[len(prefix):]
+                     break
+-                path = parts[1].strip()
+-                try:
+-                    self.assert_safe_path(path)
+-                except SessionProbeError:
+-                    ok = False
+-                    break
+-                parsed[path] = {"sha256": parts[0]}
+-            if ok:
+-                for path in parsed:
+-                    try:
+-                        parsed[path]["bytes"] = len(self.read(path))
+-                    except SessionProbeError:
+-                        ok = False
+-                        break
+-            if ok:
+-                files = parsed
+-            else:
+-                parsed = None
+-        if parsed is None:
+-            method = "cat-fallback"
+-            for path in self.list_files():
+-                raw = self.read(path)
+-                files[path] = {"sha256": _sha(raw), "bytes": len(raw)}
+-        return {"method": method, "files": files, "at": _now(),
+-                "fileCount": len(files), "snapshotSha256": _sha(
+-                    json.dumps(files, sort_keys=True).encode("utf8"))}
++        self.assert_safe_path(path)
++        allowed = ("schemaVersion", "requestNonce", "ok", "completedAtMs", "enginePid",
++                   "generationId", "stopIntent", "sessionFile", "sessionId", "model",
++                   "isStreaming", "isCompacting", "leafId")
++        projected = {key: state.get(key) for key in allowed}
++        projected["model"] = {key: model[key] for key in ("provider", "id")}
++        projected["path"] = path
++        return projected
++
++    def current_snapshot(self, current: dict, bound=None) -> dict:
++        """Read only the App-confirmed current file, never enumerate user history."""
++        path = current["path"]
++        self.assert_safe_path(path)
++        command = "if test -e %s; then cat %s; else exit 44; fi" % (path, path)
++        result = self._run("current-session", ["exec-out", "run-as", "{pkg}", "sh", "-c", command])
++        if result.exit == 44:
++            if bound:
++                raise SessionProbeError("bound current session disappeared")
++            files, state = {}, None
++        elif result.exit == 0:
++            raw = result.stdout
++            state = self.parse(raw, leaf_id=current["leafId"], explicit_leaf=True)
++            if state["header"].get("id") != current["sessionId"]:
++                raise SessionProbeError("current session file/header id differs from App state")
++            if not bound and any(isinstance(row, dict) and row.get("type") == "message"
++                                 and isinstance(row.get("message"), dict) and row["message"].get("role") == "user"
++                                 for row in self._rows(raw)):
++                raise SessionProbeError("new test run requires a dedicated empty session")
++            if bound:
++                if path != bound.get("path") or current["sessionId"] != bound.get("sessionId"):
++                    raise SessionProbeError("App selected a different session")
++                self.verify_binding(bound, current["model"]["provider"], current["model"]["id"], current=current)
++            files = {path: {"sha256": _sha(raw), "bytes": len(raw)}}
++        else:
++            raise SessionProbeError("cannot read confirmed current session (exit=%s)" % result.exit)
++        return {"method": "confirmed-current-file", "files": files, "at": _now(),
++                "fileCount": len(files), "snapshotSha256": _sha(json.dumps(files, sort_keys=True).encode("utf8")),
++                "current": current, "baselineUserCount": len(state["users"]) if state else 0}
+ 
+     # ------------------------------------------------------------------ parsing
+     @staticmethod
+@@ -186,7 +203,7 @@
+                 texts.append(part["text"])
+         return "\n".join(texts)
+ 
+-    def parse(self, raw: bytes) -> dict:
++    def parse(self, raw: bytes, leaf_id=None, explicit_leaf=False) -> dict:
+         rows = self._rows(raw)
+         if not rows or not isinstance(rows[0], dict) or rows[0].get("type") != "session":
+             raise SessionProbeError("session file does not start with a session header")
+@@ -198,7 +215,13 @@
+                     "thinkingLevel": None, "users": [], "toolCalls": [], "assistantTexts": [],
+                     "chainIds": [], "rowCount": len(rows), "sha256": _sha(raw), "bytes": len(raw)}
+         by_id = {row["id"]: (idx, row) for idx, row in entries}
+-        leaf = entries[-1][1]
++        if explicit_leaf and leaf_id is None:
++            return {"header": header, "leafId": None, "provider": None, "modelId": None,
++                    "thinkingLevel": None, "users": [], "toolCalls": [], "assistantTexts": [],
++                    "chainIds": [], "rowCount": len(rows), "sha256": _sha(raw), "bytes": len(raw)}
++        if explicit_leaf and leaf_id not in by_id:
++            raise SessionProbeError("App active leaf is absent from the current session file")
++        leaf = by_id[leaf_id][1] if explicit_leaf else entries[-1][1]
+         chain = []
+         seen = set()
+         current = leaf
+@@ -264,7 +287,13 @@
+                   model: str, bound_path=None, baseline_user_count=None,
+                   skew_ms: int = 5000) -> dict:
+         """Bind the exact session file that this send appended to, and its active branch."""
+-        after = self.snapshot()
++        current = (pre_snapshot or {}).get("current")
++        if not current:
++            raise SessionProbeError("send requires an App-confirmed current session")
++        path = current["path"]
++        raw = self.read(path)
++        files = {path: {"sha256": _sha(raw), "bytes": len(raw)}}
++        after = {"method": "confirmed-current-file", "files": files}
+         pre_files = (pre_snapshot or {}).get("files") or {}
+         after_files = after["files"]
+         changed = sorted(path for path in after_files
+@@ -278,6 +307,8 @@
+                 "expected exactly one session file to change during this send; changed=%r"
+                 % (changed,))
+         path = changed[0]
++        if current and path != current["path"]:
++            raise SessionProbeError("send changed a different session than App confirmed")
+         if bound_path and path != bound_path:
+             raise SessionProbeError("send changed session %r but the run is bound to %r"
+                                     % (path, bound_path))
+@@ -308,6 +339,8 @@
+             raise SessionProbeError("expected exactly one new user message in the changed session %r, got %d"
+                                     % (path, len(new_users)))
+         new_user = new_users[0]
++        if current and new_user.get("parentId") != current["leafId"]:
++            raise SessionProbeError("new user is not a child of the App-confirmed active leaf")
+         text = self._message_text(new_user["message"].get("content"))
+         if text != prompt:
+             raise SessionProbeError("new user message text %r != exact prompt %r" % (text, prompt))
+@@ -340,7 +373,8 @@
+         if not is_new_file and baseline_user_count is None:
+             raise SessionProbeError("cannot bind an existing session file without a recorded baseline")
+         payload = {
+-            "path": path, "sha256": state["sha256"], "bytes": state["bytes"],
++            "path": path, "sessionId": state["header"].get("id"),
++            "sha256": state["sha256"], "bytes": state["bytes"],
+             "leafId": state["leafId"], "provider": state["provider"],
+             "modelId": state["modelId"], "userCount": len(state["users"]),
+             "userEntryId": new_user["id"], "chainIds": state["chainIds"],
+@@ -389,7 +423,16 @@
+                 "userCount": len(state["users"]), "userEntryId": user_entry,
+                 "leafId": state["leafId"], "branchIds": state["chainIds"]}
+ 
+-    def verify_binding(self, binding: dict, provider: str, model: str) -> dict:
++    def check_binding_prefix(self, binding: dict):
++        path = (binding or {}).get("path")
++        if not path:
++            raise SessionProbeError("no bound session path")
++        raw = self.read(path)
++        size = int(binding.get("bytes") or 0)
++        if len(raw) < size or _sha(raw[:size]) != binding.get("sha256"):
++            raise SessionProbeError("bound session prefix was changed")
++
++    def verify_binding(self, binding: dict, provider: str, model: str, current=None) -> dict:
+         """Re-read the bound path without choosing any other file (used before sends/resume)."""
+         path = (binding or {}).get("path")
+         if not path:
+@@ -399,7 +442,10 @@
+             raise SessionProbeError("bound session %r shrank" % path)
+         if _sha(raw[:int(binding["bytes"])]) != binding.get("sha256"):
+             raise SessionProbeError("bound session %r was rewritten (prefix hash changed)" % path)
+-        state = self.parse(raw)
++        if current and (path != current["path"] or binding.get("sessionId") != current["sessionId"]):
++            raise SessionProbeError("App current session identity differs from binding")
++        state = self.parse(raw, leaf_id=current["leafId"] if current else None,
++                           explicit_leaf=current is not None)
+         if state["provider"] != provider:
+             raise SessionProbeError("active branch provider %r != expected %r"
+                                     % (state["provider"], provider))

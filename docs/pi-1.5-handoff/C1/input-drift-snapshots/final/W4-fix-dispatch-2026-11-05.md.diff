@@ -1,0 +1,8 @@
+--- previous-read/docs/pi-1.5-handoff/lead/W4-fix-dispatch-2026-11-05.md
++++ final-read/docs/pi-1.5-handoff/lead/W4-fix-dispatch-2026-11-05.md
+@@ -20,3 +20,5 @@
+ **FACT（C2回报后更新）**：C2阶段性材料已核对，Android实现未完成；优先使用[C2-R2续做提示词](C2-review/C2-CONTINUE.md)，原C2提示词仍为目标规格。
+ 
+ **FACT（C3回报后更新）**：C3的293项输入哈希一致，状态补丁独立应用及两项专项测试退出0；仅接收阶段性材料。已修正合成 auth.json 测试误阻塞及历史措辞；优先使用[C3-R2续做提示词](C3-review/C3-CONTINUE.md)，模型建议ChatGPT gpt-6.1-terra / xhigh。最终补丁真机、完整套件、取消恢复和慢启动仍须补证；详见[C3复核](C3-review/REVIEW.md)。
++
++**FACT（C2-R2回报后更新）**：C2-R2仅接收阶段性材料，最新派发改用[C2-R3提示词](C2-R2-review/C2-CONTINUE.md)。leader当前环境原生ADB/Git/curl/npm检查成功，须在执行会话先复跑[环境检查](C2-R2-review/preflight.py)，再完成构建与Android工具闭环；模型建议仍为ChatGPT gpt-6.1-terra / xhigh。C3状态与其续做要求不变。

@@ -1,0 +1,14 @@
+--- a/app/test/logic/local_commands_test.dart
++++ b/app/test/logic/local_commands_test.dart
+@@ -58,7 +58,10 @@
+       isAndroid: true, commandPath: commandPathOf(webEntry), commandName: 'websearch')!;
+   check(hint.contains('Android') && hint.contains('web_search'),
+       '提示包含降级原因与替代主功能入口');
+-  check(hint.contains('xdg-open'), '提示回源到固定包实现（系统浏览器打开通道）');
++  check(hint.contains('curator 浏览器页面') && hint.contains('App 尚未提供自动打开入口'),
++      '提示说明本地浏览器页面与 App 自动打开入口边界');
++  check(hint.contains('命令仍会转发给引擎，可能触发模型回复'),
++      '提示明确转发行为与可能触发模型回复');
+ 
+   // ③ MAJOR-2：/curator 只做 workflow 配置读写，无浏览器依赖 ⇒ 不降级。
+   check(

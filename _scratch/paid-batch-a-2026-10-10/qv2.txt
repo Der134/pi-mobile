@@ -1,0 +1,31 @@
+== 1 bento hero（引擎页；稿 #1E56D0）==
+qv1_bento_engine.png           hero           got #1C54D0  target #1E56D0  Δ=2.8  
+== 4 neubrutalism 遥测三格（稿 #FFDE59/#5CE1E6/#FF66C4）==
+qv1_neubrutalism_engine.png    cell1 yellow   got #FCDC58  target #FFDE59  Δ=3.7  
+qv1_neubrutalism_engine.png    cell2 teal     got #5CE0E4  target #5CE1E6  Δ=2.2  
+qv1_neubrutalism_engine.png    cell3 magenta  got #FC64C4  target #FF66C4  Δ=3.6  
+== 4/15 徽标（4pane；04 稿 #FFDE59 / 15 稿 #606C38）==
+qv1_neubrutalism_chat.png      pi logo        got #FCDC58  target #FFDE59  Δ=3.7  
+qv1_neubrutalism_chat.png      model chip     got #FCDC58  target #FFDE59  Δ=3.7  
+qv1_organic_chat.png           pi logo        got #606C34  target #606C38  Δ=4.0  
+qv1_organic_chat.png           model chip     got #606C34  target #606C38  Δ=4.0  
+qv1_organic_chat.png           engine badge   got #606C34  target #606C38  Δ=4.0  
+== 21 pipoc 对照（4pane；稿 π logo (216,112,80)）==
+qv1_pipoc_chat.png             pi logo        got #D87454  target #D87050  Δ=5.7  
+== 1 bento 对照（4pane π logo 稿 #1E56D0）==
+qv1_bento_chat.png             pi logo        got #1C54D0  target #1E56D0  Δ=2.8  
+== 20 skeuomorphic VU 面板（点采样；稿直读 y=20 #784E2D / y=111 #3A2312 / y=176 #341F10）==
+-- v1.2.34 (3200, 2136)
+   面板上带     (400,175) #6E4117  Δ(对稿 24)
+   面板中带     (400,290) #362010  Δ(对稿 5)
+   面板下带     (400,355) #FF8800  Δ(对稿 229)
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\_scratch\paid-batch-a-2026-10-10\tools\qv2_measure.py", line 69, in <module>
+    im = p3_to_srgb('%s\\%s' % (S, f)).convert('RGB')
+         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "F:\workspace\pi-mobile\_scratch\scheme-sweep-2026-10-08\tools\p3cmp.py", line 44, in p3_to_srgb
+    arr = np.asarray(Image.open(path).convert('RGB')).astype(float)
+                     ~~~~~~~~~~^^^^^^
+  File "F:\Program Files\Python314\Lib\site-packages\PIL\Image.py", line 3639, in open
+    fp = builtins.open(filename, "rb")
+FileNotFoundError: [Errno 2] No such file or directory: 'F:\\workspace\\pi-mobile\\_scratch\\paid-batch-a-2026-10-10\\shots\\a13h_skeuomorphic_engine.png'

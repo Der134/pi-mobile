@@ -1,0 +1,56 @@
+{
+  "scope": "Own copied source, no device; PowerShell wrapper is not executed or retried",
+  "commands": [
+    {
+      "label": "TIMESTAMP",
+      "argv": [
+        "F:\\Program Files\\Python314\\python.exe",
+        "-B",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery\\tools\\check-timestamp-binding.py",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS3\\TIMESTAMP.json"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery",
+      "exit": 0,
+      "stdoutTail": "{\"red\": true, \"green\": true, \"pass\": true}\r\n"
+    },
+    {
+      "label": "FOCUS",
+      "argv": [
+        "F:\\Program Files\\Python314\\python.exe",
+        "-B",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery\\tools\\check-focus-parser.py",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS3\\FOCUS.json"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery",
+      "exit": 0,
+      "stdoutTail": "{\"pass\": true, \"realSampleOk\": true, \"rejected\": [\"same-prefix-other-package\", \"same-suffix-other-package\", \"lock-screen\", \"null\", \"multiple\", \"unparsable\"]}\r\n"
+    },
+    {
+      "label": "STATIC",
+      "argv": [
+        "F:\\Program Files\\Python314\\python.exe",
+        "-B",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery\\tools\\check-static-safety.py",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS3\\STATIC.json"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery",
+      "exit": 0,
+      "stdoutTail": "{\"pass\": true, \"failed\": []}\r\n"
+    },
+    {
+      "label": "ARCHIVED",
+      "argv": [
+        "F:\\Program Files\\Python314\\python.exe",
+        "-B",
+        "-m",
+        "ds3r1.cli",
+        "archived-probe",
+        "--out",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\direct-closeout-2026-11-06\\DS3\\ARCHIVED.json"
+      ],
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds3-closeout-ycspod_a\\delivery",
+      "exit": 0,
+      "stdoutTail": "{\"allAssertionsPass\": true, \"failed\": []}\r\n"
+    }
+  ]
+}

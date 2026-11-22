@@ -1,0 +1,266 @@
+--- a/lib/engine_service.dart
++++ b/lib/engine_service.dart
+@@ -27,6 +27,7 @@
+ import 'workspace_manager.dart';
+ 
+ enum EngineStatus { stopped, starting, running, stopping, crashed }
++enum EngineRpcReadiness { offline, checking, ready, unresponsive }
+ 
+ class _RunGate {
+   bool active = false, unknown = false, compacting = false;
+@@ -132,6 +133,7 @@
+   Future<Directory>? _resumeSupport;
+   int _stopIntent = 0, _generationSequence = 0;
+   Timer? _restartTimer;
++  Timer? _readinessTimer;
+   final availabilityVersion = ValueNotifier<int>(0);
+   final runBarrierVersion = ValueNotifier<int>(0);
+   final Expando<_RunGate> _runGates = Expando<_RunGate>();
+@@ -423,6 +425,25 @@
+ 
+   final ValueNotifier<EngineStatus> status =
+       ValueNotifier(EngineStatus.stopped);
++  final ValueNotifier<EngineRpcReadiness> rpcReadiness =
++      ValueNotifier(EngineRpcReadiness.offline);
++
++  Future<void> _probeRpcReadiness(EngineGeneration g) async {
++    if (!_publishes(g) || !g.acceptingRpc || g.exitSeen) return;
++    try {
++      final reply = await _rpc(g, {'type': 'get_state'}, const Duration(seconds: 30));
++      if (!_publishes(g) || !g.acceptingRpc || g.exitSeen) return;
++      rpcReadiness.value = reply['success'] == true && reply['command'] == 'get_state'
++          ? EngineRpcReadiness.ready : EngineRpcReadiness.unresponsive;
++    } catch (_) {
++      if (!_publishes(g) || !g.acceptingRpc || g.exitSeen) return;
++      rpcReadiness.value = EngineRpcReadiness.unresponsive;
++    }
++    _readinessTimer?.cancel();
++    _readinessTimer = scheduler.timer(const Duration(seconds: 15), () {
++      unawaited(_probeRpcReadiness(g));
++    });
++  }
+   final ValueNotifier<String?> lastError = ValueNotifier(null);
+ 
+   /// ISSUE-031：本轮崩溃系列已自动重启的次数（引擎页展示「已自动重启 N 次」）。
+@@ -781,6 +802,10 @@
+       attempt.check(_stopIntent);
+       g.acceptingRpc = true;
+       status.value = EngineStatus.running;
++      if (_publishes(g) && g.acceptingRpc) {
++        rpcReadiness.value = EngineRpcReadiness.checking;
++        unawaited(_probeRpcReadiness(g));
++      }
+       await _observeStartEffect(attempt, g, () async {
+         if (!userInitiated && !appForeground) throw const RpcException('应用已退后台');
+         await platform.startForeground();
+@@ -858,6 +883,10 @@
+         });
+     g.process.exitCode.then((code) {
+       g.exitSeen = true; g.exitCode = code; g.acceptingRpc = false;
++      if (_publishes(g)) {
++        _readinessTimer?.cancel();
++        rpcReadiness.value = EngineRpcReadiness.offline;
++      }
+       _clearRunState(g);
+       if (!g.exited.isCompleted) g.exited.complete();
+       if (!_publishes(g)) return;
+@@ -1301,6 +1330,8 @@
+     _userStopped = true;
+     _restartAttempts = 0; autoRestartCount.value = 0;
+     _current?.acceptingRpc = false;
++    _readinessTimer?.cancel();
++    rpcReadiness.value = EngineRpcReadiness.offline;
+     if (_current != null) _clearRunState(_current!);
+     status.value = EngineStatus.stopping;
+     final result = _enqueue(() => _stopInternal(intent, support, deadline, supportLookup: supportLookup));
+--- a/lib/ui/engine_page.dart
++++ b/lib/ui/engine_page.dart
+@@ -135,6 +135,7 @@
+     if (_attached) return;
+     _attached = true;
+     _svc.status.addListener(_notify);
++    _svc.rpcReadiness.addListener(_notify);
+     _svc.availabilityVersion.addListener(_notify);
+     _svc.runBarrierVersion.addListener(_notify);
+     _svc.cleanupError.addListener(_notify);
+@@ -158,6 +159,7 @@
+     if (!_attached) return;
+     _attached = false;
+     _svc.status.removeListener(_notify);
++    _svc.rpcReadiness.removeListener(_notify);
+     _svc.availabilityVersion.removeListener(_notify);
+     _svc.runBarrierVersion.removeListener(_notify);
+     _svc.cleanupError.removeListener(_notify);
+@@ -676,14 +678,18 @@
+     final running = status == EngineStatus.running;
+     final ready = svc.assetsReady.value;
+     final title = switch (status) {
+-      EngineStatus.running => '引擎运行中',
++      EngineStatus.running => switch (svc.rpcReadiness.value) {
++          EngineRpcReadiness.ready => '引擎运行中',
++          EngineRpcReadiness.unresponsive => '引擎进程运行中，连接无响应',
++          _ => '引擎进程运行中，正在检查连接',
++        },
+       EngineStatus.starting => '启动中…',
+       EngineStatus.stopping => svc.cleanupError.value == null ? '停止中…' : '清理超时',
+       EngineStatus.crashed => '引擎异常（已自愈 ${svc.autoRestartCount.value} 次）',
+       EngineStatus.stopped => ready == false ? '引擎未就绪（先安装资产）' : '引擎已停止',
+     };
+     final dotColor = switch (status) {
+-      EngineStatus.running => t.ok,
++      EngineStatus.running => svc.rpcReadiness.value == EngineRpcReadiness.ready ? t.ok : t.warn,
+       EngineStatus.starting => t.warn,
+       EngineStatus.stopping => t.warn,
+       EngineStatus.crashed => t.errText,
+@@ -1344,7 +1350,11 @@
+                 const SizedBox(width: 5),
+                 Text(
+                   switch (status) {
+-                    EngineStatus.running => '运行中',
++                    EngineStatus.running => switch (svc.rpcReadiness.value) {
++                        EngineRpcReadiness.ready => '运行中',
++                        EngineRpcReadiness.unresponsive => '连接无响应',
++                        _ => '检查连接',
++                      },
+                     EngineStatus.starting => '启动中',
+                     EngineStatus.stopping => svc.cleanupError.value == null ? '停止中' : '清理超时',
+                     EngineStatus.crashed => '异常',
+--- a/lib/ui/theme_signature.dart
++++ b/lib/ui/theme_signature.dart
+@@ -714,7 +714,7 @@
+           titleColor: Colors.white,
+           titleMono: true,
+           titleSpacing: 1.2,
+-          right: facts.running ? 'pi ${facts.piVersion} Ready' : 'pi ${facts.piVersion}',
++          right: facts.running ? 'pi ${facts.piVersion} Running' : 'pi ${facts.piVersion}',
+           rightCompact: 'pi ${facts.piVersion}',
+           rightColor: Colors.white70,
+           // 稿（`hero_tablet_wide_engine.png` hero 卡）：三格比卡面**更深** —— 逐格反推
+--- /dev/null
++++ b/test/runtime/engine_readiness_test.dart
+@@ -0,0 +1,90 @@
++import 'dart:async';
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++
++import 'engine_lifecycle_test.dart' as lifecycle;
++import 'settings_override.dart';
++
++class ProbeLauncher extends EngineProcessLauncher {
++  final processes = <Process>[];
++  @override Future<Process> start(String executable, List<String> arguments,
++      {required String workingDirectory, required Map<String, String> environment}) async {
++    final p = await Process.start('F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe',
++      [File('test/runtime/readiness_probe_engine.dart').absolute.path],
++      workingDirectory: workingDirectory, environment: environment);
++    processes.add(p);
++    return p;
++  }
++}
++
++class FastScheduler extends EngineScheduler {
++  @override Timer timer(Duration delay, void Function() action) => Timer(
++    delay == const Duration(seconds: 30) ? const Duration(milliseconds: 300)
++      : delay == const Duration(seconds: 15) ? const Duration(milliseconds: 100) : delay, action);
++}
++
++Future<void> until(bool Function() condition, String label) async {
++  final deadline = DateTime.now().add(const Duration(seconds: 5));
++  while (!condition()) {
++    if (DateTime.now().isAfter(deadline)) throw StateError('timeout: $label');
++    await Future<void>.delayed(const Duration(milliseconds: 20));
++  }
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  test('real EngineService keeps live process separate from RPC readiness', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-case-');
++    final launcher = ProbeLauncher();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), scheduler: FastScheduler(),
++      settingsTransactionOverride: skipSettingsTransaction);
++    try {
++      await service.start();
++      expect(service.status.value, EngineStatus.running);
++      final failure = await lifecycle.outcome(service.rpc({'type': 'get_state'}, timeout: const Duration(milliseconds: 150)));
++      expect(failure, isA<RpcException>());
++      await until(() => File('${root.path}/readiness-requests.jsonl').existsSync(), 'real subprocess received get_state');
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.unresponsive, 'unresponsive');
++      expect(service.isRunning, isTrue);
++      expect(service.status.value, EngineStatus.running);
++      File('${root.path}/readiness-allow').writeAsStringSync('allow');
++      await until(() => service.rpcReadiness.value == EngineRpcReadiness.ready, 'recovered');
++      expect(service.isRunning, isTrue);
++      await service.stop();
++      expect(service.rpcReadiness.value, EngineRpcReadiness.offline);
++    } finally {
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { process.kill(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++  test('stop during running notification cannot publish checking afterwards', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-stop-case-');
++    final launcher = ProbeLauncher();
++    File('${root.path}/cli.js').writeAsStringSync('// controlled');
++    File('${root.path}/libnode.so').writeAsStringSync('controlled');
++    final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root),
++      platform: lifecycle.Native(root), scheduler: FastScheduler(),
++      settingsTransactionOverride: skipSettingsTransaction);
++    void onStatus() {
++      if (service.status.value == EngineStatus.running) unawaited(service.stop());
++    }
++    service.status.addListener(onStatus);
++    try {
++      await lifecycle.outcome(service.start());
++      await until(() => service.status.value == EngineStatus.stopped, 'stop completes');
++      expect(service.rpcReadiness.value, EngineRpcReadiness.offline);
++    } finally {
++      service.status.removeListener(onStatus);
++      await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++      for (final process in launcher.processes) { process.kill(); }
++      if (root.existsSync()) root.deleteSync(recursive: true);
++    }
++  });
++}
+--- /dev/null
++++ b/test/runtime/readiness_probe_engine.dart
+@@ -0,0 +1,32 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++// Local JSONL transport fixture. It never contacts a model or network.
++void main() {
++  final pending = <Map<String, dynamic>>[];
++  final allow = File('readiness-allow');
++  final observed = File('readiness-requests.jsonl');
++  void flush() {
++    if (!allow.existsSync()) return;
++    for (final cmd in pending) {
++      stdout.writeln(jsonEncode({'type': 'response', 'id': cmd['id'],
++        'command': 'get_state', 'success': true, 'data': <String, dynamic>{}}));
++    }
++    pending.clear();
++  }
++  Timer.periodic(const Duration(milliseconds: 20), (_) => flush());
++  stdin.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
++    final cmd = jsonDecode(line) as Map<String, dynamic>;
++    if (cmd['type'] == 'prompt') throw StateError('MODEL CALL FORBIDDEN');
++    if (cmd['id'] == null) return;
++    if (cmd['type'] == 'get_state') {
++      observed.writeAsStringSync('${jsonEncode({'type': 'get_state', 'id': cmd['id']})}\n', mode: FileMode.append);
++      pending.add(cmd);
++      flush();
++    } else {
++      stdout.writeln(jsonEncode({'type': 'response', 'id': cmd['id'],
++        'command': cmd['type'], 'success': true, 'data': {'commands': <dynamic>[]}}));
++    }
++  });
++}

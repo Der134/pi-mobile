@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final\phone_matrix.py", line 335, in <module>
+    try:main()
+        ~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final\phone_matrix.py", line 311, in main
+    navigate_engine();process_snapshot('before-engine-stop');tap('停止引擎');waitlabel('启动引擎',120);process_snapshot('after-engine-stop')
+    ~~~~~~~~~~~~~~~^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final\phone_matrix.py", line 160, in navigate_engine
+    tap_text('重命名会话')
+    ~~~~~~~~^^^^^^^^^^^^^^
+  File "F:\workspace\pi-mobile\docs\pi-1.5-handoff\C3-R4\final\phone_matrix.py", line 134, in tap_text
+    if len(matches)!=1: raise RuntimeError('semantic control unavailable '+label+' '+str(len(matches)))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: semantic control unavailable 重命名会话 0

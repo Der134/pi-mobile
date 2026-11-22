@@ -1,0 +1,47 @@
+=== 自测③ 只读阶段流程干跑（夹具副本，不接设备）===
+夹具 = 9 → F:\workspace\pi-mobile\_scratch\pi110-2026-10-11\regression\dryrun\fixtures
+--- 阶段 gate ---
+--- 阶段 chat ---
+--- 阶段 sessions ---
+--- 阶段 engine ---
+--- 阶段 settings ---
+--- 阶段 themes ---
+--- 阶段 wrap ---
+结论：PASS（控制流贯通、无异常）
+verdict 条数 = 33
+   [gate] 前台包名含 com.pipocket.pipoc                       PASS | Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainA
+   [gate] 截图尺寸 = 2136x3200（竖屏）                           PASS | 2136x3200
+   [gate] 启动时无残留模态                                       PASS | 无 Scrim 节点
+   [chat] rail「聊天」可点                                     PASS | tap 成功
+   [chat] 底栏 4 项可点（聊天/会话/引擎/设置）                          PASS | 4/4 ['会话', '引擎', '聊天', '设置']
+   [chat] 输入框存在（class=android.widget.EditText）           PASS | ["(378, 2955, 1949, 3060) class=EditText hint='输入消息，或继续输入命令名…'"]
+   [chat] 聊天记录渲染（历史消息/工具卡可见）                             PASS | 命中节点数=1，长内容节点=0
+   [chat] 聊天页非空白（nonwhite 健康）                            PASS | nonwhite=0.3502
+   [sessions] 会话列表能打开且会话数可见                                  PASS | 可点长文本行=1
+   [sessions] 会话页无错误文案                                       PASS | 命中=[]
+   [engine] 引擎运行中                                          PASS | 引擎运行中
+前台 Service · specialUse · 已自愈 0 次（退避 1s/2s/4s ×3） · 电池白名单 
+   [engine] 无「资产已过期」横幅                                     PASS | 过期节点=1（可点=0）['引擎资产已过期：设备已装 assetVersion 9、内嵌 assetVersion 10，停止引
+   [engine] 引擎页可读到 pi 版本/assetVersion                      PASS | ['pi 版本 | 1.1.0 | assetVersion 10 | Node | 26.4.0 | arm64-v8a | 
+   [engine] 引擎页可滚动取证（工具/日志卡渲染）                             PASS | 逐屏节点数=[(0, 40), (1, 40), (2, 40), (3, 40), (4, 40), (5, 40)]
+   [engine] 引擎页工具/日志卡有内容（≥1 处工具名）                          FAIL | 工具名命中峰值=0
+   [settings] 设置页模型键可见                                       FAIL | 未找到模型键
+   [settings] 模型选择器可打开                                       FAIL | 聊天页未找到模型键
+   [settings] 找到「内置工具」卡                                      PASS | box=(228, 310, 723, 400) desc='内置工具&#10;10'
+   [settings] 工具开关 10 行齐（read/bash/powershell/edit/write/gre PASS | 读到 10 行：['bash', 'codemode', 'edit', 'find', 'grep', 'ls', 'powe
+   [settings] 工具开关状态与期望一致（5 开 / 5 关）                         PASS | 实际={"read": true, "bash": true, "powershell": true, "edit": true
+   [themes] 主题选择器打开且列出主题卡                                  PASS | 14 张：[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+   [themes] 主题 01(便当盒网格) 卡片有独立配色（非单色块）                     FAIL | 唯一色块=1 卡底=#EAEAEA（spec canvas=(250, 248, 245) 若同屏可直比 Δ=16）
+   [themes] 主题 02(瑞士极简) 卡片有独立配色（非单色块）                      FAIL | 唯一色块=1 卡底=#000000（spec canvas=(255, 255, 255) 若同屏可直比 Δ=255）
+   [themes] 主题 03(毛玻璃拟态) 卡片有独立配色（非单色块）                     FAIL | 唯一色块=1 卡底=#EAEAEA（spec canvas=(220, 227, 250) 若同屏可直比 Δ=16）
+   [themes] 主题 21(PiPoC 暖白典雅) 卡片可见                         WARN | 滚动 7 屏仍不可见
+   [themes] 主题 22(PiPoG 深灰极简) 卡片可见                         WARN | 滚动 7 屏仍不可见
+   [themes] 主题选择器零写入关闭（未切任何主题）                             PASS | 关闭=True
+   [themes] 复读主题名 = 打开前（未改用户可见配置）                          PASS | 打开前='有机亲自然' 复读='有机亲自然'
+   [wrap] 收尾前台仍是 PiPocket                                PASS | Window{c9999fa u0 com.pipocket.pipoc/com.pipocket.pipocket.MainA
+   [wrap] 收尾截图尺寸仍 2136x3200                              PASS | 2136x3200
+   [wrap] 收尾无残留模态/选择器                                    PASS | Scrim 数=0
+   [wrap] IME 未被本轮改动                                     PASS | 基线='com.iflytek.inputmethod.miui/.FlyIME' 收尾='com.iflytek.inputm
+   [wrap] 主题与打开前一致（本轮只读未写配置）                             PASS | 打开前='有机亲自然' 收尾='有机亲自然'
+未映射 dump tag = 1 ['th_sheet_scroll1']
+干跑报告 = F:\workspace\pi-mobile\_scratch\pi110-2026-10-11\regression\dryrun\DRYRUN-REPORT.md（-1 字节）

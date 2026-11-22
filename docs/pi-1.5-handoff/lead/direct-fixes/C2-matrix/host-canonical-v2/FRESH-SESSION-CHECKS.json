@@ -1,0 +1,72 @@
+{
+  "scope": "Windows process restart in isolated state only; no Android conclusion",
+  "checks": {
+    "processExit": true,
+    "engineExit": true,
+    "typeScriptConfirmed": true,
+    "deferResetAdvisoryCount": true,
+    "deferredAnswerVisible": true,
+    "persistentSuppressedFirstHidden": true,
+    "blockingErrorPreserved": true
+  },
+  "details": {
+    "mode": "full",
+    "lspFilesChecked": 1,
+    "partial": false,
+    "filesWithIssues": 1,
+    "totalBlocking": 1,
+    "totalErrors": 1,
+    "totalWarnings": 0,
+    "totalAdvisories": 2,
+    "staleDropped": 0,
+    "dispositionSuppressed": 1,
+    "coldRunners": [
+      "knip",
+      "jscpd",
+      "madge",
+      "gitleaks",
+      "govulncheck",
+      "opengrep",
+      "trivy",
+      "dead-code",
+      "test-runner"
+    ],
+    "partialRunners": [],
+    "coldReasons": {
+      "knip": "refreshRunners not requested this call (quick mode) \u2014 pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+      "jscpd": "refreshRunners not requested this call (quick mode) \u2014 pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+      "madge": "refreshRunners not requested this call (quick mode) \u2014 pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+      "gitleaks": "refreshRunners not requested this call (quick mode) \u2014 pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+      "govulncheck": "refreshRunners not requested this call (quick mode) \u2014 pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+      "opengrep": "refreshRunners not requested this call (quick mode) \u2014 pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+      "trivy": "refreshRunners not requested this call (quick mode) \u2014 pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+      "dead-code": "refreshRunners not requested this call (quick mode) \u2014 pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it",
+      "test-runner": "refreshRunners not requested this call (quick mode) \u2014 pass refreshRunners=cheap/all/cached to lens_diagnostics mode=full to run it"
+    },
+    "failedAnalyzers": [],
+    "analyzerTimingsMs": {},
+    "dispositionSuppressedByLane": {},
+    "analyzersCachedAgeMs": {},
+    "analyzersAborted": false,
+    "analyzersAbortedIds": [],
+    "analyzersUnsafeRoot": false,
+    "projectWalkUnsafeRoot": false,
+    "lspFilesConfirmed": 1,
+    "lspFilesUnconfirmed": 0,
+    "lspFilesPartiallyCovered": 1,
+    "unconfirmedLspServerIds": [
+      "ast-grep",
+      "typos"
+    ],
+    "unconfirmedLspFiles": [],
+    "lspServerBreakdown": {
+      "typescript": {
+        "confirmed": 1,
+        "total": 1
+      }
+    },
+    "lspPrimaryDiagnosticsCount": 4,
+    "lspAuxiliaryDiagnosticsCount": 0,
+    "projectScanTruncated": false
+  }
+}

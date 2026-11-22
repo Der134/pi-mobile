@@ -1,0 +1,61 @@
+--- a/app/lib/engine_log.dart
++++ b/app/lib/engine_log.dart
+@@ -142,6 +142,25 @@
+       final decoded = jsonDecode(s);
+       if (decoded is Map || decoded is List) return jsonEncode(_redactJson(decoded));
+     } on FormatException { /* Not a JSON document: redact as text. */ }
++    return _redactText(s, _jsonSecretRe, _bearerRe);
++  }
++
++  static final _fragmentBearerRe =
++      RegExp(r"""(Bearer\s+)[^\s"'\\,;{}\[\]<>]+""", caseSensitive: false);
++  static final _fragmentJsonSecretRe = RegExp(
++      r'("(?:key|apiKey|api_key|token|password|client_secret|access_token|authorization)"\s*:\s*")((?:\\.|[^"\\])*)(")',
++      caseSensitive: false);
++  static final _escapedJsonSecretRe = RegExp(
++      r'(\\"(?:key|apiKey|api_key|token|password|client_secret|access_token|authorization)\\"\s*:\s*\\")((?:[^\\]|\\\\(?:\\.|[^\\])|\\(?!["\\]))*)(\\")',
++      caseSensitive: false);
++
++  /// Redacts text and JSON fragments without unescaping or re-encoding them.
++  static String redactText(String s) {
++    s = s.replaceAllMapped(_escapedJsonSecretRe, (m) => '${m[1]}***${m[3]}');
++    return _redactText(s, _fragmentJsonSecretRe, _fragmentBearerRe);
++  }
++
++  static String _redactText(String s, RegExp jsonSecretRe, RegExp bearerRe) {
+     s = s.replaceAll(RegExp(r'\bAIza[A-Za-z0-9_-]{20,}'), '***');
+     s = s.replaceAll(RegExp(r'\bgh[pousr]_[A-Za-z0-9_]{16,}'), '***');
+     s = s.replaceAllMapped(RegExp(r'''https?://[^\s"'<>\\]+'''), (m) {
+@@ -151,7 +170,7 @@
+     s = s.replaceAllMapped(
+         RegExp(r'''\b(api[_-]?key|access[_-]?token|token|password|client_secret)\s*=\s*[^\s&"'<>]+''', caseSensitive: false),
+         (m) => '${m[1]}=***');
+-    var r = s.replaceAllMapped(_jsonSecretRe, (m) => '${m.group(1)}***${m.group(3)}');
++    var r = s.replaceAllMapped(jsonSecretRe, (m) => '${m.group(1)}***${m.group(3)}');
+     r = r.replaceAllMapped(_tokenRe, (m) => '${m.group(1)}***');
+     // 平台标识符：只留前缀（org-/wrk_…），其余打码。
+     r = r.replaceAllMapped(_platformIdRe, (m) {
+@@ -161,7 +180,7 @@
+     });
+     // `<id>` 形态（放在 token/platform 之后：`<sk-…>` 已被前两条处理）
+     r = r.replaceAllMapped(_angleIdRe, (m) => '<***>');
+-    r = r.replaceAllMapped(_bearerRe, (m) => '${m.group(1)}***');
++    r = r.replaceAllMapped(bearerRe, (m) => '${m.group(1)}***');
+     return r;
+   }
+ 
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -1039,10 +1039,10 @@
+         });
+       }
+       if (value is List) return value.map(redact).toList();
+-      return value is String ? EngineLog.redactLine(value) : value;
++      return value is String ? EngineLog.redactText(value) : value;
+     }
+     try { return jsonEncode(redact(jsonDecode(raw))); }
+-    on FormatException { return EngineLog.redactLine(raw); }
++    on FormatException { return EngineLog.redactText(raw); }
+   }
+ 
+   // C3-R3 diagnostic build only. Never enabled in normal builds.

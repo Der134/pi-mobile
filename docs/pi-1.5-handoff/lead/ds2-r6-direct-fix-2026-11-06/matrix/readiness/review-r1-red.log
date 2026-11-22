@@ -1,0 +1,69 @@
+00:00 +0: loading D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/app/test/runtime/engine_readiness_test.dart
+00:00 +0: real EngineService keeps live process separate from RPC readiness
+00:00 +1: stop during running notification cannot publish checking afterwards
+00:01 +2: stop during EngineRpcReadiness.ready notification creates no old retry
+00:01 +3: stop during EngineRpcReadiness.unresponsive notification creates no old retry
+00:02 +4: old generation get_state reply cannot mark new generation ready
+00:04 +5: successful readiness stays quiet while idle and tracks a later get_state timeout
+00:05 +6: unresponsive background does not run retries and foreground rechecks
+00:06 +7: older timed-out probe cannot override a newer successful request
+00:08 +8: stop during a user get_state timeout notification schedules no retry
+00:08 +9: returning to foreground while a check is in flight does not duplicate it
+00:09 +9 -1: returning to foreground while a check is in flight does not duplicate it [E]
+  Expected: EngineRpcReadiness:<EngineRpcReadiness.checking>
+    Actual: EngineRpcReadiness:<EngineRpcReadiness.unresponsive>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_readiness_test.dart 307:7       main.<fn>
+  
+00:09 +9 -1: returning to foreground after success performs one fresh check
+00:10 +10 -1: newer get_state timeout is not hidden by older request success
+00:10 +10 -2: newer get_state timeout is not hidden by older request success [E]
+  Expected: EngineRpcReadiness:<EngineRpcReadiness.unresponsive>
+    Actual: EngineRpcReadiness:<EngineRpcReadiness.ready>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_readiness_test.dart 364:7       main.<fn>
+  
+00:10 +10 -2: two timed-out prompt requests trigger one bounded connection check
+00:16 +10 -3: two timed-out prompt requests trigger one bounded connection check [E]
+  Bad state: timeout: connection check
+  test\runtime\engine_readiness_test.dart 49:43  until
+  
+00:16 +10 -3: retry in flight survives a background foreground transition without duplicate
+00:17 +10 -4: retry in flight survives a background foreground transition without duplicate [E]
+  Expected: <2>
+    Actual: <3>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_readiness_test.dart 419:7       main.<fn>
+  
+00:17 +10 -4: actual resume pair performs only one get_state
+00:18 +10 -5: actual resume pair performs only one get_state [E]
+  Expected: <2>
+    Actual: <3>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_readiness_test.dart 442:7       main.<fn>
+  
+00:18 +10 -5: checking listener that backgrounds the app prevents the new foreground probe
+00:18 +10 -6: checking listener that backgrounds the app prevents the new foreground probe [E]
+  Expected: <1>
+    Actual: <2>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_readiness_test.dart 467:7       main.<fn>
+  
+00:18 +10 -6: Some tests failed.
+
+Failing tests:
+  D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/app/test/runtime/engine_readiness_test.dart: actual resume pair performs only one get_state
+  D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/app/test/runtime/engine_readiness_test.dart: checking listener that backgrounds the app prevents the new foreground probe
+  D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/app/test/runtime/engine_readiness_test.dart: newer get_state timeout is not hidden by older request success
+  D:/PiAndroidTemp/workspaces/lead-readiness-a4efd541bafc4071a78cba00a8ec9d06/app/test/runtime/engine_readiness_test.dart: retry in flight survives a background foreground transition without duplicate
+  ... and 2 more

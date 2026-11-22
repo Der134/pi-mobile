@@ -1,0 +1,7 @@
+W4-PROTOCOL v2 patch（复核 MAJOR-1/2 修复）
+patch sha256=ca4bd7757538cc703e4fe20c6f04582f612a0cd5b47909a8b536b3efecc09282 bytes=72370；pipocket HEAD=7182ed947b97aba909dd39858d0ac0455b53262f
+git -C F:/workspace/pi-mobile/pipocket apply --check <patch>  → exit 0 (worktree)
+GIT_INDEX_FILE=<temp> git -C pipocket read-tree HEAD; git -C pipocket apply --cached --check <patch>  → exit 0 (HEAD blob，未写工作树)
+pipocket tracked-modified after checks = 0（只检查未应用）
+v1 设备证据绑定 v1 patch dfbd73d2392908052f676183ed6f18db622064b88db4c4e55ba602419d273e0c；v2 只改 web-access 提示路径/语义，设备未复测 v2，交 W6-A 回归；W4-E3 报告不改
+EOL 口径：files/SHA256.json 为 LF 归一内容哈希；在 core.autocrlf=true 工作树 apply 后文件为 CRLF，按内容（LF 归一）比对才一致（复核 MINOR-16）。

@@ -1,0 +1,15 @@
+00:00 +0: loading D:/PiAndroidTemp/workspaces/lifecycle-400147f3f34e448d8175b9ea29fa2484/assetgate-priority-red/app/test/runtime/engine_lifecycle_test.dart
+00:00 +0: asset_gate_install_must_not_preempt_real_settings_in_start
+00:00 +0 -1: asset_gate_install_must_not_preempt_real_settings_in_start [E]
+  Expected: not contains '资产操作正在进行'
+    Actual: '引擎资产操作正在进行'
+  install requested after starting must not interfere with settings reads in the earlier start
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\runtime\engine_lifecycle_test.dart 641:5       main.<fn>
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  D:/PiAndroidTemp/workspaces/lifecycle-400147f3f34e448d8175b9ea29fa2484/assetgate-priority-red/app/test/runtime/engine_lifecycle_test.dart: asset_gate_install_must_not_preempt_real_settings_in_start

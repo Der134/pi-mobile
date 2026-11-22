@@ -1,0 +1,122 @@
+{
+  "commands": [
+    {
+      "name": "C1-R2-tests.patch-check",
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\patches\\C1-R2-tests.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "C1-R2-tests.patch-apply",
+      "argv": [
+        "git",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\patches\\C1-R2-tests.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "replay-input-guard.patch-check",
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\patches\\replay-input-guard.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "replay-input-guard.patch-apply",
+      "argv": [
+        "git",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\patches\\replay-input-guard.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "multi-before",
+      "argv": [
+        "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1r2-c5zag7rf\\app\\test\\logic\\multi_tool_frames_test.dart"
+      ],
+      "exit": 255
+    },
+    {
+      "name": "product-check",
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\patches\\C1-R2-chat-reducer.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "product-apply",
+      "argv": [
+        "git",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1-R2\\patches\\C1-R2-chat-reducer.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "multi-after",
+      "argv": [
+        "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1r2-c5zag7rf\\app\\test\\logic\\multi_tool_frames_test.dart"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "replay-a",
+      "argv": [
+        "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1r2-c5zag7rf\\app\\test\\logic\\c1_stream_replay.dart",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "replay-a-v2",
+      "argv": [
+        "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1r2-c5zag7rf\\app\\test\\logic\\c1_stream_replay.dart",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a-v2"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "replay-a-image",
+      "argv": [
+        "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1r2-c5zag7rf\\app\\test\\logic\\c1_stream_replay.dart",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a-image"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "replay-a-fresh",
+      "argv": [
+        "F:\\flutter-sdk\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pi-lead-c1r2-c5zag7rf\\app\\test\\logic\\c1_stream_replay.dart",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\C1\\a-fresh"
+      ],
+      "exit": 0
+    }
+  ],
+  "matchedFiles": [
+    "app/lib/chat_reducer.dart",
+    "app/test/logic/multi_tool_frames_test.dart",
+    "app/test/host/settings_manager_host.dart",
+    "app/test/logic/fixtures/c1r2-multi/abort.rpc.jsonl.gz",
+    "app/test/logic/fixtures/c1r2-multi/error.rpc.jsonl.gz",
+    "app/test/logic/fixtures/c1r2-multi/manifest.json",
+    "app/test/logic/fixtures/c1r2-multi/success.rpc.jsonl.gz"
+  ]
+}

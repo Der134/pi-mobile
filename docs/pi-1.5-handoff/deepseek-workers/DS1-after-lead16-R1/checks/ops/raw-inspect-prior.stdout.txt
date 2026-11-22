@@ -1,0 +1,161 @@
+#### ABORTED-RUN-attempt2.json ####
+{
+  "attempt": "full-suite attempt 2 (suite2-host)",
+  "startedAt": "2026-11-06T03:23:36+08:00",
+  "abortedAt": "about 03:28:57",
+  "reason": "aborted by the worker after the machine stream stopped advancing past test 30 (auth async-stale) and an orphaned flutter_tester from this run kept running",
+  "evidence": "checks/raw/host.stdout.jsonl (69 machine events, last event = testStart 30)",
+  "established": {
+    "case17": "error at 120 s again (colder cache; the same case passed at 118.2 s alone and 81.8 s inside attempt 1), supporting the cache-noise-band claim",
+    "case18": "failure again, immediately after 17",
+    "case23_24": "success once engine-module/pi-apk existed (an environment gap of mine, closed)",
+    "case28_29": "success"
+  },
+  "replacedBy": "per-file runs on the same suite3 root plus two lone-case runs; results in checks/FINAL-CASE-VERDICTS.json",
+  "scope": "own TEMP only; no product or device action"
+}
+...[truncated 0 chars]
+
+#### host-PARSED.json #### type=dict
+keys= ['source', 'unparsableLines', 'events', 'visibleCases', 'counts', 'cases', 'lastEventRelMs']
+  source -> F:\workspace\pi-mobile\docs\pi-1.5-handoff\deepseek-workers\DS1-after-lead16\checks\raw\host.stdout.jsonl
+  unparsableLines -> 9
+  events -> 130
+  visibleCases -> 34
+  counts -> {'success': 29, 'error': 3, 'failure': 2}
+  cases -> [{'testID': 3, 'file': 'ds1_r1_contract_host.dart', 'case': 'R1: startup never bare-writes while a real pi writer holds the lock', 'result': 'success', 'startRelMs': 6249, 'endRelMs': 17879, 'duration
+  lastEventRelMs -> 424082
+  list cases len=34 sample={"testID": 3, "file": "ds1_r1_contract_host.dart", "case": "R1: startup never bare-writes while a real pi writer holds the lock", "result": "success", "startRelMs": 6249, "endRelMs": 17879, "durationMs": 11630, "events": []}
+
+#### BUDGET-ANALYSIS.json ####
+{
+  "question": "task items 2/4: is the 120 s red a real budget overrun, an async task that keeps running after the gate, or a guard polluted by the previous unfinished install?",
+  "reproductions": {
+    "case46_first_save": {
+      "file": "app/test/host/leader_settings_closeout_test.dart",
+      "case": "first save prepares bundled runtime then takes the common lock",
+      "leaderOriginal": {
+        "result": "error",
+        "durationMs": 120008,
+        "error": "TimeoutException after 0:02:00.000000"
+      },
+      "thisWorker": {
+        "visible": {
+          "error": 1
+        },
+        "case": {
+          "result": "error",
+          "durationMs": 120182,
+          "errorStart": "TimeoutException after 0:02:00.000000: Test timed out after "
+        },
+        "singleProcessNewDir": true,
+        "gateUnchanged": "120 s"
+      }
+    },
+    "case17_fresh": {
+      "file": "app/test/host/ds1_r2_exception_host.dart",
+      "case": "fresh case fresh keeps the common settings lock contract",
+      "leaderOriginal": {
+        "result": "error",
+        "durationMs": 120018,
+        "error": "TimeoutException after 0:02:00.000000"
+      },
+      "thisWorker": {
+        "visible": {
+          "success": 1
+        },
+        "case": {
+          "result": "success",
+          "durationMs": 118249
+        },
+        "note": "passed on this host with a warm file cache: the gate sits inside the cache-noise band, it is not a stable product signal"
+      }
+    }
+  },
+  "measuredRealWork": {
+    "noGateProbe": {
+      "totalMs": 90087,
+      "settingsAfter": "{\"sentinel\":42,\"appProbe\":1}",
+      "installed": true,
+      "lockDirLeft": false,
+      "modelsStoreWritten": false,
+      "treeFiles": 21975,
+      "treeBytes": 356383869,
+      "phasesMs": {
+        "libs-present": 211,
+        "staging-created": 571,
+        "pi-extracted": 28231,
+        "npm-extracted": 89020,
+        "dest-pi-apk": 89674,
+        "active-marker": 89674,
+        "transaction-returned": 90082
+      }
+    },
+    "costAttribution": {
+      "decodeOnlyMs": {
+        "pi": 129,
+        "npm": 404
+      },
+      "files": {
+        "pi": 6422,
+        "npm": 15529
+      },
+      "piFullWriteWithFlushMs": 25237,
+      "npmSample1500": {
+        "flushMs": 5383,
+        "noFlushMs": 1440,
+        "perFileFlushMs": 3.589,
+        "perFileNoFlushMs": 0.96
+      },
+      "extrapolatedNpmTree": {
+        "flushMs": 55728,
+        "noFlushMs": 14908
+      },
+      "reading": "decode is <0.5% of the wall time; per-file fsync during the staged write is the dominant cost (about 2.6 ms per file, roughly half the unpack)"
+    }
+  },
+  "guardLifetime": {
+    "A_startedNotAwaited": {
+      "errorType": "PathAccessException",
+      "totalMs": 105817,
+      "settingsAfter": "{\"sentinel\":42}",
+      "observerInterferenceNote": "A ended with a Windows rename ACCESS_DENIED on the staging tree while this worker's own observer was walking that same tree; the product rolled back, settings bytes stayed at the original value. Recorded as measurement noise, not as a product finding."
+    },
+    "B_attemptedWhileAInstalling": {
+      "errorType": "RpcException",
+      "ms": 199,
+      "errorContains": "引擎资产安装正在进行",
+      "settingsUnchanged": true,
+      "lockLeft": false
+    },
+    "C_attemptedAfterAFutureReallyFinished": {
+      "errorType": null,
+      "ms": 92957,
+      "settings": "{\"sentinel\":42,\"appProbe_C\":1}",
+      "treeFiles": 21975
+    },
+    "conclusion": "the install guard is released at the real Future end; a follow-up case only fails while the previous install is still running, so cases 18 and 47 are second-in-suite victims of the 120 s gate, not independent lock defects"
+  },
+  "interruptedInstallResidual": {
+    "supportState": {
+      "staging": true,
+      "marker": false,
+      "journal": false
+    },
+    "attempt": {
+      "ms": 11,
+      "errorType": "RpcException",
+      "errorTail": "native\" → Bad state: 资产标记缺失或旧资产归属不明，状态 UNKNOWN；可回退旧资产或重置引擎资产",
+      "bytesUnchanged": true,
+      "runtimeAssetsStillTrue": true,
+      "lockLeft": false,
+      "engineStatus": "stopped"
+    },
+    "reading": "a genuinely interrupted install is refused visibly with the reset hint, keeps the original bytes, is still classified as 'has runtime assets' (so no bare write is possible) and leaves no lock behind; recovery needs the engine-page reset"
+  },
+  "budgetDecision": {
+    "isThe120sGateAProductRequirement": "FACT: no. Nothing in AGENTS.md/PROJECT.md or the product code declares 120 s; it is the Timeout declared by the two test cases themselves. INFERENCE: derived from the measured 90 s warm / >120 s cold unpack of the same frozen asset16 trees.",
+    "whatWouldActuallyFixTheRed": [
+      "test-only: give the two unpacking cases a measured budget (patches/tests-rfc-*.patch) - requires leader acceptance, worker did not apply",
+      "product: stop fsyncing every staged file in the bundle unpack (patches/product-rfc-staged-extract-flush.patch, measure
+...[truncated 599 chars]

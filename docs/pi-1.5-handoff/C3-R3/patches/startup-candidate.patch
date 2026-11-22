@@ -1,0 +1,21 @@
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -405,7 +405,7 @@
+     final g = _current;
+     if (g == null || !_publishes(g) || !g.acceptingRpc) return;
+     try {
+-      final r = await _rpc(g, {'type': 'get_commands'}, const Duration(seconds: 10));
++      final r = await _rpc(g, {'type': 'get_commands'}, const Duration(seconds: 60));
+       if (!_publishes(g) || !g.acceptingRpc) return;
+       piCommands = ((r['data'] as Map?)?['commands'] as List?)
+           ?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ?? const [];
+--- a/app/lib/chat_page.dart
++++ b/app/lib/chat_page.dart
+@@ -297,6 +297,7 @@
+ 
+   void _onCommandsChanged() {
+     if (mounted) setState(() {});
++    if (mounted && _svc.isRunning && _modelId == '…') _refreshState();
+   }
+ 
+   void _onRunBarrierChanged() {

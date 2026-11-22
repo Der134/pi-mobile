@@ -1,0 +1,62 @@
+== host-PARSED.json ==
+source= F:\workspace\pi-mobile\docs\pi-1.5-handoff\deepseek-workers\DS1-after-lead16\checks\raw\host.stdout.jsonl
+events=130 visibleCases=34 counts={'success': 29, 'error': 3, 'failure': 2} lastEventRelMs=424082 unparsable=9
+cases (17,18,23,24,35,46,47):
+   {"testID": 17, "file": "ds1_r2_exception_host.dart", "case": "fresh case fresh keeps the common settings lock contract", "result": "success", "startRelMs": 61041, "endRelMs": 142797, "durationMs": 81756}
+   {"testID": 18, "file": "ds1_r2_exception_host.dart", "case": "fresh case fresh-bad-manifest keeps the common settings lock contract", "result": "success", "startRelMs": 142797, "endRelMs": 142962, "durationMs": 165}
+   {"testID": 23, "file": "leader_auth_first_create_test.dart", "case": "auth sync creates missing file only after acquiring its own lock", "result": "error", "startRelMs": 143567, "endRelMs": 162703, "durationMs": 19136}
+   {"testID": 24, "file": "leader_auth_first_create_test.dart", "case": "auth async creates missing file only after acquiring its own lock", "result": "error", "startRelMs": 162703, "endRelMs": 177876, "durationMs": 15173}
+   {"testID": 35, "file": "leader_engine_first_create_test.dart", "case": "actual pi first creation locks before reading and applying change", "result": "failure", "startRelMs": 228996, "endRelMs": 238068, "durationMs": 9072}
+   {"testID": 46, "file": "leader_settings_closeout_test.dart", "case": "first save prepares bundled runtime then takes the common lock", "result": "error", "startRelMs": 283208, "endRelMs": 403215, "durationMs": 120007}
+   {"testID": 47, "file": "leader_settings_closeout_test.dart", "case": "first save fails closed if bundled runtime cannot be prepared", "result": "failure", "startRelMs": 403215, "endRelMs": 403532, "durationMs": 317}
+first/last case: {"testID": 3, "file": "ds1_r1_contract_host.dart", "case": "R1: startup never bare-writes while a real pi writer holds the lock", "result": "success", "startRelMs": 6249, "endRelMs": 17879, "durationMs": 11630, "events": []} {"testID": 65, "file": "settings_manager_host.dart", "case": "actual SettingsManager BOM write and refusal paths", "result": "success", "startRelMs": 423628, "endRelMs": 424061, "durationMs": 433, "events": []}
+
+== ratio check ==
+decodeOnlyMs 129+404 = 533 ; totalMs = 90087 ; ratio = 0.591650% ; "<0.5%" claim holds? False
+decode as share of total (permille) = 5.9165
+
+== ANALYSIS-S3-probe-budget.json (top keys) ==
+  /step                                                = probe-budget-probe3-budget
+  list /argv len=6
+  /argv[0]                                             = F:\flutter-sdk\bin\flutter.bat
+  /cwd                                                 = C:\Users\12648\AppData\Local\Temp\pipocket-ds1-after-lead16-20261106-023458\probe3-budget\repo\app
+  /startedAt                                           = 2026-11-06T03:01:33.687896+08:00
+  /processSeconds                                      = 103.5054497999954
+  /exit                                                = 0
+  /supportWatched                                      = C:\Users\12648\AppData\Local\Temp\pipocket-ds1-after-lead16-20261106-023458\probe3-budget\probe-first-save\support
+  /testFileSha256/test/probe/ds1_budget_probe_test.dart = 38900645b32f9777b796a2d0704cf0c0c4a7cc302c7424250ace7661ad5058dc
+  list /machine len=3
+  /errors                                              = None
+  /cpuAt120s                                           = None
+  list /transitions len=33
+  list /walks len=48
+  /final/samples                                       = 263
+  /final/lastTMs                                       = 101274
+  /final/lastWall                                      = 2026-11-06T03:03:14.975+08:00
+  /final/lastCpuMsTotal                                = 49453
+  /stderr                                              = 
+
+== cache keyword scan in prior delivery (md/json, excluding raw) ==
+  build-delivery.py:125: "120 s gate they declare sits inside the cache-noise band (81.8-118.2 s warm, "
+  ABORTED-RUN-attempt2.json:8: "case17": "error at 120 s again (colder cache; the same case passed at 118.2 s alone and 81.8 s inside attempt 1), supporting the cache-noise-band cla
+  BUDGET-ANALYSIS.json:41: "note": "passed on this host with a warm file cache: the gate sits inside the cache-noise band, it is not a stable product signal"
+  HOST-34-CASES.json:324: "error": "Expected: throws <Instance of 'StateError'>\n  Actual: <Instance of 'Future<void>'>\n   Which: threw RpcException:<[cliContext] support=\"C:
+  gen-report.py:141: "这次通过了。这就是判据：120 秒门落在缓存冷热噪声带里，不是稳定产品信号。".format(
+  gen-report.py:324: "实测 81.8–118.2 秒（热缓存，可过门）与 >120 秒（冷）两档。")
+  gen-report.py:332: A("- 冷缓存最坏墙钟的稳定上界：只采到热/冷两点，缺多轮统计。")
+  gen-rfc.py:108: "    // flat 120 s gate sits inside the cache-noise band. Only the unpacking case gets a",
+  OPEN-ITEMS.json:6: "observation": "cases 17 and 46 unpack the real asset16 bundle (21,951 files / 356 MB); the 120 s gate they declare sits inside the cache-noise band (
+  ds1_r2_exception_host.dart:308: // flat 120 s gate sits inside the cache-noise band. Only the unpacking case gets a
+  README.md:27: 17/46 是真实成本超预算（真实解包 21,951 文件 / 356 MB，热缓存 81.8–118.2 秒、冷 >120 秒）；
+  REPORT.md:57: - **FACT｜17 单例**：`fresh case fresh keeps the common settings lock contract`，耗时 118,249 ms，结果 **success**——同一台机器、同一个门，这次通过了。这就是判据：120 秒门落在缓存冷热噪声带里，不是稳定
+  REPORT.md:181: 1. 17/46 是**真实成本超预算**，不是挂死、不是错误等待：真实解包 21,951 文件 / 356 MB，实测 81.8–118.2 秒（热缓存，可过门）与 >120 秒（冷）两档。
+  REPORT.md:189: - 冷缓存最坏墙钟的稳定上界：只采到热/冷两点，缺多轮统计。
+  run-single-case.py:83: argv = ["F:/flutter-sdk/bin/cache/dart-sdk/bin/dart.exe",
+  summarize-budget.py:56: "note": "passed on this host with a warm file cache: the gate sits inside "
+  summarize-budget.py:57: "the cache-noise band, it is not a stable product signal"},
+  total keyword lines = 17
+
+== FINAL16 host COMMAND / REPORT claims ==
+  host-COMMAND.json exists 781
+  REPORT.md exists 10657
+ FINAL16 json files: ['ANALYZE.json', 'APK.json', 'BUILD-INPUTS.json', 'BUILD-PUB.json', 'BUILD.json', 'CHANGED_FILES.json', 'DEBUG-STATE-PROOF.json', 'DS1-EXCEPTION-PROOF.json', 'FIXTURE-PREP.json', 'FIXTURE-SOURCES.json', 'GATE.json', 'host-COMMAND.json', 'host-RESULT.json', 'LOGIC.json', 'OPEN-ITEMS.json', 'product-code-PATCH-CHECK.json', 'PUB.json', 'reset-COMMAND.json', 'reset-RESULT.json', 'runtime-COMMAND.json']

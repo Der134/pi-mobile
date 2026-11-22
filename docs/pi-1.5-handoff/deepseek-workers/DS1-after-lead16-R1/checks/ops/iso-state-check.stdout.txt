@@ -1,0 +1,57 @@
+== immediately after the polluting run ==
+{
+ "exists": true,
+ "entries": {
+  "next-case.json": {
+   "type": "file",
+   "bytes": 273,
+   "sha256": "e8fc1ba7895b3cdcdb45348fbdefd6dc19a33f91be6ca3eca6e0d7daff83cba7",
+   "mtime": 1793912778582860700
+  },
+  "support": {
+   "type": "dir"
+  },
+  "support/.engine-assets-staging": {
+   "type": "dir"
+  },
+  "support/.engine-assets-staging/chunk1.bin": {
+   "type": "file",
+   "bytes": 7,
+   "sha256": "2725aea2d2dea736fbe38e41ecb518f6098cb68ac77362c5e34faafb356567c5",
+   "mtime": 1793912777080050700
+  },
+  "support/.engine-assets-staging/chunk2.bin": {
+   "type": "file",
+   "bytes": 7,
+   "sha256": "b6f3c15844fe12f966ad90db59da8332a9a6d9dfd198ac83949be2045ec6dc1e",
+   "mtime": 1793912778086422600
+  },
+  "support/.engine-assets.lock": {
+   "type": "file",
+   "bytes": 9,
+   "sha256": "f63b35918d932971239c376f180721422a4e39694ea7c7e42badda7f9c070c64",
+   "mtime": 1793912777080050700
+  },
+  "support/settings.json": {
+   "type": "file",
+   "bytes": 15,
+   "sha256": "a9891c0ac450d314bb28c0553e8cdc4c8519107a92835a078f0906df5b5a4fc8",
+   "mtime": 1793912777072049900
+  },
+  "timed-out-case.json": {
+   "type": "file",
+   "bytes": 124,
+   "sha256": "baa7e351901926b3b33dcb43a094ec262d079abea488071f9a7a9a3392cd543a",
+   "mtime": 1793912777079051000
+  }
+ }
+}
+
+-- timed-out-case.json -- 
+{"phase":"a","installMs":6000,"budgetMs":1500,"startedAt":"2026-11-06T05:06:17.072049","settingsBefore":"{\"sentinel\":42}"}
+-- next-case.json -- 
+{"phase":"a","observedAt":"2026-11-06T05:06:18.579798","inProcessGuardHeld":true,"stagingDirExists":true,"stagingFiles":["chunk1.bin","chunk2.bin"],"lockFileExists":true,"lockContent":"held-by-a","settingsNow":"{\"sentinel\":42}","writesDuringInstall":2,"sameProcess":true}
+
+waiting 8 s
+snapshot identical after 8s = True
+WROTE checks/ISOLATION-STATE.json

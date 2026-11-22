@@ -1,0 +1,1 @@
+Derived test-only extension registers the same zero-cost fixture provider without editing models.json; the original tool logic is unchanged except for a fallback isolated debug-app image path. Model selection must use app UI/SettingsManager. No user credentials. Device execution not yet validated.

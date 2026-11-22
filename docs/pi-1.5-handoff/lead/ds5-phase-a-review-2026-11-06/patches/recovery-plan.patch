@@ -1,0 +1,82 @@
+--- a/scripts/recovery_skeleton.py
++++ b/scripts/recovery_skeleton.py
+@@ -65,15 +65,20 @@
+               "scope": "recovery readiness skeleton only; nothing installed or swapped",
+               "deviceOperations": "none (DS5 Phase A is host-only; device phase is DS6/leader-gated)"}
+     # ---- 1. current release identity (read-only) ----
+-    apks = sorted(RELEASES.glob("pipocket-v*-arm64-release.apk"))
+-    latest = apks[-1] if apks else None
++    latest = RELEASES / "pipocket-v1.4.4-reviewed-arm64-release.apk"
++    if not latest.is_file():
++        latest = None
+     result["currentRelease"] = {}
+     if latest:
++        if sha_file(latest) != "ca0176ef4d3b2f433b6ae5d317615184b3e20428d434d26d04719dd469d74bf7":
++            raise ValueError("pinned release APK hash mismatch")
+         info = badging(latest, "current-release")
+         sig = certs(latest, "current-release")
+         result["currentRelease"] = {"path": str(latest), "sha256": sha_file(latest), "bytes": latest.stat().st_size,
+                                     "identity": info, "signature": sig,
+                                     "trust": "existing release artifact, read-only"}
++        if info["exit"] != 0 or sig["verifyExit"] != 0 or not sig["certSha256"]:
++            problems.append("release identity/signature query failed")
+         if info.get("packageName") != "com.pipocket.pipoc":
+             problems.append("current release package is not com.pipocket.pipoc")
+     else:
+@@ -89,9 +94,9 @@
+     keyprops = {"path": str(REAL_KEYPROPS), "exists": REAL_KEYPROPS.is_file()}
+     if REAL_KEYPROPS.is_file():
+         keyprops["sha256"] = sha_file(REAL_KEYPROPS)
+-        keyprops["contentNotRead"] = True
++        keyprops["hashedOnlyNotParsedPrintedOrCopied"] = True
+     result["signingMaterials"] = {"releaseKeystore": keystore, "appKeyProperties": keyprops,
+-                                  "note": "existence/hash only; passwords and key material not read or printed"}
++                                  "note": "existence/hash only; bytes read for SHA256; contents not parsed, printed or copied"}
+     # ---- 3. baseline + precheck identity ----
+     result["baselineDebugApk"] = {"path": str(BASELINE_DEBUG_APK), "exists": BASELINE_DEBUG_APK.is_file()}
+     if BASELINE_DEBUG_APK.is_file():
+@@ -114,7 +119,9 @@
+                 break
+     mapping = {
+         "sourcePubspec": version_line,
+-        "installedBaselineEngineAssetVersion": 16,
++        "sourceBaselineEngineAssetVersion": 16,
++        "installedDeviceEngineAssetVersion": None,
++        "installedDeviceEvidence": "UNKNOWN: DS6 must read the actual target package identity and marker",
+         "provisionalPrecheckEngineAssetVersion": project["asset17"]["assetVersion"],
+         "provisionalPrecheckPiTgzSha256": project["asset17"]["sha256"],
+         "provisionalPrecheckEngineManifestSha256": project["asset17"]["engineManifest"]["sha256"],
+@@ -123,12 +130,12 @@
+             "versionCode": "> max(installed release versionCode) for upgrade; must be decided by leader, not assumed",
+             "signature": "must equal current release signer certificate",
+             "assetVersion": "unique integer > 16 and > provisional 17; never reuse a version number with different engine bytes",
+-            "rollbackPair": "current release APK with same certificate and lower versionCode",
++            "recoveryPair": "same package and certificate; recovery versionCode > candidate versionCode; recovery assetVersion > candidate assetVersion; approved known-good code/assets rebuilt with fresh version identities; never uninstall",
+         },
+         "currentReleaseVersionCode": result["currentRelease"].get("identity", {}).get("versionCode"),
+     }
+     if mapping["currentReleaseVersionCode"] is not None:
+-        mapping["formalCandidateRequirement"]["versionCode"] = "> %d for in-place upgrade" % mapping["currentReleaseVersionCode"]
++        mapping["formalCandidateRequirement"]["versionCode"] = "> max(%d reference artifact, actual installed versionCode); allocate after device snapshot" % mapping["currentReleaseVersionCode"]
+     result["versionMapping"] = mapping
+     # ---- 5. session/config preservation canary (isolated synthetic dataset) ----
+     canary = WORK / "recovery" / "canary-dataset"
+@@ -153,7 +160,8 @@
+             "seed synthetic dataset into app-private config paths on an isolated device profile",
+             "install candidate over existing release (in-place upgrade), launch once",
+             "assert canary tokens unchanged (settings/auth/models) and session canary readable",
+-            "failure swap: uninstall candidate, reinstall current release APK, relaunch, assert canary intact",
++            "failure recovery: install the approved higher-version same-certificate recovery APK in place, without uninstalling or clearing data",
++            "relaunch via the actual App entry; verify restored approved engine bytes plus unchanged synthetic config/session hashes and actual consumption",
+         ],
+         "notExecuted": True,
+         "blockedUntil": "leader-approved final signed APK pair and device phase (DS6), not Phase A",
+@@ -182,7 +190,7 @@
+                       "currentReleaseCert": result["currentRelease"].get("signature", {}).get("certSha256"),
+                       "keystorePresent": keystore["exists"],
+                       "precheckApk": result["precheckApk"].get("sha256"),
+-                      "versionMapping": {k: mapping[k] for k in ("sourcePubspec", "installedBaselineEngineAssetVersion", "provisionalPrecheckEngineAssetVersion")},
++                      "versionMapping": {k: mapping[k] for k in ("sourcePubspec", "sourceBaselineEngineAssetVersion", "installedDeviceEngineAssetVersion", "provisionalPrecheckEngineAssetVersion")},
+                       "openGaps": blocked, "problems": problems}, ensure_ascii=False, indent=2))
+     return 0 if not problems else 1
+ 

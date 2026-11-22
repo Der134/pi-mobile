@@ -1,0 +1,112 @@
+
+== a11y_semantics_test.dart ==
+== PiSwitch：可选语义标签 ==
+  PASS  PiSwitch 新增 semanticLabel 参数
+  PASS  标签接进 Semantics
+  PASS  保留 toggled 状态（不回归）
+== 设置页：两处调用点传入标签 ==
+  PASS  _switch(title,...) 传设置名
+  PASS  工具开关传工具名
+== 会话过滤开关 ==
+  PASS  开关带语义标签
+  PASS  未留下半成品 MergeSemantics 包裹
+== 聊天圆钮（全 App 唯一完全无标签的可点控件）==
+  PASS  「＋」附件键有标签
+  PASS  发送键有标签
+  PASS  停止键有标签（A3：随压缩/生成切换，默认「停止生成」）
+  PASS  圆钮用 button 角色 + 标签
+  PASS  未传标签时行为不变（不额外包一层）
+== 工具卡进入语义树（A26）==
+  PASS  工具卡生成语义标签
+  PASS  标签含工具名与状态
+  PASS  状态覆盖已中止/运行中/执行失败
+  PASS  工具卡包进 Semantics
+== 口径：带 hint 的输入框不重复加标签 ==
+  PASS  composer 靠 hint 朗读，未重复加 label
+  PASS  搜索框靠 hint 朗读，未重复加 label
+
+a11y_semantics_test: 全部通过
+
+== a8_import_progress_test.dart ==
+== Dart：进度回调接线 ==
+  PASS  WorkspaceManager 暴露进度回调
+  PASS  同一 picker 通道装处理器（双向）
+  PASS  读取 copied 计数
+  PASS  导入前确保已装处理器（幂等）
+  PASS  UI 设置回调
+  PASS  进度文案
+  PASS  进度弹窗不可点掉（拷贝不可中途取消）
+  PASS  结束后取消定时刷新
+  PASS  结束后解除回调（不留悬挂引用）
+  PASS  引入 dart:async（Timer）
+== Kotlin：进度回推 ==
+  PASS  保存通道引用（供回推）
+  PASS  节流常量 = 25
+  PASS  回推方法名一致
+  PASS  在 UI 线程回推（Flutter 通道要求）
+== Kotlin：SAF 选择器起点 extra —— 实验证伪，已回退（不留投机代码） ==
+  PASS  选目录 intent 上不再挂额外 extra（本机 MIUI 不理会 EXTRA_INITIAL_URI，见证据 §29）
+  PASS  回退结论在源码留痕（避免将来又被"顺手加回去"）
+== 「最近」路径：复用既有写入链 ==
+  PASS  setCurrentPath 会把路径写进最近列表
+  PASS  最近列表有上限（不无限增长）
+
+a8_import_progress_test: 全部通过
+
+== a8_saf_import_test.dart ==
+== Dart：通道与语义 ==
+  PASS  导入走既有 picker 通道（不新建通道）
+  PASS  方法名 pickDirectoryAndImport
+  PASS  取消/失败 ⇒ null（不当错误抛）
+  PASS  文档里写明「不同步」语义
+  PASS  picker 里有系统目录导入入口
+  PASS  入口说明含「一次性拷贝」
+  PASS  入口说明含「同名整目录替换」
+  PASS  导入成功走与「选中目录」同一出口
+  PASS  UI 明示上限
+== Kotlin：SAF 树 + 递归拷贝 ==
+  PASS  用 ACTION_OPEN_DOCUMENT_TREE
+  PASS  持久化读授权
+  PASS  用 DocumentsContract 遍历树
+  PASS  子节点 URI 构造正确
+  PASS  区分目录/文件
+  PASS  递归拷贝函数存在
+  PASS  有文件数上限
+  PASS  落到 App 专属目录 imported/ 子目录
+  PASS  目标是 App 专属外部目录（免权限）
+  PASS  待回执字段存在
+  PASS  请求码独立
+  PASS  拷贝在后台线程（不卡 UI）
+  PASS  未引入 androidx.documentfile（保持零新依赖）
+  PASS  未实际使用 DocumentFile API（注释里提到不算）
+== 与既有能力不冲突 ==
+  PASS  pickFile 仍存在（附件功能不回归）
+  PASS  上限值 = 5000（与 UI 文案一致）
+== 上架合规（2026-10-20）：受限权限与桥已移除 ==
+  PASS  不再声明「所有文件访问」
+  PASS  不再声明 Termux 运行时权限
+  PASS  不再声明安装 APK 权限
+  PASS  不再声明电池豁免直达权限
+  PASS  Termux 桥接收器已移除
+  PASS  桥权限页已移除
+  PASS  安装用 FileProvider 已移除
+  PASS  原生不再暴露「所有文件访问」检查
+  PASS  原生不再暴露共享存储根
+  PASS  Gradle 不再注入 Termux 占位符
+  PASS  包名不变（可覆盖升级）
+== 导出走系统「另存为」 ==
+  PASS  原生 saveFile 方法存在
+  PASS  用 ACTION_CREATE_DOCUMENT
+  PASS  另存为请求码独立
+  PASS  Dart 侧封装 saveFileViaSaf
+  PASS  引擎页导出（HTML/诊断包）走另存为
+  PASS  不再直接宣告只写进 App 目录
+  PASS  会话页 HTML 导出走另存为
+  PASS  聊天页 HTML 导出走另存为
+  PASS  旧工作区迁移留痕
+  PASS  目录浏览器根改为 App 专属目录
+
+a8_saf_import_test: 全部通过
+
+== asset_bundle_test.dart ==
+PASS partial_or_mixed_bundle_rejected

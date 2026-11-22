@@ -1,0 +1,95 @@
+
+31293
+    "use strict";
+    init_env_utils();
+    init_probe_home_state();
+    init_log_cleanup();
+    init_ndjson_logger();
+    SESSIONSTART_LOG_FILE = path44.join(getGlobalPiLensLogDir(), "sessionstart.log");
+    writer5 = createNdjsonLogger({
+      filePath: SESSIONSTART_LOG_FILE,
+      maxBytes: getMaxLogSizeMB() * 1024 * 1024,
+      backupPath: `${SESSIONSTART_LOG_FILE}.1`
+    });
+  }
+});
+
+// dist/clients/background-write-drains.js
+function registry3() {
+  const existing = host[REGISTRY_KEY];
+
+37525
+    activeInstallLocks = /* @__PURE__ */ new Set();
+    installLockExitCleanupRegistered = false;
+    GLOBAL_HOME_DIR = getGlobalPiLensDir();
+    GITHUB_BIN_DIR = path53.join(GLOBAL_HOME_DIR, "bin");
+    GITHUB_BIN_DIR_PINNED = Boolean(process.env.PI_LENS_HOME?.trim());
+    DEBUG = process.env.PI_LENS_DEBUG === "1" || process.argv.includes("--debug");
+    OS_ARCH_ZIP_ASSETS = {
+      linux: { x64: "linux_amd64.zip", arm64: "linux_arm64.zip" },
+      darwin: { x64: "darwin_amd64.zip", arm64: "darwin_arm64.zip" },
+      win32: { x64: "windows_amd64.zip", arm64: "windows_arm64.zip" }
+    };
+    MANAGED_PACKAGE_FORMATTERS = [
+      { id: "black", name: "Black", installStrategy: "pip", packageName: "black" },
+      {
+        id: "cmake-format",
+        name: "cmake-format",
+        installStrategy: "pip",
+
+39543
+    isWindows2 = process.platform === "win32";
+    OWNER_TAG_READ_MS = 5e3;
+    DEFAULT_STARTUP_FAILURE_WINDOW_MS = 50;
+    WINDOWS_NAV_STARTUP_FAILURE_WINDOW_MS = 500;
+    SESSIONSTART_LOG_DIR = getGlobalPiLensLogDir();
+    SESSIONSTART_LOG = path54.join(SESSIONSTART_LOG_DIR, "sessionstart.log");
+    PI_LENS_BIN_DIR = path54.join(getGlobalPiLensDir(), "bin");
+    PI_LENS_TOOLS_BIN_DIR = path54.join(getGlobalPiLensDir(), "tools", "node_modules", ".bin");
+    _liveWindowsPath = null;
+    lspProjectCodePermission = new AsyncLocalStorage4();
+    unknownProjectLocalNoticeGeneration = -1;
+  }
+});
+
+// dist/clients/lsp/file-server-match.js
+import path55 from "node:path";
+function fileMatchKeys(filePath) {
+
+138617
+init_probe_home_state();
+init_log_cleanup();
+init_ndjson_logger();
+import * as asyncHooks from "node:async_hooks";
+import * as path180 from "node:path";
+var DEBUG_HANDLES_ENABLED = process.env.PI_LENS_DEBUG_HANDLES === "1";
+var DEBUG_HANDLES_LOG_FILE = path180.join(getGlobalPiLensLogDir(), "debug-handles.log");
+var TRACKER_MAX_ENTRIES = 500;
+var TRACKER_PROTECTED_COUNT = 100;
+var TRACKED_TYPE_RE = /^(Timeout|Immediate|TCPWRAP|TCPSOCKETWRAP|TCPCONNECTWRAP|PIPEWRAP|PIPECONNECTWRAP|UDPWRAP|UDPSENDWRAP|TTYWRAP|ProcessWrap|Signal)/;
+function trimStack(raw) {
+  if (!raw)
+    return "";
+  const lines = raw.split("\n").slice(1);
+  const callerLines = lines.filter((line) => !line.includes("debug-handles.js") && !line.includes("debug-handles.ts"));
+  return callerLines.slice(0, 8).join("\n").slice(0, 2e3);
+}
+
+138716
+init_log_cleanup();
+init_ndjson_logger();
+import * as fs125 from "node:fs";
+import * as path181 from "node:path";
+import * as v8 from "node:v8";
+var DEBUG_HEAP_ENABLED = process.env.PI_LENS_DEBUG_HEAP === "1";
+var SNAPSHOT_RETENTION = 3;
+var SNAPSHOT_PREFIX = "heap-";
+var SNAPSHOT_SUFFIX = ".heapsnapshot";
+var HEAP_SNAPSHOT_LOG_FILE = path181.join(getGlobalPiLensLogDir(), "heap-snapshots.log");
+var writer12 = DEBUG_HEAP_ENABLED ? createNdjsonLogger({
+  filePath: HEAP_SNAPSHOT_LOG_FILE,
+  maxBytes: getMaxLogSizeMB() * 1024 * 1024
+}) : null;
+function isDebugHeapEnabled() {
+  return DEBUG_HEAP_ENABLED;
+}

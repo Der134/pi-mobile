@@ -1,0 +1,80 @@
+--- a/app/test/host/leader_engine_first_create_test.dart
++++ b/app/test/host/leader_engine_first_create_test.dart
+@@ -45,7 +45,11 @@
+     PathProviderPlatform.instance=FirstPaths(support.path);
+     messenger.setMockMessageHandler('flutter/assets',(data) async {
+       final key=utf8.decode(data!.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
+-      if(key!='assets/engine/engine_manifest.json') return null;
++      if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++    if(key!='assets/engine/engine_manifest.json') return null;
+       final bytes=Uint8List.fromList(utf8.encode(jsonEncode({'assetVersion':13,'piVersion':config['piVersion']})));
+       return ByteData.view(bytes.buffer);
+     });
+--- a/app/test/host/leader_auth_first_create_test.dart
++++ b/app/test/host/leader_auth_first_create_test.dart
+@@ -73,6 +73,10 @@
+       PathProviderPlatform.instance=InitPaths(support.path);
+       messenger.setMockMessageHandler('flutter/assets',(data) async{
+         final key=utf8.decode(data!.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
++    if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
+         if(key!='assets/engine/engine_manifest.json')return null;
+         final bytes=Uint8List.fromList(utf8.encode(jsonEncode({'assetVersion':13,'piVersion':config['piVersion']})));
+         return ByteData.view(bytes.buffer);
+--- a/app/test/host/leader_auth_lock_test.dart
++++ b/app/test/host/leader_auth_lock_test.dart
+@@ -39,6 +39,10 @@
+       (call) async => '${fixtures.path}/native');
+   messenger.setMockMessageHandler('flutter/assets', (data) async {
+     final key = utf8.decode(data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
++    if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
+     if (key != 'assets/engine/engine_manifest.json') return null;
+     final bytes = Uint8List.fromList(utf8.encode(jsonEncode({'assetVersion':13,'piVersion':config['piVersion']})));
+     return ByteData.view(bytes.buffer);
+--- a/app/test/host/leader_settings_closeout_test.dart
++++ b/app/test/host/leader_settings_closeout_test.dart
+@@ -53,6 +53,10 @@
+     final key = utf8.decode(data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+     if (key == 'assets/engine/pi.tgz' || key == 'assets/engine/npm.tgz') {
+       final bytes = File('${root.path}/repo/app/$key').readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++    if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
+       return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
+     }
+     final value = switch (key) {
+--- a/app/test/host/leader_exception_classification_test.dart
++++ b/app/test/host/leader_exception_classification_test.dart
+@@ -51,6 +51,10 @@
+   final messenger=TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+   messenger.setMockMessageHandler('flutter/assets',(data) async {
+    final key=utf8.decode(data!.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
++    if (key.startsWith('assets/engine/') && key.contains('.so')) {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
+    if(key!='assets/engine/engine_manifest.json') return null;
+    final bytes=Uint8List.fromList(utf8.encode(jsonEncode({'assetVersion':14,'piVersion':piVersion})));
+    return ByteData.view(bytes.buffer);
+--- a/app/test/host/ds1_r2_exception_host.dart
++++ b/app/test/host/ds1_r2_exception_host.dart
+@@ -77,6 +77,10 @@
+     final key =
+         utf8.decode(data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+     if (key == 'assets/engine/pi.tgz' || key == 'assets/engine/npm.tgz') {
++      final bytes = File(key).readAsBytesSync();
++      return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
++    }
++    if (key.startsWith('assets/engine/') && key.contains('.so')) {
+       final bytes = File(key).readAsBytesSync();
+       return ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes);
+     }

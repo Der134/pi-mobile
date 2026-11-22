@@ -1,0 +1,45 @@
+  PASS  ① plain 进 ⇒ 纯增量出
+  PASS  ① 八个原生全开 ⇒ 关 bash：-bash + 四个非基线条目转 +name（一个 plain 名都不写）
+  PASS  ① 迁移读回生效集 = 原 8 项去掉 bash（不夹带丢项）
+  PASS  ① 八个原生全开 ⇒ 开 codemode：四个非基线条目 + 新项（不重写全量清单）
+  PASS  ① 读回生效集 = 原 8 项 + codemode
+  PASS  ① 不混写
+  PASS  ① 半开老配置：关 bash ⇒ -bash + 基线差异 -edit,-write
+  PASS  ① plain 内但未动过的项不产生多余增量
+  PASS  ① 迁移读回生效集只剩 read（老配置语义不变）
+  PASS  ① 老配置开 edit ⇒ 只需补 -write（相对基线的差异，不写全量清单）
+  PASS  ① 读回生效集 = {read,bash,edit}（不含 powershell/write）
+  PASS  ② 纯增量进 ⇒ 纯增量出，-write 与 +codemode 同存
+  PASS  ② 关 codemode（基线本就没有）⇒ 无需 -codemode，条目净消失
+  PASS  ② 关 codemode 不动 -write
+  PASS  ② 不混写
+  PASS  ② 空增量关 bash ⇒ -bash
+  PASS  ② 再开 bash ⇒ 差异消失（空增量 = 基线）
+  PASS  ② 重复开启幂等（逐字相同）
+  PASS  ② 结果无重复条目
+  PASS  ② 顺序稳定（-bash 在前，+name 按清单顺序）
+  PASS  ② 清单外 +custom 原样保留
+  PASS  ② 重算的增量在前、清单外保留项在后（顺序稳定）
+  PASS  ③ null 开 codemode ⇒ +powershell（保住 App 默认）+codemode
+  PASS  ③ 纯增量且不混写
+  PASS  ③ 读回 codemode = 开
+  PASS  ③ 读回 powershell 仍开（App 默认不动）
+  PASS  ③ 读回 read/bash/edit/write 仍开（pi 默认集）
+  PASS  ③ 读回 grep/find/ls/tool_search 仍关（不夹带开启）
+  PASS  ③ null 关 bash ⇒ -bash + 保住 powershell
+  PASS  ③ 读回 bash = 关、powershell = 开
+  PASS  ③ null 开 read（默认已开）⇒ 只留保住 powershell 的 +name
+  PASS  ③ 读回 powershell/read 开、codemode 关
+  PASS  ④ 12 组输入（null/空/plain/增量/混合）输出均不混写
+  PASS  ④ 输入覆盖清单全部 10 个工具名
+  PASS  ⑤ null → 开 codemode：读回 true（唯一变化项）
+  PASS  ⑤ 变化项只有 codemode（powershell 由 +powershell 保住，无副作用）
+  PASS  ⑤ 逐项关十项 ⇒ 读回全关
+  PASS  ⑤ 全关过程始终纯增量
+  PASS  ⑤ 逐项开回十项 ⇒ 读回全开
+  PASS  ⑤ 全程纯增量
+  PASS  ⑤ 增量解析 == 同生效集 plain 解析（十项逐项一致）
+  PASS  ⑤ 迁移 + 开 codemode：只有 codemode 变
+
+tool_delta_test: 42 通过 / 0 失败
+Running build hooks...Running build hooks...

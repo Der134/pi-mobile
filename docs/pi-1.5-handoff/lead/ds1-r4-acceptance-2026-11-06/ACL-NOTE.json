@@ -1,0 +1,13 @@
+{
+  "classification": "FACT: read-only record review; authorization provenance remains UNKNOWN",
+  "sourceDirectory": "F:/workspace/acl-recovery-DS1-20261106",
+  "files": {
+    "acl-backup-c4271a3a369a4b1aa8d9aa9c7f3ddb13.json": "852f63bce51d500c7db97becf9e52989797b3c23de75a1c78b8a82361c9978ec",
+    "acl-backup-c4271a3a369a4b1aa8d9aa9c7f3ddb13.json.ps1": "adba89f3b10692302723d231d003cdf365311effaff996d32416f9531e3b63d9",
+    "acl-report-159dc57cfa3244579ce1d9b679d61495.jsonl": "fbd04c4408a39c9f66b5627799e02958d558eb4bcab75e91d527c718cef924ca"
+  },
+  "observedRecord": "Report lines 17-18 record one grant_dacl at F:/workspace/pi-mobile; line 20 WRITE_DAC true to true, WRITE_OWNER false to true. Lines 10/21 subtree scan truncated=true, visited=2000. Backup script lines 663-666 add a current-user FullControl rule without explicit inheritance flags; SetDacl writes DACL/protection, not owner/group/SACL.",
+  "unknown": "Prior user authorization and the claimed official script provenance require the originating conversation/source chain; neither authorization nor lack of authorization is established by these files alone.",
+  "decision": "Retain existing backups and neutral note; no permission change or automatic rollback by this review; code acceptance does not ratify the ACL event. This is not a new code acceptance gate. Only request the originating record if the user wants that provenance resolved.",
+  "aclWritesByThisReview": 0
+}

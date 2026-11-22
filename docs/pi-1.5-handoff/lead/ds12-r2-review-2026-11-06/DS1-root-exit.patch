@@ -1,0 +1,8 @@
+--- a/entry/Run-IsolatedHostCase.ps1
++++ b/entry/Run-IsolatedHostCase.ps1
+@@ -260,4 +260,5 @@
+ if ($case.result -ne 'success') { Emit-And-Exit 1 ('the case did not pass: ' + $case.result) }
+ if ($null -eq $machineDone) { Emit-And-Exit 6 'the run produced no machine done event' }
+ if (-not [bool]$machineDone.success) { Emit-And-Exit 6 'the machine done event reports success=false' }
++if ($null -eq $summary.exit -or [int]$summary.exit -ne 0) { Emit-And-Exit 6 'the root process exit was missing or nonzero despite successful machine events' }
+ Emit-And-Exit 0 'exactly one requested case ran in its own process, passed, and the owned tree was verified gone'

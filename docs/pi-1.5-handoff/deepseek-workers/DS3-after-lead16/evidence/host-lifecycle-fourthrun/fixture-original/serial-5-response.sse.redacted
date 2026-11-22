@@ -1,0 +1,10 @@
+data: {"id":"c1-r2-c3","object":"chat.completion.chunk","model":"c1-r2","choices":[{"index":0,"delta":{"role":"assistant","content":"C1 prefix success"},"finish_reason":null}],"usage":{"prompt_tokens":100,"completion_tokens":20,"total_tokens":120}}
+
+data: {"id":"c1-r2-c3","object":"chat.completion.chunk","model":"c1-r2","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"c1-r2-5-A","type":"function","function":{"name":"c1_multi","arguments":""}},{"index":1,"id":"c1-r2-5-B","type":"function","function":{"name":"c1_multi","arguments":""}},{"index":2,"id":"c1-r2-5-C","type":"function","function":{"name":"c1_multi","arguments":""}}]},"finish_reason":null}],"usage":{"prompt_tokens":100,"completion_tokens":20,"total_tokens":120}}
+
+data: {"id":"c1-r2-c3","object":"chat.completion.chunk","model":"c1-r2","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{"label":"A","mode":"success"}"}},{"index":1,"function":{"arguments":"{"label":"B","mode":"success"}"}},{"index":2,"function":{"arguments":"{"label":"C","mode":"success"}"}}]},"finish_reason":null}],"usage":{"prompt_tokens":100,"completion_tokens":20,"total_tokens":120}}
+
+data: {"id":"c1-r2-c3","object":"chat.completion.chunk","model":"c1-r2","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":100,"completion_tokens":20,"total_tokens":120}}
+
+data: [DONE]
+

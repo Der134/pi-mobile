@@ -1,0 +1,39 @@
+diff --git a/pi-apk/dist/core/package-manager.js b/pi-apk/dist/core/package-manager.js
+index 2d4f4ea..f513161 100644
+--- a/pi-apk/dist/core/package-manager.js
++++ b/pi-apk/dist/core/package-manager.js
+@@ -1092,8 +1092,33 @@ export class DefaultPackageManager {
+             };
+             if (parsed.type === "npm") {
+                 let installedPath = this.getNpmInstallPath(parsed, resolvedScope);
++                const bundledLens = process.platform === "android" && parsed.name === "pi-lens"
++                    ? getEnv().PIPOCKET_LENS_PACKAGE_ROOT : undefined;
++                let managedLens = false;
++                if (bundledLens && (parsed.version === "4.4.8" ||
++                    (this.getInstalledNpmVersion(installedPath) === "4.4.8" &&
++                        (!parsed.version || (parsed.range && satisfies("4.4.8", parsed.range)))))) {
++                    const pathSelections = [
++                        [this.settingsManager.getGlobalSettings().extensions ?? [], this.agentDir],
++                        [this.settingsManager.getProjectSettings().extensions ?? [], join(this.cwd, CONFIG_DIR_NAME)],
++                    ];
++                    const customPath = pathSelections.some(([entries, base]) => entries.some((entry) => {
++                        if (typeof entry !== "string") return false;
++                        const target = this.resolvePathFromBase(entry.replace(/^[+!-]/, ""), base);
++                        const rel = relative(installedPath, target);
++                        return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
++                    })) || RESOURCE_TYPES.some((type) => (filter?.[type] ?? []).some((entry) =>
++                        isAbsolute(entry.replace(/^[+!-]/, ""))));
++                    if (!customPath) {
++                        const bundled = JSON.parse(readFileSync(join(bundledLens, "package.json"), "utf-8"));
++                        if (bundled.name !== "pi-lens" || bundled.version !== "4.4.8")
++                            throw new Error("Invalid bundled pi-lens 4.4.8");
++                        installedPath = bundledLens;
++                        managedLens = true;
++                    }
++                }
+                 const needsInstall = !existsSync(installedPath) || !(await this.installedNpmMatchesConfiguredVersion(parsed, installedPath));
+-                if (!needsInstall &&
++                if (!needsInstall && !managedLens &&
+                     resolvedScope === "temporary" &&
+                     !parsed.pinned &&
+                     (await this.npmHasAvailableUpdate(parsed, installedPath))) {

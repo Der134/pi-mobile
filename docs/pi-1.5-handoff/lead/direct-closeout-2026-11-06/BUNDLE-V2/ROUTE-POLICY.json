@@ -1,0 +1,185 @@
+{
+  "scope": "Local pure decision contract extracted from actual unbundled implementation; real parseSource/semver/path methods; no fake process.platform, no claim of Android branch execution",
+  "platform": "win32",
+  "sourceSha256": "fd0f6a7c00366c7e8a8e5d1e6446fc994bd95c45e54d08b15cf31149f9b58453",
+  "selectionSource": "                    const bundledVersionMatches = valid(bundled.version) && (!parsed.version ||\n                        (parsed.range && satisfies(bundled.version, parsed.range)));\n                    const preserveInstalledVersion = !parsed.pinned && installedVersion && installedVersion !== bundled.version &&\n                        (!parsed.version || (parsed.range && satisfies(installedVersion, parsed.range)));\nbundled.name === parsed.name && bundledVersionMatches && !preserveInstalledVersion",
+  "guardSource": "                        const pathSelections = [\n                            [this.settingsManager.getGlobalSettings().extensions ?? [], this.agentDir],\n                            [this.settingsManager.getProjectSettings().extensions ?? [], join(this.cwd, CONFIG_DIR_NAME)],\n                        ];\n                        const customPath = pathSelections.some(([entries, base]) => entries.some((entry) => {\n                            if (typeof entry !== \"string\") return false;\n                            const target = this.resolvePathFromBase(entry.replace(/^[+!-]/, \"\"), base);\n                            const rel = relative(installedPath, target);\n                            return rel === \"\" || (rel !== \"..\" && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));\n                        })) || RESOURCE_TYPES.some((type) => (filter?.[type] ?? []).some((entry) =>\n                            isAbsolute(entry.replace(/^[+!-]/, \"\"))));\n",
+  "cases": [
+    {
+      "name": "exact same, missing install",
+      "configured": "1.2.3",
+      "bundledVersion": "1.2.3",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "exact same, different installed version",
+      "configured": "1.2.3",
+      "installed": "0.9.0",
+      "bundledVersion": "1.2.3",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "exact older than fixed bundle",
+      "configured": "1.2.2",
+      "bundledVersion": "1.2.3",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "exact newer than fixed bundle",
+      "configured": "2.0.0",
+      "installed": "2.0.0",
+      "bundledVersion": "1.2.3",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "range matching, missing install",
+      "configured": "^1.0.0",
+      "bundledVersion": "1.2.3",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "range matching, installed same",
+      "configured": "^1.0.0",
+      "installed": "1.2.3",
+      "bundledVersion": "1.2.3",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "range matching, different installed satisfies",
+      "configured": "^1.0.0",
+      "installed": "1.1.0",
+      "bundledVersion": "1.2.3",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "range matching, different installed outside range",
+      "configured": "^1.0.0",
+      "installed": "0.9.0",
+      "bundledVersion": "1.2.3",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "range excludes bundle",
+      "configured": "^2.0.0",
+      "bundledVersion": "1.2.3",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "range excludes bundle despite install outside range",
+      "configured": "^2.0.0",
+      "installed": "0.9.0",
+      "bundledVersion": "1.2.3",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "unversioned, missing install",
+      "bundledVersion": "1.2.3",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "unversioned, installed same",
+      "installed": "1.2.3",
+      "bundledVersion": "1.2.3",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "unversioned, installed different",
+      "installed": "1.1.0",
+      "bundledVersion": "1.2.3",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "tag does not declare a matching version",
+      "configured": "latest",
+      "bundledVersion": "1.2.3",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "invalid bundle version",
+      "configured": "^1.0.0",
+      "bundledVersion": "invalid",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "prerelease exact",
+      "configured": "1.2.3-beta.1",
+      "bundledVersion": "1.2.3-beta.1",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "prerelease outside stable range",
+      "configured": "^1.0.0",
+      "bundledVersion": "1.2.3-beta.1",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "actual manifest name must match selected source",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "global absolute path into original install",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "global relative path into original install",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "global prefixed disabled original path",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "project absolute path into original install",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "absolute extension filter",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "absolute skills filter",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "relative filter stays relative",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "unrelated explicit extension",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "no explicit selections",
+      "expected": false,
+      "actual": false
+    }
+  ],
+  "allPass": true,
+  "androidRouteRuntime": "UNKNOWN; requires actual Android main CLI"
+}

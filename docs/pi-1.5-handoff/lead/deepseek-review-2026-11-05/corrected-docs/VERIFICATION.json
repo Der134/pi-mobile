@@ -1,0 +1,39 @@
+{
+  "scope": "Auditor corrected copies only; original DS4 archive unchanged; not a product merge",
+  "files": [
+    {
+      "path": "DS4/REPORT.md",
+      "beforeSha256": "b1589476bda6d9613977e88787204de065d9a3c4d7259be0037d231f53a66e45",
+      "afterSha256": "6940a637b8523d9a3e441c0c22db2808902ae474c76ca8608296fd5c2bd7d09c"
+    },
+    {
+      "path": "DS4/MERGE-BOUNDARIES.md",
+      "beforeSha256": "0a5d18e62066bc7db4ab0b89435f4a89a9528e231f186d772cede3ccc50cc9f5",
+      "afterSha256": "cad6a5203330e9503c7cfff2a43bcd777a9dd9a29ee952c00f31d626f3af724c"
+    }
+  ],
+  "patchSha256": "e538c0fb2e0edec7f00ccab43cca8a1a1bdb0e5354d47140df934d2b2a2b11a4",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\deepseek-review-2026-11-05\\corrected-docs\\ds4-documentation.patch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\deepseek-review-2026-11-05\\corrected-docs\\ds4-documentation.patch"
+      ],
+      "exit": 0
+    }
+  ]
+}

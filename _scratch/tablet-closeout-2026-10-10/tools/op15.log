@@ -1,0 +1,20 @@
+=== OP15 2026-10-10 11:59:53 ===
+shot_size=(3200, 2136)
+01_cd_download         header='/storage/emulated/0/Download' card='/storage/emulated/0/Download GUI'  ??=/storage/emulated/0/Download  => **FAIL**
+     raw=(['/storage/emulated/0/Download', '/storage/emulated/0/Download'], ['/storage/emulated/0/Download GUI'])
+op15_01_cd_download                    size=(3200, 2136) nonwhite=0.3651 OK
+?????? -> (2895, 127, 3145, 212)
+02_new_in_download     header='/storage/emulated/0/Download' card='/storage/emulated/0/Download GUI'  ??=/storage/emulated/0/Download  => **FAIL**
+     raw=(['/storage/emulated/0/Download', '/storage/emulated/0/Download'], ['/storage/emulated/0/Download GUI'])
+op15_02_new_in_download                size=(3200, 2136) nonwhite=0.3539 OK
+?? hi ?? -> 'hi 10-05 ? 128 ? ? $0.05'
+03_switch_to_default   header='/storage/emulated/0/Download' card='/storage/emulated/0/pi agent/default GUI'  ??=/storage/emulated/0/pi agent/default  => **FAIL**
+     raw=(['/storage/emulated/0/Download'], ['/storage/emulated/0/pi agent/default GUI'])
+op15_03_switch_to_default              size=(3200, 2136) nonwhite=0.4757 OK
+?? Download ??? -> None
+04_switch_back_download header='/storage/emulated/0/Download' card='/storage/emulated/0/pi agent/default GUI'  ??=/storage/emulated/0/Download  => **FAIL**
+     raw=(['/storage/emulated/0/Download'], ['/storage/emulated/0/pi agent/default GUI'])
+op15_04_switch_back_download           size=(3200, 2136) nonwhite=0.4757 OK
+?? header='/storage/emulated/0/Download' card='/storage/emulated/0/pi agent/default GUI'
+??????=FAIL ???=FAIL
+done

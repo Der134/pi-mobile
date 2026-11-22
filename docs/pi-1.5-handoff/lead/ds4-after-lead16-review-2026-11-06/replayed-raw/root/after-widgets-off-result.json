@@ -1,0 +1,140 @@
+{
+  "variant": "after",
+  "widgetsOff": true,
+  "queued": {
+    "id": "fb5695a2",
+    "text": "probe-C4-queued-text",
+    "createdAt": 1793907507066,
+    "updatedAt": 1793907507066,
+    "source": {
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+    },
+    "target": {
+      "kind": "global"
+    },
+    "intent": "follow-up",
+    "status": "queued"
+  },
+  "queueResponse": {
+    "id": "w4-req-2",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+      "disposition": "handled"
+    }
+  },
+  "stashResponse": {
+    "id": "w4-req-3",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+      "disposition": "handled"
+    }
+  },
+  "dialogs": [
+    {
+      "type": "extension_ui_request",
+      "id": "41d35fef-96ad-429c-b05b-0293e32962fa",
+      "method": "select",
+      "title": "Powerline queue",
+      "options": [
+        "1. fb5695a2 follow-up probe-C4-queued-text · global"
+      ]
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "95a50595-e73f-4d65-b696-e534a834f3ca",
+      "method": "select",
+      "title": "Queue item fb5695a2",
+      "options": [
+        "1. Send to current session · Deliver as prompt/follow-up",
+        "2. Edit in prompt · Move text into the editor",
+        "3. Retry · Mark queued and deliver",
+        "4. Clear · Mark item done",
+        "5. Cancel"
+      ]
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "b91262cc-6908-441a-b988-c49c1a13b72a",
+      "method": "select",
+      "title": "Prompt history",
+      "options": [
+        "1. Stashed prompts · 1 saved",
+        "2. Recent project prompts · load on demand"
+      ]
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "d5e0b23f-ad04-4a89-871f-87622c9a1469",
+      "method": "select",
+      "title": "Stash history",
+      "options": [
+        "1. #1 probe-C4-stashed-text"
+      ]
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "f8d0ccc5-f223-4c2d-af98-9af88c5eee26",
+      "method": "select",
+      "title": "Stashed prompt",
+      "options": [
+        "Insert",
+        "Cancel"
+      ]
+    }
+  ],
+  "editor": [
+    "probe-C4-queued-text",
+    "probe-C4-stashed-text"
+  ],
+  "queueAfter": {
+    "id": "fb5695a2",
+    "text": "probe-C4-queued-text",
+    "createdAt": 1793907507066,
+    "updatedAt": 1793907507454,
+    "source": {
+      "cwd": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\cwd"
+    },
+    "target": {
+      "kind": "global"
+    },
+    "intent": "follow-up",
+    "status": "sent"
+  },
+  "ended": {
+    "stderr": "",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "frames": 27,
+    "outPath": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\logs\\after-widgets-off-raw.json"
+  },
+  "statusWidgetFrames": [
+    {
+      "type": "extension_ui_request",
+      "id": "2877401d-4e25-4524-85fe-b05f2727b767",
+      "method": "setWidget",
+      "widgetKey": "powerline-status"
+    }
+  ],
+  "queueWidgetFrames": [
+    {
+      "type": "extension_ui_request",
+      "id": "56231ae6-f020-4308-b5f2-1ed998f0503e",
+      "method": "setWidget",
+      "widgetKey": "powerline-queue-preview"
+    }
+  ],
+  "expected": {
+    "dialogs": 5,
+    "editor": [
+      "probe-C4-queued-text",
+      "probe-C4-stashed-text"
+    ],
+    "queueStatus": "sent"
+  }
+}

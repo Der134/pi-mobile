@@ -1,0 +1,984 @@
+npm notice run @earendil-works/pi-schema@1.5.0 test
+npm notice run vitest --run --reporter=dot
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 936 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/conformance.test.ts > draft2020-12\optional\cross-draft > refs to historic drafts are processed as historic drafts > first item not a string is valid
+ FAIL  test/conformance.test.ts > draft2020-12\vocabulary > schema that uses custom metaschema with with no validation vocabulary > no validation: invalid number, but it still validates
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/conformance.test.ts:40:42
+     38|      (known ? it.fails : it)(test.description, () => {
+     39|       const validator = compile(group.schema, options);
+     40|       expect(validator.check(test.data)).toBe(test.valid);
+       |                                          ^
+     41|      });
+     42|      it(`${test.description} (errors agree with check)`, () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/936]⎯
+
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid date-time past leap second, UTC
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid date-time with leap second on a wrong minute, UTC
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid date-time with leap second on a wrong hour, UTC
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid day in date-time string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid offset in date-time string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid closing Z after time-zone offset
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid hour in date-time string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid minute in date-time string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid offset minute in date-time string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid date-time string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > only RFC3339 not all of ISO 8601 are valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > invalid non-padded month dates
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > invalid non-padded day dates
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > invalid non-ASCII '৪' (a Bengali 4) in date portion
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > invalid non-ASCII '৪' (a Bengali 4) in time portion
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > invalid extended year
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > a numeric offset without minutes is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > hour 24 is invalid even with a leap second
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > a trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid date-time string without seconds
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid date-time string with trailing content after the offset
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid minute in date-time string, with a numeric offset
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > an invalid date-time string with 30 days in February (leap)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > 2021 is not a leap year
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > century year 0100 is not a leap year
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > century year 2100 is not a leap year
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > a second fraction with no digits
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > a comma decimal separator with a time-offset
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > leading whitespace before a valid date-time
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date-time > validation of date-time strings > trailing whitespace after a valid date-time
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 32 days in January
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 30 days in February (leap)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 32 days in March
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 31 days in April
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 32 days in May
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 31 days in June
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 32 days in July
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 32 days in August
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 31 days in September
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 32 days in October
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 31 days in November
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > a invalid date string with 32 days in December
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > an invalid date string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > only RFC3339 not all of ISO 8601 are valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > non-padded month dates are not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > non-padded day dates are not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid month
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > 2021 is not a leap year
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid non-ASCII '৪' (a Bengali 4)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: non-ASCII Bengali digit in month field
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > ISO8601 / non-RFC3339: YYYYMMDD without dashes (2023-03-28)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > ISO8601 / non-RFC3339: week number implicit day of week (2023-01-02)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > ISO8601 / non-RFC3339: week number with day of week (2023-03-28)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > ISO8601 / non-RFC3339: week number rollover to next year (2023-01-01)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > an invalid time string in date-time format
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > century year 0100 is not a leap year
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > century year 2100 is not a leap year
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: leading whitespace is not permitted
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: trailing whitespace is not permitted
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: month 00 is not valid per date-month range 01-12
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: day 00 is not valid per date-mday minimum of 01
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: empty string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: embedded whitespace between year and month
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: trailing character after valid full-date
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: trailing Z after full-date
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: full-date followed by space and time component
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: two-digit year (N-2 digits)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: three-digit year (N-1 digits)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: five-digit year (N+1 digits)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: positive sign prefix on year
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: negative sign prefix on year
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: non-ASCII Bengali digit in year field
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: alphabetic characters in year field
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: three-digit month (N+1 digits)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: alphabetic characters in month field
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: three-digit day (N+1 digits)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: alphabetic characters in day field
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: colon separators
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: dot separators
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: space separators
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: mixed slash and hyphen separators
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: duplicated first hyphen
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: duplicated second hyphen
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: year field numerically larger than a 32-bit signed integer
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: character just above '9' as the second digit of the day
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: non-ASCII digit leaving ten UTF-8 bytes but eight characters
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: en dash separators instead of hyphen-minus
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\date > validation of date strings > invalid: NUL character after an otherwise valid full-date
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > an invalid duration string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > must start with P
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > no elements present
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > no time elements present
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > no date or time elements present
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > elements out of order
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > missing time separator
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > time element in the date position
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > weeks cannot be combined with other units
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > invalid non-ASCII '২' (a Bengali 2)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > element without unit
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > fractional duration is not allowed by RFC 3339 ABNF
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > leading whitespace is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > trailing whitespace is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > empty string is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > years and days cannot appear without months
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > hours and seconds cannot appear without minutes
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > a leading sign is not allowed
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > a number before the time separator has no unit
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > exponent notation is not allowed in a component
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > a trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > weeks cannot be combined with a time component
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > weeks cannot be combined with a zero-valued component
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > a comma as the decimal separator is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\duration > validation of duration strings > a sign inside a component is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ecmascript-regex > \a is not an ECMA 262 control escape > when used as a pattern
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > Python named group (?P<name>...) is not ECMA 262
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > Python named backreference (?P=name) is not ECMA 262
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > inline comment group (?#...) is not ECMA 262
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ecmascript-regex > global inline flag groups are not valid ECMA 262 > a single global inline flag (?i)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ecmascript-regex > global inline flag groups are not valid ECMA 262 > multiple global inline flags (?ims)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > an invalid e-mail address
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > dot before local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > dot after local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > two subsequent dots inside local part are not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > an invalid domain
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > an invalid IPv4-address-literal
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > two email addresses is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > full "From" header is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > local part is required
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > domain is required
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > unquoted space in local part is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a non-ASCII character in the local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a non-ASCII character in the domain is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a fullwidth commercial at is not a valid separator
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a non-ASCII character in a quoted pair is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a trailing line feed is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a trailing carriage return is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a trailing space is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a leading space is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a tab in the local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a delete character in the local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > an unescaped double quote in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > text after the closing double quote in the local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > an unclosed double quote in the local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > two unquoted @ signs are not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a backslash-escaped @ in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > an address literal in the local part position is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > an empty string is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a domain label starting with a hyphen is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a domain label ending with a hyphen is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a domain starting with a dot is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a domain ending with a dot is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > two subsequent dots inside the domain are not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > an unclosed address literal is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > empty brackets after the @ are not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > an IPv4-address-literal with three octets is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > an IPv4-address-literal with five octets is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > bracketed content that is not an address is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a domain label before the opening bracket is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a comma in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a semicolon in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a colon in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a parenthesis in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\email > validation of e-mail addresses > a parenthesis in the domain is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > empty string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > single dot
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > leading dot
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > trailing dot
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > IDN label separator
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > starts with hyphen
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > ends with hyphen
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > contains underscore
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > exceeds maximum overall length (256)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > exceeds maximum label length (63)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > leading space is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > space inside a label is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of host names > invalid non-ASCII KELVIN SIGN (U+212A)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > invalid Punycode
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > contains illegal char U+302E Hangul single dot tone mark
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Begins with a Spacing Combining Mark
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Begins with a Nonspacing Mark
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Begins with an Enclosing Mark
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Exceptions that are DISALLOWED, right-to-left chars
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Exceptions that are DISALLOWED, left-to-right chars
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > MIDDLE DOT with no preceding 'l'
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > MIDDLE DOT with nothing preceding
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > MIDDLE DOT with no following 'l'
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > MIDDLE DOT with nothing following
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Greek KERAIA not followed by Greek
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Greek KERAIA not followed by anything
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Hebrew GERESH not preceded by Hebrew
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Hebrew GERESH not preceded by anything
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Hebrew GERSHAYIM not preceded by Hebrew
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Hebrew GERSHAYIM not preceded by anything
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > KATAKANA MIDDLE DOT with no other characters
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > Arabic-Indic digits mixed with Extended Arabic-Indic digits
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > ZERO WIDTH JOINER not preceded by Virama
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > ZERO WIDTH JOINER not preceded by anything
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\hostname > validation of A-label (punycode) host names > contains "--" in the 3rd and 4th position
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-email > validation of an internationalized e-mail addresses > an invalid e-mail/idn e-mail address
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-email > validation of an internationalized e-mail addresses > a fullwidth commercial at is not a local-part separator
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-email > validation of an internationalized e-mail addresses > a domain label starting with a hyphen is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-email > validation of an internationalized e-mail addresses > a domain label ending with a hyphen is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-email > validation of an internationalized e-mail addresses > a domain starting with a dot is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-email > validation of an internationalized e-mail addresses > a domain ending with a dot is not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-email > validation of an internationalized e-mail addresses > two subsequent dots inside the domain are not valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-email > validation of an internationalized e-mail addresses > domain is required
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > illegal first char U+302E Hangul single dot tone mark
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > contains illegal char U+302E Hangul single dot tone mark
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > a single label of 64 characters is too long
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > invalid label, correct Punycode
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > invalid Punycode
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > U-label contains "--" in the 3rd and 4th position
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > U-label starts with a dash
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > U-label ends with a dash
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > U-label starts and ends with a dash
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Begins with a Spacing Combining Mark
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Begins with a Nonspacing Mark
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Begins with an Enclosing Mark
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Exceptions that are DISALLOWED, right-to-left chars
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Exceptions that are DISALLOWED, left-to-right chars
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > MIDDLE DOT with no preceding 'l'
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > MIDDLE DOT with nothing preceding
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > MIDDLE DOT with no following 'l'
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > MIDDLE DOT with nothing following
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Greek KERAIA not followed by Greek
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Greek KERAIA not followed by anything
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Hebrew GERESH not preceded by Hebrew
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Hebrew GERESH not preceded by anything
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Hebrew GERSHAYIM not preceded by Hebrew
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Hebrew GERSHAYIM not preceded by anything
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > KATAKANA MIDDLE DOT with no other characters
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Arabic-Indic digits mixed with Extended Arabic-Indic digits
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > ZERO WIDTH JOINER not preceded by Virama
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > ZERO WIDTH JOINER not preceded by anything
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > empty string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > leading space is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > space inside a label is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > a label of only Arabic-Indic digits is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > zero width non-joiner must pass at every occurrence
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > Bidi domain name with a digit-first label is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > label starting with a digit before a right-to-left letter is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > left-to-right label containing a right-to-left letter is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > right-to-left label mixing both digit types is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > A-label that decodes to a disallowed code point is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > A-label that decodes to a Bidi rule violation is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > a U-label whose A-label form is longer than 63 octets is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > empty label between two dots is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > a name longer than 253 characters is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > A-label that decodes to only ASCII is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of internationalized host names > non-canonical Punycode that does not re-encode to itself is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > single dot
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > single ideographic full stop
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > single fullwidth full stop
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > single halfwidth ideographic full stop
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > leading dot
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > leading ideographic full stop
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > leading fullwidth full stop
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > leading halfwidth ideographic full stop
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > trailing dot
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > trailing ideographic full stop
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > trailing fullwidth full stop
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\idn-hostname > validation of separators in internationalized host names > trailing halfwidth ideographic full stop
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > an IP address with too many components
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > an IP address with out-of-range values
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > an IP address without 4 components
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > a 2-part address resolving to a routable IP (inet_aton shorthand)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > a 3-part address resolving to a routable IP (inet_aton shorthand)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > an IP address as an integer
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > an IP address as an integer (decimal)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > invalid non-ASCII '২' (a Bengali 2)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > invalid fullwidth digits (non-ASCII)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > invalid mathematical bold digits (non-ASCII)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > netmask is not a part of ipv4 address
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > leading whitespace is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > trailing whitespace is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > hexadecimal notation is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > octal notation explicit is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > empty part (double dot) is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > leading dot is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > trailing dot is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > empty string is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > plus sign is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > negative sign is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > exponential notation is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > alpha characters are invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > internal whitespace is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > tab character is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > additional content after an embedded NUL byte
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > with port number is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > an IPv4-mapped IPv6 address is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv4 > validation of IP addresses > single octet out of range in last position
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > a group with 5 hex digits is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > trailing 5 hex symbols is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > an IPv6 address with too many components
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > an IPv6 address containing illegal characters
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > missing leading octet is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > missing trailing octet is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > missing leading octet with omitted octets later
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > two sets of double colons is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > mixed format with ipv4 section with octet out of range
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > mixed format with ipv4 section with a hex octet
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > triple colons is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > insufficient octets without double colons
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > no colons is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > ipv4 is not ipv6
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > ipv4 segment must have 4 octets
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > leading whitespace is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > trailing whitespace is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > netmask is not a part of ipv6 address
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > zone id is not a part of ipv6 address
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > a long invalid ipv6, below length limit, first
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > a long invalid ipv6, below length limit, second
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > invalid non-ASCII '৪' (a Bengali 4)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > invalid non-ASCII '৪' (a Bengali 4) in the IPv4 portion
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > a bracketed address is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > a leading zero in the last IPv4 octet is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > eight groups alongside '::' is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\ipv6 > validation of IPv6 addresses > an out-of-range first octet in the embedded IPv4 is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri-reference > validation of IRI References > an invalid IRI Reference
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri-reference > validation of IRI References > an invalid IRI fragment
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri-reference > validation of IRI References > an embedded IPv4 with a leading zero is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri-reference > validation of IRI References > a trailing newline after a valid IRI Reference is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri-reference > validation of IRI References > invalid percent-encoding with non-hex digits
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri-reference > validation of IRI References > incomplete percent-encoding triplet
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri-reference > validation of IRI References > lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri > validation of IRIs > invalid percent-encoding with non-hex digits
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri > validation of IRIs > incomplete percent-encoding triplet
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri > validation of IRIs > lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri > validation of IRIs > an IPv6 address without enclosing brackets is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri > validation of IRIs > an invalid relative IRI Reference
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri > validation of IRIs > an invalid IRI
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri > validation of IRIs > an invalid IRI though valid IRI reference
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri > validation of IRIs > an IPv6 host whose embedded IPv4 has a leading zero is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\iri > validation of IRIs > a trailing newline after a valid IRI is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (~ not escaped)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #1
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #2
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #3
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (some escaped, but not all) #1
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (some escaped, but not all) #2
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (wrong escape character) #1
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (wrong escape character) #2
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (multiple characters not escaped)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #1
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #2
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #3
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\regex > validation of regular expressions > a regular expression with unclosed parens is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\regex > validation of regular expressions > a quantifier with nothing to repeat is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\regex > validation of regular expressions > a character class range in reverse order is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\regex > validation of regular expressions > a trailing backslash is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\regex > validation of regular expressions > an unmatched closing parenthesis is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\regex > validation of regular expressions > an unterminated character class is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > an invalid RJP that is a valid JSON Pointer
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > a json-pointer part that does not start with a slash is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > negative prefix
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > explicit positive prefix
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > non-ASCII digit in the prefix is not allowed
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > ## is not a valid json-pointer
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > zero cannot be followed by other digits, plus json-pointer
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > zero cannot be followed by other digits, plus octothorpe
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > empty string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > tilde not followed by 0 or 1 in the json-pointer part
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > unescaped tilde at the end of the json-pointer part
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > octothorpe followed by a json-pointer
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > trailing newline after the non-negative integer
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid time string with extra leading zeros
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid time string with no leading zero for single digit
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > hour, minute, second must be two digits
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid leap second, Zulu (wrong hour)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid leap second, Zulu (wrong minute)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid leap second, zero time-offset (wrong hour)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid leap second, zero time-offset (wrong minute)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid leap second, positive time-offset (wrong hour)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid leap second, positive time-offset (wrong minute)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid leap second, negative time-offset (wrong hour)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid leap second, negative time-offset (wrong minute)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > hour, minute in time-offset must be two digits
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > an invalid time string with invalid hour
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > an invalid time string with invalid minute
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > an invalid time string with invalid second
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > an invalid time string with invalid time numoffset hour
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > an invalid time string with invalid time numoffset minute
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > an invalid time string with invalid time with both Z and numoffset
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > an invalid offset indicator
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > only RFC3339 not all of ISO 8601 are valid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > no time offset
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > no time offset with second fraction
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > invalid non-ASCII '২' (a Bengali 2)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > offset not starting with plus or minus
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > contains letters
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > an invalid time string in date-time format
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > a numeric time-offset requires the colon separator
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > a numeric time-offset requires the minutes component
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > a trailing newline after a valid time
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > hour 24 is invalid with a numeric time-offset
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > minute 60 is invalid with a numeric time-offset
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > a second fraction with no digits
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > partial-time requires the seconds component
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > a comma decimal separator with a time-offset
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > leading whitespace before a valid time
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\time > validation of time strings > trailing whitespace after a valid time
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > an invalid URI Reference
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > an invalid URI fragment
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > unescaped non US-ASCII characters
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > invalid backslash character
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > an incomplete percent-encoding
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > incomplete percent-encoding triplet
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > a double quote in a path
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > square brackets outside an authority
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > a non-numeric port in a network-path reference
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > more than one at-sign in the authority
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > a leading zero in the IPv4 part of an IPv6 literal
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > a colon in the first segment of a relative-path reference
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-reference > validation of URI References > a trailing line feed
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > an invalid uri-template
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > an empty expression is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > an empty varspec inside the variable list is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a zero prefix max-length is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a five-digit prefix max-length is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > an unmatched closing brace is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a literal with a lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a literal with an incomplete percent-encoded triplet is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a literal with non-hex percent encoding is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > combined prefix and explode modifiers are invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a trailing dot in a variable name is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a double dot in a variable name is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a variable name with a lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a variable name with an incomplete percent-encoded triplet is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a variable name with non-hex percent encoding is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a leading zero in the prefix max-length is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a space in a literal is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a delete character in a literal is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a trailing comma in the variable list is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > a default value in a varspec is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri-template > format: uri-template > an operator in place of the first varspec is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > an invalid protocol-relative URI Reference
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > an invalid relative URI Reference
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > an invalid URI
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > an invalid URI though valid URI reference
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > an invalid URI with spaces
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > an invalid URI with spaces and missing scheme
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > an invalid URI with comma in scheme
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid userinfo
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > unescaped non US-ASCII characters
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid backslash character
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid " character
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid <> characters
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid {} characters
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid ^ character
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid ` character
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid SPACE character
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid | character
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid percent-encoding with non-hex digits
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > incomplete percent-encoding triplet
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > scheme must start with a letter
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > invalid character in scheme
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > non-numeric port is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > leading zero in an embedded IPv4 address is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > square brackets are not allowed in a path segment
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > a trailing newline after a valid URI is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uri > validation of URIs > an IPv6 address without enclosing brackets is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > wrong length
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > missing section
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > bad characters (not hex)
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > no dashes
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > too few dashes
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > too many dashes
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > dashes in the wrong spot
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > shifted dashes
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > URN prefixed UUID is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > a UUID wrapped in curly braces is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > trailing hyphen after a complete UUID is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > non-ASCII digit '২' (a Bengali 2) is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > an underscore in place of a hex digit is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format\uuid > uuid format > a trailing newline after a complete UUID is invalid
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format-assertion > schema that uses custom metaschema with format-assertion: false > format-assertion: false: invalid string
+ FAIL  test/conformance.test.ts > draft2020-12\optional\format-assertion > schema that uses custom metaschema with format-assertion: true > format-assertion: true: invalid string
+ FAIL  test/conformance.test.ts > draft7\optional\content > validation of string-encoded content based on media type > an invalid JSON document
+ FAIL  test/conformance.test.ts > draft7\optional\content > validation of binary string-encoding > an invalid base64 string (% is not a valid character)
+ FAIL  test/conformance.test.ts > draft7\optional\content > validation of binary-encoded media type documents > a validly-encoded invalid JSON document
+ FAIL  test/conformance.test.ts > draft7\optional\content > validation of binary-encoded media type documents > an invalid base64 string that is valid JSON
+ FAIL  test/conformance.test.ts > draft7\optional\cross-draft > refs to future drafts are processed as future drafts > missing bar is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid date-time past leap second, UTC
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid date-time with leap second on a wrong minute, UTC
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid date-time with leap second on a wrong hour, UTC
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid hour in date-time string
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid minute in date-time string
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid offset minute in date-time string
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid day in date-time string
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid offset in date-time string
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid closing Z after time-zone offset
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid date-time string
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > only RFC3339 not all of ISO 8601 are valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > invalid non-padded month dates
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > invalid non-padded day dates
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > invalid non-ASCII '৪' (a Bengali 4) in date portion
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > invalid non-ASCII '৪' (a Bengali 4) in time portion
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > invalid extended year
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > a numeric offset without minutes is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > hour 24 is invalid even with a leap second
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > a trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid date-time string without seconds
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid date-time string with trailing content after the offset
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid minute in date-time string, with a numeric offset
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > an invalid date-time string with 30 days in February (leap)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > 2021 is not a leap year
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > century year 0100 is not a leap year
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > century year 2100 is not a leap year
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > a second fraction with no digits
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > a comma decimal separator with a time-offset
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > leading whitespace before a valid date-time
+ FAIL  test/conformance.test.ts > draft7\optional\format\date-time > validation of date-time strings > trailing whitespace after a valid date-time
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 32 days in January
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 30 days in February (leap)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 32 days in March
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 31 days in April
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 32 days in May
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 31 days in June
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 32 days in July
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 32 days in August
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 31 days in September
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 32 days in October
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 31 days in November
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > a invalid date string with 32 days in December
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > an invalid date string
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > only RFC3339 not all of ISO 8601 are valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > non-padded month dates are not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > non-padded day dates are not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid month
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > 2021 is not a leap year
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid non-ASCII '৪' (a Bengali 4)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: non-ASCII Bengali digit in month field
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > ISO8601 / non-RFC3339: YYYYMMDD without dashes (2023-03-28)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > ISO8601 / non-RFC3339: week number implicit day of week (2023-01-02)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > ISO8601 / non-RFC3339: week number with day of week (2023-03-28)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > ISO8601 / non-RFC3339: week number rollover to next year (2023-01-01)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > an invalid time string in date-time format
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > century year 0100 is not a leap year
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > century year 2100 is not a leap year
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: leading whitespace is not permitted
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: trailing whitespace is not permitted
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: month 00 is not valid per date-month range 01-12
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: day 00 is not valid per date-mday minimum of 01
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: empty string
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: embedded whitespace between year and month
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: trailing character after valid full-date
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: trailing Z after full-date
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: full-date followed by space and time component
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: two-digit year (N-2 digits)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: three-digit year (N-1 digits)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: five-digit year (N+1 digits)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: positive sign prefix on year
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: negative sign prefix on year
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: non-ASCII Bengali digit in year field
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: alphabetic characters in year field
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: three-digit month (N+1 digits)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: alphabetic characters in month field
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: three-digit day (N+1 digits)
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: alphabetic characters in day field
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: colon separators
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: dot separators
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: space separators
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: mixed slash and hyphen separators
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: duplicated first hyphen
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: duplicated second hyphen
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: year field numerically larger than a 32-bit signed integer
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: character just above '9' as the second digit of the day
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: non-ASCII digit leaving ten UTF-8 bytes but eight characters
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: en dash separators instead of hyphen-minus
+ FAIL  test/conformance.test.ts > draft7\optional\format\date > validation of date strings > invalid: NUL character after an otherwise valid full-date
+ FAIL  test/conformance.test.ts > draft7\optional\format\ecmascript-regex > \a is not an ECMA 262 control escape > when used as a pattern
+ FAIL  test/conformance.test.ts > draft7\optional\format\ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > Python named group (?P<name>...) is not ECMA 262
+ FAIL  test/conformance.test.ts > draft7\optional\format\ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > Python named backreference (?P=name) is not ECMA 262
+ FAIL  test/conformance.test.ts > draft7\optional\format\ecmascript-regex > Python-specific regular expression syntax is not valid ECMA 262 > inline comment group (?#...) is not ECMA 262
+ FAIL  test/conformance.test.ts > draft7\optional\format\ecmascript-regex > global inline flag groups are not valid ECMA 262 > a single global inline flag (?i)
+ FAIL  test/conformance.test.ts > draft7\optional\format\ecmascript-regex > global inline flag groups are not valid ECMA 262 > multiple global inline flags (?ims)
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > an invalid e-mail address
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > dot before local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > dot after local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > two subsequent dots inside local part are not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > an invalid domain
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > an invalid IPv4-address-literal
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > two email addresses is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > full "From" header is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > local part is required
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > domain is required
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > unquoted space in local part is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a non-ASCII character in the local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a non-ASCII character in the domain is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a fullwidth commercial at is not a valid separator
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a non-ASCII character in a quoted pair is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a trailing line feed is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a trailing carriage return is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a trailing space is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a leading space is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a tab in the local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a delete character in the local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > an unescaped double quote in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > text after the closing double quote in the local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > an unclosed double quote in the local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > two unquoted @ signs are not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a backslash-escaped @ in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > an address literal in the local part position is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > an empty string is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a domain label starting with a hyphen is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a domain label ending with a hyphen is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a domain starting with a dot is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a domain ending with a dot is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > two subsequent dots inside the domain are not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > an unclosed address literal is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > empty brackets after the @ are not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > an IPv4-address-literal with three octets is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > an IPv4-address-literal with five octets is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > bracketed content that is not an address is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a domain label before the opening bracket is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a comma in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a semicolon in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a colon in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a parenthesis in an unquoted local part is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\email > validation of e-mail addresses > a parenthesis in the domain is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > empty string
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > single dot
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > leading dot
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > trailing dot
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > IDN label separator
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > starts with hyphen
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > ends with hyphen
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > contains underscore
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > exceeds maximum overall length (256)
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > exceeds maximum label length (63)
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > leading space is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > space inside a label is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of host names > invalid non-ASCII KELVIN SIGN (U+212A)
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > invalid Punycode
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > contains illegal char U+302E Hangul single dot tone mark
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Begins with a Spacing Combining Mark
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Begins with a Nonspacing Mark
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Begins with an Enclosing Mark
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Exceptions that are DISALLOWED, right-to-left chars
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Exceptions that are DISALLOWED, left-to-right chars
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > MIDDLE DOT with no preceding 'l'
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > MIDDLE DOT with nothing preceding
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > MIDDLE DOT with no following 'l'
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > MIDDLE DOT with nothing following
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Greek KERAIA not followed by Greek
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Greek KERAIA not followed by anything
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Hebrew GERESH not preceded by Hebrew
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Hebrew GERESH not preceded by anything
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Hebrew GERSHAYIM not preceded by Hebrew
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Hebrew GERSHAYIM not preceded by anything
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > KATAKANA MIDDLE DOT with no other characters
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > Arabic-Indic digits mixed with Extended Arabic-Indic digits
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > ZERO WIDTH JOINER not preceded by Virama
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > ZERO WIDTH JOINER not preceded by anything
+ FAIL  test/conformance.test.ts > draft7\optional\format\hostname > validation of A-label (punycode) host names > contains "--" in the 3rd and 4th position
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-email > validation of an internationalized e-mail addresses > an invalid e-mail/idn e-mail address
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-email > validation of an internationalized e-mail addresses > a fullwidth commercial at is not a local-part separator
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-email > validation of an internationalized e-mail addresses > a domain label starting with a hyphen is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-email > validation of an internationalized e-mail addresses > a domain label ending with a hyphen is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-email > validation of an internationalized e-mail addresses > a domain starting with a dot is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-email > validation of an internationalized e-mail addresses > a domain ending with a dot is not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-email > validation of an internationalized e-mail addresses > two subsequent dots inside the domain are not valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-email > validation of an internationalized e-mail addresses > domain is required
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > illegal first char U+302E Hangul single dot tone mark
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > contains illegal char U+302E Hangul single dot tone mark
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > a single label of 64 characters is too long
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > invalid label, correct Punycode
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > invalid Punycode
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > U-label contains "--" in the 3rd and 4th position
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > U-label starts with a dash
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > U-label ends with a dash
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > U-label starts and ends with a dash
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Begins with a Spacing Combining Mark
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Begins with a Nonspacing Mark
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Begins with an Enclosing Mark
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Exceptions that are DISALLOWED, right-to-left chars
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Exceptions that are DISALLOWED, left-to-right chars
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > MIDDLE DOT with no preceding 'l'
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > MIDDLE DOT with nothing preceding
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > MIDDLE DOT with no following 'l'
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > MIDDLE DOT with nothing following
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Greek KERAIA not followed by Greek
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Greek KERAIA not followed by anything
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Hebrew GERESH not preceded by Hebrew
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Hebrew GERESH not preceded by anything
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Hebrew GERSHAYIM not preceded by Hebrew
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Hebrew GERSHAYIM not preceded by anything
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > KATAKANA MIDDLE DOT with no other characters
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Arabic-Indic digits mixed with Extended Arabic-Indic digits
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > ZERO WIDTH JOINER not preceded by Virama
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > ZERO WIDTH JOINER not preceded by anything
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > empty string
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > leading space is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > space inside a label is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > a label of only Arabic-Indic digits is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > zero width non-joiner must pass at every occurrence
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > Bidi domain name with a digit-first label is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > label starting with a digit before a right-to-left letter is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > left-to-right label containing a right-to-left letter is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > right-to-left label mixing both digit types is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > A-label that decodes to a disallowed code point is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > A-label that decodes to a Bidi rule violation is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > a U-label whose A-label form is longer than 63 octets is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > empty label between two dots is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > a name longer than 253 characters is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > A-label that decodes to only ASCII is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of internationalized host names > non-canonical Punycode that does not re-encode to itself is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > single dot
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > single ideographic full stop
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > single fullwidth full stop
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > single halfwidth ideographic full stop
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > leading dot
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > leading ideographic full stop
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > leading fullwidth full stop
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > leading halfwidth ideographic full stop
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > trailing dot
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > trailing ideographic full stop
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > trailing fullwidth full stop
+ FAIL  test/conformance.test.ts > draft7\optional\format\idn-hostname > validation of separators in internationalized host names > trailing halfwidth ideographic full stop
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > an IP address with too many components
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > an IP address with out-of-range values
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > an IP address without 4 components
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > a 2-part address resolving to a routable IP (inet_aton shorthand)
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > a 3-part address resolving to a routable IP (inet_aton shorthand)
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > an IP address as an integer
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > an IP address as an integer (decimal)
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > invalid non-ASCII '২' (a Bengali 2)
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > invalid fullwidth digits (non-ASCII)
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > invalid mathematical bold digits (non-ASCII)
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > netmask is not a part of ipv4 address
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > leading whitespace is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > trailing whitespace is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > hexadecimal notation is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > octal notation explicit is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > empty part (double dot) is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > leading dot is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > trailing dot is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > empty string is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > plus sign is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > negative sign is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > exponential notation is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > alpha characters are invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > internal whitespace is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > tab character is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > additional content after an embedded NUL byte
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > with port number is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > an IPv4-mapped IPv6 address is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv4 > validation of IP addresses > single octet out of range in last position
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > a group with 5 hex digits is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > trailing 5 hex symbols is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > an IPv6 address with too many components
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > an IPv6 address containing illegal characters
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > missing leading octet is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > missing trailing octet is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > missing leading octet with omitted octets later
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > two sets of double colons is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > mixed format with ipv4 section with octet out of range
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > mixed format with ipv4 section with a hex octet
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > triple colons is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > insufficient octets without double colons
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > no colons is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > ipv4 is not ipv6
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > ipv4 segment must have 4 octets
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > leading whitespace is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > trailing whitespace is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > netmask is not a part of ipv6 address
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > zone id is not a part of ipv6 address
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > a long invalid ipv6, below length limit, first
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > a long invalid ipv6, below length limit, second
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > invalid non-ASCII '৪' (a Bengali 4)
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > invalid non-ASCII '৪' (a Bengali 4) in the IPv4 portion
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > a bracketed address is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > a leading zero in the last IPv4 octet is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > eight groups alongside '::' is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > trailing newline is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\ipv6 > validation of IPv6 addresses > an out-of-range first octet in the embedded IPv4 is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri-reference > validation of IRI References > an invalid IRI Reference
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri-reference > validation of IRI References > an invalid IRI fragment
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri-reference > validation of IRI References > an embedded IPv4 with a leading zero is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri-reference > validation of IRI References > a trailing newline after a valid IRI Reference is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri-reference > validation of IRI References > invalid percent-encoding with non-hex digits
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri-reference > validation of IRI References > incomplete percent-encoding triplet
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri-reference > validation of IRI References > lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri > validation of IRIs > invalid percent-encoding with non-hex digits
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri > validation of IRIs > incomplete percent-encoding triplet
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri > validation of IRIs > lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri > validation of IRIs > an IPv6 address without enclosing brackets is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri > validation of IRIs > an invalid relative IRI Reference
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri > validation of IRIs > an invalid IRI
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri > validation of IRIs > an invalid IRI though valid IRI reference
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri > validation of IRIs > an IPv6 host whose embedded IPv4 has a leading zero is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\iri > validation of IRIs > a trailing newline after a valid IRI is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (~ not escaped)
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #1
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #2
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (URI Fragment Identifier) #3
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (some escaped, but not all) #1
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (some escaped, but not all) #2
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (wrong escape character) #1
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (wrong escape character) #2
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (multiple characters not escaped)
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #1
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #2
+ FAIL  test/conformance.test.ts > draft7\optional\format\json-pointer > validation of JSON-pointers (JSON String Representation) > not a valid JSON-pointer (isn't empty nor starts with /) #3
+ FAIL  test/conformance.test.ts > draft7\optional\format\regex > validation of regular expressions > a regular expression with unclosed parens is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\regex > validation of regular expressions > a quantifier with nothing to repeat is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\regex > validation of regular expressions > a character class range in reverse order is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\regex > validation of regular expressions > a trailing backslash is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\regex > validation of regular expressions > an unmatched closing parenthesis is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\regex > validation of regular expressions > an unterminated character class is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > an invalid RJP that is a valid JSON Pointer
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > a json-pointer part that does not start with a slash is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > negative prefix
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > explicit positive prefix
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > non-ASCII digit in the prefix is not allowed
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > ## is not a valid json-pointer
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > zero cannot be followed by other digits, plus json-pointer
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > zero cannot be followed by other digits, plus octothorpe
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > empty string
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > tilde not followed by 0 or 1 in the json-pointer part
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > unescaped tilde at the end of the json-pointer part
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > octothorpe followed by a json-pointer
+ FAIL  test/conformance.test.ts > draft7\optional\format\relative-json-pointer > validation of Relative JSON Pointers (RJP) > trailing newline after the non-negative integer
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid time string with extra leading zeros
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid time string with no leading zero for single digit
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > hour, minute, second must be two digits
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid leap second, Zulu (wrong hour)
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid leap second, Zulu (wrong minute)
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid leap second, zero time-offset (wrong hour)
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid leap second, zero time-offset (wrong minute)
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid leap second, positive time-offset (wrong hour)
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid leap second, positive time-offset (wrong minute)
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid leap second, negative time-offset (wrong hour)
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid leap second, negative time-offset (wrong minute)
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > hour, minute in time-offset must be two digits
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > an invalid time string with invalid hour
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > an invalid time string with invalid minute
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > an invalid time string with invalid second
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > an invalid time string with invalid time numoffset hour
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > an invalid time string with invalid time numoffset minute
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > an invalid time string with invalid time with both Z and numoffset
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > an invalid offset indicator
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > only RFC3339 not all of ISO 8601 are valid
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > no time offset
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > no time offset with second fraction
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > invalid non-ASCII '২' (a Bengali 2)
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > offset not starting with plus or minus
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > contains letters
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > an invalid time string in date-time format
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > a numeric time-offset requires the colon separator
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > a numeric time-offset requires the minutes component
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > a trailing newline after a valid time
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > hour 24 is invalid with a numeric time-offset
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > minute 60 is invalid with a numeric time-offset
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > a second fraction with no digits
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > partial-time requires the seconds component
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > a comma decimal separator with a time-offset
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > leading whitespace before a valid time
+ FAIL  test/conformance.test.ts > draft7\optional\format\time > validation of time strings > trailing whitespace after a valid time
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > an invalid URI Reference
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > an invalid URI fragment
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > unescaped non US-ASCII characters
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > invalid backslash character
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > an incomplete percent-encoding
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > incomplete percent-encoding triplet
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > a double quote in a path
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > square brackets outside an authority
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > a non-numeric port in a network-path reference
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > more than one at-sign in the authority
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > a leading zero in the IPv4 part of an IPv6 literal
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > a colon in the first segment of a relative-path reference
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-reference > validation of URI References > a trailing line feed
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > an invalid uri-template
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > an empty expression is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > an empty varspec inside the variable list is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a zero prefix max-length is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a five-digit prefix max-length is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > an unmatched closing brace is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a literal with a lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a literal with an incomplete percent-encoded triplet is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a literal with non-hex percent encoding is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > combined prefix and explode modifiers are invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a trailing dot in a variable name is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a double dot in a variable name is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a variable name with a lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a variable name with an incomplete percent-encoded triplet is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a variable name with non-hex percent encoding is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a leading zero in the prefix max-length is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a space in a literal is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a delete character in a literal is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a trailing comma in the variable list is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > a default value in a varspec is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri-template > format: uri-template > an operator in place of the first varspec is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > an invalid protocol-relative URI Reference
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > an invalid relative URI Reference
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > an invalid URI
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > an invalid URI though valid URI reference
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > an invalid URI with spaces
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > an invalid URI with spaces and missing scheme
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > an invalid URI with comma in scheme
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid userinfo
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > unescaped non US-ASCII characters
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid backslash character
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid " character
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid <> characters
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid {} characters
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid ^ character
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid ` character
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid SPACE character
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid | character
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid percent-encoding with non-hex digits
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > incomplete percent-encoding triplet
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > lone percent sign is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > scheme must start with a letter
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > invalid character in scheme
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > non-numeric port is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > leading zero in an embedded IPv4 address is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > square brackets are not allowed in a path segment
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > a trailing newline after a valid URI is invalid
+ FAIL  test/conformance.test.ts > draft7\optional\format\uri > validation of URIs > an IPv6 address without enclosing brackets is invalid
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/conformance.test.ts:40:42
+     38|      (known ? it.fails : it)(test.description, () => {
+     39|       const validator = compile(group.schema, options);
+     40|       expect(validator.check(test.data)).toBe(test.valid);
+       |                                          ^
+     41|      });
+     42|      it(`${test.description} (errors agree with check)`, () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/936]⎯
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path C:\Users\12648\AppData\Local\Temp\pipocket-schema-nine-fix-3krrxj6c\official\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\packages\schema
+npm error workspace @earendil-works/pi-schema@1.5.0
+npm error location C:\Users\12648\AppData\Local\Temp\pipocket-schema-nine-fix-3krrxj6c\official\pi-f9a26365568127461c47a07a37dcb42c140a3ac5\packages\schema
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c vitest --run --reporter=dot

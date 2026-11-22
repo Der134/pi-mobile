@@ -1,0 +1,549 @@
+=== serial_control repeat=1 exit=0 ===
+CASE serial_control
+TRACE t=2ms status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-6f4fb77a
+TRACE t=35ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE t=70ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+TRACE t=384ms stop returned
+TRACE t=413ms status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-6f4fb77a
+TRACE t=438ms status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK CONTROL serial stop/start kills old only and leaves new running
+TRACE t=475ms status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== serial_control repeat=2 exit=0 ===
+CASE serial_control
+TRACE t=2ms status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-5278be51
+TRACE t=36ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE t=80ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+TRACE t=385ms stop returned
+TRACE t=410ms status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-5278be51
+TRACE t=434ms status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK CONTROL serial stop/start kills old only and leaves new running
+TRACE t=463ms status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== serial_control repeat=3 exit=0 ===
+CASE serial_control
+TRACE t=2ms status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-304f36b7
+TRACE t=34ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE t=71ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+TRACE t=385ms stop returned
+TRACE t=413ms status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-304f36b7
+TRACE t=438ms status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK CONTROL serial stop/start kills old only and leaves new running
+TRACE t=477ms status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== serial_control repeat=4 exit=0 ===
+CASE serial_control
+TRACE t=2ms status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-73e6a1b6
+TRACE t=44ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE t=83ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+TRACE t=395ms stop returned
+TRACE t=421ms status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-73e6a1b6
+TRACE t=447ms status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK CONTROL serial stop/start kills old only and leaves new running
+TRACE t=476ms status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== serial_control repeat=5 exit=0 ===
+CASE serial_control
+TRACE t=2ms status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-7e6d16e
+TRACE t=34ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE t=72ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+TRACE t=385ms stop returned
+TRACE t=414ms status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-7e6d16e
+TRACE t=430ms status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK CONTROL serial stop/start kills old only and leaves new running
+TRACE t=464ms status=stopped
+TRACE stdin pid=1001 type=abort id=null
+TRACE kill pid=1001
+TRACE exit pid=1001
+CLEANUP case directory removed; all child processes terminated
+
+=== stop_restart_in_delay repeat=1 exit=0 ===
+CASE stop_restart_in_delay
+TRACE t=3ms status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-e0623d21
+TRACE t=42ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE t=79ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+ASSERT_OK stop is waiting after abort, before its actual 300ms timer ends
+TRACE t=88ms start new while stop waits
+TRACE t=88ms status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-e0623d21
+TRACE t=103ms status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK new start completed before old stop returned
+TRACE t=108ms new start completed pid=1001
+TRACE kill pid=1001
+TRACE exit pid=1001
+TRACE t=382ms status=crashed
+TRACE t=384ms stop returned
+OBS old=1000 oldAlive=true new=1001 newAlive=false killed=[1001] status=crashed foreground=false
+ASSERT_OK REPRO R04-C: old stop kills new process, leaves old alive and loses running state
+ASSERT_OK RPC rejected after wrong-process kill
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== stop_restart_in_delay repeat=2 exit=0 ===
+CASE stop_restart_in_delay
+TRACE t=2ms status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-58bbb0bb
+TRACE t=45ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE t=87ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+ASSERT_OK stop is waiting after abort, before its actual 300ms timer ends
+TRACE t=102ms start new while stop waits
+TRACE t=102ms status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-58bbb0bb
+TRACE t=115ms status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK new start completed before old stop returned
+TRACE t=120ms new start completed pid=1001
+TRACE kill pid=1001
+TRACE exit pid=1001
+TRACE t=400ms status=crashed
+TRACE t=402ms stop returned
+OBS old=1000 oldAlive=true new=1001 newAlive=false killed=[1001] status=crashed foreground=false
+ASSERT_OK REPRO R04-C: old stop kills new process, leaves old alive and loses running state
+ASSERT_OK RPC rejected after wrong-process kill
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== stop_restart_in_delay repeat=3 exit=0 ===
+CASE stop_restart_in_delay
+TRACE t=2ms status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-19551f4b
+TRACE t=46ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE t=95ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+ASSERT_OK stop is waiting after abort, before its actual 300ms timer ends
+TRACE t=99ms start new while stop waits
+TRACE t=99ms status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-19551f4b
+TRACE t=113ms status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK new start completed before old stop returned
+TRACE t=118ms new start completed pid=1001
+TRACE kill pid=1001
+TRACE exit pid=1001
+TRACE t=404ms status=crashed
+TRACE t=406ms stop returned
+OBS old=1000 oldAlive=true new=1001 newAlive=false killed=[1001] status=crashed foreground=false
+ASSERT_OK REPRO R04-C: old stop kills new process, leaves old alive and loses running state
+ASSERT_OK RPC rejected after wrong-process kill
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== stop_restart_in_delay repeat=4 exit=0 ===
+CASE stop_restart_in_delay
+TRACE t=3ms status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-a9134644
+TRACE t=39ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE t=78ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+ASSERT_OK stop is waiting after abort, before its actual 300ms timer ends
+TRACE t=82ms start new while stop waits
+TRACE t=82ms status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-a9134644
+TRACE t=96ms status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK new start completed before old stop returned
+TRACE t=101ms new start completed pid=1001
+TRACE kill pid=1001
+TRACE exit pid=1001
+TRACE t=393ms status=crashed
+TRACE t=395ms stop returned
+OBS old=1000 oldAlive=true new=1001 newAlive=false killed=[1001] status=crashed foreground=false
+ASSERT_OK REPRO R04-C: old stop kills new process, leaves old alive and loses running state
+ASSERT_OK RPC rejected after wrong-process kill
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== stop_restart_in_delay repeat=5 exit=0 ===
+CASE stop_restart_in_delay
+TRACE t=3ms status=starting
+TRACE process.start pid=1000 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-f9221bbb
+TRACE t=43ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+TRACE t=82ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+ASSERT_OK stop is waiting after abort, before its actual 300ms timer ends
+TRACE t=101ms start new while stop waits
+TRACE t=101ms status=starting
+TRACE process.start pid=1001 cwd=C:/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-f9221bbb
+TRACE t=116ms status=running
+TRACE stdin pid=1001 type=get_commands id=r2
+ASSERT_OK new start completed before old stop returned
+TRACE t=120ms new start completed pid=1001
+TRACE kill pid=1001
+TRACE exit pid=1001
+TRACE t=396ms status=crashed
+TRACE t=398ms stop returned
+OBS old=1000 oldAlive=true new=1001 newAlive=false killed=[1001] status=crashed foreground=false
+ASSERT_OK REPRO R04-C: old stop kills new process, leaves old alive and loses running state
+ASSERT_OK RPC rejected after wrong-process kill
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_before_start repeat=1 exit=0 ===
+CASE enter_before_start
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=stopped
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE t=22ms status=starting
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-7a2d0a5/B
+TRACE t=77ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-7a2d0a5/B currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-7a2d0a5/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-7a2d0a5/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK CONTROL selecting B before cwd capture starts process in B
+TRACE t=121ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_before_start repeat=2 exit=0 ===
+CASE enter_before_start
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=stopped
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE t=13ms status=starting
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-a538503b/B
+TRACE t=46ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-a538503b/B currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-a538503b/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-a538503b/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK CONTROL selecting B before cwd capture starts process in B
+TRACE t=85ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_before_start repeat=3 exit=0 ===
+CASE enter_before_start
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=stopped
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE t=23ms status=starting
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-2ec57825/B
+TRACE t=52ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-2ec57825/B currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-2ec57825/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-2ec57825/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK CONTROL selecting B before cwd capture starts process in B
+TRACE t=90ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_before_start repeat=4 exit=0 ===
+CASE enter_before_start
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=stopped
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE t=13ms status=starting
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-537eec5f/B
+TRACE t=69ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-537eec5f/B currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-537eec5f/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-537eec5f/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK CONTROL selecting B before cwd capture starts process in B
+TRACE t=111ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_before_start repeat=5 exit=0 ===
+CASE enter_before_start
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=stopped
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE t=13ms status=starting
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-8a473651/B
+TRACE t=41ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-8a473651/B currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-8a473651/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-8a473651/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK CONTROL selecting B before cwd capture starts process in B
+TRACE t=79ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_before_cwd_capture repeat=1 exit=0 ===
+CASE enter_before_cwd_capture
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+TRACE t=7ms status=starting
+ASSERT_OK start suspended before cwd capture
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=starting
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-3a9b6a75/B
+TRACE t=52ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-3a9b6a75/B currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-3a9b6a75/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-3a9b6a75/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK CONTROL selecting B before cwd capture starts process in B
+TRACE t=98ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_before_cwd_capture repeat=2 exit=0 ===
+CASE enter_before_cwd_capture
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+TRACE t=8ms status=starting
+ASSERT_OK start suspended before cwd capture
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=starting
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-5b3bc338/B
+TRACE t=53ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-5b3bc338/B currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-5b3bc338/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-5b3bc338/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK CONTROL selecting B before cwd capture starts process in B
+TRACE t=90ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_before_cwd_capture repeat=3 exit=0 ===
+CASE enter_before_cwd_capture
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+TRACE t=7ms status=starting
+ASSERT_OK start suspended before cwd capture
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=starting
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-f1afc095/B
+TRACE t=53ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-f1afc095/B currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-f1afc095/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-f1afc095/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK CONTROL selecting B before cwd capture starts process in B
+TRACE t=90ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_before_cwd_capture repeat=4 exit=0 ===
+CASE enter_before_cwd_capture
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+TRACE t=9ms status=starting
+ASSERT_OK start suspended before cwd capture
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=starting
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-7309b0f/B
+TRACE t=55ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-7309b0f/B currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-7309b0f/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-7309b0f/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK CONTROL selecting B before cwd capture starts process in B
+TRACE t=98ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_before_cwd_capture repeat=5 exit=0 ===
+CASE enter_before_cwd_capture
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+TRACE t=7ms status=starting
+ASSERT_OK start suspended before cwd capture
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=starting
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-e1ed9a03/B
+TRACE t=53ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-e1ed9a03/B currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-e1ed9a03/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-e1ed9a03/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK CONTROL selecting B before cwd capture starts process in B
+TRACE t=94ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_after_cwd_capture repeat=1 exit=0 ===
+CASE enter_after_cwd_capture
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+TRACE t=7ms status=starting
+ASSERT_OK start suspended at nativeLibraryDir, after cwd capture and before spawn
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=starting
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-696646e9/A
+TRACE t=55ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-696646e9/A currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-696646e9/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-696646e9/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK REPRO R05-start: process starts in captured A while selected workspace/override are B
+TRACE t=95ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_after_cwd_capture repeat=2 exit=0 ===
+CASE enter_after_cwd_capture
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+TRACE t=6ms status=starting
+ASSERT_OK start suspended at nativeLibraryDir, after cwd capture and before spawn
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=starting
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-98584d35/A
+TRACE t=53ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-98584d35/A currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-98584d35/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-98584d35/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK REPRO R05-start: process starts in captured A while selected workspace/override are B
+TRACE t=92ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_after_cwd_capture repeat=3 exit=0 ===
+CASE enter_after_cwd_capture
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+TRACE t=7ms status=starting
+ASSERT_OK start suspended at nativeLibraryDir, after cwd capture and before spawn
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=starting
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-15ef8917/A
+TRACE t=53ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-15ef8917/A currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-15ef8917/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-15ef8917/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK REPRO R05-start: process starts in captured A while selected workspace/override are B
+TRACE t=93ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_after_cwd_capture repeat=4 exit=0 ===
+CASE enter_after_cwd_capture
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+TRACE t=7ms status=starting
+ASSERT_OK start suspended at nativeLibraryDir, after cwd capture and before spawn
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=starting
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-934f0dce/A
+TRACE t=44ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-934f0dce/A currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-934f0dce/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-934f0dce/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK REPRO R05-start: process starts in captured A while selected workspace/override are B
+TRACE t=81ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated
+
+=== enter_after_cwd_capture repeat=5 exit=0 ===
+CASE enter_after_cwd_capture
+ASSERT_OK Windows temporary path has a drive prefix
+ASSERT_OK slash-rooted path resolves to the exact isolated temporary directory
+TRACE t=6ms status=starting
+ASSERT_OK start suspended at nativeLibraryDir, after cwd capture and before spawn
+OBS enterResult ok=true message=已设为工作区（引擎下次启动生效） status=starting
+ASSERT_OK real workspace validation succeeded and currentPath/override now select B
+ASSERT_OK validation write probe removed
+TRACE process.start pid=1000 cwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-bf127929/A
+TRACE t=49ms status=running
+TRACE stdin pid=1000 type=get_commands id=r1
+OBS spawnCwd=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-bf127929/A currentPath=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-bf127929/B override=/Users/12648/AppData/Local/Temp/pipocket-race-review-p262obk9/case-bf127929/B enteredPath=null status=running
+ASSERT_OK one running process and no runtime session switch command
+ASSERT_OK REPRO R05-start: process starts in captured A while selected workspace/override are B
+TRACE t=86ms status=stopped
+TRACE stdin pid=1000 type=abort id=null
+TRACE kill pid=1000
+TRACE exit pid=1000
+CLEANUP case directory removed; all child processes terminated

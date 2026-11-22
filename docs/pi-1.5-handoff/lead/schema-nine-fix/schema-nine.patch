@@ -1,0 +1,1008 @@
+--- a/packages/schema/README.md
++++ b/packages/schema/README.md
+@@ -4,12 +4,12 @@
+ at close to the speed of validators that generate code, also under a strict Content Security Policy, and needs no
+ dependencies.
+ 
+-- Drafts 2020-12 and 7. Passes 2,222 of the 2,223 core tests of the official
++- PiPocket local patch of 1.5.0: passes all 4,213 vendored cases of drafts 2020-12 and 7, including optional tests, from the
+   [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite).
+ - Builders return plain JSON Schema typed with the values it accepts; a compiled check narrows to that type.
+ - Errors as JSON Pointer paths. A missing or unknown field is reported at the field.
+ - Never modifies a schema; frozen schemas work.
+-- 8.5 KB minified and gzipped. Format checks are an optional import.
++- Format checks are also loaded by registered format-assertion vocabularies.
+ 
+ ## Installation
+ 
+@@ -90,7 +90,7 @@
+ 
+ const validator = compile(schema, {
+ 	draft: "7", // "2020-12" (default) or "7"
+-	formats, // check `format`; without it `format` is an annotation, as 2020-12 specifies
++	formats, // check `format`; registered format-assertion vocabularies also enable the built-in checks
+ 	schemas: { "https://example.com/point.json": point }, // documents for $refs to other documents, by URI
+ 	unresolvedRefs: "reject", // a $ref that names nothing rejects values at its place; default "throw"
+ 	coerce: true, // adds coerce() and parse(), see Coercion
+@@ -98,8 +98,8 @@
+ ```
+ 
+ `formats` has every format 2020-12 defines (`date-time`, `email`, `uri`, `uuid`, `ipv6`, ...), plus `url` and
+-`json-pointer-uri-fragment`, which TypeBox and ajv-formats also check. Pass your own map to check fewer formats, or
+-custom ones.
++`json-pointer-uri-fragment`, which TypeBox and ajv-formats also check. Without a format-assertion vocabulary, your
++own map selects the checks. With that vocabulary, entries override the corresponding built-in checks.
+ 
+ A `$ref` that names nothing (a missing definition, a document not in `schemas`) throws when the schema compiles. With
+ `unresolvedRefs: "reject"` it compiles as `false` instead: only values at that place fail, with the error
+@@ -182,10 +182,17 @@
+ - `$id`, `$anchor`, `$ref` (local, by anchor, relative and remote), `$dynamicRef` and `$dynamicAnchor`.
+ - `unevaluatedProperties` and `unevaluatedItems`.
+ - `pattern` and `patternProperties` are ECMAScript regular expressions with the `u` flag.
+-- Not supported: meta-schemas that switch vocabularies on or off (`$vocabulary`), `contentMediaType` and
+-  `contentEncoding` assertions (optional in the spec), and draft 2019-09's `$recursiveRef`.
++- Registered 2020-12 meta-schemas may omit the validation vocabulary or enable the built-in format-assertion
++  vocabulary. This does not implement arbitrary custom vocabularies.
++- Draft 7 optionally asserts base64 `contentEncoding` and JSON `contentMediaType`; later drafts leave them as annotations.
++- References use the target resource's draft, including 2019-09 array and dependency rules. Full 2019-09 support
++  (`$recursiveRef` included) is not provided.
++- A JavaScript subschema object reused across resources with different dialects must be cloned per resource; JSON
++  documents naturally contain independent nodes.
+ 
+ ## Benchmarks
++
++The comparison below is the historical upstream benchmark, before the PiPocket local patch.
+ 
+ Node 24.4.1 on one core of an i9-13900. The other libraries:
+ 
+--- a/packages/schema/src/coerce.ts
++++ b/packages/schema/src/coerce.ts
+@@ -18,7 +18,7 @@
+ // `prefixItems` (or a draft-7 `items` array), the rest by `items`. Draft 7's `additionalItems` is not coerced.
+ 
+ import type { Compiler } from "./compiler.ts";
+-import { isSchemaObject } from "./resolver.ts";
++import { isSchemaObject, type SchemaDraft } from "./resolver.ts";
+ import { sharedRegex } from "./shared.ts";
+ import type { SchemaObject } from "./types.ts";
+ 
+@@ -112,12 +112,13 @@
+ 	// Pass 1: optional nulls
+ 	// ---------------------------------------------------------------------------------------------------------------
+ 
+-	private dropOptionalNulls(value: unknown, schema: unknown, base: string): unknown {
+-		if (!isSchemaObject(schema)) return value;
+-		const b = this.baseOf(schema, base);
++	private dropOptionalNulls(value: unknown, rawSchema: unknown, base: string): unknown {
++		if (!isSchemaObject(rawSchema)) return value;
++		const b = this.baseOf(rawSchema, base);
++		const schema = this.c.effectiveSchema(rawSchema, b);
+ 		if (Array.isArray(value)) {
+ 			return mapItems(value, (item, i) => {
+-				const itemSchema = itemSchemaAt(schema, i);
++				const itemSchema = itemSchemaAt(schema, i, this.c.draftFor(schema, b));
+ 				return itemSchema === undefined ? item : this.dropOptionalNulls(item, itemSchema, b);
+ 			});
+ 		}
+@@ -165,9 +166,10 @@
+ 	// Pass 2: TypeBox's conversion rules
+ 	// ---------------------------------------------------------------------------------------------------------------
+ 
+-	private convert(node: unknown, base: string, value: unknown): unknown {
+-		if (!isSchemaObject(node)) return value;
+-		const b = this.baseOf(node, base);
++	private convert(rawSchema: unknown, base: string, value: unknown): unknown {
++		if (!isSchemaObject(rawSchema)) return value;
++		const b = this.baseOf(rawSchema, base);
++		const node = this.c.effectiveSchema(rawSchema, b);
+ 		if (typeof node.$ref === "string") {
+ 			let target: { node: unknown; base: string };
+ 			try {
+@@ -259,7 +261,7 @@
+ 	private convertArray(node: SchemaObject, base: string, value: unknown): unknown {
+ 		const prefix = Array.isArray(node.items)
+ 			? node.items
+-			: Array.isArray(node.prefixItems)
++			: this.c.draftFor(node, base) === "2020-12" && Array.isArray(node.prefixItems)
+ 				? node.prefixItems
+ 				: undefined;
+ 		if (prefix !== undefined) {
+@@ -311,9 +313,10 @@
+ 	// Pass 3: primitive coercion by type
+ 	// ---------------------------------------------------------------------------------------------------------------
+ 
+-	private coerceTypes(value: unknown, schema: unknown, base: string): unknown {
+-		if (!isSchemaObject(schema)) return value;
+-		const b = this.baseOf(schema, base);
++	private coerceTypes(value: unknown, rawSchema: unknown, base: string): unknown {
++		if (!isSchemaObject(rawSchema)) return value;
++		const b = this.baseOf(rawSchema, base);
++		const schema = this.c.effectiveSchema(rawSchema, b);
+ 		let next = value;
+ 		if (Array.isArray(schema.allOf)) for (const member of schema.allOf) next = this.coerceTypes(next, member, b);
+ 		if (Array.isArray(schema.anyOf)) next = this.coerceUnion(next, schema.anyOf, b);
+@@ -376,7 +379,7 @@
+ 
+ 	private coerceItems(value: unknown[], schema: SchemaObject, base: string): unknown[] {
+ 		return mapItems(value, (item, i) => {
+-			const itemSchema = itemSchemaAt(schema, i);
++			const itemSchema = itemSchemaAt(schema, i, this.c.draftFor(schema, base));
+ 			return isSchemaObject(itemSchema) ? this.coerceTypes(item, itemSchema, base) : item;
+ 		});
+ 	}
+@@ -386,9 +389,9 @@
+  * The schema of an array's item at `index`: a tuple's (`prefixItems`, or a draft-7 `items` array) for its prefix,
+  * `items` after `prefixItems`, or `items` for every item. Undefined when nothing applies.
+  */
+-function itemSchemaAt(schema: SchemaObject, index: number): unknown {
++function itemSchemaAt(schema: SchemaObject, index: number, draft: SchemaDraft): unknown {
+ 	if (Array.isArray(schema.items)) return schema.items[index];
+-	if (Array.isArray(schema.prefixItems) && index < schema.prefixItems.length) return schema.prefixItems[index];
++	if (draft === "2020-12" && Array.isArray(schema.prefixItems) && index < schema.prefixItems.length) return schema.prefixItems[index];
+ 	return schema.items;
+ }
+ 
+--- a/packages/schema/src/compiler.ts
++++ b/packages/schema/src/compiler.ts
+@@ -61,7 +61,9 @@
+ 	typeCheck,
+ 	uniqueCheck,
+ } from "./checks.ts";
+-import { documentOf, isSchemaObject, Resolver, resolveUri } from "./resolver.ts";
++import { contentCheck } from "./content.ts";
++import { documentOf, isSchemaObject, Resolver, resolveUri, type SchemaDraft } from "./resolver.ts";
++import { SchemaPolicies } from "./policies.ts";
+ import { sharedRegex } from "./shared.ts";
+ import type { Check, CompileOptions, FormatCheck, JsonSchema, SchemaObject } from "./types.ts";
+ 
+@@ -71,11 +73,12 @@
+ /** One compile of a schema. Its caches and indexes are garbage once the root check is built. */
+ export class Compiler {
+ 	readonly r: Resolver;
+-	readonly draft: "2020-12" | "7";
++	readonly draft: SchemaDraft;
+ 	readonly formats: Readonly<Record<string, FormatCheck>> | undefined;
+ 	/** Whether checks track the dynamic scope (the schema has a bookended `$dynamicRef`). */
+ 	readonly dynamic: boolean;
+ 	private readonly schema: JsonSchema;
++	private readonly policies: SchemaPolicies;
+ 	private readonly scope: string[];
+ 	private readonly cache = new Map<object, Check>();
+ 	private readonly annotatingCache = new Map<object, AnnotatingCheck>();
+@@ -83,23 +86,37 @@
+ 	constructor(schema: JsonSchema, options: CompileOptions, dynamic: boolean) {
+ 		this.schema = schema;
+ 		this.r = new Resolver(schema, options);
++		this.policies = new SchemaPolicies(this.r, options);
+ 		this.draft = this.r.draft;
+ 		this.formats = options.formats;
+ 		this.dynamic = dynamic;
+ 		this.scope = [];
+ 	}
+ 
++	effectiveSchema(node: SchemaObject, base: string): SchemaObject {
++		return this.policies.schema(node, this.r.baseFor(node, base));
++	}
++
++	draftFor(node: SchemaObject, base: string): SchemaDraft {
++		return this.r.draftFor(this.policies.original(node), base);
++	}
++
++	formatsFor(node: SchemaObject, base: string): Readonly<Record<string, FormatCheck>> | undefined {
++		return this.policies.formatsFor(node, base);
++	}
++
+ 	/** The check of the root schema. */
+ 	root(): Check {
+ 		return this.check(this.schema, this.r.rootBase);
+ 	}
+ 
+ 	/** The check of a schema (cached by schema object; a recursive reference goes through an indirection). */
+-	check(node: unknown, base: string): Check {
+-		if (node === true) return ALWAYS;
+-		if (node === false) return NEVER;
+-		if (!isSchemaObject(node))
+-			throw new Error(`A schema must be an object or a boolean, got ${JSON.stringify(node)}`);
++	check(rawNode: unknown, base: string): Check {
++		if (rawNode === true) return ALWAYS;
++		if (rawNode === false) return NEVER;
++		if (!isSchemaObject(rawNode))
++			throw new Error(`A schema must be an object or a boolean, got ${JSON.stringify(rawNode)}`);
++		const node = this.effectiveSchema(rawNode, base);
+ 		const cached = this.cache.get(node);
+ 		if (cached !== undefined) return cached;
+ 		const bare = this.bareType(node);
+@@ -113,12 +130,12 @@
+ 	}
+ 
+ 	private build(node: SchemaObject, base: string): Check {
+-		if (this.draft === "7" && typeof node.$ref === "string") return this.ref(node.$ref, base);
+-		if (this.draft !== "7" && (node.unevaluatedProperties !== undefined || node.unevaluatedItems !== undefined)) {
++		if (this.draftFor(node, base) === "7" && typeof node.$ref === "string") return this.ref(node.$ref, base);
++		if (this.draftFor(node, base) !== "7" && (node.unevaluatedProperties !== undefined || node.unevaluatedItems !== undefined)) {
+ 			return withFreshAnnotations(this.annotating(node, base));
+ 		}
+ 		const check = this.plain(node, base);
+-		return this.dynamic && this.r.isResource(node, base) ? scopedCheck(this.scope, base, check) : check;
++		return this.dynamic && this.r.isResource(this.policies.original(node), base) ? scopedCheck(this.scope, base, check) : check;
+ 	}
+ 
+ 	/**
+@@ -138,6 +155,10 @@
+ 	/** Every keyword of `node`, not tracking annotations. */
+ 	private plain(node: SchemaObject, base: string): Check {
+ 		const parts: Check[] = [];
++		if (this.draftFor(node, base) === "7") {
++			const content = contentCheck(node);
++			if (content !== undefined) parts.push(content);
++		}
+ 		const types = node.type === undefined ? undefined : Array.isArray(node.type) ? node.type : [node.type];
+ 		const single = types?.length === 1 ? types[0] : undefined;
+ 		let typeInGroup = false;
+@@ -145,7 +166,7 @@
+ 			parts.push(bytesCheck(number(node.minLength) ?? 0, number(node.maxLength) ?? Number.POSITIVE_INFINITY));
+ 			typeInGroup = true;
+ 		} else {
+-			const string = this.stringGroup(node, single === "string");
++			const string = this.stringGroup(node, base, single === "string");
+ 			if (string !== undefined) parts.push(string);
+ 			const numeric = single === "number" || single === "integer";
+ 			const number = this.numberGroup(node, single === "number" ? 1 : single === "integer" ? 2 : 0);
+@@ -179,12 +200,13 @@
+ 			parts.push(ifCheck(this.check(node.if, base), then, otherwise));
+ 		}
+ 		if (typeof node.$ref === "string") parts.push(this.ref(node.$ref, base));
+-		if (this.draft !== "7" && typeof node.$dynamicRef === "string") {
++		if (this.draftFor(node, base) === "2020-12" && typeof node.$dynamicRef === "string") {
+ 			parts.push(this.dynamicRef(node.$dynamicRef, base));
+ 		}
+ 	}
+ 
+-	private union(branches: readonly unknown[], base: string, exactlyOne: boolean): Check {
++	private union(rawBranches: readonly unknown[], base: string, exactlyOne: boolean): Check {
++		const branches = rawBranches.map((s) => isSchemaObject(s) ? this.effectiveSchema(s, base) : s);
+ 		const checks = () => branches.map((s) => this.check(s, base));
+ 		return (
+ 			constUnion(branches, exactlyOne) ??
+@@ -253,12 +275,16 @@
+ 			const ref = typeof branch.$ref === "string" && Object.keys(branch).length === 1 ? branch.$ref : undefined;
+ 			const node = ref === undefined ? branch : this.r.resolve(ref, this.r.baseFor(branch, base)).node;
+ 			if (!isSchemaObject(node)) return undefined;
+-			resolved.push(node);
++			resolved.push(this.effectiveSchema(node, base));
+ 		}
+ 		const first = resolved[0].properties;
+ 		if (!isSchemaObject(first)) return undefined;
+ 		for (const key of Object.keys(first)) {
+-			const tags = resolved.map((s) => tagOf(s, key));
++			const tags = resolved.map((s) => {
++				const tag = isSchemaObject(s.properties) ? s.properties[key] : undefined;
++				if (isSchemaObject(tag) && this.effectiveSchema(tag, this.r.baseFor(s, base)) !== tag) return undefined;
++				return tagOf(s, key);
++			});
+ 			if (tags.some((t) => t === undefined) || new Set(tags).size !== tags.length) continue;
+ 			return taggedCheck(
+ 				key,
+@@ -269,13 +295,14 @@
+ 		return undefined;
+ 	}
+ 
+-	private stringGroup(node: SchemaObject, strict: boolean): Check | undefined {
++	private stringGroup(node: SchemaObject, base: string, strict: boolean): Check | undefined {
+ 		const min = number(node.minLength) ?? 0;
+ 		const max = number(node.maxLength) ?? Number.POSITIVE_INFINITY;
+ 		const re = typeof node.pattern === "string" ? sharedRegex(node.pattern) : undefined;
++		const formats = this.formatsFor(node, base);
+ 		const format =
+-			this.formats !== undefined && typeof node.format === "string" && Object.hasOwn(this.formats, node.format)
+-				? this.formats[node.format]
++			formats !== undefined && typeof node.format === "string" && Object.hasOwn(formats, node.format)
++				? formats[node.format]
+ 				: undefined;
+ 		if (min === 0 && max === Number.POSITIVE_INFINITY && re === undefined && format === undefined) return undefined;
+ 		return stringCheck(strict, min, max, re, format);
+@@ -306,7 +333,7 @@
+ 		}
+ 		const dependentRequired: [string, string[]][] = [];
+ 		const dependentSchemas: [string, Check][] = [];
+-		if (this.draft !== "7") {
++		if (this.draftFor(node, base) !== "7") {
+ 			for (const [k, list] of entries(node.dependentRequired))
+ 				if (Array.isArray(list)) dependentRequired.push([k, list]);
+ 			for (const [k, s] of entries(node.dependentSchemas)) dependentSchemas.push([k, this.check(s, base)]);
+@@ -361,7 +388,7 @@
+ 			prefix = node.items;
+ 			rest = node.additionalItems;
+ 		} else {
+-			if (this.draft !== "7" && Array.isArray(node.prefixItems)) prefix = node.prefixItems;
++			if (this.draftFor(node, base) === "2020-12" && Array.isArray(node.prefixItems)) prefix = node.prefixItems;
+ 			rest = node.items;
+ 		}
+ 		const prefixChecks = prefix.map((s) => this.check(s, base));
+@@ -383,9 +410,9 @@
+ 			parts.push(lengthCheck(minItems ?? 0, maxItems ?? Number.POSITIVE_INFINITY));
+ 		}
+ 		if (node.contains !== undefined) {
+-			const min = this.draft === "7" ? 1 : (number(node.minContains) ?? 1);
++			const min = this.draftFor(node, base) === "7" ? 1 : (number(node.minContains) ?? 1);
+ 			const max =
+-				this.draft === "7" ? Number.POSITIVE_INFINITY : (number(node.maxContains) ?? Number.POSITIVE_INFINITY);
++				this.draftFor(node, base) === "7" ? Number.POSITIVE_INFINITY : (number(node.maxContains) ?? Number.POSITIVE_INFINITY);
+ 			parts.push(containsCheck(this.check(node.contains, base), min, max));
+ 		}
+ 		if (node.uniqueItems === true) parts.push(uniqueCheck);
+@@ -394,11 +421,12 @@
+ 	}
+ 
+ 	/** The annotating check of a schema evaluated in place (only below `unevaluatedProperties`/`unevaluatedItems`). */
+-	annotating(node: unknown, base: string): AnnotatingCheck {
+-		if (node === true) return ANNOTATING_TRUE;
+-		if (node === false) return ANNOTATING_FALSE;
+-		if (!isSchemaObject(node))
+-			throw new Error(`A schema must be an object or a boolean, got ${JSON.stringify(node)}`);
++	annotating(rawNode: unknown, base: string): AnnotatingCheck {
++		if (rawNode === true) return ANNOTATING_TRUE;
++		if (rawNode === false) return ANNOTATING_FALSE;
++		if (!isSchemaObject(rawNode))
++			throw new Error(`A schema must be an object or a boolean, got ${JSON.stringify(rawNode)}`);
++		const node = this.effectiveSchema(rawNode, base);
+ 		const cached = this.annotatingCache.get(node);
+ 		if (cached !== undefined) return cached;
+ 		const slot: { check: AnnotatingCheck | undefined } = { check: undefined };
+@@ -410,6 +438,7 @@
+ 	}
+ 
+ 	private buildAnnotating(node: SchemaObject, base: string): AnnotatingCheck {
++		if (this.draftFor(node, base) === "7") return ignoreAnnotations(this.check(node, base));
+ 		const rest: Record<string, unknown> = {};
+ 		let annotates = false;
+ 		for (const k of Object.keys(node)) {
+@@ -424,7 +453,7 @@
+ 			node.unevaluatedProperties !== undefined || node.unevaluatedItems !== undefined
+ 				? isolateAnnotations(all)
+ 				: all;
+-		return this.dynamic && this.r.isResource(node, base) ? scopedAnnotating(this.scope, base, own) : own;
++		return this.dynamic && this.r.isResource(this.policies.original(node), base) ? scopedAnnotating(this.scope, base, own) : own;
+ 	}
+ 
+ 	private annotatingParts(node: SchemaObject, base: string, parts: AnnotatingCheck[]): void {
+@@ -440,7 +469,7 @@
+ 			parts.push(annotateObject(props, pats, extra));
+ 		}
+ 		if (node.prefixItems !== undefined || node.items !== undefined || node.contains !== undefined) {
+-			const prefix = Array.isArray(node.prefixItems)
++			const prefix = this.draftFor(node, base) === "2020-12" && Array.isArray(node.prefixItems)
+ 				? node.prefixItems
+ 				: Array.isArray(node.items)
+ 					? node.items
+@@ -477,7 +506,7 @@
+ 			parts.push(annotateIf(this.annotating(node.if, base), then, otherwise));
+ 		}
+ 		if (typeof node.$ref === "string") parts.push(this.annotatingRef(node.$ref, base));
+-		if (typeof node.$dynamicRef === "string") parts.push(this.annotatingDynamicRef(node.$dynamicRef, base));
++		if (this.draftFor(node, base) === "2020-12" && typeof node.$dynamicRef === "string") parts.push(this.annotatingDynamicRef(node.$dynamicRef, base));
+ 		for (const [k, s] of entries(node.dependentSchemas)) parts.push(annotateDependent(k, this.annotating(s, base)));
+ 		if (node.unevaluatedProperties !== undefined) {
+ 			parts.push(unevaluatedProperties(this.check(node.unevaluatedProperties, base)));
+@@ -521,8 +550,6 @@
+ 	"writeOnly",
+ 	"$defs",
+ 	"definitions",
+-	"contentEncoding",
+-	"contentMediaType",
+ 	"minContains",
+ 	"maxContains",
+ 	"$vocabulary",
+--- /dev/null
++++ b/packages/schema/src/content.ts
+@@ -0,0 +1,34 @@
++import type { Check, SchemaObject } from "./types.ts";
++
++const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?(?![\s\S])/;
++type ContentKeyword = "contentEncoding" | "contentMediaType";
++
++/** Draft 7's optional content assertions; later drafts leave these as annotations. */
++export function contentCheck(node: SchemaObject): Check | undefined {
++	if (node.contentEncoding !== "base64" && node.contentMediaType !== "application/json") return undefined;
++	return (value) => typeof value !== "string" || contentError(node, value) === undefined;
++}
++
++/** The content keyword that rejected this string, if any. Unknown encodings are not decoded. */
++export function contentError(node: SchemaObject, value: string): ContentKeyword | undefined {
++	if (node.contentEncoding === "base64" && !BASE64.test(value)) return "contentEncoding";
++	if (node.contentMediaType !== "application/json") return undefined;
++	let text = value;
++	if (node.contentEncoding === "base64") {
++		try {
++			const binary = atob(value);
++			const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
++			text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
++		} catch {
++			return "contentMediaType";
++		}
++	} else if (typeof node.contentEncoding === "string") {
++		return undefined;
++	}
++	try {
++		JSON.parse(text);
++	} catch {
++		return "contentMediaType";
++	}
++	return undefined;
++}
+--- a/packages/schema/src/explain.ts
++++ b/packages/schema/src/explain.ts
+@@ -13,6 +13,7 @@
+ 	TYPE_CHECKS,
+ 	uniqueCheck,
+ } from "./checks.ts";
++import { contentError } from "./content.ts";
+ import type { Compiler } from "./compiler.ts";
+ import { isSchemaObject } from "./resolver.ts";
+ import { sharedRegex } from "./shared.ts";
+@@ -51,20 +52,21 @@
+ 	}
+ 
+ 	// For $dynamicRef schemas this check runs outside the original dynamic scope, so their errors are approximate.
+-	private walk(node: unknown, base: string, v: unknown, path: string, out: ValidationError[]): void {
+-		if (node === true) return;
+-		if (node === false) {
++	private walk(rawNode: unknown, base: string, v: unknown, path: string, out: ValidationError[]): void {
++		if (rawNode === true) return;
++		if (rawNode === false) {
+ 			out.push({ path, keyword: "false", message: "no value is allowed here" });
+ 			return;
+ 		}
+-		if (!isSchemaObject(node)) return;
+-		const b = this.c.r.baseFor(node, base);
++		if (!isSchemaObject(rawNode)) return;
++		const b = this.c.r.baseFor(rawNode, base);
++		const node = this.c.effectiveSchema(rawNode, b);
+ 		if (this.ok(node, b, v)) return;
+ 		const start = out.length;
+ 		const push = (keyword: string, message: string, at = path) => {
+ 			out.push({ path: at, keyword, message });
+ 		};
+-		if (this.c.draft === "7" && typeof node.$ref === "string") {
++		if (this.c.draftFor(node, b) === "7" && typeof node.$ref === "string") {
+ 			this.walkRef(node.$ref, b, v, path, out);
+ 			return;
+ 		}
+@@ -80,7 +82,7 @@
+ 			push("enum", `expected one of ${listValues(node.enum)}`);
+ 		if (Object.hasOwn(node, "const") && !constCheck(node.const)(v))
+ 			push("const", `expected ${JSON.stringify(node.const)}`);
+-		if (typeof v === "string" && node.type !== "bytes") this.walkString(node, v, push);
++		if (typeof v === "string" && node.type !== "bytes") this.walkString(node, b, v, push);
+ 		if (v instanceof Uint8Array && node.type === "bytes") this.walkBytes(node, v, push);
+ 		if (typeof v === "number") this.walkNumber(node, v, push);
+ 		if (isObject(v)) this.walkObject(node, b, v, path, out, push);
+@@ -97,7 +99,7 @@
+ 		if (out.length === start && (node.unevaluatedProperties !== undefined || node.unevaluatedItems !== undefined)) {
+ 			this.walkUnevaluated(node, b, v, path, out);
+ 		}
+-		if (out.length === start && typeof node.$dynamicRef === "string") {
++		if (out.length === start && this.c.draftFor(node, b) === "2020-12" && typeof node.$dynamicRef === "string") {
+ 			push("$dynamicRef", "does not match the dynamically referenced schema");
+ 		}
+ 	}
+@@ -129,7 +131,7 @@
+ 		out.push(...errors);
+ 	}
+ 
+-	private walkString(node: SchemaObject, v: string, push: Push): void {
++	private walkString(node: SchemaObject, base: string, v: string, push: Push): void {
+ 		const n = codePoints(v);
+ 		if (typeof node.minLength === "number" && n < node.minLength) {
+ 			push("minLength", `expected at least ${node.minLength} characters`);
+@@ -140,12 +142,16 @@
+ 		if (typeof node.pattern === "string" && !sharedRegex(node.pattern).test(v)) {
+ 			push("pattern", `expected to match ${node.pattern}`);
+ 		}
+-		const formats = this.c.formats;
++		const formats = this.c.formatsFor(node, base);
+ 		const format =
+ 			formats !== undefined && typeof node.format === "string" && Object.hasOwn(formats, node.format)
+ 				? formats[node.format]
+ 				: undefined;
+ 		if (format !== undefined && !format(v)) push("format", `expected format ${node.format}`);
++		if (this.c.draftFor(node, base) === "7") {
++			const keyword = contentError(node, v);
++			if (keyword !== undefined) push(keyword, `invalid ${node[keyword]} content`);
++		}
+ 	}
+ 
+ 	private walkBytes(node: SchemaObject, v: Uint8Array, push: Push): void {
+@@ -213,7 +219,7 @@
+ 			push("maxProperties", `expected at most ${node.maxProperties} properties`);
+ 		}
+ 		const dependencies = {
+-			...(this.c.draft === "7" || !isSchemaObject(node.dependentRequired) ? {} : node.dependentRequired),
++			...(this.c.draftFor(node, b) === "7" || !isSchemaObject(node.dependentRequired) ? {} : node.dependentRequired),
+ 			...(isSchemaObject(node.dependencies) ? node.dependencies : {}),
+ 		};
+ 		for (const [k, d] of Object.entries(dependencies)) {
+@@ -223,7 +229,7 @@
+ 				for (const r of d)
+ 					if (!Object.hasOwn(v, r)) push("dependentRequired", `required when ${k} is present`, pointer(path, r));
+ 		}
+-		if (this.c.draft !== "7" && isSchemaObject(node.dependentSchemas)) {
++		if (this.c.draftFor(node, b) !== "7" && isSchemaObject(node.dependentSchemas)) {
+ 			for (const [k, s] of Object.entries(node.dependentSchemas))
+ 				if (Object.hasOwn(v, k)) this.walk(s, b, v, path, out);
+ 		}
+@@ -243,7 +249,7 @@
+ 			prefix = node.items;
+ 			rest = node.additionalItems;
+ 		} else {
+-			if (this.c.draft !== "7" && Array.isArray(node.prefixItems)) prefix = node.prefixItems;
++			if (this.c.draftFor(node, b) === "2020-12" && Array.isArray(node.prefixItems)) prefix = node.prefixItems;
+ 			rest = node.items;
+ 		}
+ 		for (let i = 0; i < v.length; i++) {
+@@ -258,7 +264,7 @@
+ 		}
+ 		if (node.uniqueItems === true && !uniqueCheck(v)) push("uniqueItems", "expected unique items");
+ 		if (node.contains !== undefined) {
+-			const draft7 = this.c.draft === "7";
++			const draft7 = this.c.draftFor(node, b) === "7";
+ 			const min = draft7 || typeof node.minContains !== "number" ? 1 : node.minContains;
+ 			const max = draft7 || typeof node.maxContains !== "number" ? Number.POSITIVE_INFINITY : node.maxContains;
+ 			if (!containsCheck(this.c.check(node.contains, b), min, max)(v)) {
+@@ -320,15 +326,16 @@
+ 	}
+ 
+ 	private tagOf(branches: readonly unknown[], b: string): { key: string; values: unknown[] } | undefined {
+-		const resolved = branches.map((s) =>
+-			isSchemaObject(s) && typeof s.$ref === "string" ? this.c.r.resolve(s.$ref, b).node : s,
+-		);
++		const resolved = branches.map((s) => {
++			const node = isSchemaObject(s) && typeof s.$ref === "string" ? this.c.r.resolve(s.$ref, b).node : s;
++			return isSchemaObject(node) ? this.c.effectiveSchema(node, this.c.r.baseFor(node, b)) : node;
++		});
+ 		const first = resolved[0];
+ 		if (!isSchemaObject(first) || !isSchemaObject(first.properties)) return undefined;
+ 		for (const key of Object.keys(first.properties)) {
+ 			const values = resolved.map((s) => {
+ 				const tag = isSchemaObject(s) && isSchemaObject(s.properties) ? s.properties[key] : undefined;
+-				return isSchemaObject(tag) ? tag.const : undefined;
++				return isSchemaObject(tag) ? this.c.effectiveSchema(tag, this.c.r.baseFor(tag, b)).const : undefined;
+ 			});
+ 			const primitive = values.every((x) => x !== undefined && (typeof x !== "object" || x === null));
+ 			if (primitive && new Set(values).size === values.length) return { key, values };
+--- a/packages/schema/src/formats/index.ts
++++ b/packages/schema/src/formats/index.ts
+@@ -1,5 +1,5 @@
+-// The format checks of JSON Schema 2020-12, for compile()'s `formats` option. An optional entry point: schemas
+-// compiled without it treat `format` as an annotation and do not bundle these checks.
++// The format checks of JSON Schema 2020-12, for compile()'s `formats` option and registered format-assertion
++// vocabularies. Otherwise `format` remains an annotation.
+ 
+ import type { FormatCheck } from "../types.ts";
+ import { IsDate } from "./typebox/date.ts";
+--- /dev/null
++++ b/packages/schema/src/policies.ts
+@@ -0,0 +1,74 @@
++// Schema-resource policies selected by a registered meta-schema.
++import { formats as builtinFormats } from "./formats/index.ts";
++import { DEFAULT_BASE, documentOf, isSchemaObject, resolveUri, type Resolver } from "./resolver.ts";
++import type { CompileOptions, FormatCheck, SchemaObject } from "./types.ts";
++
++const VALIDATION = "https://json-schema.org/draft/2020-12/vocab/validation";
++const FORMAT = "https://json-schema.org/draft/2020-12/vocab/format-assertion";
++const VALIDATION_KEYWORDS = new Set([
++	"type", "enum", "const", "multipleOf", "maximum", "exclusiveMaximum", "minimum", "exclusiveMinimum",
++	"maxLength", "minLength", "pattern", "maxItems", "minItems", "uniqueItems", "maxContains", "minContains",
++	"maxProperties", "minProperties", "required", "dependentRequired",
++]);
++
++interface Policy {
++	readonly validation: boolean;
++	readonly formats: Readonly<Record<string, FormatCheck>> | undefined;
++}
++
++export class SchemaPolicies {
++	private readonly policies = new Map<object, Policy>();
++	private readonly projected = new Map<object, SchemaObject>();
++	private readonly originals = new Map<object, SchemaObject>();
++	private readonly resolver: Resolver;
++	private readonly options: CompileOptions;
++
++	constructor(resolver: Resolver, options: CompileOptions) {
++		this.resolver = resolver;
++		this.options = options;
++	}
++
++	original(node: SchemaObject): SchemaObject {
++		return this.originals.get(node) ?? node;
++	}
++
++	private policy(node: SchemaObject, base: string): Policy {
++		const resource = this.resolver.resourceFor(this.original(node), base);
++		const known = this.policies.get(resource);
++		if (known !== undefined) return known;
++		let vocabulary: SchemaObject | undefined;
++		if (this.resolver.draftFor(resource, base) === "2020-12" && typeof resource.$schema === "string") {
++			const uri = documentOf(resolveUri(resource.$schema, this.resolver.baseFor(resource, base)));
++			for (const [name, meta] of Object.entries(this.options.schemas ?? {})) {
++				if (documentOf(resolveUri(name, DEFAULT_BASE)) === uri && isSchemaObject(meta) && isSchemaObject(meta.$vocabulary)) {
++					vocabulary = meta.$vocabulary;
++					break;
++				}
++			}
++		}
++		// A false vocabulary value permits implementations without support; this implementation supports it.
++		const assertedFormats = vocabulary !== undefined && Object.hasOwn(vocabulary, FORMAT);
++		const policy = {
++			validation: vocabulary === undefined || Object.hasOwn(vocabulary, VALIDATION),
++			formats: assertedFormats ? { ...builtinFormats, ...this.options.formats } : this.options.formats,
++		};
++		this.policies.set(resource, policy);
++		return policy;
++	}
++
++	schema(node: SchemaObject, base: string): SchemaObject {
++		if (this.policy(node, base).validation) return node;
++		const original = this.original(node);
++		const known = this.projected.get(original);
++		if (known !== undefined) return known;
++		const projected: SchemaObject = Object.fromEntries(Object.entries(original).filter(([key]) => !VALIDATION_KEYWORDS.has(key)));
++		this.projected.set(original, projected);
++		this.originals.set(projected, original);
++		this.resolver.baseOf.set(projected, base);
++		return projected;
++	}
++
++	formatsFor(node: SchemaObject, base: string): Readonly<Record<string, FormatCheck>> | undefined {
++		return this.policy(node, base).formats;
++	}
++}
+--- a/packages/schema/src/resolver.ts
++++ b/packages/schema/src/resolver.ts
+@@ -2,6 +2,8 @@
+ // registered documents. A Resolver lives only while a schema compiles (or while its errors are explained).
+ 
+ import type { CompileOptions, JsonSchema, SchemaObject } from "./types.ts";
++
++export type SchemaDraft = "2020-12" | "2019-09" | "7";
+ 
+ /** A schema and the base URI its references resolve against. */
+ export interface Resolved {
+@@ -13,18 +15,19 @@
+ export const DEFAULT_BASE = "https://json-schema.invalid/root.json";
+ 
+ /**
+- * Resolves references in the root schema and the registered documents. The schema is indexed on the first
+- * reference, so a schema without references is never walked for identifiers.
++ * Resolves references in the root schema and the registered documents. The schema is indexed when its
++ * resource dialect or a reference is first needed.
+  */
+ export class Resolver {
+-	readonly draft: "2020-12" | "7";
++	readonly draft: SchemaDraft;
+ 	readonly rootBase: string;
+ 	/** Schema object to the base URI it was indexed under. */
+ 	readonly baseOf = new Map<object, string>();
++	private readonly draftOf = new Map<object, SchemaDraft>();
++	private readonly resourceOf = new Map<object, SchemaObject>();
+ 	/** URI (with a `#name` fragment) of every `$dynamicAnchor`, to its schema. */
+ 	readonly dynamicAnchors = new Map<string, SchemaObject>();
+ 	private readonly root: JsonSchema;
+-	private readonly options: CompileOptions;
+ 	private readonly registry = new Map<string, JsonSchema>();
+ 	private readonly rejectUnresolved: boolean;
+ 	/** The references that named nothing and resolved to `false` (with `unresolvedRefs: "reject"`). */
+@@ -34,9 +37,11 @@
+ 	private indexed = false;
+ 
+ 	constructor(root: JsonSchema, options: CompileOptions) {
+-		this.draft = options.draft === "7" ? "7" : "2020-12";
+ 		this.root = root;
+-		this.options = options;
++		for (const [uri, schema] of Object.entries(options.schemas ?? {})) {
++			this.registry.set(documentOf(resolveUri(uri, DEFAULT_BASE)), schema);
++		}
++		this.draft = options.draft ?? this.declaredDraft(root, DEFAULT_BASE) ?? "2020-12";
+ 		this.rejectUnresolved = options.unresolvedRefs === "reject";
+ 		this.rootBase = isSchemaObject(root) ? this.baseFor(root, DEFAULT_BASE) : DEFAULT_BASE;
+ 	}
+@@ -50,17 +55,28 @@
+ 		if (indexed !== undefined) return indexed;
+ 		const id = node.$id;
+ 		if (typeof id !== "string") return base;
+-		if (this.draft === "7" && (typeof node.$ref === "string" || id.startsWith("#"))) return base;
++		if ((this.draftOf.get(node) ?? (node === this.root ? this.draft : this.declaredDraft(node, base) ?? this.draft)) === "7" && (typeof node.$ref === "string" || id.startsWith("#"))) return base;
+ 		return documentOf(resolveUri(id, base));
++	}
++
++	/** The dialect inherited from the containing schema resource. */
++	draftFor(node: SchemaObject, base: string): SchemaDraft {
++		this.ensureIndexed();
++		const resource = this.resources.get(documentOf(base));
++		return this.draftOf.get(node) ?? (isSchemaObject(resource) ? this.draftOf.get(resource) : undefined) ?? this.draft;
++	}
++
++	/** The schema resource whose $schema governs this subschema. */
++	resourceFor(node: SchemaObject, base: string): SchemaObject {
++		this.ensureIndexed();
++		const resource = this.resources.get(documentOf(base));
++		return this.resourceOf.get(node) ?? (isSchemaObject(resource) ? resource : node);
+ 	}
+ 
+ 	/** Indexes the root schema and the registered documents' URIs (once). */
+ 	ensureIndexed(): void {
+ 		if (this.indexed) return;
+ 		this.indexed = true;
+-		for (const [uri, schema] of Object.entries(this.options.schemas ?? {})) {
+-			this.registry.set(documentOf(resolveUri(uri, DEFAULT_BASE)), schema);
+-		}
+ 		this.resources.set(DEFAULT_BASE, this.root);
+ 		this.index(this.root, DEFAULT_BASE);
+ 	}
+@@ -105,13 +121,19 @@
+ 	}
+ 
+ 	// Walks only keywords that hold subschemas: an `$id` inside `enum`, `const` or an unknown keyword names nothing.
+-	private index(node: unknown, base: string): void {
++	private index(node: unknown, base: string, inherited: SchemaDraft = this.draft, resource?: SchemaObject): void {
+ 		if (!isSchemaObject(node) || this.baseOf.has(node)) return;
++		const ownsResource = resource === undefined || (typeof node.$id === "string" &&
++			!(inherited === "7" && (typeof node.$ref === "string" || node.$id.startsWith("#"))));
++		const draft = ownsResource ? (node === this.root ? this.draft : this.declaredDraft(node, base) ?? inherited) : inherited;
++		const owner = ownsResource ? node : resource;
++		this.draftOf.set(node, draft);
++		this.resourceOf.set(node, owner);
+ 		let b = base;
+ 		// In draft 7 a `$ref` makes every sibling keyword, `$id` included, inert.
+-		const refOnly = this.draft === "7" && typeof node.$ref === "string";
++		const refOnly = draft === "7" && typeof node.$ref === "string";
+ 		if (!refOnly && typeof node.$id === "string") {
+-			if (this.draft === "7" && node.$id.startsWith("#")) this.anchors.set(documentOf(b) + node.$id, node);
++			if (draft === "7" && node.$id.startsWith("#")) this.anchors.set(documentOf(b) + node.$id, node);
+ 			else {
+ 				const uri = resolveUri(node.$id, b);
+ 				b = documentOf(uri);
+@@ -121,21 +143,21 @@
+ 		}
+ 		this.baseOf.set(node, b);
+ 		if (refOnly) return;
+-		if (this.draft !== "7") {
++		if (draft !== "7") {
+ 			if (typeof node.$anchor === "string") this.anchors.set(`${b}#${node.$anchor}`, node);
+-			if (typeof node.$dynamicAnchor === "string") {
++			if (draft === "2020-12" && typeof node.$dynamicAnchor === "string") {
+ 				this.anchors.set(`${b}#${node.$dynamicAnchor}`, node);
+ 				this.dynamicAnchors.set(`${b}#${node.$dynamicAnchor}`, node);
+ 			}
+ 		}
+-		for (const key of SCHEMA_KEYWORDS) this.index(node[key], b);
++		for (const key of SCHEMA_KEYWORDS) this.index(node[key], b, draft, owner);
+ 		for (const key of MAP_KEYWORDS) {
+ 			const map = node[key];
+-			if (isSchemaObject(map)) for (const k of Object.keys(map)) this.index(map[k], b);
++			if (isSchemaObject(map)) for (const k of Object.keys(map)) this.index(map[k], b, draft, owner);
+ 		}
+ 		for (const key of ARRAY_KEYWORDS) {
+ 			const list = node[key];
+-			if (Array.isArray(list)) for (const s of list) this.index(s, b);
++			if (Array.isArray(list)) for (const s of list) this.index(s, b, draft, owner);
+ 		}
+ 	}
+ 
+@@ -145,6 +167,20 @@
+ 		this.resources.set(doc, schema);
+ 		this.index(schema, doc);
+ 		return schema;
++	}
++
++	private declaredDraft(node: unknown, base: string): SchemaDraft | undefined {
++		const visited = new Set<string>();
++		while (isSchemaObject(node) && typeof node.$schema === "string") {
++			const draft = declaredDraft(node);
++			if (draft !== undefined) return draft;
++			const uri = documentOf(resolveUri(node.$schema, base));
++			if (visited.has(uri)) return undefined;
++			visited.add(uri);
++			node = this.registry.get(uri);
++			base = uri;
++		}
++		return undefined;
+ 	}
+ 
+ 	private pointer(root: unknown, base: string, fragment: string): Resolved {
+@@ -201,3 +237,11 @@
+ 	const hash = uri.indexOf("#");
+ 	return hash < 0 ? uri : uri.slice(0, hash);
+ }
++
++function declaredDraft(node: unknown): SchemaDraft | undefined {
++	if (!isSchemaObject(node) || typeof node.$schema !== "string") return undefined;
++	if (/\/draft-07\//.test(node.$schema)) return "7";
++	if (/\/draft\/2019-09\//.test(node.$schema)) return "2019-09";
++	if (/\/draft\/2020-12\//.test(node.$schema)) return "2020-12";
++	return undefined;
++}
+--- a/packages/schema/test/conformance.test.ts
++++ b/packages/schema/test/conformance.test.ts
+@@ -1,41 +1,25 @@
+ // The official JSON-Schema-Test-Suite, drafts 2020-12 and 7: every test, including optional and format tests.
+-// A test listed in KNOWN_FAILURES must fail; when one starts passing, remove it from the list.
+ 
+ import { describe, expect, it } from "vitest";
+ import { formats } from "../src/formats/index.ts";
+ import { compile } from "../src/index.ts";
+ import { suiteFiles, suiteSchemas } from "./suite.ts";
+ 
+-const KNOWN_FAILURES = new Set([
+-	// Vocabularies switched off by a custom meta-schema are not supported.
+-	"draft2020-12/vocabulary > schema that uses custom metaschema with with no validation vocabulary > no validation: invalid number, but it still validates",
+-	"draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: false > format-assertion: false: invalid string",
+-	"draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: true > format-assertion: true: invalid string",
+-	// A $ref to a document of another draft is evaluated with the compile's draft.
+-	"draft2020-12/optional/cross-draft > refs to historic drafts are processed as historic drafts > first item not a string is valid",
+-	"draft7/optional/cross-draft > refs to future drafts are processed as future drafts > missing bar is invalid",
+-	// contentMediaType and contentEncoding are annotations.
+-	"draft7/optional/content > validation of string-encoded content based on media type > an invalid JSON document",
+-	"draft7/optional/content > validation of binary string-encoding > an invalid base64 string (% is not a valid character)",
+-	"draft7/optional/content > validation of binary-encoded media type documents > a validly-encoded invalid JSON document",
+-	"draft7/optional/content > validation of binary-encoded media type documents > an invalid base64 string that is valid JSON",
+-]);
+-
+ const schemas = suiteSchemas();
+ 
+ for (const file of suiteFiles()) {
++	const fileName = file.name.replaceAll("\\", "/");
+ 	// Format tests assert formats; everywhere else `format` is an annotation, as draft 2020-12 specifies.
+ 	const options = {
+ 		draft: file.draft,
+ 		schemas,
+-		formats: file.name.includes("/optional/format/") ? formats : undefined,
++		formats: fileName.includes("/optional/format/") ? formats : undefined,
+ 	};
+-	describe(file.name, () => {
++	describe(fileName, () => {
+ 		for (const group of file.groups) {
+ 			describe(group.description, () => {
+ 				for (const test of group.tests) {
+-					const known = KNOWN_FAILURES.has(`${file.name} > ${group.description} > ${test.description}`);
+-					(known ? it.fails : it)(test.description, () => {
++					it(test.description, () => {
+ 						const validator = compile(group.schema, options);
+ 						expect(validator.check(test.data)).toBe(test.valid);
+ 					});
+--- /dev/null
++++ b/packages/schema/test/content.test.ts
+@@ -0,0 +1,48 @@
++import { describe, expect, it } from "vitest";
++import { compile } from "../src/index.ts";
++
++describe("draft 7 optional content assertions", () => {
++	it("decodes UTF-8 base64 JSON without Node Buffer", () => {
++		const text = JSON.stringify({ text: "中文😀" });
++		const bytes = new TextEncoder().encode(text);
++		const encoded = btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
++		const validator = compile({ contentEncoding: "base64", contentMediaType: "application/json" }, { draft: "7" });
++		expect(validator.check(encoded)).toBe(true);
++		expect(validator.errors(encoded)).toEqual([]);
++	});
++
++	it("reports the failing content keyword", () => {
++		const validator = compile({ contentEncoding: "base64", contentMediaType: "application/json" }, { draft: "7" });
++		expect(validator.errors("{}").map((error) => error.keyword)).toEqual(["contentEncoding"]);
++		expect(validator.errors("ezp9Cg==").map((error) => error.keyword)).toEqual(["contentMediaType"]);
++		expect(validator.errors("/w==").map((error) => error.keyword)).toEqual(["contentMediaType"]);
++	});
++
++	it("does not require binary content to be UTF-8 unless it is JSON", () => {
++		expect(compile({ contentEncoding: "base64" }, { draft: "7" }).check("/w==")).toBe(true);
++	});
++
++	it("rejects trailing whitespace in base64 content", () => {
++		const validator = compile({ contentEncoding: "base64" }, { draft: "7" });
++		for (const value of ["Zg==\n", "Zg==\r\n", "Zg== ", " Zg=="]) {
++			expect(validator.check(value)).toBe(false);
++			expect(validator.errors(value).map((error) => error.keyword)).toEqual(["contentEncoding"]);
++		}
++	});
++
++	it("checks nested content and preserves the error path", () => {
++		const validator = compile({ properties: { payload: { contentMediaType: "application/json" } } }, { draft: "7" });
++		expect(validator.check({ payload: "{:}" })).toBe(false);
++		expect(validator.errors({ payload: "{:}" })[0]).toMatchObject({ path: "/payload", keyword: "contentMediaType" });
++	});
++
++	it("does not optimize content assertions out of const branches", () => {
++		expect(compile({ anyOf: [{ const: "{:}", contentMediaType: "application/json" }, { const: "good" }] }, { draft: "7" }).check("{:}")).toBe(false);
++	});
++
++	it("leaves draft 2020-12 content as annotations", () => {
++		const validator = compile({ contentEncoding: "base64", contentMediaType: "application/json" }, { draft: "2020-12" });
++		expect(validator.check("{}")).toBe(true);
++		expect(validator.errors("{}")).toEqual([]);
++	});
++});
+--- /dev/null
++++ b/packages/schema/test/resource-policies.test.ts
+@@ -0,0 +1,82 @@
++import { describe, expect, it } from "vitest";
++import { compile } from "../src/index.ts";
++
++const D7 = "http://json-schema.org/draft-07/schema#";
++const D19 = "https://json-schema.org/draft/2019-09/schema";
++const D20 = "https://json-schema.org/draft/2020-12/schema";
++
++describe("schema resource policies", () => {
++	it("ignores 2019 prefixItems in all three coercion passes", () => {
++		const schema = { $schema: D19, type: "array", prefixItems: [{ type: "object", properties: { field: { type: "number" } } }] };
++		const validator = compile(schema, { coerce: true });
++		expect(validator.coerce([{ field: null }])).toEqual([{ field: null }]);
++		expect(compile({ $schema: D19, type: "array", prefixItems: [{ type: "integer" }] }, { coerce: true }).parse(["1"]))
++			.toEqual({ ok: true, value: ["1"] });
++	});
++
++	it("uses the referenced resource's draft during parse", () => {
++		const validator = compile({ $schema: D20, $ref: "https://policies.test/old" }, {
++			coerce: true,
++			schemas: { "https://policies.test/old": { $schema: D19, type: "array", prefixItems: [{ type: "integer" }] } },
++		});
++		expect(validator.parse(["1"])).toEqual({ ok: true, value: ["1"] });
++	});
++
++	it("ignores draft 7 ref siblings through an annotating caller", () => {
++		const validator = compile({ $schema: D20, allOf: [{ $ref: "https://policies.test/seven" }], unevaluatedProperties: true }, {
++			schemas: {
++				"https://policies.test/seven": { $schema: D7, $ref: "https://policies.test/any", contentMediaType: "application/json" },
++				"https://policies.test/any": true,
++			},
++		});
++		expect(validator.check("{:}")).toBe(true);
++		expect(validator.errors("{:}")).toEqual([]);
++	});
++
++	it("ignores dynamicRef in 2019 resources through both callers", () => {
++		for (const annotating of [false, true]) {
++			const validator = compile({ $schema: D20, allOf: [{ $ref: "https://policies.test/old" }], ...(annotating ? { unevaluatedProperties: true } : {}) }, {
++				schemas: { "https://policies.test/old": { $schema: D19, $dynamicRef: "#missing" } },
++			});
++			expect(validator.check(1)).toBe(true);
++			expect(validator.errors(1)).toEqual([]);
++		}
++	});
++
++	it("does not coerce disabled validation assertions or mutate the schema", () => {
++		const meta = "https://policies.test/no-validation";
++		const schema = { $schema: meta, type: "number", const: 42 };
++		const original = structuredClone(schema);
++		const validator = compile(schema, { coerce: true, schemas: { [meta]: { $vocabulary: { "https://json-schema.org/draft/2020-12/vocab/core": true } } } });
++		expect(validator.parse("42")).toEqual({ ok: true, value: "42" });
++		expect(schema).toEqual(original);
++	});
++
++	it("takes an external resource's dialect from its registered meta-schema", () => {
++		const meta = "https://policies.test/assert-format";
++		const validator = compile({ $schema: D7, $ref: "https://policies.test/modern" }, { schemas: {
++			[meta]: { $schema: D20, $vocabulary: { "https://json-schema.org/draft/2020-12/vocab/validation": true, "https://json-schema.org/draft/2020-12/vocab/format-assertion": true } },
++			"https://policies.test/modern": { $schema: meta, $ref: "https://policies.test/any", format: "ipv4" },
++			"https://policies.test/any": true,
++		} });
++		expect(validator.check("not-an-ip")).toBe(false);
++		expect(validator.errors("not-an-ip")[0].keyword).toBe("format");
++	});
++
++	it("does not report a disabled tag const instead of the failing field", () => {
++		const meta = "https://policies.test/no-validation";
++		const validator = compile({ anyOf: ["a", "b"].map((tag) => ({ type: "object", required: ["tag", "value"], properties: {
++			tag: { $id: `${tag}.json`, $schema: meta, const: tag }, value: { type: "integer" },
++		} })) }, { schemas: { [meta]: { $vocabulary: { "https://json-schema.org/draft/2020-12/vocab/core": true } } } });
++		expect(validator.errors({ tag: "c", value: "invalid" })).toEqual([{ path: "/value", keyword: "type", message: "expected integer, got string" }]);
++	});
++
++	it("does not disable 2019 validation because its vocabulary URI differs", () => {
++		const meta = "https://policies.test/2019-meta";
++		const validator = compile({ $schema: meta, minimum: 10 }, { schemas: {
++			[meta]: { $schema: D19, $vocabulary: { "https://json-schema.org/draft/2019-09/vocab/validation": true } },
++		} });
++		expect(validator.check(1)).toBe(false);
++		expect(validator.errors(1)[0].keyword).toBe("minimum");
++	});
++});

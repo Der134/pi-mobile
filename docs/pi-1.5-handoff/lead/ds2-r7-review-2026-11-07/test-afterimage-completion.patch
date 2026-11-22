@@ -1,0 +1,203 @@
+--- /dev/null
++++ b/test/runtime/engine_orphan_cleanup_test.dart
+@@ -0,0 +1,80 @@
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/engine_orphan_cleanup.dart';
++
++EngineProcessRow row(int pid, int ppid, {int sid = 100, int uid = 200,
++    required int startTime}) {
++  return EngineProcessRow(pid: pid, ppid: ppid, sid: sid, uid: uid,
++      startTime: startTime);
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++
++  test('selects only same-session, same-uid engine descendants after exit', () {
++    final before = [
++      row(100, 1, startTime: 10),              // engine (root)
++      row(200, 100, startTime: 20),            // LSP server, inherits session
++      row(201, 200, startTime: 21),            // LSP helper, inherits session
++      row(300, 100, sid: 300, startTime: 30),  // detached background runner
++      row(400, 100, uid: 999, startTime: 40),  // other uid
++      row(500, 100, startTime: 50),            // pid-reuse candidate
++    ];
++    final after = [
++      row(100, 1, startTime: 10),
++      row(200, 1, startTime: 20),
++      row(201, 200, startTime: 21),
++      row(300, 1, sid: 300, startTime: 30),
++      row(400, 1, uid: 999, startTime: 40),
++      row(500, 1, startTime: 999),             // same pid, different process
++    ];
++    expect(engineDescendantsToKill(before: before, after: after, rootPid: 100,
++        uid: 200, keepPids: {100, 1234}), <int>[200, 201]);
++  });
++
++  test('keeps detached background runners alive', () {
++    final before = [row(100, 1, startTime: 10), row(300, 100, sid: 300, startTime: 30)];
++    final after = [row(300, 1, sid: 300, startTime: 30)];
++    expect(engineDescendantsToKill(before: before, after: after, rootPid: 100,
++        uid: 200, keepPids: const {}), isEmpty);
++  });
++
++  test('does not kill when ownership proof is missing', () {
++    expect(engineDescendantsToKill(before: const [], after: const [], rootPid: 100,
++        uid: 200, keepPids: const {}), isEmpty);
++    final before = [row(100, 1, uid: 999, startTime: 10), row(200, 100, startTime: 20)];
++    expect(engineDescendantsToKill(before: before,
++        after: [row(200, 1, startTime: 20)], rootPid: 100, uid: 200,
++        keepPids: const {}), isEmpty);
++  });
++
++  test('ProcEngineProcessTree parses /proc rows and tolerates vanished processes',
++      () async {
++    final root = Directory.systemTemp.createTempSync('fake-proc-');
++    try {
++      Directory('${root.path}/100').createSync();
++      File('${root.path}/100/stat').writeAsStringSync(
++          '100 (engine) S 1 100 100 0 -1 4194560 1 0 0 0 0 0 0 0 20 0 1 0 77 0 0');
++      File('${root.path}/100/status').writeAsStringSync('Name:\tengine\nUid:\t200\t200\t200\t200\n');
++      Directory('${root.path}/200').createSync();
++      File('${root.path}/200/stat').writeAsStringSync(
++          '200 (lsp) S 100 100 100 0 -1 4194560 1 0 0 0 0 0 0 0 20 0 1 0 88 0 0');
++      File('${root.path}/200/status').writeAsStringSync('Uid:\t200\t200\t200\t200\n');
++      Directory('${root.path}/999').createSync(); // stat missing, must be skipped
++      final rows = await ProcEngineProcessTree(root: root.path).snapshot();
++      expect(rows, hasLength(2));
++      final engine = rows.singleWhere((r) => r.pid == 100);
++      expect(engine.ppid, 1);
++      expect(engine.sid, 100);
++      expect(engine.startTime, 77);
++      expect(engine.uid, 200);
++      final lsp = rows.singleWhere((r) => r.pid == 200);
++      expect(lsp.ppid, 100);
++      expect(lsp.sid, 100);
++      expect(lsp.startTime, 88);
++    } finally {
++      root.deleteSync(recursive: true);
++    }
++  });
++}
+--- a/test/runtime/engine_readiness_test.dart
++++ b/test/runtime/engine_readiness_test.dart
+@@ -43,6 +43,20 @@
+     };
+     return process;
+   }
++}
++
++class FailingOnceSink implements IOSink {
++  FailingOnceSink(this.delegate, this.error);
++  final IOSink delegate;
++  final Object error;
++  bool fail = true;
++  @override void add(List<int> data) {
++    if (fail) { fail = false; throw error; }
++    delegate.add(data);
++  }
++  @override void writeln([Object? object = '']) => delegate.writeln(object);
++  @override Future<void> close() => delegate.close();
++  @override dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+ }
+ 
+ Future<void> until(bool Function() condition, String label) async {
+@@ -569,4 +583,36 @@
+       if (root.existsSync()) root.deleteSync(recursive: true);
+     }
+   });
++  for (final failure in ['state', 'socket']) {
++    test('newer get_state $failure write failure does not leave checking stuck', () async {
++      final root = Directory.systemTemp.createTempSync('readiness-write-failure-');
++      final launcher = HoldReadinessLauncher(); final scheduler = FastScheduler(probeTimeoutMs: 1000);
++      File('${root.path}/cli.js').writeAsStringSync('// controlled');
++      File('${root.path}/libnode.so').writeAsStringSync('controlled');
++      final service = EngineService(launcher: launcher, startupIo: lifecycle.Startup(root), platform: lifecycle.Native(root),
++        scheduler: scheduler, settingsTransactionOverride: skipSettingsTransaction);
++      try {
++        await service.start();
++        final process = launcher.processes.single;
++        await process.saw('get_state');
++        final oldId = process.commands.firstWhere((c) => c['type'] == 'get_state')['id'];
++        process.stdin = FailingOnceSink(process.stdin,
++          failure == 'state' ? StateError('controlled write rejected') : const SocketException('controlled write failure'));
++        final error = await lifecycle.outcome(service.rpc({'type': 'get_state'}));
++        if (failure == 'state') {
++          expect(error, isA<RpcNotWrittenException>());
++        } else {
++          expect(error, isA<SocketException>());
++        }
++        process.emit({'type':'response','id':oldId,'command':'get_state','success':true,'data':<String,dynamic>{}});
++        await lifecycle.tick(40);
++        expect(service.rpcReadiness.value.name, 'failed');
++        expect(scheduler.readinessRetries, greaterThan(0));
++      } finally {
++        await lifecycle.outcome(service.stop()).timeout(const Duration(seconds: 5), onTimeout: () => null);
++        for (final process in launcher.processes) { await process.dispose(); }
++        if (root.existsSync()) root.deleteSync(recursive: true);
++      }
++    });
++  }
+ }
+--- /dev/null
++++ b/test/runtime/readiness_r6_write_red_test.dart
+@@ -0,0 +1,57 @@
++import 'dart:async';
++import 'dart:io';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:pipocket/engine_runtime_deps.dart';
++import 'package:pipocket/engine_service.dart';
++import 'engine_lifecycle_test.dart' as life;
++import 'settings_override.dart';
++
++class WriteFailSink implements IOSink {
++  @override void add(List<int> data) => throw StateError('controlled write failure');
++  @override dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
++}
++
++class HoldProbeLauncher extends life.Launcher {
++  @override Future<Process> start(String executable, List<String> arguments,
++      {required String workingDirectory, required Map<String, String> environment}) async {
++    final p = await super.start(executable, arguments, workingDirectory: workingDirectory, environment: environment) as life.LocalProcess;
++    p.receive = (command) {
++      if (command['type'] == 'get_state' || command['id'] == null) return;
++      p.emit({'type':'response','id':command['id'],'command':command['type'], 'success':true,'data':{'commands':<dynamic>[]}});
++    };
++    return p;
++  }
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  test('write failure cannot leave superseded readiness check running', () async {
++    final root = Directory.systemTemp.createTempSync('readiness-r6-write-red-');
++    final launcher = HoldProbeLauncher();
++    File('${root.path}/cli.js').writeAsStringSync('fixture');
++    File('${root.path}/libnode.so').writeAsStringSync('fixture');
++    final svc=EngineService(launcher:launcher,startupIo:life.Startup(root),platform:life.Native(root),settingsTransactionOverride:skipSettingsTransaction);
++    try {
++      await svc.start();
++      final p=launcher.processes.single;
++      await p.saw('get_state').timeout(const Duration(seconds:5));
++      expect(svc.rpcReadiness.value,EngineRpcReadiness.checking);
++      final old=p.commands.firstWhere((c)=>c['type']=='get_state')['id'];
++      final sink=p.stdin;
++      p.stdin=WriteFailSink();
++      final failure=await life.outcome(svc.rpc({'type':'get_state'}));
++      p.stdin=sink;
++      expect(failure,isA<RpcNotWrittenException>());
++      final sentinel=svc.events.firstWhere((e)=>e['type']=='readiness_probe_sentinel');
++      p.emit({'type':'response','id':old,'command':'get_state','success':true,'data':<String,dynamic>{}});
++      p.emit({'type':'readiness_probe_sentinel'});
++      await sentinel.timeout(const Duration(seconds:5));
++      await life.tick(30);
++      expect(svc.rpcReadiness.value, isNot(EngineRpcReadiness.checking), reason:'newer request failed and older result has completed');
++    } finally {
++      await life.outcome(svc.stop()).timeout(const Duration(seconds:5),onTimeout:()=>null);
++      for (final p in launcher.processes) { await p.dispose(); }
++      if(root.existsSync()) root.deleteSync(recursive:true);
++    }
++  });
++}

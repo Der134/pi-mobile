@@ -1,0 +1,18 @@
+  PASS  transaction change runs exactly once
+  PASS  missing file is handed to change as null
+  PASS  transaction write landed
+  PASS  null change keeps original bytes
+  PASS  corrupt JSON rejected inside transaction
+  PASS  corrupt bytes preserved
+  PASS  corrupt backup created
+  PASS  in-process queue serializes transactions
+  PASS  both serialized transactions landed
+  PASS  success: next frame delivered to helper
+  PASS  null next is transmitted as abandon
+  PASS  truncated protocol rejected
+  PASS  malformed frame rejected
+  PASS  timeout rejected with lock exception
+  PASS  timeout kills the helper process
+  PASS  change error propagates unchanged
+  PASS  helper exits after stdin EOF on change error
+DS1 锁协议逻辑测试：全部通过

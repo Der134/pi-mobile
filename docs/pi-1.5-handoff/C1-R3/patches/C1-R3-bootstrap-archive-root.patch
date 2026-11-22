@@ -1,0 +1,13 @@
+--- a/scripts/bootstrap-r2.py
++++ b/scripts/bootstrap-r2.py
+@@ -51,8 +51,8 @@
+  dest=modules/packageName;dest.mkdir(parents=True)
+  with tarfile.open(archive) as t:
+   for member in t.getmembers():
+-   if member.name=='package':continue
+-   member.name=member.name.removeprefix('package/');assert Path(member.name).name.lower()!='auth.json';t.extract(member,dest,filter='data')
++   if '/' not in member.name:continue
++   member.name='/'.join(member.name.split('/')[1:]);assert Path(member.name).name.lower()!='auth.json';t.extract(member,dest,filter='data')
+ engine=root/'engine150/pi-apk/node_modules'
+ for p in engine.iterdir():
+  if not p.is_dir():continue

@@ -1,0 +1,188 @@
+{
+  "classification": "FACT (evidence patch only)",
+  "generatedAt": "2026-11-05T19:05:56.994Z",
+  "note": "Evidence only for existing coverage row schema-001. Counterexample IDs 0..8 below are subcases, not nine IDs/rows of the 134-row table; no owner/expected/status change.",
+  "rowsUntouched": 134,
+  "rowsCoveredHere": 1,
+  "originalExpectedChanged": false,
+  "ownerOrStatusChanged": false,
+  "sourceEvidence": [
+    "checks/P10-schema-registry.json",
+    "checks/P1-npm-double-closure.json",
+    "FINAL16/SCHEMA-SCOPE.json (inherited mapping)",
+    "lead/schema-nine-fix/runtime-suite.json (inherited 4213 suite)"
+  ],
+  "targetCoverageRow": {
+    "id": "schema-001",
+    "owner": "C1",
+    "statusUpdate": null
+  },
+  "counterexampleCount": 9,
+  "counterexamples": [
+    {
+      "originalName": "draft2020-12/optional/cross-draft > refs to historic drafts are processed as historic drafts > first item not a string is valid",
+      "originalExpectedUnchanged": true,
+      "packageEvidence": {
+        "inheritedByByteIdentity": true,
+        "watchedExpected": true,
+        "watchedActual": true,
+        "suite": "lead/schema-nine-fix/runtime-suite.json (4213 cases, failures [], disagreements [])"
+      },
+      "relatedAdaptedCliCase": 6,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+      "consumerLevelEvidence": null,
+      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
+      "counterexampleId": 0
+    },
+    {
+      "originalName": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: false > format-assertion: false: invalid string",
+      "originalExpectedUnchanged": false,
+      "packageEvidence": {
+        "inheritedByByteIdentity": true,
+        "watchedExpected": false,
+        "watchedActual": false,
+        "suite": "lead/schema-nine-fix/runtime-suite.json (4213 cases, failures [], disagreements [])"
+      },
+      "relatedAdaptedCliCase": null,
+      "externalRegistryRequired": true,
+      "currentCliCoverage": "NOT_COVERED_EXTERNAL_REGISTRY",
+      "consumerLevelEvidence": {
+        "id": 1,
+        "label": "format-assertion: false: invalid string",
+        "expectedValid": false,
+        "actualValid": false,
+        "match": true,
+        "error": "Validation failed for tool \"probeFormatFalse\":\n  - value: expected format ipv4\n\nReceived arguments:\n{\n  \"value\": \"not-an-ipv4\"\n}"
+      },
+      "leaderDecisionNeeded": "Outcome coincides (invalid rejected) in the real consumer only because pi-ai passes formats unconditionally; the custom metaschema is never read. Do NOT mark as registry-supported.",
+      "counterexampleId": 1
+    },
+    {
+      "originalName": "draft2020-12/optional/format-assertion > schema that uses custom metaschema with format-assertion: true > format-assertion: true: invalid string",
+      "originalExpectedUnchanged": false,
+      "packageEvidence": {
+        "inheritedByByteIdentity": true,
+        "watchedExpected": false,
+        "watchedActual": false,
+        "suite": "lead/schema-nine-fix/runtime-suite.json (4213 cases, failures [], disagreements [])"
+      },
+      "relatedAdaptedCliCase": null,
+      "externalRegistryRequired": true,
+      "currentCliCoverage": "NOT_COVERED_EXTERNAL_REGISTRY",
+      "consumerLevelEvidence": {
+        "id": 2,
+        "label": "format-assertion: true: invalid string",
+        "expectedValid": false,
+        "actualValid": false,
+        "match": true,
+        "error": "Validation failed for tool \"probeFormatTrue\":\n  - value: expected format ipv4\n\nReceived arguments:\n{\n  \"value\": \"not-an-ipv4\"\n}"
+      },
+      "leaderDecisionNeeded": "Outcome coincides (invalid rejected) in the real consumer only because pi-ai passes formats unconditionally; the custom metaschema is never read. Do NOT mark as registry-supported.",
+      "counterexampleId": 2
+    },
+    {
+      "originalName": "draft2020-12/vocabulary > schema that uses custom metaschema with with no validation vocabulary > no validation: invalid number, but it still validates",
+      "originalExpectedUnchanged": true,
+      "packageEvidence": {
+        "inheritedByByteIdentity": true,
+        "watchedExpected": true,
+        "watchedActual": true,
+        "suite": "lead/schema-nine-fix/runtime-suite.json (4213 cases, failures [], disagreements [])"
+      },
+      "relatedAdaptedCliCase": null,
+      "externalRegistryRequired": true,
+      "currentCliCoverage": "NOT_COVERED_EXTERNAL_REGISTRY",
+      "consumerLevelEvidence": {
+        "id": 3,
+        "label": "no validation: invalid number, but it still validates",
+        "expectedValid": true,
+        "actualValid": false,
+        "match": false,
+        "error": "Validation failed for tool \"probeVocabulary\":\n  - value.numberProperty: expected >= 10\n\nReceived arguments:\n{\n  \"value\": {\n    \"numberProperty\": 1\n  }\n}"
+      },
+      "leaderDecisionNeeded": "RED at the real consumer without a registry (expected valid, actual invalid). Needs the minimal interface plan before any consumer-level pass claim; package-level evidence inherited.",
+      "counterexampleId": 3
+    },
+    {
+      "originalName": "draft7/optional/content > validation of string-encoded content based on media type > an invalid JSON document",
+      "originalExpectedUnchanged": false,
+      "packageEvidence": {
+        "inheritedByByteIdentity": true,
+        "watchedExpected": false,
+        "watchedActual": false,
+        "suite": "lead/schema-nine-fix/runtime-suite.json (4213 cases, failures [], disagreements [])"
+      },
+      "relatedAdaptedCliCase": 0,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+      "consumerLevelEvidence": null,
+      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
+      "counterexampleId": 4
+    },
+    {
+      "originalName": "draft7/optional/content > validation of binary string-encoding > an invalid base64 string (% is not a valid character)",
+      "originalExpectedUnchanged": false,
+      "packageEvidence": {
+        "inheritedByByteIdentity": true,
+        "watchedExpected": false,
+        "watchedActual": false,
+        "suite": "lead/schema-nine-fix/runtime-suite.json (4213 cases, failures [], disagreements [])"
+      },
+      "relatedAdaptedCliCase": 2,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+      "consumerLevelEvidence": null,
+      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
+      "counterexampleId": 5
+    },
+    {
+      "originalName": "draft7/optional/content > validation of binary-encoded media type documents > a validly-encoded invalid JSON document",
+      "originalExpectedUnchanged": false,
+      "packageEvidence": {
+        "inheritedByByteIdentity": true,
+        "watchedExpected": false,
+        "watchedActual": false,
+        "suite": "lead/schema-nine-fix/runtime-suite.json (4213 cases, failures [], disagreements [])"
+      },
+      "relatedAdaptedCliCase": 3,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+      "consumerLevelEvidence": null,
+      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
+      "counterexampleId": 6
+    },
+    {
+      "originalName": "draft7/optional/content > validation of binary-encoded media type documents > an invalid base64 string that is valid JSON",
+      "originalExpectedUnchanged": false,
+      "packageEvidence": {
+        "inheritedByByteIdentity": true,
+        "watchedExpected": false,
+        "watchedActual": false,
+        "suite": "lead/schema-nine-fix/runtime-suite.json (4213 cases, failures [], disagreements [])"
+      },
+      "relatedAdaptedCliCase": 4,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+      "consumerLevelEvidence": null,
+      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
+      "counterexampleId": 7
+    },
+    {
+      "originalName": "draft7/optional/cross-draft > refs to future drafts are processed as future drafts > missing bar is invalid",
+      "originalExpectedUnchanged": false,
+      "packageEvidence": {
+        "inheritedByByteIdentity": true,
+        "watchedExpected": false,
+        "watchedActual": false,
+        "suite": "lead/schema-nine-fix/runtime-suite.json (4213 cases, failures [], disagreements [])"
+      },
+      "relatedAdaptedCliCase": 7,
+      "externalRegistryRequired": false,
+      "currentCliCoverage": "RELATED_ADAPTED_TOOL_CASE_NOT_IDENTICAL_ORIGINAL_INPUT",
+      "consumerLevelEvidence": null,
+      "leaderDecisionNeeded": "Package-level evidence inherited by byte identity; related adapted CLI case is NOT an identical replay of the original input.",
+      "counterexampleId": 8
+    }
+  ]
+}

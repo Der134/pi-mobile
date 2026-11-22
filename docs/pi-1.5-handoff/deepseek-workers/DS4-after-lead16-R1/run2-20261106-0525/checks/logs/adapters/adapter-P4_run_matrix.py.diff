@@ -1,0 +1,16 @@
+--- reused/P4_run_matrix.py
++++ scripts/P4_run_matrix.py
+@@ -7,11 +7,11 @@
+ patched extension. Real process exit codes are captured per scenario."""
+ import hashlib, json, os, subprocess, sys, datetime
+ 
+-T = 'D:\\PiAndroidTemp\\workspaces\\pipocket-ds4-r1-20261106-b6ea8742'
++T = 'D:\\PiAndroidTemp\\workspaces\\DS4-after-lead16-R1-20261106-0510'
+ SC = os.path.join(T, "tools", "scenarios")
+ ROOT = os.path.join(T, "root")
+ RB_PKG = os.path.join(T, "tools", "powerline-original")
+-OUT = 'F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS4-after-lead16-R1\\checks'
++OUT = 'F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\deepseek-workers\\DS4-after-lead16-R1\\run2-20261106-0525\\checks'
+ os.makedirs(OUT, exist_ok=True)
+ NODE = r"D:\Programs\nodejs\node.exe"
+ CLI = os.path.join(ROOT, "runtime", "pi-apk", "dist", "bundle", "cli.js")

@@ -1,0 +1,14 @@
+F1 codemode 行 = True / tool_search 行 = True
+== F1 done ==
+F6 安装按钮 = True
+F6 对话框标题命中 = True
+F6 输入框 = True
+F6 对话框内安装按钮 = True
+F6 确认框文本 = ['安装扩展 / 技能包', '可用写法：npm:<包名>（走 App 内置 npm，需先安装引擎资产）\n./local/path（相对 cwd 的本地包目录）\ngit:/https:/ssh: 仍不可用（引擎沙盒无 git，见 ISSUE-047）；裸名字会被当成相对路径。', '取消', '安装', 'Dismiss']
+== F6 done ==
+B16 开关行 = True
+B16 开关候选 = []
+== B16 done ==
+F4 资源卡 = True
+F4 资源页文本 = ['Back', '资源（技能 / 提示模板 / 主题）', '刷新（重新拉取 pi 命令表）', '命令表：2 条（本次刷新 +0）', '技能（skills）\n0\n没有装载技能。\n放入 `<pihome>/skills/<名字>/SKILL.md`（这一层：/data/user/0/com.pipocket.pipoc/files/pihome/skills），名字只能用 a-z、0-9、连字符，且 frontmatter 必须有 description；也可以在设置页把技能目录加到 `skills` 路径列表。新增后重启引擎生效。', '提示模板（prompt templates）\n0\n没有装载提示模板。\n放入 `<pihome>/prompts/<名字>.md`（这一层：/data/user/0/com.pipocket.pipoc/files/pihome/prompts，非递归），frontmatter 可写 description / argument-hint；名称就是文件名。新增后重启引擎生效。', '主题（themes）\n0\nTUI 专用\n目录里没有主题文件（`<pihome>/themes`：/data/user/0/com.pipocket.pipoc/files/pihome/themes）。\n注意：主题由 pi 的**终端界面**消费，对 App（RPC 宿主 + 自带 22 套主题）是否生效**未经验证**。', '资源由 pi 在**会话启动时**装配 ⇒ 新增/删除文件后重启引擎生效。\n技能/提示模板的清单来自 pi 的 `get_commands`（pi 自己扫描并校验），App 只读不写（原因见 ISSUE-084 §4）；调用方式：`/skill:<名字>`、`/<模板名>`。']
+== F4 done ==

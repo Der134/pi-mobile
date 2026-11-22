@@ -1,0 +1,53 @@
+== fresh ==
+  member                   app/test/host/ds1_r2_exception_host.dart
+  frozenBytes              15187
+  frozenSha256             2f215dc9a502fc7f874a49caaf7c37f45b95154bbc9386e14b8a81477602bdf5
+  frozenShaMatchesClaim    True
+  crlf                     354
+  bareLF                   0
+  v2: patchSha=81a378917e88bb8d... crlf=22 bareLF=4 hunks=2 revisedBytes=15581 revisedSha=6ab1a3af43c6226fd99e4ae3bf8fbc4b2390a23a75dbd12d547223dbbdf2c316 codeOnlySha=1e917fd16e0f7f806bd98d377836fbcad149baccfee372e724f4ff1712d332e8
+      applyLog= [{'oldStart': 303, 'oldCount': 6, 'newCount': 13, 'exact': True}, {'oldStart': 349, 'oldCount': 6, 'newCount': 6, 'exact': True}]
+  v1: patchSha=afbd3b29970ad3ce... crlf=22 bareLF=4 hunks=2 revisedBytes=15619 revisedSha=01017bef326609de7bfd5afeb2a1c62f9c3bb2a4e3e5d3bdc97dfc76f04dad56 codeOnlySha=1e917fd16e0f7f806bd98d377836fbcad149baccfee372e724f4ff1712d332e8
+      applyLog= [{'oldStart': 303, 'oldCount': 6, 'newCount': 13, 'exact': True}, {'oldStart': 349, 'oldCount': 6, 'newCount': 6, 'exact': True}]
+  codeOnlyEqualV1V2 = True
+  v1ToV2DeltaOnlyComments = True  deltaLines= 8
+  scopeLines = ["    final budget = name == 'fresh'", '    }, timeout: budget);']
+  claimedNormalizedMatches = ['lfNormalizedRaw']
+  normalizationAttempts = {
+  "stripCommentLines": "1e917fd16e0f7f806bd98d377836fbcad149baccfee372e724f4ff1712d332e8",
+  "rawRevised": "6ab1a3af43c6226fd99e4ae3bf8fbc4b2390a23a75dbd12d547223dbbdf2c316",
+  "stripInlineComments": "1e917fd16e0f7f806bd98d377836fbcad149baccfee372e724f4ff1712d332e8",
+  "lfNormalizedRaw": "25d3154522dd30faab045dd6a8c6df0ca1bf897469b8bd34b5f4b47772b82883",
+  "lfNormalizedStripComments": "1e917fd16e0f7f806bd98d377836fbcad149baccfee372e724f4ff1712d332e8"
+}
+== firstsave ==
+  member                   app/test/host/leader_settings_closeout_test.dart
+  frozenBytes              11879
+  frozenSha256             62fec0d663079ccc9f297df04862f0b8516aabf039d8767e93f1ef177f562bfe
+  frozenShaMatchesClaim    True
+  crlf                     0
+  bareLF                   240
+  v2: patchSha=5aff889d52778007... crlf=0 bareLF=13 hunks=1 revisedBytes=12035 revisedSha=95f03c294e40c130eab1657ac629531d9c9c7f0bce307477ede90e036f93fec2 codeOnlySha=8a659cb76abcb5b1529c07caddff4c14dbd8664a8275a6374a11a670ba15299f
+      applyLog= [{'oldStart': 217, 'oldCount': 7, 'newCount': 9, 'exact': True}]
+  v1: patchSha=f131a670f9e1addb... crlf=0 bareLF=13 hunks=1 revisedBytes=12037 revisedSha=8c99ed969cdaed528e0d4589832f62b6f59432d86f808b235996a6d51ddf28fb codeOnlySha=8a659cb76abcb5b1529c07caddff4c14dbd8664a8275a6374a11a670ba15299f
+      applyLog= [{'oldStart': 217, 'oldCount': 7, 'newCount': 9, 'exact': True}]
+  codeOnlyEqualV1V2 = True
+  v1ToV2DeltaOnlyComments = True  deltaLines= 4
+  scopeLines = []
+  claimedNormalizedMatches = ['rawRevised', 'lfNormalizedRaw']
+  normalizationAttempts = {
+  "stripCommentLines": "8a659cb76abcb5b1529c07caddff4c14dbd8664a8275a6374a11a670ba15299f",
+  "rawRevised": "95f03c294e40c130eab1657ac629531d9c9c7f0bce307477ede90e036f93fec2",
+  "stripInlineComments": "8a659cb76abcb5b1529c07caddff4c14dbd8664a8275a6374a11a670ba15299f",
+  "lfNormalizedRaw": "95f03c294e40c130eab1657ac629531d9c9c7f0bce307477ede90e036f93fec2",
+  "lfNormalizedStripComments": "8a659cb76abcb5b1529c07caddff4c14dbd8664a8275a6374a11a670ba15299f"
+}
+
+gitApply:
+   fresh/v2 {"patch": "D:/PiAndroidDispatch/pi-1.5-final-20261106/tests-host-fresh-budget.patch", "exit": 0, "stderr": ""}
+   fresh/v1 {"patch": "F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/ds1-ds3-review-2026-11-06/tests-rfc-first-save-budget-narrow.patch", "exit": 0, "stderr": ""}
+   fresh/v2-applied {"exit": 0, "stderr": "", "sha256": "6ab1a3af43c6226fd99e4ae3bf8fbc4b2390a23a75dbd12d547223dbbdf2c316", "equalsInMemory": true}
+   firstsave/v2 {"patch": "D:/PiAndroidDispatch/pi-1.5-final-20261106/tests-host-first-save-budget.patch", "exit": 0, "stderr": ""}
+   firstsave/v1 {"patch": "F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/ds1-ds3-review-2026-11-06/tests-rfc-closeout-first-save-budget-fixed.patch", "exit": 0, "stderr": ""}
+   firstsave/v2-applied {"exit": 0, "stderr": "", "sha256": "95f03c294e40c130eab1657ac629531d9c9c7f0bce307477ede90e036f93fec2", "equalsInMemory": true}
+WROTE checks/PATCH-VERIFY-R1.json

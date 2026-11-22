@@ -1,0 +1,19 @@
+=== OP16 2026-10-10 12:01:36 ===
+shot_size=(3200, 2136)
+01_cd_download           header='' card='' ????='0/Download' => **FAIL**
+     raw (371, 136, 665, 173) '?/pi agent/default'
+op16_01_cd_download                    size=(2136, 3200) nonwhite=0.1205 OK
+?? hi -> 'hi 10-05 ? 128 ? ? $0.05'
+02_switch_to_default     header='' card='' ????='pi agent/default' => **FAIL**
+     raw (289, 136, 584, 173) '?/pi agent/default'
+op16_02_switch_to_default              size=(2136, 3200) nonwhite=0.4089 OK
+?? Download ? -> '??????? ?? 12:00 ? 0 ? ? ?'
+03_switch_back_download  header='' card='' ????='0/Download' => **FAIL**
+     raw (371, 136, 567, 173) '?/0/Download'
+op16_03_switch_back_download           size=(2136, 3200) nonwhite=0.1204 OK
+????? menu=False confirm=False
+99_restored              header='' card='' ????='pi agent/default' => **FAIL**
+     raw (371, 136, 567, 173) '?/0/Download'
+op16_99_restored                       size=(2136, 3200) nonwhite=0.1204 OK
+???/cd=FAIL ??default=FAIL ??Download=FAIL ??=FAIL
+done

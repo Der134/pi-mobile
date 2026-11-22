@@ -1,0 +1,153 @@
+{
+  "phase": "red",
+  "cli": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\pi-apk\\dist\\bundle\\cli.js",
+  "cliSha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+  "scope": "Actual dist/bundle/cli.js entry; controlled command recorder, actual App helper, real filesystem locks, sanitized unique home; Node filesystem hook controls schedule and observes order, no product method replacement; no network/device/model calls",
+  "cases": [
+    {
+      "case": "actual CLI install route chooses wrapped command after final separator",
+      "argv": [
+        "D:/Programs/nodejs/node.exe",
+        "--import",
+        "file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/BUNDLE/cli-hook.mjs",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\pi-apk\\dist\\bundle\\cli.js",
+        "install",
+        "npm:probe-route@1.0.0",
+        "--no-approve"
+      ],
+      "exit": 0,
+      "capturedArgv": [
+        [
+          "pnpm",
+          "--",
+          "bun",
+          "install",
+          "probe-route@1.0.0",
+          "--cwd",
+          "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\probes-red-7xxmc8fs\\route\\agent\\npm",
+          "--omit=peer"
+        ]
+      ],
+      "passed": true,
+      "trace": []
+    },
+    {
+      "case": "actual CLI first settings creation overlaps actual App helper before pi lock acquisition",
+      "argv": [
+        "D:/Programs/nodejs/node.exe",
+        "--import",
+        "file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/BUNDLE/cli-hook.mjs",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\pi-apk\\dist\\bundle\\cli.js",
+        "install",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\probes-red-7xxmc8fs\\local-package",
+        "--no-approve"
+      ],
+      "exit": 0,
+      "after": {
+        "packages": [
+          "..\\..\\local-package"
+        ]
+      },
+      "trace": [
+        {
+          "event": "actual-settings-withLock-snapshot",
+          "exists": false,
+          "lockPresent": false
+        },
+        {
+          "event": "actual-settings-withLock-snapshot",
+          "exists": false,
+          "lockPresent": false
+        },
+        {
+          "event": "actual-settings-withLock-snapshot",
+          "exists": false,
+          "lockPresent": false
+        },
+        {
+          "event": "actual-app-helper-injected-before-pi-lock",
+          "exit": 0,
+          "stdout": "{\"text\":null}\n{\"committed\":true}\n",
+          "stderr": ""
+        }
+      ],
+      "passed": false
+    },
+    {
+      "case": "actual CLI MCP writer respects actual App held lock and succeeds after release",
+      "argv": [
+        "D:/Programs/nodejs/node.exe",
+        "--import",
+        "file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/BUNDLE/cli-hook.mjs",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\pi-apk\\dist\\bundle\\cli.js",
+        "mcp",
+        "add",
+        "probe-pi",
+        "--",
+        "probe-never-started"
+      ],
+      "exitWhileLocked": 0,
+      "lockError": false,
+      "unchangedWhileLocked": false,
+      "retryExit": 0,
+      "after": {
+        "mcpServers": {
+          "probe-app": {
+            "command": "probe-never-started"
+          },
+          "probe-pi": {
+            "command": "probe-never-started"
+          }
+        }
+      },
+      "passed": false,
+      "trace": []
+    },
+    {
+      "case": "actual CLI RPC auth first creation respects actual App held absent-file lock; get_state/get_commands remain JSONL",
+      "argv": [
+        "D:/Programs/nodejs/node.exe",
+        "--import",
+        "file:///F:/workspace/pi-mobile/docs/pi-1.5-handoff/lead/direct-closeout-2026-11-06/BUNDLE/cli-hook.mjs",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-bundle-closeout-20261106-knfg8ys6\\pi-apk\\dist\\bundle\\cli.js",
+        "--mode",
+        "rpc",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-themes",
+        "--no-mcp",
+        "--no-approve"
+      ],
+      "fileExistedWhileAppHeldLock": true,
+      "contentWhileHeld": "{}",
+      "writesWhileHeld": [
+        {
+          "event": "actual-auth-write",
+          "lockPresent": true
+        }
+      ],
+      "responseTypes": [
+        [
+          "state",
+          "response",
+          true
+        ],
+        [
+          "commands",
+          "response",
+          true
+        ]
+      ],
+      "exit": 0,
+      "passed": false,
+      "trace": [
+        {
+          "event": "actual-auth-write",
+          "lockPresent": true
+        }
+      ]
+    }
+  ],
+  "allPass": false
+}

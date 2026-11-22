@@ -1,0 +1,282 @@
+diff --git a/app/lib/engine_asset_transaction.dart b/app/lib/engine_asset_transaction.dart
+index 7bf6621..5bd3a35 100644
+--- a/app/lib/engine_asset_transaction.dart
++++ b/app/lib/engine_asset_transaction.dart
+@@ -133,6 +133,7 @@ class EngineAssetTransaction {
+     void Function(int)? onProgress,
+     void Function()? beforeMarker,
+     void Function()? beforeCommit,
++    void Function(Directory)? validateStage,
+   }) async {
+     if (version <= 0) throw StateError('引擎资产清单版本无效');
+     final dest = Directory('${support.path}/$name');
+@@ -173,6 +174,7 @@ class EngineAssetTransaction {
+         onProgress: onProgress,
+       );
+       beforeMarker?.call();
++      validateStage?.call(stage);
+       if (dest.existsSync()) {
+         await dest.rename(backup.path);
+         oldMoved = true;
+diff --git a/app/lib/engine_runtime_deps.dart b/app/lib/engine_runtime_deps.dart
+index 652d9ab..1759b4f 100644
+--- a/app/lib/engine_runtime_deps.dart
++++ b/app/lib/engine_runtime_deps.dart
+@@ -4,6 +4,7 @@ import 'dart:io';
+ import 'package:flutter/services.dart';
+ 
+ import 'engine_setup.dart';
++import 'lens_assets.dart';
+ import 'notification_permission.dart';
+ 
+ class LaunchSpec {
+@@ -63,6 +64,8 @@ class EngineStartupIo {
+   Future<File> piCli() => EngineSetup.piCli();
+   Future<File> npmCli() => EngineSetup.npmCli();
+   Future<void> ensureLibs() => EngineSetup.ensureLibs();
++  Future<LensRuntime?> ensureLens(String nativeDir) async =>
++      Platform.isAndroid ? await EngineSetup.ensureLens(nativeDir) : null;
+   Future<void> extractNpm() => EngineSetup.extractNpm();
+ }
+ 
+diff --git a/app/lib/engine_service.dart b/app/lib/engine_service.dart
+index e707081..99ccd9e 100644
+--- a/app/lib/engine_service.dart
++++ b/app/lib/engine_service.dart
+@@ -655,6 +655,7 @@ fi
+       }
+       Directory(home).createSync(recursive: true);
+       await _prepare(attempt, startupIo.ensureLibs());
++      final lens = await _prepare(attempt, startupIo.ensureLens(nativeDir));
+       await _prepare(attempt, _ensureShellPath(nativeDir, home));
+       final nodeShimDir = _ensureNodeShim(support.path, nativeDir);
+       final tempDir = Directory('${support.path}/../cache');
+@@ -686,6 +687,10 @@ fi
+           'PATH': '$nodeShimDir:${Platform.environment['PATH'] ?? ''}',
+           for (final e in ((extra['env'] as Map?) ?? const {}).entries)
+             e.key.toString(): e.value.toString(),
++          if (lens != null) ...{
++            ...lens.environment,
++            'PATH': '${lens.bin}:$nodeShimDir:${((extra['env'] as Map?) ?? const {})['PATH'] ?? Platform.environment['PATH'] ?? ''}',
++          },
+         });
+       attempt.check(_stopIntent);
+       if (!userInitiated && !appForeground) {
+@@ -1490,7 +1495,7 @@ fi
+       _cliContext() async {
+     final trace = <String>[];
+     try {
+-      final support = await EngineSetup.supportDir();
++      final support = await startupIo.supportDir();
+       final supportPath = support.path;
+       trace.add('support="$supportPath"');
+       if (supportPath.isEmpty) {
+@@ -1518,7 +1523,7 @@ fi
+       if (!nodeBin.existsSync()) {
+         throw RpcException('找不到 node 二进制：$nativeDir/libnode.so');
+       }
+-      final cli = _supportPath == supportPath && _cliPath != null ? File(_cliPath!) : await EngineSetup.piCli();
++      final cli = _supportPath == supportPath && _cliPath != null ? File(_cliPath!) : await startupIo.piCli();
+       trace.add('cli="$cli"');
+       if (!cli.existsSync()) {
+         throw const RpcException('引擎资产尚未安装：请先到「引擎」页安装引擎资产');
+@@ -1530,6 +1535,7 @@ fi
+       // 一次性 CLI 通道也带上同一个 node 垫片（pi install 等可能 spawn node）。
+       final shimDir = _ensureNodeShim(supportPath, nativeDir);
+       trace.add('nodeShim="$shimDir"');
++      final lens = await startupIo.ensureLens(nativeDir);
+       final tempDir = Directory('$supportPath/../cache');
+       tempDir.createSync(recursive: true);
+ 
+@@ -1543,7 +1549,8 @@ fi
+           'HOME': supportPath,
+           'TMPDIR': tempDir.path,
+           'PI_CODING_AGENT_DIR': home,
+-          'PATH': '$shimDir:${Platform.environment['PATH'] ?? ''}',
++          'PATH': '${lens == null ? '' : '${lens.bin}:'}$shimDir:${Platform.environment['PATH'] ?? ''}',
++          ...?lens?.environment,
+         },
+         // ISSUE-029：CLI 通道也用用户的工作区，否则 `pi install ./x` 之类
+         // 会在私有目录里找相对路径，跟引擎看到的目录不是一回事。
+diff --git a/app/lib/engine_setup.dart b/app/lib/engine_setup.dart
+index 9f39ddb..62d7ceb 100644
+--- a/app/lib/engine_setup.dart
++++ b/app/lib/engine_setup.dart
+@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
+ import 'settings_merge.dart';
+ import 'engine_asset_transaction.dart';
+ import 'asset_quarantine.dart';
++import 'lens_assets.dart';
+ 
+ /// ISSUE-022：引擎资产安装状态（引擎页首启引导用）。
+ class EngineAssetsStatus {
+@@ -45,6 +46,17 @@ class EngineAssetsStatus {
+ 
+ class EngineSetup {
+   static final _installer = EngineAssetTransaction();
++  static Future<LensRuntime>? _lensEnsure;
++
++  static Future<LensRuntime> ensureLens(String nativeDir) =>
++      _lensEnsure ??= _prepareLens(nativeDir).whenComplete(() => _lensEnsure = null);
++
++  static Future<LensRuntime> _prepareLens(String nativeDir) async {
++    final support = await supportDir();
++    final data = await rootBundle.load('assets/engine/lens-assets.tgz');
++    final manifest = await rootBundle.loadString('assets/engine/lens-assets-manifest.json');
++    return LensAssets(_installer).ensure(support, data.buffer.asUint8List(), manifest, nativeDir);
++  }
+   static const _piRequired = [
+     'dist/bundle/cli.js', 'dist/core/agent-session.js',
+     'dist/modes/rpc/rpc-mode.js', 'package.json',
+diff --git a/app/lib/lens_assets.dart b/app/lib/lens_assets.dart
+new file mode 100644
+index 0000000..34c61c5
+--- /dev/null
++++ b/app/lib/lens_assets.dart
+@@ -0,0 +1,121 @@
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++import 'engine_asset_transaction.dart';
++
++class LensRuntime {
++  const LensRuntime(this.root, this.bin);
++  final String root, bin;
++  Map<String, String> get environment => {
++    'PIPOCKET_LENS_PACKAGE_ROOT': '$root/npm/node_modules/pi-lens',
++    'PIPOCKET_LENS_TOOLS_DIR': '$root/tools',
++    'PI_LENS_DISABLE_TOOL_INSTALL': '1',
++    'TSSERVER_PATH': '$root/tools/node_modules/typescript/lib/tsserver.js',
++  };
++}
++
++class LensAssets {
++  LensAssets(this._installer);
++  final EngineAssetTransaction _installer;
++  static const name = 'pipocket-lens-assets';
++
++  Future<LensRuntime> ensure(Directory support, List<int> archive,
++      String manifestText, String nativeDir) async {
++    final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
++    final version = manifest['version'] as int;
++    if (version <= 0 || manifest['piLensVersion'] != '4.4.8' ||
++        sha256.convert(archive).toString() != manifest['archiveSha256']) {
++      throw const FormatException('lens 资产清单或归档校验失败');
++    }
++    final native = File('$nativeDir/libast_grep.so');
++    final header = native.openSync();
++    final bytes = header.readSync(20);
++    header.closeSync();
++    if (bytes.length != 20 || bytes[0] != 0x7f || bytes[1] != 0x45 ||
++        bytes[2] != 0x4c || bytes[3] != 0x46 || bytes[4] != 2 ||
++        bytes[5] != 1 || bytes[18] != 183 || bytes[19] != 0 ||
++        (await sha256.bind(native.openRead()).first).toString() != manifest['nativeSha256']) {
++      throw const FormatException('lens 原生工具 ABI 或内容校验失败');
++    }
++    final files = (manifest['files'] as Map<String, dynamic>).cast<String, String>();
++    final dest = Directory('${support.path}/$name');
++    if (FileSystemEntity.typeSync(dest.path, followLinks: false) == FileSystemEntityType.link) {
++      throw const FileSystemException('lens 资产目录是符号链接');
++    }
++    if (!_installer.isInstalled(support, name, version, const []) || !_matches(dest, files)) {
++      await _installer.install(support, name, archive, version, files.keys.toList(),
++        validateStage: (stage) {
++          if (!_matches(stage, files)) throw const FormatException('lens 暂存资产校验失败');
++        });
++    }
++    if (!_matches(dest, files)) throw const FormatException('lens 安装资产校验失败');
++    await _removeStale(support);
++    final bin = Directory('${support.path}/pipocket-lens-bin');
++    if (FileSystemEntity.typeSync(bin.path, followLinks: false) == FileSystemEntityType.link) {
++      throw const FileSystemException('lens 工具目录是符号链接');
++    }
++    bin.createSync(recursive: true);
++    for (final command in const ['ast-grep', 'sg']) {
++      final path = '${bin.path}/$command';
++      final type = FileSystemEntity.typeSync(path, followLinks: false);
++      if (type == FileSystemEntityType.link) {
++        final link = Link(path);
++        if (link.targetSync() == native.path) continue;
++        link.deleteSync();
++      } else if (type != FileSystemEntityType.notFound) {
++        throw FileSystemException('lens 工具入口已被普通文件占用', path);
++      }
++      Link(path).createSync(native.path);
++    }
++    return LensRuntime(dest.path, bin.path);
++  }
++
++  bool _matches(Directory root, Map<String, String> files) {
++    if (FileSystemEntity.typeSync(root.path, followLinks: false) != FileSystemEntityType.directory) return false;
++    for (final entry in files.entries) {
++      final parts = entry.key.split('/');
++      if (parts.any((part) => part.isEmpty || part == '.' || part == '..' || part.contains('\\'))) {
++        throw const FormatException('lens 资产清单路径无效');
++      }
++      var path = root.path;
++      for (var i = 0; i < parts.length; i++) {
++        path = '$path/${parts[i]}';
++        final expected = i == parts.length - 1 ? FileSystemEntityType.file : FileSystemEntityType.directory;
++        if (FileSystemEntity.typeSync(path, followLinks: false) != expected) return false;
++      }
++      if (sha256.convert(File(path).readAsBytesSync()).toString() != entry.value) return false;
++    }
++    for (final entry in root.listSync(recursive: true, followLinks: false)) {
++      if (entry is Link) return false;
++      if (entry is File) {
++        final relative = entry.path.substring(root.path.length + 1).replaceAll('\\', '/');
++        if (relative != '.installed' && !files.containsKey(relative)) return false;
++      }
++    }
++    return true;
++  }
++
++  /// 安装/启动被中断后可能留下本名下的旧目录（已提交的备份或半截暂存）。
++  /// 只有托管树整体校验通过后才回收：此时不存在进行中的安装事务，残留只可能
++  /// 来自上次被中断的安装；校验失败时保留现场交给恢复/重置流程，不猜测删除。
++  Future<void> _removeStale(Directory support) async {
++    for (final entry in support.listSync(followLinks: false)) {
++      final base = entry.path.split(Platform.pathSeparator).last;
++      if (!base.startsWith('.$name-old-') &&
++          !base.startsWith('.$name-staging-')) {
++        continue;
++      }
++      if (FileSystemEntity.typeSync(entry.path, followLinks: false) !=
++          FileSystemEntityType.directory) {
++        continue;
++      }
++      try {
++        await Directory(entry.path).delete(recursive: true);
++      } catch (_) {
++        // 回收失败不阻断本次启动；下次校验通过时再试。
++      }
++    }
++  }
++}
+diff --git a/app/pubspec.lock b/app/pubspec.lock
+index 3490ec5..76c41ee 100644
+--- a/app/pubspec.lock
++++ b/app/pubspec.lock
+@@ -66,7 +66,7 @@ packages:
+     source: hosted
+     version: "1.19.1"
+   crypto:
+-    dependency: transitive
++    dependency: "direct main"
+     description:
+       name: crypto
+       sha256: c8ea0233063ba03258fbcf2ca4d6dadfefe14f02fab57702265467a19f27fadf
+diff --git a/app/pubspec.yaml b/app/pubspec.yaml
+index 86e96a4..a58e2b7 100644
+--- a/app/pubspec.yaml
++++ b/app/pubspec.yaml
+@@ -36,6 +36,7 @@ dependencies:
+   flutter_mermaid: ^0.1.0
+   shared_preferences: ^2.5.5
+   archive: ^4.3.0
++  crypto: ^3.0.7
+ 
+ dev_dependencies:
+   flutter_test:

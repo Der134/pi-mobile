@@ -1,0 +1,278 @@
+{
+  "root": "D:\\PiAndroidTemp\\workspaces\\lens-source-review-86e5808a73aa4e68",
+  "assetSha256": "6e8572ae5f5bcd0bba8027850065b17dc374e0b175b5c4d17ed064d61125d9b7",
+  "member": "package/npm/node_modules/pi-lens/dist/index.js",
+  "memberSha256": "686c2aa950fabde708be278b8f05a7f66230b12430cc571f6b5a579f804558c9",
+  "hits": [
+    {
+      "key": "typescript-language-server",
+      "count": 20,
+      "hits": [
+        {
+          "line": 13969,
+          "text": "      { name: \"typescript-language-server\", launcher: \"node\" }"
+        },
+        {
+          "line": 31798,
+          "text": "          defaults: [\"typescript-language-server\", \"biome\"],"
+        },
+        {
+          "line": 35310,
+          "text": "    path53.join(TOOLS_DIR, \"node_modules\", \".bin\", \"typescript-language-server\"),"
+        },
+        {
+          "line": 37623,
+          "text": "        id: \"typescript-language-server\","
+        },
+        {
+          "line": 37625,
+          "text": "        checkCommand: \"typescript-language-server\","
+        },
+        {
+          "line": 37633,
+          "text": "        packageName: \"typescript-language-server@5.3.0\","
+        },
+        {
+          "line": 37634,
+          "text": "        binaryName: \"typescript-language-server\""
+        },
+        {
+          "line": 37642,
+          "text": "        // The managed compiler serves the classic typescript-language-server"
+        },
+        {
+          "line": 37645,
+          "text": "        // Revisit when typescript-language-server supports TS 7 — refs #1436."
+        },
+        {
+          "line": 41116,
+          "text": "        // JSON-RPC wire against typescript-language-server@5.3.0 with"
+        },
+        {
+          "line": 41129,
+          "text": "        // Tier 3 (#458): typescript-language-server publishes nothing on a"
+        },
+        {
+          "line": 43600,
+          "text": "      // #4782: typescript-language-server 5.3.0 (tsserver 5.9.3) answered every"
+        },
+        {
+          "line": 43606,
+          "text": "      projectLocalCommand: \"typescript-language-server\","
+        },
+        {
+          "line": 43647,
+          "text": "          [\"node_modules\", \".bin\", \"typescript-language-server.cmd\"],"
+        },
+        {
+          "line": 43648,
+          "text": "          [\"node_modules\", \".bin\", \"typescript-language-server\"]"
+        },
+        {
+          "line": 43651,
+          "text": "          lspPath = await ensureTool(\"typescript-language-server\", {"
+        },
+        {
+          "line": 43668,
+          "text": "        const androidManagedLsp = process.platform === \"android\" && lspPath === path53.join(TOOLS_DIR, \"node_modules\", \".bin\", \"typescript-language-server\");"
+        },
+        {
+          "line": 124799,
+          "text": "    if ((tool === \"typescript-language-server\" || tool === \"pyright\") && !lensLspEnabled) {"
+        },
+        {
+          "line": 147808,
+          "text": "      return `Primary LSP${primaryId ? ` (${primaryId})` : \"\"}: unconfirmed \\u2014 cannot confirm clean (push-only, silent-on-clean, e.g. classic typescript-language-server never publishes on a clean re-check). NOT the same as 0 diagnostics; re-check after an edit, or use waitMs to wait longer.`;"
+        },
+        {
+          "line": 148013,
+          "text": "  return \"from a server that cannot confirm clean (push-only, silent-on-clean; e.g. classic typescript-language-server does not publish on a clean re-check).\";"
+        }
+      ]
+    },
+    {
+      "key": "tsc --version",
+      "count": 1,
+      "hits": [
+        {
+          "line": 34934,
+          "text": "  // PiPocket Android: ndk_translation turns a cold `tsc --version` into >10 s,"
+        }
+      ]
+    },
+    {
+      "key": "TSSERVER_PATH",
+      "count": 1,
+      "hits": [
+        {
+          "line": 43673,
+          "text": "            TSSERVER_PATH: tsserverPath"
+        }
+      ]
+    },
+    {
+      "key": "probeToolSync",
+      "count": 0,
+      "hits": []
+    },
+    {
+      "key": "probeToolAsync",
+      "count": 23,
+      "hits": [
+        {
+          "line": 32573,
+          "text": "async function probeToolAsync(command, args, options) {"
+        },
+        {
+          "line": 32659,
+          "text": "    result = await probeToolAsync(finder, [pm], { timeout: PROBE_TIMEOUT_MS });"
+        },
+        {
+          "line": 35124,
+          "text": "  const result = await probeToolAsync(binPath, [\"--version\"], {"
+        },
+        {
+          "line": 35393,
+          "text": "        const probe = await probeToolAsync(tool.checkCommand, [\"--version\"], {"
+        },
+        {
+          "line": 36200,
+          "text": "    const result = await probeToolAsync(cached.path, tool.checkArgs, {"
+        },
+        {
+          "line": 52721,
+          "text": "  const globalCheck = await probeToolAsync(toolName, [\"--version\"], {"
+        },
+        {
+          "line": 53201,
+          "text": "          }) : await probeToolAsync(cmd, [...argsPrefix, \"--version\"], {"
+        },
+        {
+          "line": 54881,
+          "text": "          result = await probeToolAsync(cmd, [...prefix, \"--version\"], {"
+        },
+        {
+          "line": 65757,
+          "text": "        result = await probeToolAsync(candidate, probeArgs, {"
+        },
+        {
+          "line": 66109,
+          "text": "              probe: await probeToolAsync(managed ?? this.toolName, versionArgs, {"
+        },
+        {
+          "line": 66546,
+          "text": "          goOnPath = await probeToolAsync(\"go\", [\"version\"], {"
+        },
+        {
+          "line": 66649,
+          "text": "          reprobe = await probeToolAsync(\"govulncheck\", [\"-version\"], {"
+        },
+        {
+          "line": 68101,
+          "text": "            probe = await probeToolAsync(c.cmd, [...c.prefix, \"--version\"], {"
+        },
+        {
+          "line": 94923,
+          "text": "      const shared = dispatcherProbeFlights.run(`dispatcher:${key4}`, () => probeToolAsync(command, [\"--version\"], {"
+        },
+        {
+          "line": 103889,
+          "text": "  const clProbe = await probeToolAsync(\"cl\", [], { timeout: 5e3 });"
+        },
+        {
+          "line": 107879,
+          "text": "    const result = await probeToolAsync(candidate, [\"-NoProfile\", \"-NonInteractive\", \"-Command\", \"exit 0\"], { timeout: PS_TIMEOUT_MS, resourceLabel: \"psscriptanalyzer\" });"
+        },
+        {
+          "line": 107924,
+          "text": "  const result = await probeToolAsync(cmd, ["
+        },
+        {
+          "line": 115371,
+          "text": "  const goCheck = await probeToolAsync(\"go\", [\"env\", \"GOROOT\"], {"
+        },
+        {
+          "line": 116380,
+          "text": "          const legacy = await probeToolAsync(\"dotnet\", [\"csharpier\", \"--version\"], { timeout: 5e3 });"
+        },
+        {
+          "line": 116392,
+          "text": "        const result = await probeToolAsync(\"dotnet\", [\"csharpier\", \"--version\"], {"
+        },
+        {
+          "line": 116494,
+          "text": "        const result = await probeToolAsync(pwsh, ["
+        },
+        {
+          "line": 139123,
+          "text": "  const check = await probeToolAsync(\"cargo\", [\"--version\"], { timeout: 5e3 });"
+        },
+        {
+          "line": 139137,
+          "text": "  const check = await probeToolAsync(\"dart\", [\"--version\"], { timeout: 5e3 });"
+        }
+      ]
+    },
+    {
+      "key": "function getToolPath(",
+      "count": 1,
+      "hits": [
+        {
+          "line": 35500,
+          "text": "async function getToolPath(toolId, opts) {"
+        }
+      ]
+    },
+    {
+      "key": "async function getToolPath(",
+      "count": 1,
+      "hits": [
+        {
+          "line": 35500,
+          "text": "async function getToolPath(toolId, opts) {"
+        }
+      ]
+    },
+    {
+      "key": "function commandExists",
+      "count": 0,
+      "hits": []
+    },
+    {
+      "key": "function isCommandAvailable",
+      "count": 3,
+      "hits": [
+        {
+          "line": 15615,
+          "text": "async function isCommandAvailableAsync(command) {"
+        },
+        {
+          "line": 15721,
+          "text": "function isCommandAvailable(command) {"
+        },
+        {
+          "line": 35214,
+          "text": "async function isCommandAvailable2(command, _args) {"
+        }
+      ]
+    },
+    {
+      "key": "PIPOCKET_LENS_TOOLS_DIR",
+      "count": 3,
+      "hits": [
+        {
+          "line": 37515,
+          "text": "    TOOLS_DIR = process.platform === \"android\" && process.env.PIPOCKET_LENS_TOOLS_DIR ? process.env.PIPOCKET_LENS_TOOLS_DIR : path53.join(getGlobalPiLensDir(), \"tools\");"
+        },
+        {
+          "line": 52952,
+          "text": "        // managed tools dir through PIPOCKET_LENS_TOOLS_DIR (see TOOLS_DIR above). A bare"
+        },
+        {
+          "line": 52957,
+          "text": "        if (process.platform === \"android\" && process.env.PIPOCKET_LENS_TOOLS_DIR) {"
+        }
+      ]
+    }
+  ]
+}

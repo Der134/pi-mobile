@@ -1,0 +1,94 @@
+{
+  "scope": "current device identity only",
+  "tabletVisible": true,
+  "serial": "02888C1205441540",
+  "commands": [
+    {
+      "name": "devices",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "devices",
+        "-l"
+      ],
+      "startedAt": "2026-11-06T08:22:52.068097+00:00",
+      "exit": 0,
+      "finishedAt": "2026-11-06T08:22:52.093744+00:00"
+    },
+    {
+      "name": "serial",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "get-serialno"
+      ],
+      "startedAt": "2026-11-06T08:22:52.093774+00:00",
+      "exit": 0,
+      "finishedAt": "2026-11-06T08:22:52.118482+00:00"
+    },
+    {
+      "name": "model",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "getprop",
+        "ro.product.model"
+      ],
+      "startedAt": "2026-11-06T08:22:52.118497+00:00",
+      "exit": 0,
+      "finishedAt": "2026-11-06T08:22:52.199002+00:00"
+    },
+    {
+      "name": "abi",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "getprop",
+        "ro.product.cpu.abi"
+      ],
+      "startedAt": "2026-11-06T08:22:52.199016+00:00",
+      "exit": 0,
+      "finishedAt": "2026-11-06T08:22:52.262440+00:00"
+    },
+    {
+      "name": "window",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "dumpsys",
+        "window"
+      ],
+      "startedAt": "2026-11-06T08:22:52.262459+00:00",
+      "exit": 0,
+      "finishedAt": "2026-11-06T08:22:52.363333+00:00"
+    },
+    {
+      "name": "packages",
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "02888C1205441540",
+        "shell",
+        "pm",
+        "list",
+        "packages",
+        "pipocket"
+      ],
+      "startedAt": "2026-11-06T08:22:52.363419+00:00",
+      "exit": 0,
+      "finishedAt": "2026-11-06T08:22:52.461824+00:00"
+    }
+  ],
+  "inputInstallLaunchOrRestart": 0,
+  "env": {
+    "TEMP": "D:\\PiAndroidTemp\\temp",
+    "TMP": "D:\\PiAndroidTemp\\temp",
+    "TMPDIR": "D:\\PiAndroidTemp\\temp"
+  }
+}

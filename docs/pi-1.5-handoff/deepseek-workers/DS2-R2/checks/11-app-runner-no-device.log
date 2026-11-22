@@ -1,0 +1,10 @@
+PASS witness1: one series identity carries prepare->capture; full App main lifecycle PASS
+PASS witness2: wrong parent + plain text blob + missing screenshot cannot PASS
+PASS witness3: cleanup without ownership issues zero destructive commands
+PASS witness4: real fixture events PASS; injected test-only mark fields cannot
+PASS witness5: fresh fixture stage defined; A/B/C independent runs in one series; verify-fresh PASS
+PASS safety gates: wrong APK/foreground/size, pre-existing extension, symlink escape, siblings
+PASS ownership/nonce/serial negatives reject before any destructive action
+PASS offline verify negatives: old/wrong-size PNG, tampered dump, stale events, no visual confirm
+PASS controlled canary byte digests detect content change; user areas metadata-only
+{"cases": 9, "failed": []}

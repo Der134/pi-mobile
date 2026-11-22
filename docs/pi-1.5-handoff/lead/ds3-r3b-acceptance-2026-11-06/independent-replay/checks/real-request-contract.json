@@ -1,0 +1,359 @@
+{
+ "classification": "FACT: real local Node loopback requests (two actual HTTP requests for the tool-started stage); the real verifier of the sealed R2 tree and of the R3 tree consumes the real metadata; no device, model or body content",
+ "server": {
+  "argv": [
+   "node",
+   "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\work\\fixtures\\faux-server-r2.mjs"
+  ],
+  "cwd": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay",
+  "port": 8909,
+  "logDir": "D:\\PiAndroidTemp\\workspaces\\lead-ds3r3b-04bd418344\\replay\\checks\\real-server\\server-log",
+  "rows": 4
+ },
+ "requests": {
+  "warmup": {
+   "toolRequest": {
+    "status": 200,
+    "bytes": 1419,
+    "sha256": "b0a018f2480bce3fdf5fef833fc9678c91160858dafadab5002f4f53176f5ce6",
+    "endedWithDone": true
+   },
+   "followup": {
+    "status": 200,
+    "bytes": 265,
+    "sha256": "92767b1f2bab67f1e206f4b767a182c4dad4c78f302db595b5050f39269a809a",
+    "endedWithDone": true
+   },
+   "toolCallIds": [
+    "c1-r2-1-A",
+    "c1-r2-1-B",
+    "c1-r2-1-C"
+   ]
+  },
+  "toolStarted": {
+   "toolRequest": {
+    "status": 200,
+    "bytes": 1451,
+    "sha256": "7f821bdd34d8c92fe49e98b23d6c632f2145d6417f2fb58cd3c68ef8a07886fb",
+    "endedWithDone": true
+   },
+   "followup": {
+    "status": 200,
+    "bytes": 177,
+    "sha256": "81bcf04053f63dca900d5cc83833c4140ae52fa9b570935dde01c1529388dbd3",
+    "endedWithDone": false
+   },
+   "toolCallIds": [
+    "c1-r2-3-A",
+    "c1-r2-3-B",
+    "c1-r2-3-C"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "serial": 1,
+   "mode": "success",
+   "followup": false,
+   "url": "/v1/chat/completions",
+   "at": 1793947907919,
+   "responseBytes": 1419,
+   "responseSha256": "b0a018f2480bce3fdf5fef833fc9678c91160858dafadab5002f4f53176f5ce6",
+   "messageCount": 2,
+   "toolIds": [],
+   "deliberateDisconnect": false,
+   "responseEndsDone": true,
+   "responseTruncated": false
+  },
+  {
+   "serial": 2,
+   "mode": "success",
+   "followup": true,
+   "url": "/v1/chat/completions",
+   "at": 1793947907962,
+   "responseBytes": 265,
+   "responseSha256": "92767b1f2bab67f1e206f4b767a182c4dad4c78f302db595b5050f39269a809a",
+   "messageCount": 6,
+   "toolIds": [
+    "c1-r2-1-A",
+    "c1-r2-1-B",
+    "c1-r2-1-C"
+   ],
+   "deliberateDisconnect": false,
+   "responseEndsDone": true,
+   "responseTruncated": false
+  },
+  {
+   "serial": 3,
+   "mode": "interrupt-tools",
+   "followup": false,
+   "url": "/v1/chat/completions",
+   "at": 1793947908007,
+   "responseBytes": 1451,
+   "responseSha256": "7f821bdd34d8c92fe49e98b23d6c632f2145d6417f2fb58cd3c68ef8a07886fb",
+   "messageCount": 2,
+   "toolIds": [],
+   "deliberateDisconnect": false,
+   "responseEndsDone": true,
+   "responseTruncated": false
+  },
+  {
+   "serial": 4,
+   "mode": "interrupt-tools",
+   "followup": true,
+   "url": "/v1/chat/completions",
+   "at": 1793947908039,
+   "responseBytes": 177,
+   "responseSha256": "81bcf04053f63dca900d5cc83833c4140ae52fa9b570935dde01c1529388dbd3",
+   "messageCount": 6,
+   "toolIds": [
+    "c1-r2-3-A",
+    "c1-r2-3-B",
+    "c1-r2-3-C"
+   ],
+   "deliberateDisconnect": true,
+   "responseEndsDone": false,
+   "responseTruncated": true
+  }
+ ],
+ "sample": {
+  "toolCallIds": [
+   "c1-r2-3-A",
+   "c1-r2-3-B",
+   "c1-r2-3-C"
+  ],
+  "metadata": {
+   "toolRequest": {
+    "serial": 3,
+    "fixtureIndex": 2,
+    "at": 1793947908007,
+    "mode": "interrupt-tools",
+    "followup": false,
+    "responseEndsDone": true,
+    "deliberateDisconnect": false
+   },
+   "followup": {
+    "serial": 4,
+    "fixtureIndex": 3,
+    "at": 1793947908039,
+    "mode": "interrupt-tools",
+    "followup": true,
+    "toolIds": [
+     "c1-r2-3-A",
+     "c1-r2-3-B",
+     "c1-r2-3-C"
+    ],
+    "deliberateDisconnect": true,
+    "responseEndsDone": false,
+    "responseBytes": 177,
+    "responseSha256": "81bcf04053f63dca900d5cc83833c4140ae52fa9b570935dde01c1529388dbd3"
+   }
+  },
+  "toolRequestIndex": 3,
+  "followupIndex": 4
+ },
+ "workerResults": {
+  "pristine-r2": {
+   "true-sample": {
+    "ok": false,
+    "status": "DISCONNECT_INCOMPLETE",
+    "reasons": [
+     "followup row bound to round"
+    ],
+    "failedChecks": [
+     "followup-row-bound-to-round"
+    ]
+   },
+   "old-same-serial-shape": {
+    "ok": true,
+    "status": "PASS",
+    "reasons": [],
+    "failedChecks": []
+   },
+   "wrong-round": {
+    "ok": false,
+    "status": "DISCONNECT_INCOMPLETE",
+    "reasons": [
+     "followup row bound to round"
+    ],
+    "failedChecks": [
+     "followup-row-bound-to-round"
+    ]
+   },
+   "late-old-row": {
+    "ok": false,
+    "status": "DISCONNECT_METADATA",
+    "reasons": [
+     "followup deliberateDisconnect",
+     "followup endsBeforeDone",
+     "followup row bound to round",
+     "tool request row bound"
+    ],
+    "failedChecks": [
+     "followup-deliberateDisconnect",
+     "followup-endsBeforeDone",
+     "followup-row-bound-to-round",
+     "tool-request-row-bound"
+    ]
+   },
+   "reversed-order": {
+    "ok": false,
+    "status": "DISCONNECT_INCOMPLETE",
+    "reasons": [
+     "followup row bound to round"
+    ],
+    "failedChecks": [
+     "followup-row-bound-to-round"
+    ]
+   },
+   "missing-followup": {
+    "ok": false,
+    "status": "DISCONNECT_METADATA",
+    "reasons": [
+     "missing deliberate-disconnect metadata fields: ['deliberateDisconnect', 'responseEndsDone', 'responseBytes', 'responseSha256']",
+     "fixture metadata lacks a positive derived responseBytes",
+     "fixture metadata lacks a 64-hex derived responseSha256",
+     "followup deliberateDisconnect",
+     "followup endsBeforeDone",
+     "followup row bound to round",
+     "tool request row bound"
+    ],
+    "failedChecks": [
+     "disconnect-metadata-fields",
+     "response-bytes-positive",
+     "response-sha256-shape",
+     "followup-deliberateDisconnect",
+     "followup-endsBeforeDone",
+     "followup-row-bound-to-round",
+     "tool-request-row-bound"
+    ]
+   },
+   "wrong-tool-ids": {
+    "ok": false,
+    "status": "DISCONNECT_INCOMPLETE",
+    "reasons": [
+     "followup row bound to round"
+    ],
+    "failedChecks": [
+     "followup-row-bound-to-round"
+    ]
+   }
+  },
+  "r3": {
+   "true-sample": {
+    "ok": true,
+    "status": "PASS",
+    "reasons": [],
+    "failedChecks": []
+   },
+   "old-same-serial-shape": {
+    "ok": false,
+    "status": "DISCONNECT_INCOMPLETE",
+    "reasons": [
+     "followup row bound to round"
+    ],
+    "failedChecks": [
+     "followup-row-bound-to-round"
+    ]
+   },
+   "wrong-round": {
+    "ok": false,
+    "status": "DISCONNECT_INCOMPLETE",
+    "reasons": [
+     "followup row bound to round"
+    ],
+    "failedChecks": [
+     "followup-row-bound-to-round"
+    ]
+   },
+   "late-old-row": {
+    "ok": false,
+    "status": "DISCONNECT_METADATA",
+    "reasons": [
+     "followup deliberateDisconnect",
+     "followup endsBeforeDone",
+     "followup row bound to round",
+     "request row modes",
+     "followup after tool request",
+     "followup toolIds match round"
+    ],
+    "failedChecks": [
+     "followup-deliberateDisconnect",
+     "followup-endsBeforeDone",
+     "followup-row-bound-to-round",
+     "request-row-modes",
+     "followup-after-tool-request",
+     "followup-toolIds-match-round"
+    ]
+   },
+   "reversed-order": {
+    "ok": false,
+    "status": "DISCONNECT_INCOMPLETE",
+    "reasons": [
+     "followup after tool request"
+    ],
+    "failedChecks": [
+     "followup-after-tool-request"
+    ]
+   },
+   "missing-followup": {
+    "ok": false,
+    "status": "DISCONNECT_METADATA",
+    "reasons": [
+     "missing deliberate-disconnect metadata fields: ['deliberateDisconnect', 'responseEndsDone', 'responseBytes', 'responseSha256']",
+     "fixture metadata lacks a positive derived responseBytes",
+     "fixture metadata lacks a 64-hex derived responseSha256",
+     "followup deliberateDisconnect",
+     "followup endsBeforeDone",
+     "followup row bound to round",
+     "request row modes",
+     "request row order"
+    ],
+    "failedChecks": [
+     "disconnect-metadata-fields",
+     "response-bytes-positive",
+     "response-sha256-shape",
+     "followup-deliberateDisconnect",
+     "followup-endsBeforeDone",
+     "followup-row-bound-to-round",
+     "request-row-modes",
+     "request-row-order"
+    ]
+   },
+   "wrong-tool-ids": {
+    "ok": false,
+    "status": "DISCONNECT_INCOMPLETE",
+    "reasons": [
+     "followup toolIds match round"
+    ],
+    "failedChecks": [
+     "followup-toolIds-match-round"
+    ]
+   }
+  }
+ },
+ "expected": {
+  "client": {
+   "tool-request-status-200": true,
+   "followup-status-200": true,
+   "tool-request-client-bytes": true,
+   "tool-request-client-sha256": true,
+   "tool-request-ended": true,
+   "followup-client-bytes": true,
+   "followup-client-sha256": true,
+   "followup-truncated": true,
+   "two-distinct-serials": true
+  },
+  "r2_old_true_sample_wrongly_rejected": true,
+  "r2_old_same_serial_wrongly_accepted": true,
+  "r3_true_sample_passes": true,
+  "r3_rejects_old_same_serial": true,
+  "r3_rejects_wrong_round": true,
+  "r3_rejects_late_old_row": true,
+  "r3_rejects_reversed_order": true,
+  "r3_rejects_missing_followup": true,
+  "r3_rejects_wrong_tool_ids": true
+ },
+ "cliPathEvidence": "checks/cli-suite-r3.json (case-c-tools K3 bounded wait / K6 target gate, same contract, end-to-end CLI run)",
+ "allExpected": true
+}

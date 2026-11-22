@@ -1,0 +1,1363 @@
+
+WINDOW MANAGER LAST ANR (dumpsys window lastanr)
+  <no ANR has occurred since boot>
+
+WINDOW MANAGER POLICY STATE (dumpsys window policy)
+    mSafeMode=false mSystemReady=true mSystemBooted=true
+    mCameraLensCoverState=CAMERA_LENS_COVER_ABSENT
+    mWakeGestureEnabledSetting=false
+    mUiMode=15mEnableCarDockHomeCapture=false
+    mLidKeyboardAccessibility=0 mLidNavigationAccessibility=0 getLidBehavior=LID_BEHAVIOR_SLEEP
+    mLongPressOnBackBehavior=LONG_PRESS_BACK_NOTHING
+    mLongPressOnHomeBehavior=LONG_PRESS_HOME_NOTHING
+    mDoubleTapOnHomeBehavior=DOUBLE_TAP_HOME_NOTHING
+    mShortPressOnPowerBehavior=SHORT_PRESS_POWER_GO_TO_SLEEP
+    mLongPressOnPowerBehavior=LONG_PRESS_POWER_NOTHING
+    mSettingsKeyBehavior=SETTINGS_KEY_BEHAVIOR_SETTINGS_ACTIVITY
+    mLongPressOnPowerAssistantTimeoutMs=500
+    mVeryLongPressOnPowerBehavior=VERY_LONG_PRESS_POWER_GLOBAL_ACTIONS
+    mDoublePressOnPowerBehavior=MULTI_PRESS_POWER_NOTHING
+    mTriplePressOnPowerBehavior=MULTI_PRESS_POWER_NOTHING
+    mSupportShortPressPowerWhenDefaultDisplayOn=false
+    mPowerVolUpBehavior=POWER_VOLUME_UP_BEHAVIOR_GLOBAL_ACTIONS
+    mShortPressOnSleepBehavior=SHORT_PRESS_SLEEP_GO_TO_SLEEP
+    mShortPressOnWindowBehavior=SHORT_PRESS_WINDOW_PICTURE_IN_PICTURE
+    mShortPressOnStemPrimaryBehavior=SHORT_PRESS_PRIMARY_NOTHING
+    mDoublePressOnStemPrimaryBehavior=DOUBLE_PRESS_PRIMARY_NOTHING
+    mTriplePressOnStemPrimaryBehavior=TRIPLE_PRESS_PRIMARY_NOTHING
+    mLongPressOnStemPrimaryBehavior=LONG_PRESS_PRIMARY_NOTHING
+    mAllowStartActivityForLongPressOnPowerDuringSetup=false
+    mHasSoftInput=true
+    mDismissImeOnBackKeyPressed=false mIncallPowerBehavior=sleep
+    mIncallBackBehavior=<nothing> mEndcallBehavior=sleep
+    mDisplayHomeButtonHandlers=
+    mKeyguardOccluded=false mKeyguardOccludedChanged=false mPendingKeyguardOccluded=false
+    mAllowLockscreenWhenOnDisplays=false mLockScreenTimeout=1800000 mLockScreenTimerActive=false
+    mKidsModeEnabled=false
+    mKeyMapping.size=0
+    KeyCombination rules:
+      KEYCODE_VOLUME_DOWN + KEYCODE_POWER
+      KEYCODE_VOLUME_DOWN + KEYCODE_VOLUME_UP
+      KEYCODE_VOLUME_UP + KEYCODE_POWER
+      KEYCODE_POWER + KEYCODE_BACK preCondition=false action=key_combination_power_back function=null
+      KEYCODE_POWER + KEYCODE_HOME preCondition=false action=key_combination_power_home function=null
+      KEYCODE_POWER + KEYCODE_MENU preCondition=false action=key_combination_power_menu function=null
+      KEYCODE_VOLUME_DOWN + KEYCODE_MENU preCondition=true action=key_combination_volume_down_menu function=screen_shot
+    SingleKey rules:
+      KeyCode=KEYCODE_STYLUS_BUTTON_TAIL, LongPress=false, VeryLongPress=false, MaxMultiPressCount=2
+      KeyCode=26, SupportLongPress=true, SupportVeryLongPress=true, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+      KeyCode=3, SupportLongPress=true, SupportVeryLongPress=false, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+      KeyCode=4, SupportLongPress=true, SupportVeryLongPress=false, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+      KeyCode=82, SupportLongPress=true, SupportVeryLongPress=false, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+      KeyCode=25, SupportLongPress=false, SupportVeryLongPress=false, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+      KeyCode=27, SupportLongPress=true, SupportVeryLongPress=false, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+    Deferred key action executor:
+      empty
+    WakeGestureListener
+      mTriggerRequested=false
+      mSensor=null
+    KeyguardServiceDelegate
+      showing=false
+      inputRestricted=false
+      occluded=false
+      secure=false
+      dreaming=false
+      systemIsReady=true
+      deviceHasKeyguard=true
+      enabled=true
+      offReason=OFF_BECAUSE_OF_USER
+      currentUser=-10000
+      bootCompleted=true
+      screenState=SCREEN_STATE_ON
+      interactiveState=INTERACTIVE_STATE_AWAKE
+      KeyguardStateMonitor
+        mIsShowing=false
+        mSimSecure=false
+        mInputRestricted=false
+        mTrusted=false
+        mCurrentUserId=0
+    Looper state:
+      Looper (android.ui, tid 31) {d8e3279}
+        (MessageQueue is using Legacy implementation)
+        (Total messages: 0, polling=true, quitting=false)
+        Dump time: 2026-11-06 16:46:26.490 GMT+08:00
+        Package: system_server
+        Current looper: Looper (android.ui, tid=2525)
+        History of long time messages on Looper (android.ui, tid=2525):
+
+    ModifierShortcutManager shortcuts:
+      e Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] sel=act=android.intent.action.MAIN cat=[android.intent.category.APP_EMAIL]} }
+          Resolves to: 电子邮件
+      u Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] sel=act=android.intent.action.MAIN cat=[android.intent.category.APP_CALCULATOR]} }
+          Resolves to: 计算器
+      p Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] sel=act=android.intent.action.MAIN cat=[android.intent.category.APP_CONTACTS]} }
+          Resolves to: 联系人
+      c Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] sel=act=android.intent.action.MAIN cat=[android.intent.category.APP_CALENDAR]} }
+          Resolves to: 日历
+      b Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.microsoft.emmx cmp=com.microsoft.emmx/com.microsoft.ruby.Main (has extras) }
+          Resolves to: Edge
+      m Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] sel=act=android.intent.action.MAIN cat=[android.intent.category.APP_MAPS]} }
+          <No KeyboardShortcutInfo available for this shortcut>
+    BaseMiuiPhoneWindowManager
+      mInputMethodWindowVisibleHeight=0
+      mFrontFingerprintSensor=false
+      mSupportTapFingerprintSensorToHome=false
+      mScreenOffReason=4
+      mIsStatusBarVisibleInFullscreen=false
+      mScreenRecorderEnabled=false
+      mVoiceAssistEnabled=false
+      mWifiOnly=true
+      KEYCODE_MENU KeyBitmask=10
+      KEYCODE_APP_SWITCH KeyBitmask=100
+      KEYCODE_HOME KeyBitmask=1000
+      KEYCODE_BACK KeyBitmask=10000
+      KEYCODE_POWER KeyBitmask=100000
+      KEYCODE_VOLUME_DOWN KeyBitmask=1000000
+      KEYCODE_VOLUME_UP KeyBitmask=10000000
+      ElSE KEYCODE KeyBitmask=1
+      SHORTCUT_HOME_POWER=101000
+      SHORTCUT_BACK_POWER=110000
+      SHORTCUT_MENU_POWER=100100
+      SHORTCUT_SCREENSHOT_ANDROID=1100000
+      SHORTCUT_SCREENSHOT_MIUI=1000100
+      SHORTCUT_UNLOCK=10010000
+      mDpadCenterDown=false
+      mHomeDownAfterDpCenter=false
+    KeyResponseSetting
+      mCurrentUserId=0
+      mMikeymodeEnabled=false
+      mCameraKeyWakeScreen=false
+      mTrackballWakeScreen=false
+      mTestModeEnabled=false
+      mScreenButtonsDisabled=false
+      mVolumeButtonPrePressedTime=0
+      mVolumeButtonPressedCount=0
+      mHaveBankCard=false
+      mHaveTranksCard=false
+      mLongPressVolumeDownBehavior=0
+      mIsVRMode=false
+      mTalkBackIsOpened=false
+      mShortcutServiceIsTalkBack=false
+      mImperceptiblePowerKey=find_device_locate
+      Smart Cover Mode:
+ SUPPORT_SMART_COVER: true
+ mSmartCoverLidOpen : open
+ mSmartCoverModeSettings : 1
+    MiuiMultiFingerGestureManager
+      gestureName=MiuiThreeFingerDownGesture
+      gestureKey=three_gesture_down
+      gestureFunction=screen_shot
+
+      gestureName=MiuiThreeFingerLongPressGesture
+      gestureKey=three_gesture_long_press
+      gestureFunction=partial_screen_shot
+
+      gestureName=MiuiThreeFingerHorizontalGesture
+      gestureKey=three_gesture_horizontal
+      gestureFunction=null
+
+      gestureName=MiuiThreeFingerHorizontalLTRGesture
+      gestureKey=three_gesture_horizontal_ltr
+      gestureFunction=split_ltr
+
+      gestureName=MiuiThreeFingerHorizontalRTLGesture
+      gestureKey=three_gesture_horizontal_rtl
+      gestureFunction=split_rtl
+
+      mBootCompleted = false
+      mDeviceProvisioned = true
+      mIsScreenOn = true
+      mEnable = true
+      mIsFolded = false
+    MiuiSubScreenMultiFingerGestureManager = disable
+    MiuiLaunchAiFingerGestureManager
+      gestureName=MiuiTwoFingerLongPressGesture
+      gestureKey=two_gesture_long_press
+      gestureFunction=launch_xiaoai_screen_identification
+
+      mBootCompleted = false
+      mDeviceProvisioned = true
+      mIsScreenOn = true
+      mAiGestureType = 0
+      mIsFolded = false
+    MiuiBackTapGestureService
+      mIsSupportBackTapSensor=false
+      mIsBackTapSensorListenerRegistered=false
+      mBackDoubleTapFunction=null
+      mBackTripleTapFunction=null
+      mIsGameMode=false
+      MiuiKeyShortcutRuleManager
+        MiuiSingleKeyRuleManager
+          KeyCode=82, SupportLongPress=true, SupportVeryLongPress=false, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+              long_press_menu_key=partial_screen_shot
+          KeyCode=3, SupportLongPress=true, SupportVeryLongPress=false, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+              long_press_home_key=launch_xiaoai_screen_identification
+          KeyCode=4, SupportLongPress=true, SupportVeryLongPress=false, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+              long_press_back_key=close_app
+          KeyCode=25, SupportLongPress=false, SupportVeryLongPress=false, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+              volumekey_launch_camera=-1
+          KeyCode=26, SupportLongPress=true, SupportVeryLongPress=true, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+              long_press_power_key=launch_voice_assistant
+              double_click_power_key=null
+              five_click_power_key=null
+          KeyCode=27, SupportLongPress=true, SupportVeryLongPress=false, LongPressTimeOut=300, VeryLongPressTimeOut=3000, MaxCount=1
+              long_press_camera_key=launch_camera
+        MiuiCombinationRuleManager
+          KEYCODE_POWER + KEYCODE_MENU preCondition=false action=key_combination_power_menu function=null
+          KEYCODE_VOLUME_DOWN + KEYCODE_MENU preCondition=true action=key_combination_volume_down_menu function=screen_shot
+          KEYCODE_POWER + KEYCODE_BACK preCondition=false action=key_combination_power_back function=null
+          KEYCODE_POWER + KEYCODE_VOLUME_DOWN preCondition=true action=key_combination_power_volume_down function=screen_shot
+          KEYCODE_POWER + KEYCODE_HOME preCondition=false action=key_combination_power_home function=null
+        MiuiGestureRuleManager
+          three_gesture_down=screen_shot
+          knock_slide_shape=null
+          knock_vertical_slid=null
+          knock_gesture_v=null
+          back_triple_tap=null
+          fingerprint_double_tap=null
+          three_gesture_long_press=partial_screen_shot
+          three_gesture_up=launch_ai_memory
+          two_gesture_long_press=launch_xiaoai_screen_identification
+          knock_long_press_horizontal_slid=null
+          double_knock=null
+          back_double_tap=null
+        MiuiShortcutTriggerHelp
+          mPressToAppSwitch=true
+          isMiuiSosCanBeTrigger=false
+          isGoogleSosEnable=false
+          mFingerPrintNavCenterAction=-1
+          mXiaoaiPowerGuideFlag=0
+          mDefaultLongPressTimeOut=300
+          mTorchEnabled=false
+          mAOSPAssistantLongPressHomeEnabled=true
+          mIsCtsMode=false
+          mRSAGuideStatus=1
+          mHandledKeyCodeByLongPress=-1
+mSupportXiaoaiLongpressPowerKeyTalk=true
+    MiuiFingerPrintTapListener
+      mIsSetupComplete=false
+      mDoubleTapSideFp=null
+      FloatingWindowManager
+        mDisplayId = 0
+        mScreenOn = true
+        mSettingsValue = 0
+        mCurrentShowWindow = false
+        mCurrentContent = 
+        mCurrentWindowContent = null
+
+    MiInputKeyRemap
+      mBluetoothAddress=[]
+      IsSupportVolumeKeyRemap=false
+    MiuiCustomizeShortCutUtils
+      
+mShortcutInfos =MiuiKeyboardShortcutInfo{mShortcutKeyCode=alt 61, mEnable=true, mType=13, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 19, mEnable=true, mType=10, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=false}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 20, mEnable=true, mType=9, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=false}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 21, mEnable=true, mType=11, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=false}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 22, mEnable=true, mType=12, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=false}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 29, mEnable=true, mType=6, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 31, mEnable=true, mType=0, mPackageName='com.miui.calculator', mClassName='com.miui.calculator.cal.CalculatorActivity', mHistoryKeyCode=0, mCustomized=true}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 32, mEnable=true, mType=4, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 40, mEnable=true, mType=5, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 41, mEnable=true, mType=1, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 42, mEnable=true, mType=2, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 51, mEnable=true, mType=8, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 61, mEnable=true, mType=3, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}
+MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta shift 29, mEnable=true, mType=7, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}
+      KeyboardCombinationManagerStubImpl
+mKeyboardShortcutRules =KeyboardCombinationRule{mPrimaryKey=61, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=alt 61, mEnable=true, mType=13, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}, mMetaState=2, mFunction=''}
+KeyboardCombinationRule{mPrimaryKey=19, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 19, mEnable=true, mType=10, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=false}, mMetaState=65536, mFunction='launch_app_full_window'}
+KeyboardCombinationRule{mPrimaryKey=20, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 20, mEnable=true, mType=9, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=false}, mMetaState=65536, mFunction='launch_app_small_window'}
+KeyboardCombinationRule{mPrimaryKey=21, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 21, mEnable=true, mType=11, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=false}, mMetaState=65536, mFunction='launch_split_screen_to_left'}
+KeyboardCombinationRule{mPrimaryKey=22, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 22, mEnable=true, mType=12, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=false}, mMetaState=65536, mFunction='launch_split_screen_to_right'}
+KeyboardCombinationRule{mPrimaryKey=29, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 29, mEnable=true, mType=6, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}, mMetaState=65536, mFunction='screen_shot'}
+KeyboardCombinationRule{mPrimaryKey=31, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 31, mEnable=true, mType=0, mPackageName='com.miui.calculator', mClassName='com.miui.calculator.cal.CalculatorActivity', mHistoryKeyCode=0, mCustomized=true}, mMetaState=65536, mFunction='launch_app'}
+KeyboardCombinationRule{mPrimaryKey=32, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 32, mEnable=true, mType=4, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}, mMetaState=65536, mFunction='launch_home'}
+KeyboardCombinationRule{mPrimaryKey=40, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 40, mEnable=true, mType=5, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}, mMetaState=65536, mFunction='go_to_sleep'}
+KeyboardCombinationRule{mPrimaryKey=41, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 41, mEnable=true, mType=1, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}, mMetaState=65536, mFunction='launch_control_center'}
+KeyboardCombinationRule{mPrimaryKey=42, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 42, mEnable=true, mType=2, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}, mMetaState=65536, mFunction='launch_notification_center'}
+KeyboardCombinationRule{mPrimaryKey=51, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 51, mEnable=true, mType=8, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}, mMetaState=65536, mFunction='close_app'}
+KeyboardCombinationRule{mPrimaryKey=61, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta 61, mEnable=true, mType=3, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}, mMetaState=65536, mFunction='launch_recents'}
+KeyboardCombinationRule{mPrimaryKey=29, mKeyboardShortcutInfo=MiuiKeyboardShortcutInfo{mShortcutKeyCode=meta shift 29, mEnable=true, mType=7, mPackageName='null', mClassName='null', mHistoryKeyCode=0, mCustomized=true}, mMetaState=65537, mFunction='partial_screen_shot'}
+    MiuiStylusShortcutManager
+      mScene=null
+      mLidOpen=true
+      mStylusPageKeyConfig
+        mEnable = true
+        mAppWhiteSet.size = 10
+        mActivityBlackSet.size = 4
+        StylusScreenOffQuickNoteDefault = false
+        IsSupportScreenOffQuickNote = true
+        mIsScreenOffQuickNoteOn = false
+    MiuiEventBlockerManager
+      init = true
+      mCurrentFocusedWindow = com.pipocket.pipoc.leadinspect973396fcfbcb.debug
+      mStylusConnected = false
+      mHasEditText = false
+      mInGameMode = false
+      mNativeEnableState = false
+      mNativeStrongMode = false
+      mStylusBlockerConfig
+        mVersion = 1
+        mEnable = true
+        mWeakModeDelayTime = 40
+        mWeakModeMoveThreshold = 8.0
+        mStrongModeDelayTime = 64
+        mStrongModeMoveThreshold = 8.0
+        mBlockedList.size = 562
+    MiuiStylusTouchFilmManager
+      mCurrentPinchStatus = 3
+      mCurrentHoverStatus = true
+      mCurrentDoubleTapStatus = true
+      mIsTouchFilmStylusConnected = false
+      mIsGameMode = false
+      mDoubleTapHapticFeedback = 128
+      mSlidingUpHapticFeedback = 128
+      mSlidingDownHapticFeedback = 128
+      StylusPinchConfigs
+        PinchPressureConfig {level=0, trigger threshold=0, release threshold=0, press feedback=0, lift feedback=0}
+        PinchPressureConfig {level=1, trigger threshold=90, release threshold=45, press feedback=128, lift feedback=128}
+        PinchPressureConfig {level=2, trigger threshold=180, release threshold=90, press feedback=128, lift feedback=128}
+        PinchPressureConfig {level=3, trigger threshold=270, release threshold=135, press feedback=128, lift feedback=128}
+        PinchPressureConfig {level=4, trigger threshold=360, release threshold=180, press feedback=128, lift feedback=128}
+        PinchPressureConfig {level=5, trigger threshold=450, release threshold=225, press feedback=128, lift feedback=128}
+      StylusPinchShortcutInfos
+        MiuiStylusPinchShortcutInfo {infoType=1, packageName=com.miui.voiceassist, activityClassName=com.xiaomi.voiceassistant.TabHostMainActivity}
+        MiuiStylusPinchShortcutInfo {infoType=2, packageName=com.miui.creation, activityClassName=com.miui.creation.ui.activity.CreationHomeActivity}
+        MiuiStylusPinchShortcutInfo {infoType=3, packageName=unknown_package, activityClassName=unknown_activity}
+        MiuiStylusPinchShortcutInfo {infoType=4, packageName=com.miui.screenshot, activityClassName=com.miui.screenshot.MiuiScreenshotApplication}
+      HandwritingConfigManager
+        configVersion = 1
+        handwritingAppSize = 32
+        handwritingEnabled = true
+        showHandwritingUnsupportedDialog = true
+        currentUser = 0
+    ScrollerOptimizationConfigProvider
+      localConfigVersion = 1
+      cloudConfigVersion = 0
+      cloudAppSize = 1
+      localAppSize = 3
+      cloudCommon = {"isOptimizeEnable":"1","friction":"-2.15","velocityThreshold":"50","flywheel":"1","flywheelTimeIntervalThreshold":"500","flywheelVelocityThreshold1":"3000","flywheelVelocityThreshold2":"1000","flywheelParam1":"5.0E-4","flywheelParam2":"1.8","flywheelParam3":"15000","flingVelocityThreshold":"500","flingVelocityScaled":"1","flingVelocityMaximum":"21000"}
+      localCommon = {"isOptimizeEnable":"1","isReverseOptimizeEnable":"1","friction":"-2.15","velocityThreshold":"50","flywheel":"1","flywheelTimeIntervalThreshold":"500","flywheelVelocityThreshold1":"3000","flywheelVelocityThreshold2":"1000","flywheelParam1":"5.0E-4","flywheelParam2":"1.8","flywheelParam3":"15000","flingVelocityThreshold":"500","flingVelocityScaled":"1","flingVelocityMaximum":"21000"}
+
+WINDOW MANAGER ANIMATOR STATE (dumpsys window animator)
+    Display{#0 state=ON size=2136x3200 ROTATION_0}:
+      Window #0: WindowStateAnimator{9461774 com.miui.miwallpaper.wallpaperservice.ImageWallpaper}
+      Window #1: WindowStateAnimator{d801345 com.miui.home/com.miui.home.launcher.Launcher}
+      Window #2: WindowStateAnimator{f58dd0a com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+      Window #3: WindowStateAnimator{4bb4391 InputMethod}
+      Window #4: WindowStateAnimator{efea38e Floating Dock}
+      Window #5: WindowStateAnimator{8b8e10c ShellDropTarget}
+      Window #6: WindowStateAnimator{691aa55 StatusBar}
+      Window #7: WindowStateAnimator{a99c6a NotificationShade}
+      Window #8: WindowStateAnimator{9dc155b NotificationModalWindowManager}
+      Window #9: WindowStateAnimator{9901f8 brightness_window}
+      Window #10: WindowStateAnimator{d8f96d1 DynamicIslandWindow}
+      Window #11: WindowStateAnimator{f03d513 NavigationBar0}
+      Window #12: WindowStateAnimator{f3fb350 SecondaryHomeHandle0}
+      Window #13: WindowStateAnimator{fa5cf0d GestureStubLeft}
+      Window #14: WindowStateAnimator{fbd4ec2 GestureStubRight}
+      Window #15: WindowStateAnimator{da5d4d3 MiuiShellDropTarget}
+      Window #16: WindowStateAnimator{6a1e949 无障碍功能菜单}
+
+
+
+WINDOW MANAGER SESSIONS (dumpsys window sessions)
+  Session Session{ef36e9 19399:u0a10256}:
+    numWindow=0 mCanAddInternalSystemWindow=false mAlertWindows={} mClientDead=false    mPackageName=com.tencent.mm
+  Session Session{1022531 3267:1000}:
+    numWindow=9 mCanAddInternalSystemWindow=true mAlertWindows={} mClientDead=false    mPackageName=com.android.systemui
+  Session Session{13c12a7 3006:u0a10159}:
+    numWindow=1 mCanAddInternalSystemWindow=true mAlertWindows={} mClientDead=false    mPackageName=com.miui.miwallpaper
+  Session Session{4ca23ac 4817:1000}:
+    numWindow=0 mCanAddInternalSystemWindow=true mAlertWindows={} mClientDead=false    mPackageName=com.miui.securitycenter
+  Session Session{5354713 1006:u0a10154}:
+    numWindow=0 mCanAddInternalSystemWindow=false mAlertWindows={} mClientDead=false    mPackageName=com.esuper.file.explorer
+  Session Session{5938c1c 5722:u0a10373}:
+    numWindow=1 mCanAddInternalSystemWindow=false mAlertWindows={} mClientDead=false    mPackageName=com.pipocket.pipoc.leadinspect973396fcfbcb.debug
+  Session Session{598b0c1 1216:u0a10164}:
+    numWindow=0 mCanAddInternalSystemWindow=true mAlertWindows={} mClientDead=false    mPackageName=com.miui.voiceassist
+  Session Session{7191eff 23870:u0a10135}:
+    numWindow=0 mCanAddInternalSystemWindow=false mAlertWindows={} mClientDead=false    mPackageName=com.miui.securityinputmethod
+  Session Session{983d6af 24230:1000}:
+    numWindow=0 mCanAddInternalSystemWindow=true mAlertWindows={} mClientDead=false    mPackageName=com.miui.securitycenter
+  Session Session{bb1398c 2492:1000}:
+    numWindow=0 mCanAddInternalSystemWindow=true mAlertWindows={} mClientDead=false    mPackageName=android
+  Session Session{ceade2a 15803:1000}:
+    numWindow=0 mCanAddInternalSystemWindow=true mAlertWindows={} mClientDead=false    mPackageName=com.miui.securitycenter
+  Session Session{dfd6244 2236:1000}:
+    numWindow=0 mCanAddInternalSystemWindow=true mAlertWindows={} mClientDead=false    mPackageName=miui.systemui.plugin
+  Session Session{e7fdde8 3542:1000}:
+    numWindow=1 mCanAddInternalSystemWindow=true mAlertWindows={} mClientDead=false    mPackageName=com.android.settings
+  Session Session{ebcd449 20366:u0a10361}:
+    numWindow=1 mCanAddInternalSystemWindow=false mAlertWindows={} mClientDead=false    mPackageName=com.google.android.inputmethod.latin
+  Session Session{ec5a2ba 12997:u0a10114}:
+    numWindow=0 mCanAddInternalSystemWindow=false mAlertWindows={} mClientDead=false    mPackageName=com.google.android.gms
+  Session Session{ee4944b 2972:u0a10118}:
+    numWindow=4 mCanAddInternalSystemWindow=true mAlertWindows={} mClientDead=false    mPackageName=com.miui.home
+  Session Session{f201d75 4454:u0a10360}:
+    numWindow=0 mCanAddInternalSystemWindow=false mAlertWindows={} mClientDead=false    mPackageName=com.touchtype.swiftkey
+  Session Session{f4563aa 12724:u0a10357}:
+    numWindow=0 mCanAddInternalSystemWindow=false mAlertWindows={} mClientDead=false    mPackageName=com.android.chrome
+
+WINDOW MANAGER DISPLAY CONTENTS (dumpsys window displays)
+  Display: mDisplayId=0 (organized)
+    init=2136x3200 400dpi mMinSizeOfResizeableTaskDp=200 cur=2136x3200 app=2136x3200 rng=2136x2136-3200x3200
+    deferred=false mLayoutNeeded=false
+  mSetIgnoreOrientationRequest=true
+  overrideConfig={1.0 ?mcc0mnc [zh_CN] ldltr sw854dp w854dp h1280dp 400dpi xlrg hdr widecg port uimode=15 night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2136, 3200) mAppBounds=Rect(0, 0 - 2136, 3200) mMaxBounds=Rect(0, 0 - 2136, 3200) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mInSplitScreen=false letterBoxed=false foScaled=false isSpecificEmbedded=false embeddingScale=1.0} as.3 s.11796 fontWeightAdjustment=0/d/o themeChanged=0 themeChangedFlags=0 display=0 extraData = Bundle[{}] screenType=0/o}
+  mHasSetIgnoreOrientationRequest=true ignoreOrientationRequest=true
+  mLayoutSeq=33586
+  mCurrentFocus=Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+  mFocusedApp=ActivityRecord{204207829 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity t213}
+
+  mHoldScreenWindow=null
+  mObscuringWindow=null
+  mLastWakeLockHoldingWindow=null
+  mLastWakeLockObscuringWindow=Window{96924d1 u0 video.player.videoplayer/com.inshot.xplayer.activities.FileExplorerActivity}
+
+  displayId=0
+  mWallpaperTarget=null
+  mLastWallpaperZoomOut=1.0
+  token WallpaperWindowToken{ca86fe8 showWhenLocked=true}:
+    mWallpaperX=0.0
+    mWallpaperY=0.5
+    mWallpaperXStep=NA
+    mWallpaperYStep=NA
+    mWallpaperDisplayOffsetX=NA
+    mWallpaperDisplayOffsetY=NA
+  mWallpaperZoomOutCallingInfo=
+{}
+  mWallpaperZoomOutWithPivotCallingInfo=
+{}
+  mWallpaperSurfacePosition=Point(-532, 0)
+  mTmpMatrix=Matrix{[1.06, 0.0, -95.99988][0.0, 1.06, -627.99994][0.0, 0.0, 1.0]}
+
+  AppResurDevice:true
+  AppResurName:local
+  AppResurVer:0
+  AppResurEnable:true
+  AppResurCPU:High
+  AppResurLaunchThres:3000
+  AppResurMaxChildCount:3
+  AppResurInactiveDuraH:36
+  AppResurPkg2MaxChildD:{"com.tencent.qqlive":2}
+  AppResurPkgDArray:com.youku.phone, com.qiyi.video, com.hunantv.imgo.activity, tv.danmaku.bili, com.tencent.qqlive, com.qiyi.video.lite, 
+  AppResurActivityDArray:com.tencent.qqlive/.ona.activity.VideoDetailActivity, 
+  ReResurEnable:true
+  ReResurPkgDArray:com.youku.phone, com.tencent.qqlive, com.hunantv.imgo.activity, tv.danmaku.bili, com.qiyi.video.lite, 
+  ReResurActivityDArray:tv.danmaku.bili/.ui.video.VideoDetailsActivity, tv.danmaku.bili/com.bilibili.ship.theseus.all.UnitedBizDetailsActivity, tv.danmaku.bili/com.bilibili.ship.theseus.detail.UnitedBizDetailsActivity, com.hunantv.imgo.activity/com.mgtv.ui.player.VodPlayerPageActivity, com.hunantv.imgo.activity/com.mgtv.ui.videoplay.MGVideoPlayActivity, com.youku.phone/com.youku.ui.activity.DetailActivity, com.tencent.qqlive/.ona.activity.VideoDetailActivity, com.qiyi.video.lite/.videoplayer.activity.PlayerV2Activity, 
+
+  mSystemGestureExclusion=SkRegion()
+
+  Display areas in top down Z order:
+    * Leaf:36:36
+    * HideDisplayCutout:32:35
+      * OneHanded:34:35
+        * AppZoomOut:34:35
+          * Leaf:34:35
+      * AppZoomOut:33:33
+        * Leaf:33:33
+      * OneHanded:32:32
+        * AppZoomOut:32:32
+          * Leaf:32:32
+    * WindowedMagnification:0:31
+      * HideDisplayCutout:26:31
+        * OneHanded:26:31
+          * AppZoomOut:26:31
+            * Leaf:26:31
+      * Leaf:24:25
+      * HideDisplayCutout:18:23
+        * OneHanded:18:23
+          * AppZoomOut:23:23
+            * Leaf:23:23
+          * Leaf:22:22
+          * AppZoomOut:20:21
+            * Leaf:20:21
+          * Leaf:19:19
+          * AppZoomOut:18:18
+            * Leaf:18:18
+      * OneHanded:17:17
+        * Leaf:17:17
+      * HideDisplayCutout:16:16
+        * OneHanded:16:16
+          * AppZoomOut:16:16
+            * Leaf:16:16
+      * OneHanded:15:15
+        * Leaf:15:15
+      * HideDisplayCutout:0:14
+        * OneHanded:0:14
+          * AppZoomOut:2:14
+            * ImePlaceholder:13:14
+              * ImeContainer
+            * Leaf:3:12
+            * DefaultTaskDisplayArea (organized)
+          * Leaf:1:1
+          * AppZoomOut:0:0
+            * Leaf:0:0
+
+  Task display areas in top down Z order:
+    TaskDisplayArea DefaultTaskDisplayArea
+      overrideConfig={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined mInSplitScreen=false letterBoxed=false foScaled=false isSpecificEmbedded=false embeddingScale=1.0} ?fontWeightAdjustment/0/0 themeChanged=0 themeChangedFlags=0 display=-1 extraData = Bundle[{}] screenType=-2/0}
+      mPreferredTopFocusableRootTask=Task{12a75db #213 type=standard I=com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+      mLastFocusedRootTask=Task{12a75db #213 type=standard I=com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+      Application tokens in top down Z order:
+      * Task{12a75db #213 type=standard I=com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+        bounds=[0,0][2136,3200]
+        * ActivityRecord{204207829 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity t213}
+      * Task{909fb67 #1 type=home U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        bounds=[0,0][2136,3200]
+        * Task{f01e4c3 #2 type=home I=com.miui.home/.launcher.Launcher U=0 rootTaskId=1 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+          bounds=[0,0][2136,3200]
+          * ActivityRecord{111785256 u0 com.miui.home/.launcher.Launcher t2}
+      * Task{f52dca2 #3 type=undefined U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+        bounds=[0,0][2136,3200]
+        * Task{f34676 #5 type=undefined U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+          bounds=[0,3200][2136,4800]
+        * Task{b1c46dd #4 type=undefined U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+          bounds=[0,0][2136,3200]
+      * Task{f71396c #6 type=undefined U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+        bounds=[0,0][2136,3200]
+        * Task{73adf32 #8 type=undefined U=0 rootTaskId=6 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+          bounds=[0,3200][2136,4800]
+        * Task{b29e546 #7 type=undefined U=0 rootTaskId=6 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+          bounds=[0,0][2136,3200]
+
+  rootHomeTask=Task=1
+
+  PinnedTaskController
+    mIsImeShowing=false
+    mImeHeight=0
+    mMinAspectRatio=0.41841003
+    mMaxAspectRatio=2.39
+
+  DisplayFrames w=2136 h=3200 r=0
+
+  DisplayPolicy
+    mCarDockEnablesAccelerometer=true mDeskDockEnablesAccelerometer=true
+    mDockMode=EXTRA_DOCK_STATE_UNDOCKED mLidState=LID_OPEN
+    mAwake=true mScreenOnEarly=true mScreenOnFully=true
+    mKeyguardDrawComplete=true mWindowManagerDrawComplete=true
+    mHdmiPlugged=false
+    mLastBehavior=DEFAULT
+    mShowingDream=false mDreamingLockscreen=false
+    mStatusBar=[Lcom.android.server.wm.WindowState;@26d4f09
+    mExpandedPanel=Window{5edb10e u0 NotificationShade}
+    isKeyguardShowing=false
+    mNavigationBar=Window{af624d1 u0 NavigationBar0}
+    mNavBarOpacityMode=2
+    mNavigationBarCanMove=false
+    mHasBottomNavigationBar=true
+    mTopGestureHost=Window{828d09d u0 StatusBar}
+    mBottomGestureHost=Window{af624d1 u0 NavigationBar0}
+    mFocusedWindow=Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+    mTopFullscreenOpaqueWindowState=Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+    mSystemBarColorApps={ActivityRecord{204207829 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity t213}}
+    mNavBarColorWindowCandidate=Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+    mNavBarBackgroundWindowCandidate=Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+    mLastStatusBarAppearanceRegions=
+      AppearanceRegion{ bounds=[0,0][2136,3200]}
+    mLastLetterboxDetails=
+    mStatusBarBackgroundWindows=
+      Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+    mTopIsFullscreen=false
+    mImeInsetsConsumed=false
+    mForceShowNavigationBarEnabled=false mAllowLockscreenWhenOn=false
+    mRemoteInsetsControllerControlsSystemBars=false
+    mDecorInsetsInfo:
+      ROTATION_0={nonDecorInsets=[0,0][0,0], overrideNonDecorInsets=[0,0][0,40], configInsets=[0,0][0,0], overrideConfigInsets=[0,82][0,40], nonDecorFrame=[0,0][2136,3200], overrideNonDecorFrame=[0,0][2136,3160], configFrame=[0,0][2136,3200], overrideConfigFrame=[0,82][2136,3160]}
+      ROTATION_90={nonDecorInsets=[0,0][0,0], overrideNonDecorInsets=[0,0][0,40], configInsets=[0,0][0,0], overrideConfigInsets=[0,82][0,40], nonDecorFrame=[0,0][3200,2136], overrideNonDecorFrame=[0,0][3200,2096], configFrame=[0,0][3200,2136], overrideConfigFrame=[0,82][3200,2096]}
+      ROTATION_180={nonDecorInsets=[0,0][0,0], overrideNonDecorInsets=[0,0][0,40], configInsets=[0,0][0,0], overrideConfigInsets=[0,82][0,40], nonDecorFrame=[0,0][2136,3200], overrideNonDecorFrame=[0,0][2136,3160], configFrame=[0,0][2136,3200], overrideConfigFrame=[0,82][2136,3160]}
+      ROTATION_270={nonDecorInsets=[0,0][0,0], overrideNonDecorInsets=[0,0][0,40], configInsets=[0,0][0,0], overrideConfigInsets=[0,82][0,40], nonDecorFrame=[0,0][3200,2136], overrideNonDecorFrame=[0,0][3200,2096], configFrame=[0,0][3200,2136], overrideConfigFrame=[0,82][3200,2096]}
+    SystemGestures:
+      mDisplayCutoutTouchableRegionSize=0
+      mSwipeStartThreshold=Rect(60, 60 - 60, 60)
+      mSwipeDistanceThreshold=60
+    mDisplayContent=Display{#0 state=ON size=2136x3200 ROTATION_0}
+
+  DisplayRotation
+    mCurrentAppOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+    mLastOrientation=-1
+    mRotation=0 mDeferredRotationPauseCount=0
+    mLandscapeRotation=ROTATION_90 mSeascapeRotation=ROTATION_270
+    mPortraitRotation=ROTATION_0 mUpsideDownRotation=ROTATION_180
+    mSupportAutoRotation=true
+    WindowOrientationListener
+      mEnabled=true
+      mCurrentRotation=ROTATION_0
+      mSensorType=null
+      mSensor={Sensor name="device_orient  Wakeup", vendor="xiaomi", version=1, type=27, maxRange=4.0, resolution=1.0, power=0.001, minDelay=0}
+      mRate=2
+      OrientationSensorJudge
+        mDesiredRotation=ROTATION_0
+        mProposedRotation=ROTATION_0
+        mTouching=false
+        mTouchEndedTimestampNanos=218358660331325
+        mLastRotationResolution=0
+
+    mCarDockRotation=-1 mDeskDockRotation=-1
+    mUserRotationMode=USER_ROTATION_FREE mUserRotation=ROTATION_0
+    mUserRotationModeOuter=USER_ROTATION_LOCKED mUserRotationOuter=ROTATION_0
+    mUserRotationModeInner=USER_ROTATION_FREE mUserRotationInner=ROTATION_0
+    mCameraRotationMode=0 mAllowAllRotations=true
+    mDemoHdmiRotation=ROTATION_90 mDemoHdmiRotationLock=false mUndockedHdmiRotation=-1
+    mLidOpenRotation=-1
+    mFixedToUserRotation=false
+
+    RotationHistory
+      11-05 14:04:54.407 ROTATION_0 to ROTATION_90
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_FREE user=ROTATION_90 sensor=ROTATION_90
+        ignoreRequest=true
+      DisplayRotationCompatPolicy{ isTreatmentEnabledForDisplay=false }
+       reversionSlots= NOSENSOR false, CAMERA false HALF_FOLD false
+      11-05 14:09:13.825 ROTATION_90 to ROTATION_0
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_LOCKED user=ROTATION_0 sensor=-2
+        ignoreRequest=true
+      DisplayRotationCompatPolicy{ isTreatmentEnabledForDisplay=false }
+       reversionSlots= NOSENSOR false, CAMERA false HALF_FOLD false
+      11-05 14:11:15.392 ROTATION_0 to ROTATION_90
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_FREE user=ROTATION_0 sensor=ROTATION_90
+        ignoreRequest=true
+      DisplayRotationCompatPolicy{ isTreatmentEnabledForDisplay=false }
+       reversionSlots= NOSENSOR false, CAMERA false HALF_FOLD false
+      11-05 15:23:56.937 ROTATION_90 to ROTATION_0
+        source=ActivityRecord{111785256 u0 com.miui.home/.launcher.Launcher t2} SCREEN_ORIENTATION_UNSPECIFIED
+        mode=USER_ROTATION_FREE user=ROTATION_0 sensor=ROTATION_0
+      DisplayRotationCompatPolicy{ isTreatmentEnabledForDisplay=false }
+       reversionSlots= NOSENSOR false, CAMERA false HALF_FOLD false
+      11-05 18:59:52.469 ROTATION_0 to ROTATION_90
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_FREE user=ROTATION_0 sensor=ROTATION_90
+        ignoreRequest=true
+      DisplayRotationCompatPolicy{ isTreatmentEnabledForDisplay=false }
+       reversionSlots= NOSENSOR false, CAMERA false HALF_FOLD false
+      11-06 00:43:41.352 ROTATION_90 to ROTATION_0
+        source=Window{5edb10e u0 NotificationShade} SCREEN_ORIENTATION_USER
+        mode=USER_ROTATION_FREE user=ROTATION_0 sensor=ROTATION_0
+      DisplayRotationCompatPolicy{ isTreatmentEnabledForDisplay=false }
+       reversionSlots= NOSENSOR false, CAMERA false HALF_FOLD false
+      11-06 01:07:55.803 ROTATION_0 to ROTATION_90
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_FREE user=ROTATION_0 sensor=ROTATION_90
+        ignoreRequest=true
+      DisplayRotationCompatPolicy{ isTreatmentEnabledForDisplay=false }
+       reversionSlots= NOSENSOR false, CAMERA false HALF_FOLD false
+      11-06 15:57:12.588 ROTATION_90 to ROTATION_0
+        source=ActivityRecord{111785256 u0 com.miui.home/.launcher.Launcher t2} SCREEN_ORIENTATION_UNSPECIFIED
+        mode=USER_ROTATION_FREE user=ROTATION_0 sensor=ROTATION_0
+      DisplayRotationCompatPolicy{ isTreatmentEnabledForDisplay=false }
+       reversionSlots= NOSENSOR false, CAMERA false HALF_FOLD false
+
+        MiuiRotationLockHistory
+          11-05 05:31:37.323: mode=USER_ROTATION_LOCKED, rotation=ROTATION_90, caller=ControlCenter#Inner
+          11-05 11:40:49.040: mode=USER_ROTATION_FREE, rotation=ROTATION_90, caller=ControlCenter#Inner
+
+        RotationLockHistory
+          11-05 14:02:41.767: mode=USER_ROTATION_FREE, rotation=ROTATION_90, caller=UiAutomationConnection#restoreRotationStateLocked
+          11-05 14:09:13.804: mode=USER_ROTATION_LOCKED, rotation=ROTATION_0, caller=WindowManagerShellCommand#lock
+          11-05 14:11:15.268: mode=USER_ROTATION_FREE, rotation=ROTATION_0, caller=UiAutomationConnection#restoreRotationStateLocked
+          11-05 14:16:36.671: mode=USER_ROTATION_FREE, rotation=ROTATION_0, caller=UiAutomationConnection#restoreRotationStateLocked
+          11-06 01:47:33.600: mode=USER_ROTATION_FREE, rotation=ROTATION_0, caller=UiAutomationConnection#restoreRotationStateLocked
+          11-06 01:51:58.842: mode=USER_ROTATION_FREE, rotation=ROTATION_0, caller=UiAutomationConnection#restoreRotationStateLocked
+          11-06 01:55:11.850: mode=USER_ROTATION_FREE, rotation=ROTATION_0, caller=UiAutomationConnection#restoreRotationStateLocked
+          11-06 16:42:14.671: mode=USER_ROTATION_FREE, rotation=ROTATION_0, caller=UiAutomationConnection#restoreRotationStateLocked
+
+  InputConsumers:
+    name=recents_animation_input_consumer pid=2972 user=UserHandle{0}
+
+  WindowInsetsStateController
+    InsetsState
+      mDisplayFrame=Rect(0, 0 - 2136, 3200)
+      mDisplayCutout=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=0 displayHeight=0 physicalDisplayWidth=0 physicalDisplayHeight=0 density={0.0} cutoutSpec={} rotation={0} scale={0.0} physicalPixelDisplaySizeRatio={0.0}}} sideOverrides=null}
+      mRoundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=64, center=Point(64, 64)}, RoundedCorner{position=TopRight, radius=64, center=Point(2072, 64)}, RoundedCorner{position=BottomRight, radius=64, center=Point(2072, 3136)}, RoundedCorner{position=BottomLeft, radius=64, center=Point(64, 3136)}]}
+      mRoundedCornerFrame=Rect(0, 0 - 0, 0)
+      mPrivacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(24, 0 - 56, 82) rotation=0}
+      mDisplayShape=DisplayShape{ spec=1406003047 displayWidth=2136 displayHeight=3200 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}
+        InsetsSource id=a37d0000 type=statusBars frame=[0,0][2136,82] visible=true flags= sideHint=TOP boundingRects=null
+        InsetsSource id=a37d0005 type=mandatorySystemGestures frame=[0,0][2136,82] visible=true flags= sideHint=TOP boundingRects=null
+        InsetsSource id=a37d0006 type=tappableElement frame=[0,0][2136,82] visible=true flags= sideHint=TOP boundingRects=null
+        InsetsSource id=3 type=ime frame=[0,0][0,0] visible=false flags= sideHint=NONE boundingRects=null
+        InsetsSource id=6c7e0001 type=navigationBars frame=[0,3160][2136,3200] visible=true flags=SUPPRESS_SCRIM sideHint=BOTTOM boundingRects=null
+        InsetsSource id=6c7e0004 type=systemGestures frame=[0,0][0,0] visible=true flags= sideHint=NONE boundingRects=null
+        InsetsSource id=6c7e0005 type=mandatorySystemGestures frame=[0,3160][2136,3200] visible=true flags= sideHint=BOTTOM boundingRects=null
+        InsetsSource id=6c7e0006 type=tappableElement frame=[0,0][0,0] visible=true flags= sideHint=NONE boundingRects=null
+        InsetsSource id=6c7e0024 type=systemGestures frame=[0,0][0,0] visible=true flags= sideHint=NONE boundingRects=null
+    Control map:
+      Window{ccd3b7e u0 无障碍功能菜单}:
+        (fake) InsetsSourceControl: {1f360001 mType=navigationBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}
+      Window{ac8d3f9 u0 无障碍功能菜单}:
+        (fake) InsetsSourceControl: {14880001 mType=navigationBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}
+      Window{72fb6bd u0 com.microsoft.office.outlook/com.acompli.acompli.CentralActivity}:
+        (fake) InsetsSourceControl: {8450001 mType=navigationBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}
+      Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}:
+        InsetsSourceControl: {3 mType=ime mSurfacePosition=Point(0, 82) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}
+        InsetsSourceControl: {a37d0000 mType=statusBars initiallyVisible mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=82, right=0, bottom=0}}
+        InsetsSourceControl: {6c7e0001 mType=navigationBars initiallyVisible mSurfacePosition=Point(0, 3160) mInsetsHint=Insets{left=0, top=0, right=0, bottom=40}}
+      Window{239d1bf u0 无障碍功能菜单}:
+        (fake) InsetsSourceControl: {87330001 mType=navigationBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}
+      Window{1f233b8 u0 无障碍功能菜单}:
+        (fake) InsetsSourceControl: {59d30001 mType=navigationBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}
+    InsetsSourceProviders:
+      InsetsSourceProvider
+        mSource=InsetsSource id=6c7e0024 type=systemGestures frame=[0,0][0,0] visible=true flags= sideHint=NONE boundingRects=null
+        mSourceFrame=Rect(0, 0 - 0, 0)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWindowContainer=Window{af624d1 u0 NavigationBar0}
+      InsetsSourceProvider
+        mSource=InsetsSource id=6c7e0006 type=tappableElement frame=[0,0][0,0] visible=true flags= sideHint=NONE boundingRects=null
+        mSourceFrame=Rect(0, 0 - 0, 0)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWindowContainer=Window{af624d1 u0 NavigationBar0}
+      InsetsSourceProvider
+        mSource=InsetsSource id=6c7e0005 type=mandatorySystemGestures frame=[0,3160][2136,3200] visible=true flags= sideHint=BOTTOM boundingRects=null
+        mSourceFrame=Rect(0, 3160 - 2136, 3200)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWindowContainer=Window{af624d1 u0 NavigationBar0}
+      InsetsSourceProvider
+        mSource=InsetsSource id=6c7e0004 type=systemGestures frame=[0,0][0,0] visible=true flags= sideHint=NONE boundingRects=null
+        mSourceFrame=Rect(0, 0 - 0, 0)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWindowContainer=Window{af624d1 u0 NavigationBar0}
+      InsetsSourceProvider
+        mSource=InsetsSource id=6c7e0001 type=navigationBars frame=[0,3160][2136,3200] visible=true flags=SUPPRESS_SCRIM sideHint=BOTTOM boundingRects=null
+        mSourceFrame=Rect(0, 3160 - 2136, 3200)
+        mControl=InsetsSourceControl mId=6c7e0001 mType=navigationBars mLeash=Surface(name=Surface(name=af624d1 NavigationBar0#13969)/@0x338ea37 - animation-leash of insets_animation#16201)/@0xfdf41aa mInitiallyVisible=true mSurfacePosition=Point(0, 3160) mInsetsHint=Insets{left=0, top=0, right=0, bottom=40} mSkipAnimationOnce=false mImeStatsToken=null
+        mInsetsHint=Insets{left=0, top=0, right=0, bottom=40}
+        mIsLeashInitialized=true mHasPendingPosition=false
+        mWindowContainer=Window{af624d1 u0 NavigationBar0}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=af624d1 NavigationBar0#13969)/@0x338ea37 - animation-leash of insets_animation#16201)/@0xfdf41aa
+        mControlTarget=Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+      ImeInsetsSourceProvider
+        mSource=InsetsSource id=3 type=ime frame=[0,0][0,0] visible=false flags= sideHint=NONE boundingRects=null
+        mSourceFrame=Rect(0, 2136 - 3200, 2136)
+        mControl=InsetsSourceControl mId=3 mType=ime mLeash=Surface(name=Surface(name=58f3775 InputMethod#10858)/@0x500377b - animation-leash of insets_animation#16209)/@0x3374d03 mInitiallyVisible=false mSurfacePosition=Point(0, 82) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0} mSkipAnimationOnce=false mImeStatsToken=null
+        mInsetsHint=Insets{left=0, top=0, right=0, bottom=0} stale
+        mIsLeashInitialized=true mHasPendingPosition=false
+        mWindowContainer=Window{58f3775 u0 InputMethod}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=58f3775 InputMethod#10858)/@0x500377b - animation-leash of insets_animation#16209)/@0x3374d03
+        mControlTarget=Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+        mImeShowing=false mLastDrawn=false        showImePostLayout not scheduled, mImeRequester=null
+
+      InsetsSourceProvider
+        mSource=InsetsSource id=a37d0006 type=tappableElement frame=[0,0][2136,82] visible=true flags= sideHint=TOP boundingRects=null
+        mSourceFrame=Rect(0, 0 - 2136, 82)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWindowContainer=Window{828d09d u0 StatusBar}
+      InsetsSourceProvider
+        mSource=InsetsSource id=a37d0005 type=mandatorySystemGestures frame=[0,0][2136,82] visible=true flags= sideHint=TOP boundingRects=null
+        mSourceFrame=Rect(0, 0 - 2136, 82)
+        mIsLeashInitialized=false mHasPendingPosition=false
+        mWindowContainer=Window{828d09d u0 StatusBar}
+      InsetsSourceProvider
+        mSource=InsetsSource id=a37d0000 type=statusBars frame=[0,0][2136,82] visible=true flags= sideHint=TOP boundingRects=null
+        mSourceFrame=Rect(0, 0 - 2136, 82)
+        mControl=InsetsSourceControl mId=a37d0000 mType=statusBars mLeash=Surface(name=Surface(name=828d09d StatusBar#112)/@0x77218e3 - animation-leash of insets_animation#16202)/@0x5824938 mInitiallyVisible=true mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=82, right=0, bottom=0} mSkipAnimationOnce=false mImeStatsToken=null
+        mInsetsHint=Insets{left=0, top=82, right=0, bottom=0}
+        mIsLeashInitialized=true mHasPendingPosition=false
+        mWindowContainer=Window{828d09d u0 StatusBar}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=828d09d StatusBar#112)/@0x77218e3 - animation-leash of insets_animation#16202)/@0x5824938
+        mControlTarget=Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+  InsetsPolicy
+    status: WINDOW_STATE_SHOWING
+    nav: WINDOW_STATE_SHOWING
+
+  mInputMethodWindow=Window{58f3775 u0 InputMethod}
+WINDOW MANAGER TOKENS (dumpsys window tokens)
+  All tokens:
+  Display #0
+    mInTouchMode=true
+  WindowToken{debf3df type=2038 android.os.BinderProxy@cd24096}-topChild=Window{2e8ea94 u0 ShellDropTarget}
+  WindowToken{6781f8f type=2011 android.os.Binder@f2b5eee}-topChild=Window{58f3775 u0 InputMethod}
+  WallpaperWindowToken{ca86fe8 showWhenLocked=true}
+  WindowToken{4a1d410 type=2040 android.os.BinderProxy@8baac2}-topChild=Window{5edb10e u0 NotificationShade}
+  WindowToken{52fdefc type=2009 android.os.BinderProxy@de48ce}-topChild=Window{19eee8 u0 DynamicIslandWindow}
+  WindowToken{9451d7a type=2024 android.os.BinderProxy@ff545a5}-topChild=Window{249188 u0 SecondaryHomeHandle0}
+  WindowToken{33c8e31 type=2027 android.os.BinderProxy@94bbad8}-topChild=Window{b1adc6d u0 GestureStubLeft}
+  WindowToken{cb7a2d7 type=2032 android.os.Binder@2c54256}-topChild=Window{1dbde8a u0 无障碍功能菜单}
+  ActivityRecord{204207829 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity t213}
+  WindowToken{bc786cc type=2016 android.os.BinderProxy@3542f41}-topChild=Window{979c5a3 u0 MiuiShellDropTarget}
+  WindowToken{20d3e8b type=2017 android.os.BinderProxy@8dec5a}-topChild=Window{ce05b81 u0 brightness_window}
+  WindowToken{74b5ac5 type=2027 android.os.BinderProxy@7e24d3c}-topChild=Window{108d34b u0 GestureStubRight}
+  WindowToken{8cd45ff type=2997 android.os.BinderProxy@bfc591e}-topChild=Window{5873215 u0 Floating Dock}
+  WindowToken{671cf47 type=2000 android.os.BinderProxy@6429f61}-topChild=Window{828d09d u0 StatusBar}
+  WindowToken{ecb15a5 type=2017 android.os.BinderProxy@9b2a79c}-topChild=Window{c97392b u0 NotificationModalWindowManager}
+  ActivityRecord{111785256 u0 com.miui.home/.launcher.Launcher t2}
+  WindowToken{f7cb26a type=2019 android.os.BinderProxy@d74870c}-topChild=Window{af624d1 u0 NavigationBar0}
+  WindowToken{7696f15 type=2038 android.os.BinderProxy@e35c0cc}-topChild=null
+  WindowToken{b92462e type=2032 android.os.Binder@ed790a9}-topChild=null
+  WindowToken{13d2e8c type=2032 android.os.Binder@e8187bf}-topChild=null
+
+WINDOW MANAGER WINDOWS (dumpsys window windows)
+  Window #0 Window{1dbde8a u0 无障碍功能菜单}:
+    mDisplayId=0 mSession=Session{e7fdde8 3542:1000} mClient=android.os.BinderProxy@b3920f5
+    mOwnerUid=1000 showForAllUsers=false package=com.android.settings appop=CREATE_ACCESSIBILITY_OVERLAY
+    mAttrs={(0,0)(fillxwrap) gr=BOTTOM CENTER_VERTICAL sim={adjust=pan} pkg = com.android.settings adpkg = null ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT
+      fl=NOT_TOUCH_MODAL LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR WATCH_OUTSIDE_TOUCH HARDWARE_ACCELERATED
+      bhv=DEFAULT
+      fitTypes=NAVIGATION_BARS CAPTION_BAR
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=-1 h=-1 mLayoutSeq=33329
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    WindowStateAnimator{6a1e949 无障碍功能菜单}:
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=false
+    mSurfaceController=null
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #1 Window{979c5a3 u0 MiuiShellDropTarget}:
+    mDisplayId=0 mSession=Session{1022531 3267:1000} mClient=android.os.BinderProxy@fd43007
+    mOwnerUid=1000 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillxfill) sim={adjust=pan} layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=DRAG fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE HARDWARE_ACCELERATED
+      pfl=SHOW_FOR_ALL_USERS NO_MOVE_ANIMATION FIT_INSETS_CONTROLLED INTERCEPT_GLOBAL_DRAG_AND_DROP
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=2136 h=3200 mLayoutSeq=26
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    WindowStateAnimator{da5d4d3 MiuiShellDropTarget}:
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=false
+    mSurfaceController=null
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #2 Window{108d34b u0 GestureStubRight}:
+    mDisplayId=0 mSession=Session{ee4944b 2972:u0a10118} mClient=android.os.BinderProxy@7e24d3c
+    mOwnerUid=10118 showForAllUsers=true package=com.miui.home appop=NONE
+    mAttrs={(0,234)(54x2801) gr=BOTTOM RIGHT CENTER sim={adjust=pan} layoutInDisplayCutoutMode=always pkg = com.miui.home adpkg = null ty=MAGNIFICATION_OVERLAY fmt=RGBA_8888
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL LAYOUT_IN_SCREEN
+      bhv=DEFAULT
+      fitTypes=NAVIGATION_BARS CAPTION_BAR
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=54 h=2801 mLayoutSeq=33586
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    WindowStateAnimator{fbd4ec2 GestureStubRight}:
+      Surface: shown=true    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=true
+    mSurfaceController=Surface(name=GestureStubRight#72)/@0xc68f2f0
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #3 Window{b1adc6d u0 GestureStubLeft}:
+    mDisplayId=0 mSession=Session{ee4944b 2972:u0a10118} mClient=android.os.BinderProxy@94bbad8
+    mOwnerUid=10118 showForAllUsers=true package=com.miui.home appop=NONE
+    mAttrs={(0,234)(54x2801) gr=BOTTOM LEFT CENTER sim={adjust=pan} layoutInDisplayCutoutMode=always pkg = com.miui.home adpkg = null ty=MAGNIFICATION_OVERLAY fmt=RGBA_8888
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL LAYOUT_IN_SCREEN
+      bhv=DEFAULT
+      fitTypes=NAVIGATION_BARS CAPTION_BAR
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=54 h=2801 mLayoutSeq=33586
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    WindowStateAnimator{fa5cf0d GestureStubLeft}:
+      Surface: shown=true    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=true
+    mSurfaceController=Surface(name=GestureStubLeft#69)/@0x8d90946
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #4 Window{249188 u0 SecondaryHomeHandle0}:
+    mDisplayId=0 mSession=Session{1022531 3267:1000} mClient=android.os.BinderProxy@ff545a5
+    mOwnerUid=1000 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(0x0) sim={adjust=pan} pkg = com.android.systemui adpkg = null ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCHABLE NOT_TOUCH_MODAL LAYOUT_IN_SCREEN HARDWARE_ACCELERATED FLAG_SLIPPERY
+      pfl=NO_MOVE_ANIMATION LAYOUT_SIZE_EXTENDED_BY_CUTOUT
+      bhv=DEFAULT
+      fitTypes=NAVIGATION_BARS CAPTION_BAR
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=-1 h=-1 mLayoutSeq=28449
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    WindowStateAnimator{f3fb350 SecondaryHomeHandle0}:
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=false
+    mSurfaceController=null
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #5 Window{af624d1 u0 NavigationBar0}:
+    mDisplayId=0 mSession=Session{1022531 3267:1000} mClient=android.os.BinderProxy@b0b5855
+    mOwnerUid=1000 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillx40) gr=BOTTOM CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=NAVIGATION_BAR fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL FLAG_SLIPPERY
+      pfl=LAYOUT_SIZE_EXTENDED_BY_CUTOUT COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+      bhv=DEFAULT
+      providedInsets:
+        InsetsFrameProvider: {id=#6c7e0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=40}}
+        InsetsFrameProvider: {id=#6c7e0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}}
+        InsetsFrameProvider: {id=#6c7e0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[]}
+        InsetsFrameProvider: {id=#6c7e0004, index=0, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=0, right=0, bottom=0}}
+        InsetsFrameProvider: {id=#6c7e0024, index=1, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=0, right=0, bottom=0}}
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true
+      paramsForRotation:
+        ROTATION_0={(0,0)(fillx40) gr=BOTTOM CENTER_VERTICAL layoutInDisplayCutoutMode=always pkg = null adpkg = null ty=NAVIGATION_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE NOT_TOUCH_MODAL WATCH_OUTSIDE_TOUCH FLAG_SLIPPERY
+          pfl=LAYOUT_SIZE_EXTENDED_BY_CUTOUT COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#6c7e0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=40}}
+            InsetsFrameProvider: {id=#6c7e0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#6c7e0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[]}
+            InsetsFrameProvider: {id=#6c7e0004, index=0, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#6c7e0024, index=1, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=0, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_90={(0,0)(fillx40) gr=BOTTOM CENTER_VERTICAL layoutInDisplayCutoutMode=always pkg = null adpkg = null ty=NAVIGATION_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE NOT_TOUCH_MODAL WATCH_OUTSIDE_TOUCH FLAG_SLIPPERY
+          pfl=LAYOUT_SIZE_EXTENDED_BY_CUTOUT COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#6c7e0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=40}}
+            InsetsFrameProvider: {id=#6c7e0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#6c7e0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[]}
+            InsetsFrameProvider: {id=#6c7e0004, index=0, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#6c7e0024, index=1, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=0, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_180={(0,0)(fillx40) gr=BOTTOM CENTER_VERTICAL layoutInDisplayCutoutMode=always pkg = null adpkg = null ty=NAVIGATION_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE NOT_TOUCH_MODAL WATCH_OUTSIDE_TOUCH FLAG_SLIPPERY
+          pfl=LAYOUT_SIZE_EXTENDED_BY_CUTOUT COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#6c7e0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=40}}
+            InsetsFrameProvider: {id=#6c7e0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#6c7e0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[]}
+            InsetsFrameProvider: {id=#6c7e0004, index=0, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#6c7e0024, index=1, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=0, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_270={(0,0)(fillx40) gr=BOTTOM CENTER_VERTICAL layoutInDisplayCutoutMode=always pkg = null adpkg = null ty=NAVIGATION_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE NOT_TOUCH_MODAL WATCH_OUTSIDE_TOUCH FLAG_SLIPPERY
+          pfl=LAYOUT_SIZE_EXTENDED_BY_CUTOUT COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#6c7e0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=40}}
+            InsetsFrameProvider: {id=#6c7e0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#6c7e0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[]}
+            InsetsFrameProvider: {id=#6c7e0004, index=0, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=0, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#6c7e0024, index=1, type=systemGestures, source=DISPLAY, flags=[], insetsSize=Insets{left=0, top=0, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=0, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}}
+    Requested w=2136 h=40 mLayoutSeq=33586
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    ContainerAnimator:
+      mLeash=Surface(name=Surface(name=af624d1 NavigationBar0#13969)/@0x338ea37 - animation-leash of insets_animation#16201)/@0xfdf41aa mAnimationType=insets_animation
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@89ac398
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=af624d1 NavigationBar0#13969)/@0x338ea37 - animation-leash of insets_animation#16201)/@0xfdf41aa
+    WindowStateAnimator{f03d513 NavigationBar0}:
+      Surface: shown=true    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=true
+    mSurfaceController=Surface(name=NavigationBar0#13973)/@0x4bc491e
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #6 Window{19eee8 u0 DynamicIslandWindow}:
+    mDisplayId=0 mSession=Session{1022531 3267:1000} mClient=android.os.BinderProxy@627f3ef
+    mOwnerUid=1000 showForAllUsers=true package=miui.systemui.plugin appop=NONE
+    mAttrs={(0,0)(fillx0) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always pkg = miui.systemui.plugin adpkg = null ty=KEYGUARD_DIALOG fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=3200 h=0 mLayoutSeq=31521
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    WindowStateAnimator{d8f96d1 DynamicIslandWindow}:
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=false
+    mSurfaceController=null
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #7 Window{ce05b81 u0 brightness_window}:
+    mDisplayId=0 mSession=Session{1022531 3267:1000} mClient=android.os.BinderProxy@8dec5a
+    mOwnerUid=1000 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillx0) sim={adjust=pan} layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=STATUS_BAR_SUB_PANEL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL KEEP_SCREEN_ON LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=NO_MOVE_ANIMATION FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+      sysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=-1 h=-1 mLayoutSeq=121
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    WindowStateAnimator{9901f8 brightness_window}:
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=false
+    mSurfaceController=null
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #8 Window{c97392b u0 NotificationModalWindowManager}:
+    mDisplayId=0 mSession=Session{1022531 3267:1000} mClient=android.os.BinderProxy@9b2a79c
+    mOwnerUid=1000 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillx0) sim={adjust=pan} layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=STATUS_BAR_SUB_PANEL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=NO_MOVE_ANIMATION FIT_INSETS_CONTROLLED
+      sysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=-1 h=-1 mLayoutSeq=30
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    WindowStateAnimator{9dc155b NotificationModalWindowManager}:
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=false
+    mSurfaceController=null
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #9 Window{5edb10e u0 NotificationShade}:
+    mDisplayId=0 mSession=Session{1022531 3267:1000} mClient=android.os.BinderProxy@d8b00d3
+    mOwnerUid=1000 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=NOTIFICATION_SHADE fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE TOUCHABLE_WHEN_WAKING WATCH_OUTSIDE_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=OPTIMIZE_MEASURE COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+      bhv=SHOW_TRANSIENT_BARS_BY_SWIPE
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=2136 h=3200 mLayoutSeq=33408
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    WindowStateAnimator{a99c6a NotificationShade}:
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=false
+    mSurfaceController=null
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #10 Window{828d09d u0 StatusBar}:
+    mDisplayId=0 mSession=Session{1022531 3267:1000} mClient=android.os.BinderProxy@cf39a86
+    mOwnerUid=1000 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillx82) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=STATUS_BAR fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+      bhv=DEFAULT
+      providedInsets:
+        InsetsFrameProvider: {id=#a37d0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}}
+        InsetsFrameProvider: {id=#a37d0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}}
+        InsetsFrameProvider: {id=#a37d0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=30, right=0, bottom=0}}
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true
+      paramsForRotation:
+        ROTATION_0={(0,0)(fillx82) gr=TOP CENTER_VERTICAL layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=STATUS_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE DRAWS_SYSTEM_BAR_BACKGROUNDS
+          pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#a37d0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#a37d0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#a37d0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=30, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_90={(0,0)(fillx82) gr=TOP CENTER_VERTICAL layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=STATUS_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE DRAWS_SYSTEM_BAR_BACKGROUNDS
+          pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#a37d0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#a37d0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#a37d0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=30, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_180={(0,0)(fillx82) gr=TOP CENTER_VERTICAL layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=STATUS_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE DRAWS_SYSTEM_BAR_BACKGROUNDS
+          pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#a37d0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#a37d0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#a37d0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=30, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}
+        ROTATION_270={(0,0)(fillx82) gr=TOP CENTER_VERTICAL layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=STATUS_BAR fmt=TRANSLUCENT
+          fl=NOT_FOCUSABLE DRAWS_SYSTEM_BAR_BACKGROUNDS
+          pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED
+          bhv=DEFAULT
+          providedInsets:
+            InsetsFrameProvider: {id=#a37d0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#a37d0006, index=0, type=tappableElement, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#a37d0005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[], insetsSize=Insets{left=0, top=82, right=0, bottom=0}, mMinimalInsetsSizeInDisplayCutoutSafe=Insets{left=0, top=30, right=0, bottom=0}}
+          frameRateBoostOnTouch=true
+          dvrrWindowFrameRateHint=true}}
+    Requested w=2136 h=82 mLayoutSeq=33586
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    ContainerAnimator:
+      mLeash=Surface(name=Surface(name=828d09d StatusBar#112)/@0x77218e3 - animation-leash of insets_animation#16202)/@0x5824938 mAnimationType=insets_animation
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@10dc7f1
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=828d09d StatusBar#112)/@0x77218e3 - animation-leash of insets_animation#16202)/@0x5824938
+    WindowStateAnimator{691aa55 StatusBar}:
+      Surface: shown=true    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=true
+    mSurfaceController=Surface(name=StatusBar#118)/@0x91d5395
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #11 Window{2e8ea94 u0 ShellDropTarget}:
+    mDisplayId=0 mSession=Session{1022531 3267:1000} mClient=android.os.BinderProxy@ea60ee7
+    mOwnerUid=1000 showForAllUsers=true package=com.android.systemui appop=SYSTEM_ALERT_WINDOW
+    mAttrs={(0,0)(fillxfill) sim={adjust=pan} layoutInDisplayCutoutMode=always pkg = com.android.systemui adpkg = null ty=APPLICATION_OVERLAY fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE HARDWARE_ACCELERATED
+      pfl=SHOW_FOR_ALL_USERS NO_MOVE_ANIMATION FIT_INSETS_CONTROLLED INTERCEPT_GLOBAL_DRAG_AND_DROP
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=2136 h=3200 mLayoutSeq=24
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    WindowStateAnimator{8b8e10c ShellDropTarget}:
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=false
+    mSurfaceController=null
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #12 Window{5873215 u0 Floating Dock}:
+    mDisplayId=0 mSession=Session{ee4944b 2972:u0a10118} mClient=android.os.BinderProxy@bfc591e
+    mOwnerUid=10118 showForAllUsers=false package=com.miui.home appop=NONE
+    mAttrs={(0,0)(fillx456) gr=BOTTOM CENTER_VERTICAL sim={adjust=resize} layoutInDisplayCutoutMode=always pkg = com.miui.home adpkg = null ty=2997 fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE TOUCHABLE_WHEN_WAKING LAYOUT_IN_SCREEN WATCH_OUTSIDE_TOUCH HARDWARE_ACCELERATED
+      pfl=NO_MOVE_ANIMATION FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=2136 h=456 mLayoutSeq=33586
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    WindowStateAnimator{efea38e Floating Dock}:
+      Surface: shown=true    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=true
+    mSurfaceController=Surface(name=Floating Dock#1264)/@0x345c32e
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #13 Window{58f3775 u0 InputMethod}:
+    mDisplayId=0 mSession=Session{ebcd449 20366:u0a10361} mClient=android.os.BinderProxy@f6deeac
+    mOwnerUid=10361 showForAllUsers=false package=com.google.android.inputmethod.latin appop=NONE
+    mAttrs={(0,0)(fillxfill) gr=BOTTOM CENTER_VERTICAL sim={adjust=pan} pkg = com.google.android.inputmethod.latin adpkg = null ty=INPUT_METHOD fmt=TRANSPARENT wanim=0x1030056 receive insets ignoring z-order
+      fl=NOT_FOCUSABLE LAYOUT_IN_SCREEN SPLIT_TOUCH HARDWARE_ACCELERATED
+      pfl=EDGE_TO_EDGE_ENFORCED FIT_INSETS_CONTROLLED
+      bhv=DEFAULT
+      fitTypes=STATUS_BARS NAVIGATION_BARS
+      fitSides=LEFT TOP RIGHT
+      dvrrWindowFrameRateHint=true}
+    Requested w=3200 h=2054 mLayoutSeq=32163
+    mIsImWindow=true mIsWallpaper=false mIsFloatingLayer=true
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    ContainerAnimator:
+      mLeash=Surface(name=Surface(name=58f3775 InputMethod#10858)/@0x500377b - animation-leash of insets_animation#16209)/@0x3374d03 mAnimationType=insets_animation
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@b2fbfd6
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=58f3775 InputMethod#10858)/@0x500377b - animation-leash of insets_animation#16209)/@0x3374d03
+    WindowStateAnimator{4bb4391 InputMethod}:
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=false
+    mSurfaceController=null
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+  Window #14 Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}:
+    mDisplayId=0 taskId=213 mSession=Session{5938c1c 5722:u0a10373} mClient=android.os.BinderProxy@f4fe7c6
+    mOwnerUid=10373 showForAllUsers=false package=com.pipocket.pipoc.leadinspect973396fcfbcb.debug appop=NONE
+    mAttrs={(0,0)(fillxfill) sim={adjust=resize forwardNavigation} layoutInDisplayCutoutMode=always pkg = com.pipocket.pipoc.leadinspect973396fcfbcb.debug adpkg = null ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030001
+      fl=LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=NO_MOVE_ANIMATION EDGE_TO_EDGE_ENFORCED FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
+      vsysui=LAYOUT_STABLE LAYOUT_FULLSCREEN
+      bhv=DEFAULT
+      fitSides=
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=2136 h=3200 mLayoutSeq=33586
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    WindowStateAnimator{f58dd0a com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}:
+      Surface: shown=true    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=true
+    mSurfaceController=Surface(name=com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity#16200)/@0x65a0c7f
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+    mActivityRecord.visibleRequested=true
+  Window #15 Window{2aebe7e u0 com.miui.home/com.miui.home.launcher.Launcher}:
+    mDisplayId=0 taskId=2 mSession=Session{ee4944b 2972:u0a10118} mClient=android.os.BinderProxy@c586800
+    mOwnerUid=10118 showForAllUsers=false package=com.miui.home appop=NONE
+    mAttrs={(0,0)(fillxfill) sim={adjust=nothing forwardNavigation} layoutInDisplayCutoutMode=always pkg = com.miui.home adpkg = null ty=BASE_APPLICATION fmt=RGBA_8888 wanim=0x103030e colorMode=COLOR_MODE_WIDE_COLOR_GAMUT
+      fl=LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SHOW_WALLPAPER SPLIT_TOUCH HARDWARE_ACCELERATED TRANSLUCENT_STATUS DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=NO_MOVE_ANIMATION EDGE_TO_EDGE_ENFORCED FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
+      vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN
+      bhv=DEFAULT
+      fitSides=
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=2136 h=3200 mLayoutSeq=33523
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    WindowStateAnimator{d801345 com.miui.home/com.miui.home.launcher.Launcher}:
+    mWallpaperX=0.0 mWallpaperY=-1.0
+    mWallpaperZoomOut=1.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=false
+    mSurfaceController=null
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+    mActivityRecord.visibleRequested=false
+  Window #16 Window{ee8147a u0 com.miui.miwallpaper.wallpaperservice.ImageWallpaper}:
+    mDisplayId=0 mSession=Session{13c12a7 3006:u0a10159} mClient=android.os.BinderProxy@84d4322
+    mOwnerUid=10159 showForAllUsers=false package=com.miui.miwallpaper appop=NONE
+    mAttrs={(0,0)(3200x3200) gr=TOP START CENTER layoutInDisplayCutoutMode=always pkg = com.miui.miwallpaper adpkg = null ty=WALLPAPER fmt=RGBX_8888 wanim=0x103031e
+      fl=NOT_FOCUSABLE NOT_TOUCHABLE LAYOUT_IN_SCREEN LAYOUT_NO_LIMITS SCALED LAYOUT_INSET_DECOR
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=3200 h=3200 mLayoutSeq=33561
+    mIsImWindow=false mIsWallpaper=true mIsFloatingLayer=true
+    mHasSurface=true isReadyForDisplay()=false mWindowRemovalAllowed=false
+    WindowStateAnimator{9461774 com.miui.miwallpaper.wallpaperservice.ImageWallpaper}:
+      Surface: shown=false    mXOffset=-532 mYOffset=0
+    mWallpaperX=0.5 mWallpaperY=0.5
+    mWallpaperZoomOut=1.0
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+    isVisibleRequestedOrAdding=true
+    mSurfaceController=Surface(name=com.miui.miwallpaper.wallpaperservice.ImageWallpaper#60)/@0xd2abdc9
+    relayoutCalled=true isVisibleByPolicy=true
+    mLegacyPolicyVisibilityAfterAnim=true isParentWindowHidden=false
+    mAnimatingExit=false mDestroying=false
+
+  mGlobalConfiguration={1.0 ?mcc0mnc [zh_CN] ldltr sw854dp w854dp h1280dp 400dpi xlrg hdr widecg port uimode=15 night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2136, 3200) mAppBounds=Rect(0, 0 - 2136, 3200) mMaxBounds=Rect(0, 0 - 2136, 3200) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mInSplitScreen=false letterBoxed=false foScaled=false isSpecificEmbedded=false embeddingScale=1.0} as.3 s.11796 fontWeightAdjustment=0/d/o themeChanged=0 themeChangedFlags=0 display=0 extraData = Bundle[{}] screenType=0/o}
+  mHasPermanentDpad=false
+  mTopFocusedDisplayId=0
+  imeLayeringTarget in display# 0 Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+  imeInputTarget in display# 0 Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+  imeControlTarget in display# 0 Window{6c83387 u0 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity}
+  Minimum task size of display#0 200
+  mBlurEnabled=true
+  mDisableSecureWindows=false
+ mHighResSnapshotScale=1.0
+ mSnapshotEnabled=true
+ SnapshotCache Task
+ ASTC enabled = false
+ ASTC Compressed = true
+ ASTC scale = 1.0
+ mHighResSnapshotScale=0.6
+ mSnapshotEnabled=true
+ SnapshotCache Activity
+ ASTC enabled = false
+ ASTC Compressed = true
+ ASTC scale = 1.0
+   UserSavedFile userId=0
+AccessibilityController:
+  1 windows for accessibility observer(s):
+    WindowsForAccessibilityObserver{mDisplayId=0, mInitialized=true}
+  AccessibilityWindowsPopulator
+    mWindowsNotificationEnabled: true
+    6 visible windows: [stylus-handwriting-event-receiver-0, frame=[Rect(0, 0 - 3200, 2136)], touchableRegion=SkRegion((0,0,3200,2136)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}, windowToken=null, displayId=0, isClone=false, contentSize=2136x3200, alpha=1.0, canOccludePresentation=false, 108d34b GestureStubRight, frame=[Rect(2082, 165 - 2136, 2966)], touchableRegion=SkRegion((2082,165,2136,2966)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -2082.0][0.0, 1.0, -165.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@7e24d3c, displayId=0, isClone=false, contentSize=2801x54, alpha=1.0, canOccludePresentation=false, b1adc6d GestureStubLeft, frame=[Rect(0, 165 - 54, 2966)], touchableRegion=SkRegion((0,165,54,2966)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -165.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@94bbad8, displayId=0, isClone=false, contentSize=2801x54, alpha=1.0, canOccludePresentation=false, Embedded{Miui Caption of Task=213}, frame=[Rect(1043, 36 - 1093, 46)], touchableRegion=SkRegion((1043,36,1093,46)), scaleFactor=0.0, transform=Matrix{[1.0, 0.0, -1043.0][0.0, 1.0, -36.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@6326081, displayId=0, isClone=false, contentSize=10x50, alpha=1.0, canOccludePresentation=false, 828d09d StatusBar, frame=[Rect(0, 0 - 2136, 82)], touchableRegion=SkRegion((0,0,2136,82)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@cf39a86, displayId=0, isClone=false, contentSize=82x2136, alpha=1.0, canOccludePresentation=false, 6c83387 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity, frame=[Rect(0, 0 - 2136, 3200)], touchableRegion=SkRegion((0,0,2136,3200)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@f4fe7c6, displayId=0, isClone=false, contentSize=3200x2136, alpha=1.0, canOccludePresentation=true]
+    1 display info(s):
+displayId=0, mLogicalSize=2136x3200, mTransform=Matrix{[1.0, -0.0, 0.0][-0.0, 1.0, 0.0][0.0, 0.0, 1.0]}
+    1 window handles on display(s):
+  Display #0: [stylus-handwriting-event-receiver-0, frame=[Rect(0, 0 - 3200, 2136)], touchableRegion=SkRegion((0,0,3200,2136)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}, windowToken=null, displayId=0, isClone=false, contentSize=2136x3200, alpha=1.0, canOccludePresentation=false, 108d34b GestureStubRight, frame=[Rect(2082, 165 - 2136, 2966)], touchableRegion=SkRegion((2082,165,2136,2966)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -2082.0][0.0, 1.0, -165.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@7e24d3c, displayId=0, isClone=false, contentSize=2801x54, alpha=1.0, canOccludePresentation=false, b1adc6d GestureStubLeft, frame=[Rect(0, 165 - 54, 2966)], touchableRegion=SkRegion((0,165,54,2966)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -165.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@94bbad8, displayId=0, isClone=false, contentSize=2801x54, alpha=1.0, canOccludePresentation=false, Embedded{Miui Caption of Task=213}, frame=[Rect(1043, 36 - 1093, 46)], touchableRegion=SkRegion((1043,36,1093,46)), scaleFactor=0.0, transform=Matrix{[1.0, 0.0, -1043.0][0.0, 1.0, -36.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@6326081, displayId=0, isClone=false, contentSize=10x50, alpha=1.0, canOccludePresentation=false, 828d09d StatusBar, frame=[Rect(0, 0 - 2136, 82)], touchableRegion=SkRegion((0,0,2136,82)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@cf39a86, displayId=0, isClone=false, contentSize=82x2136, alpha=1.0, canOccludePresentation=false, 6c83387 com.pipocket.pipoc.leadinspect973396fcfbcb.debug/com.pipocket.pipocket.MainActivity, frame=[Rect(0, 0 - 2136, 3200)], touchableRegion=SkRegion((0,0,2136,3200)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@f4fe7c6, displayId=0, isClone=false, contentSize=3200x2136, alpha=1.0, canOccludePresentation=true]
+    1 magnification spec matrix(s):
+[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]
+    1 current magnification spec(s):
+<scale:1.0,offsetX:0.0,offsetY:0.0>
+    1 previous magnification spec(s):
+<scale:1.0,offsetX:0.0,offsetY:0.0>
+WINDOW MANAGER TRACE (dumpsys window trace)
+Status: Disabled
+Log level: 1
+Buffer size: 10485760 bytes
+Buffer usage: 0 bytes
+Elements in the buffer: 0
+WINDOW MANAGER LOGGING (dumpsys window logging)
+Deprecated legacy command. Use Perfetto commands instead.
+WINDOW MANAGER HIGH REFRESH RATE BLACKLIST (dumpsys window refresh)
+High Refresh Rate Denylist
+  Packages:
+INSTALLED PACKAGES HAVING APP-SPECIFIC CONFIGURATIONS
+Current user ID : 0
+
+    PackageName : tv.danmaku.bili
+        NightMode : null
+        Locales : [zh_CN_#Hans]
+
+    PackageName : com.deepseek.mobile
+        NightMode : null
+        Locales : [zh_CN]
+
+    PackageName : com.reddit.frontpage
+        NightMode : null
+        Locales : [zh_CN]
+WINDOW MANAGER CONSTANTS (dumpsys window constants):
+  system_gesture_exclusion_log_debounce_millis=1500
+  system_gesture_exclusion_limit_dp=200
+  system_gestures_excluded_by_pre_q_sticky_immersive=false
+  ignore_activity_orientation_request_screens=none
+
+SystemPerformanceHinter:
+  Active sessions (0):
+TrustedPresentationListenerController:
+  Active unique listeners (0):
+SensitiveContentPackages:
+  Packages that should block screen capture (0):
+ScreenRecordingCallbackController:
+  Registered callbacks:
+  Last invoked states:

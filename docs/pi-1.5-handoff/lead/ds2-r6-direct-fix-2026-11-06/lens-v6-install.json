@@ -1,0 +1,68 @@
+{
+  "sha256": "0a78a8e03b67a6b221c8c0548a0d53cf09b3e14be849f6c86b61dfe3ec3814e7",
+  "zipBadMember": null,
+  "commands": [
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "devices",
+        "-l"
+      ],
+      "exit": 0,
+      "stdout": "List of devices attached\n02888C1205441540       device product:violin model:25053RP5CC device:violin transport_id:1\nemulator-5610          device product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:7\n\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "getprop",
+        "ro.product.cpu.abilist"
+      ],
+      "exit": 0,
+      "stdout": "x86_64,arm64-v8a\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "shell",
+        "pm",
+        "list",
+        "packages",
+        "com.pipocket.pipoc.codexlensv6.debug"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/build-tools/36.0.0/aapt.exe",
+        "dump",
+        "badging",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\lens-v6-build\\pipocket-lens-v6-diagnostic-debug.apk"
+      ],
+      "exit": 0,
+      "stdout": "package: name='com.pipocket.pipoc.codexlensv6.debug' versionCode='253' versionName='1.4.4-debug' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'\nsdkVersion:'24'\ntargetSdkVersion:'36'\nuses-permission: name='android.permission.INTERNET'\nuses-permission: name='android.permission.FOREGROUND_SERVICE'\nuses-permission: name='android.permission.FOREGROUND_SERVICE_SPECIAL_USE'\nuses-permission: name='android.permission.POST_NOTIFICATIONS'\nuses-permission: name='com.pipocket.pipoc.codexlensv6.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'\napplication-label:'PiPocket'\napplication-label-af:'PiPocket'\napplication-label-am:'PiPocket'\napplication-label-ar:'PiPocket'\napplication-label-as:'PiPocket'\napplication-label-az:'PiPocket'\napplication-label-be:'PiPocket'\napplication-label-bg:'PiPocket'\napplication-label-bn:'PiPocket'\napplication-label-bs:'PiPocket'\napplication-label-ca:'PiPocket'\napplication-label-cs:'PiPocket'\napplication-label-",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "D:/Android/sdk/platform-tools/adb.exe",
+        "-s",
+        "emulator-5610",
+        "install",
+        "-t",
+        "F:\\workspace\\pi-mobile\\docs\\pi-1.5-handoff\\lead\\ds2-r6-direct-fix-2026-11-06\\lens-v6-build\\pipocket-lens-v6-diagnostic-debug.apk"
+      ],
+      "exit": 0,
+      "stdout": "Performing Streamed Install\nSuccess\n",
+      "stderr": ""
+    }
+  ]
+}

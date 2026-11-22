@@ -1,0 +1,1747 @@
+POWERSHELL_VERSION=7.6.10
+CWD=F:\workspace\pi-mobile\pipocket
+COMMAND=Use-ProjectTemp.cmd pwsh.exe -NoProfile -File tools\run-logic-tests.ps1
+
+== a11y_semantics_test.dart ==
+== PiSwitch锛氬彲閫夎涔夋爣绛?==
+  PASS  PiSwitch 鏂板 semanticLabel 鍙傛暟
+  PASS  鏍囩鎺ヨ繘 Semantics
+  PASS  淇濈暀 toggled 鐘舵€侊紙涓嶅洖褰掞級
+== 璁剧疆椤碉細涓ゅ璋冪敤鐐逛紶鍏ユ爣绛?==
+  PASS  _switch(title,...) 浼犺缃悕
+  PASS  宸ュ叿寮€鍏充紶宸ュ叿鍚?
+== 浼氳瘽杩囨护寮€鍏?==
+  PASS  寮€鍏冲甫璇箟鏍囩
+  PASS  鏈暀涓嬪崐鎴愬搧 MergeSemantics 鍖呰９
+== 鑱婂ぉ鍦嗛挳锛堝叏 App 鍞竴瀹屽叏鏃犳爣绛剧殑鍙偣鎺т欢锛?=
+  PASS  銆岋紜銆嶉檮浠堕敭鏈夋爣绛?
+  PASS  鍙戦€侀敭鏈夋爣绛?
+  PASS  鍋滄閿湁鏍囩锛圓3锛氶殢鍘嬬缉/鐢熸垚鍒囨崲锛岄粯璁ゃ€屽仠姝㈢敓鎴愩€嶏級
+  PASS  鍦嗛挳鐢?button 瑙掕壊 + 鏍囩
+  PASS  鏈紶鏍囩鏃惰涓轰笉鍙橈紙涓嶉澶栧寘涓€灞傦級
+== 宸ュ叿鍗¤繘鍏ヨ涔夋爲锛圓26锛?=
+  PASS  宸ュ叿鍗＄敓鎴愯涔夋爣绛?
+  PASS  鏍囩鍚伐鍏峰悕涓庣姸鎬?
+  PASS  鐘舵€佽鐩栧凡涓/杩愯涓?鎵ц澶辫触
+  PASS  宸ュ叿鍗″寘杩?Semantics
+== 鍙ｅ緞锛氬甫 hint 鐨勮緭鍏ユ涓嶉噸澶嶅姞鏍囩 ==
+  PASS  composer 闈?hint 鏈楄锛屾湭閲嶅鍔?label
+  PASS  鎼滅储妗嗛潬 hint 鏈楄锛屾湭閲嶅鍔?label
+
+a11y_semantics_test: 鍏ㄩ儴閫氳繃
+
+== a8_import_progress_test.dart ==
+== Dart锛氳繘搴﹀洖璋冩帴绾?==
+  PASS  WorkspaceManager 鏆撮湶杩涘害鍥炶皟
+  PASS  鍚屼竴 picker 閫氶亾瑁呭鐞嗗櫒锛堝弻鍚戯級
+  PASS  璇诲彇 copied 璁℃暟
+  PASS  瀵煎叆鍓嶇‘淇濆凡瑁呭鐞嗗櫒锛堝箓绛夛級
+  PASS  UI 璁剧疆鍥炶皟
+  PASS  杩涘害鏂囨
+  PASS  杩涘害寮圭獥涓嶅彲鐐规帀锛堟嫹璐濅笉鍙腑閫斿彇娑堬級
+  PASS  缁撴潫鍚庡彇娑堝畾鏃跺埛鏂?
+  PASS  缁撴潫鍚庤В闄ゅ洖璋冿紙涓嶇暀鎮寕寮曠敤锛?
+  PASS  寮曞叆 dart:async锛圱imer锛?
+== Kotlin锛氳繘搴﹀洖鎺?==
+  PASS  淇濆瓨閫氶亾寮曠敤锛堜緵鍥炴帹锛?
+  PASS  鑺傛祦甯搁噺 = 25
+  PASS  鍥炴帹鏂规硶鍚嶄竴鑷?
+  PASS  鍦?UI 绾跨▼鍥炴帹锛團lutter 閫氶亾瑕佹眰锛?
+== Kotlin锛歋AF 閫夋嫨鍣ㄨ捣鐐?extra 鈥斺€?瀹為獙璇佷吉锛屽凡鍥為€€锛堜笉鐣欐姇鏈轰唬鐮侊級 ==
+  PASS  閫夌洰褰?intent 涓婁笉鍐嶆寕棰濆 extra锛堟湰鏈?MIUI 涓嶇悊浼?EXTRA_INITIAL_URI锛岃璇佹嵁 搂29锛?
+  PASS  鍥為€€缁撹鍦ㄦ簮鐮佺暀鐥曪紙閬垮厤灏嗘潵鍙堣"椤烘墜鍔犲洖鍘?锛?
+== 銆屾渶杩戙€嶈矾寰勶細澶嶇敤鏃㈡湁鍐欏叆閾?==
+  PASS  setCurrentPath 浼氭妸璺緞鍐欒繘鏈€杩戝垪琛?
+  PASS  鏈€杩戝垪琛ㄦ湁涓婇檺锛堜笉鏃犻檺澧為暱锛?
+
+a8_import_progress_test: 鍏ㄩ儴閫氳繃
+
+== a8_saf_import_test.dart ==
+== Dart锛氶€氶亾涓庤涔?==
+  PASS  瀵煎叆璧版棦鏈?picker 閫氶亾锛堜笉鏂板缓閫氶亾锛?
+  PASS  鏂规硶鍚?pickDirectoryAndImport
+  PASS  鍙栨秷/澶辫触 鈬?null锛堜笉褰撻敊璇姏锛?
+  PASS  鏂囨。閲屽啓鏄庛€屼笉鍚屾銆嶈涔?
+  PASS  picker 閲屾湁绯荤粺鐩綍瀵煎叆鍏ュ彛
+  PASS  鍏ュ彛璇存槑鍚€屼竴娆℃€ф嫹璐濄€?
+  PASS  鍏ュ彛璇存槑鍚€屽悓鍚嶆暣鐩綍鏇挎崲銆?
+  PASS  瀵煎叆鎴愬姛璧颁笌銆岄€変腑鐩綍銆嶅悓涓€鍑哄彛
+  PASS  UI 鏄庣ず涓婇檺
+== Kotlin锛歋AF 鏍?+ 閫掑綊鎷疯礉 ==
+  PASS  鐢?ACTION_OPEN_DOCUMENT_TREE
+  PASS  鎸佷箙鍖栬鎺堟潈
+  PASS  鐢?DocumentsContract 閬嶅巻鏍?
+  PASS  瀛愯妭鐐?URI 鏋勯€犳纭?
+  PASS  鍖哄垎鐩綍/鏂囦欢
+  PASS  閫掑綊鎷疯礉鍑芥暟瀛樺湪
+  PASS  鏈夋枃浠舵暟涓婇檺
+  PASS  钀藉埌 App 涓撳睘鐩綍 imported/ 瀛愮洰褰?
+  PASS  鐩爣鏄?App 涓撳睘澶栭儴鐩綍锛堝厤鏉冮檺锛?
+  PASS  寰呭洖鎵у瓧娈靛瓨鍦?
+  PASS  璇锋眰鐮佺嫭绔?
+  PASS  鎷疯礉鍦ㄥ悗鍙扮嚎绋嬶紙涓嶅崱 UI锛?
+  PASS  鏈紩鍏?androidx.documentfile锛堜繚鎸侀浂鏂颁緷璧栵級
+  PASS  鏈疄闄呬娇鐢?DocumentFile API锛堟敞閲婇噷鎻愬埌涓嶇畻锛?
+== 涓庢棦鏈夎兘鍔涗笉鍐茬獊 ==
+  PASS  pickFile 浠嶅瓨鍦紙闄勪欢鍔熻兘涓嶅洖褰掞級
+  PASS  涓婇檺鍊?= 5000锛堜笌 UI 鏂囨涓€鑷达級
+== 涓婃灦鍚堣锛?026-10-20锛夛細鍙楅檺鏉冮檺涓庢ˉ宸茬Щ闄?==
+  PASS  涓嶅啀澹版槑銆屾墍鏈夋枃浠惰闂€?
+  PASS  涓嶅啀澹版槑 Termux 杩愯鏃舵潈闄?
+  PASS  涓嶅啀澹版槑瀹夎 APK 鏉冮檺
+  PASS  涓嶅啀澹版槑鐢垫睜璞佸厤鐩磋揪鏉冮檺
+  PASS  Termux 妗ユ帴鏀跺櫒宸茬Щ闄?
+  PASS  妗ユ潈闄愰〉宸茬Щ闄?
+  PASS  瀹夎鐢?FileProvider 宸茬Щ闄?
+  PASS  鍘熺敓涓嶅啀鏆撮湶銆屾墍鏈夋枃浠惰闂€嶆鏌?
+  PASS  鍘熺敓涓嶅啀鏆撮湶鍏变韩瀛樺偍鏍?
+  PASS  Gradle 涓嶅啀娉ㄥ叆 Termux 鍗犱綅绗?
+  PASS  鍖呭悕涓嶅彉锛堝彲瑕嗙洊鍗囩骇锛?
+== 瀵煎嚭璧扮郴缁熴€屽彟瀛樹负銆?==
+  PASS  鍘熺敓 saveFile 鏂规硶瀛樺湪
+  PASS  鐢?ACTION_CREATE_DOCUMENT
+  PASS  鍙﹀瓨涓鸿姹傜爜鐙珛
+  PASS  Dart 渚у皝瑁?saveFileViaSaf
+  PASS  寮曟搸椤靛鍑猴紙HTML/璇婃柇鍖咃級璧板彟瀛樹负
+  PASS  涓嶅啀鐩存帴瀹ｅ憡鍙啓杩?App 鐩綍
+  PASS  浼氳瘽椤?HTML 瀵煎嚭璧板彟瀛樹负
+  PASS  鑱婂ぉ椤?HTML 瀵煎嚭璧板彟瀛樹负
+  PASS  鏃у伐浣滃尯杩佺Щ鐣欑棔
+  PASS  鐩綍娴忚鍣ㄦ牴鏀逛负 App 涓撳睘鐩綍
+
+a8_saf_import_test: 鍏ㄩ儴閫氳繃
+
+== asset_bundle_test.dart ==
+PASS partial_or_mixed_bundle_rejected
+PASS npm_unpack_failure_preserves_both
+PASS pi_unpack_failure_preserves_both
+PASS second_swap_failure_rolls_back_first
+PASS active_marker_failure_preserves_both
+PASS install_failure_still_leaves_previous_bundle
+PASS destination_exists_cleans_owned_residue
+PASS committed_bundle_cleans_old_and_stage
+PASS missing_destination_restores_single_old
+PASS multiple_old_trees_preserved_unknown
+PASS kill_between_swaps_recovers_old_bundle
+PASS corrupt_journal_preserved_unknown
+PASS corrupt_journal_allows_force_reset_and_reinstall
+PASS multiple_old_dirs_quarantined_not_deleted_silently
+PASS missing_marker_preserves_old_asset
+PASS force_reset_does_not_touch_pihome_sessions_auth
+asset_bundle_test: PASS
+
+== asset_staleness_test.dart ==
+  PASS  reconcile() 鍙畾浣?
+  PASS  reconcile() 閲嶇畻璧勪骇鐗堟湰鐘舵€侊紙D-C 鏍瑰洜 1锛?
+  PASS  reconcile() 浠嶅仛寮曟搸鍝嶅簲鎬у璐?
+  PASS  reconcile() 浠?touch status 閫氱煡 UI
+  PASS  refreshAssetsStaleness() 鍙畾浣?
+  PASS  閲嶇畻璧?assetsStatus()锛堢湡瀹炶鐩橈級
+  PASS  閲嶇畻鍒锋柊 assetsNeedsUpdate锛堟彁绀烘潯鎹鍑虹幇锛?
+  PASS  閲嶇畻鍒锋柊 marker 瀹為檯鐗堟湰锛堟彁绀烘潯鎺緸鐨勬暟鎹簮锛?
+  PASS  閲嶇畻澶辫触闈欓粯锛堜笉鎶婂紓甯告姏缁欏璐﹁矾寰勶級
+  PASS  閲嶇畻涓嶆敼寮曟搸鐘舵€侊紙涓嶅緱鍥犺祫浜ц繃鏈熸妸 running 缃垚鍒殑锛?
+  PASS  閲嶇畻涓嶇杩涚▼锛堜笉鍋滃紩鎿庛€佷笉闃绘柇宸茶繍琛岀殑寮曟搸锛?
+  PASS  閲嶇畻涓嶆敼鍐?assetsReady锛堝惁鍒欏紩鎿庨〉浼氭妸銆屽仠姝㈠紩鎿庛€嶆暣琛屾崲鎴愩€岄噸瑁呰祫浜с€嶏級
+  PASS  refreshAssetsReady 浠嶅啓 assetsReady
+  PASS  refreshAssetsReady 浠嶅啓 needsUpdate
+  PASS  refreshAssetsReady 涔熻 marker 瀹為檯鐗堟湰
+  PASS  needsUpdate 鍙ｅ緞 = marker 瀛樺湪涓旂増鏈笉涓€鑷?
+  PASS  installed 鍙ｅ緞浠嶈姹傜増鏈竴鑷达紙marker 杩囨湡 鈬?涓嶇畻宸插畨瑁咃級
+  PASS  鎻愮ず鏉′粛鐢?assetsNeedsUpdate 闂ㄦ帶
+  PASS  鎻愮ず鏉℃枃妗堜粛鍦?
+  PASS  鎻愮ず鏉℃樉绀鸿澶?*宸茶**锛坢arker锛夊疄闄呯増鏈紝涓嶅啀鎶婂唴宓屾湡鏈涘€艰鎴愯澶囧€?
+  PASS  鎻愮ず鏉″悓鏃剁粰鍑哄唴宓屾湡鏈涚増鏈?
+
+asset_staleness_test: 鍏ㄩ儴閫氳繃
+
+== asset_transaction_test.dart ==
+asset_transaction_test: PASS
+
+== async_runs_test.dart ==
+async_runs_test:
+  PASS  鍏ㄧ┖ 鈬?null
+  PASS  mode 瑙ｆ瀽
+  PASS  started 瑙ｆ瀽
+  PASS  ended 瑙ｆ瀽
+  PASS  duration 瑙ｆ瀽
+  PASS  terminal observed 鈬?宸插畬鎴?
+  PASS  宸插畬鎴愪笉鏄?running
+  PASS  task 瑙ｆ瀽
+  PASS  output 鍚爣璁?
+  PASS  鏍囬=鐭璱d 路 mode
+  PASS  鍓爣棰樺惈鐘舵€佷笌鏃堕暱
+  PASS  鐭?id 涓嶆埅鏂煭涓?
+  PASS  log 鏃?Ended + terminal 缂哄け 鈬?杩愯涓?
+  PASS  running 鏍囪
+  PASS  log 鏈?Ended 鈬?宸插畬鎴愶紙浼樺厛浜?terminal锛?
+  PASS  terminal unknown 涓旀棤 log 鈬?鐘舵€佹湭鐭?
+  PASS  pending 鈬?鍚姩涓?
+  PASS  鍚姩涓篃绠?live锛堝彲鑳借繕娲荤潃锛岀粰鍋滄/steer锛?
+  PASS  pending 瓒呮椂 鈬?宸插け鏁?
+  PASS  宸插け鏁堜笉缁欏仠姝?steer
+  PASS  unknown 鈬?鐘舵€佹湭鐭ワ紙涓嶅啀鍐掑厖杩愯涓級
+  PASS  鐘舵€佹湭鐭ヤ笉绠?live
+  PASS  log Ended 浼樺厛浜?terminal unknown
+  PASS  observed + exitCode!=0 鈬?寮傚父
+  PASS  observed + exitCode 0 鈬?宸插畬鎴?
+  PASS  鍧?JSON 鈬?鐘舵€佹湭鐭?
+  PASS  浠?output锛歵ask 浠嶈В鏋?
+  PASS  浠?output锛氬叾浣欏瓧娈典负绌?
+  PASS  杩愯涓疆椤?
+  PASS  鏃犺繍琛屾椂鎸?started 鍊掑簭
+  PASS  绌烘眹鎬绘枃妗?
+  PASS  姹囨€昏鏁?
+  PASS  杈撳嚭瓒呴暱鎴柇
+  PASS  璐圭敤鏍煎紡鍖栵紙鈮? 鍒嗭級
+  PASS  鍓爣棰樺惈璐圭敤
+  PASS  涓嶈冻涓€鍒嗘樉绀?<$0.01
+  PASS  鏃犺垂鐢ㄦ暟鎹?鈬?涓嶆樉绀洪噾棰?
+  PASS  姹囨€诲悎璁★紙0.0123+0.004 鈬?$0.02锛?
+  PASS  鍙粺璁℃湁 cost 鐨?run
+  PASS  宸插け鏁堝彲娓呯悊
+  PASS  鐘舵€佹湭鐭ュ彲娓呯悊
+  PASS  宸插畬鎴?杩愯涓笉鍙竻鐞?
+  PASS  dirPath 閫忎紶锛堟竻鐞嗗叆鍙ｇ敤锛?
+  PASS  鍘嗗彶鍥涙潯
+  PASS  鍘嗗彶鎴愬姛鏉＄洰
+  PASS  error/failed 鈬?澶辫触
+  PASS  outcome=stopped 鈬?宸插仠姝?
+  PASS  绾?runId 鏉＄洰鐢?run + 鐭?id
+  PASS  鍧?JSON 鈬?绌?
+  PASS  null 鈬?绌?
+  PASS  褰㈢姸涓嶅 鈬?绌?
+async_runs_test: 51 閫氳繃 / 0 澶辫触
+
+== attach_test.dart ==
+  PASS  灏忓浘鐗囨斁琛?
+  PASS  鏃?mime 鎸夋墿灞曞悕璇嗗埆鍥剧墖
+  PASS  鏂囨湰鏀捐
+  PASS  json mime 鏀捐
+  PASS  浠ｇ爜鎵╁睍鍚嶆斁琛?
+  PASS  澶ф枃鏈嫆缁濆苟鎸囪矾 read 宸ュ叿
+  PASS  澶у浘鐗囨嫆缁?
+  PASS  PDF 鏄庣‘鎷掔粷锛堜笉鍋囪鏀寔锛?
+  PASS  docx 鎷掔粷
+  PASS  鍘嬬缉鍖呮嫆缁?
+  PASS  鏈煡绫诲瀷鎷掔粷
+  PASS  鍥剧墖杩?images 瀛楁
+  PASS  鏂囨湰鍖呮垚浠ｇ爜鍧?
+  PASS  鍚勯檮浠舵寜鍔犲叆椤哄簭鎷兼帴
+  PASS  鐢ㄦ埛鏂囧瓧鍦ㄩ檮浠跺唴瀹逛箣鍚?
+  PASS  鍥剧墖鍦?message 閲屾湁鍗犱綅鏍囨敞
+  PASS  浠呴檮浠朵篃鍙彂閫?
+  PASS  鏃犻檮浠舵椂鍘熸牱閫忎紶
+  PASS  input=["text"] 鈬?涓嶆敮鎸佸浘鍍?
+  PASS  input 鍚?image 鈬?鏀寔鍥惧儚
+  PASS  缂?input 鈬?淇濆畧鍒や负涓嶆敮鎸?
+  PASS  input 闈炲垪琛?鈬?淇濆畧鍒や负涓嶆敮鎸?
+  PASS  绌烘潯鐩?鈬?涓嶆敮鎸?
+  PASS  findModel 鎸?provider+id 鍛戒腑
+  PASS  鍚?id 寮?provider 鈬?涓嶈鍛戒腑
+  PASS  provider 缂虹渷鏃舵寜 id 鍛戒腑
+  PASS  绌?id 鈬?null
+  PASS  鏃犳妯″瀷 鈬?null
+  PASS  鍚?provider 浼樺厛杩斿洖鏈瑙嗚妯″瀷
+  PASS  鏈娌℃湁瑙嗚妯″瀷 鈬?鍥炶惤鍏ㄥ眬鍊欓€?
+  PASS  绌虹洰褰?鈬?绌哄€欓€?
+  PASS  妯″瀷鏀寔鍥惧儚鏃舵枃妗堜笉鍙橈紙涓嶅洖褰掞級
+  PASS  妯″瀷涓嶆敮鎸佹椂涓嶈皫绉般€屽凡浣滀负瑙嗚杈撳叆銆?
+  PASS  涓嶆敮鎸佹椂鏂囨濡傚疄璇存槑
+  PASS  涓嶆敮鎸佹椂鍥剧墖**浠嶆寜鍘熸牱缁勮**锛堟槸鍚﹀己鍙戠敱鐢ㄦ埛鐐归€夊喅瀹氾級
+
+attach_test: 鍏ㄩ儴閫氳繃
+
+== chat_reducer_test.dart ==
+  PASS  鍘嗗彶涓ゆ潯锛歵oolResult 閰嶅杩涘伐鍏峰崱锛屼笉鍐嶅崟鐙垚鏉?
+  PASS  user 鏂囨湰鍧?
+  PASS  assistant 鎬濊€?鏂囨湰/宸ュ叿涓夊潡
+  PASS  toolCall 鍙傛暟涓?JSON
+  PASS  toolResult 鎸夊悕瀛楅厤瀵瑰洖濉埌宸ュ叿鍗?
+  PASS  鍘嗗彶鍧楁暣娈垫樉绀猴紙reveal=-1锛?
+  PASS  涓や釜 toolResult 閮介厤鍒板悓涓€寮?assistant 鍗?
+  PASS  鎸?toolCallId 绮剧‘閰嶅锛屼笉涓插崱
+  PASS  local 鍥炴樉琚烦杩囷紝涓嶄骇鐢?UI 鍓綔鐢?
+  PASS  absorb 鍥炴樉琚惛鏀跺苟瑕佹眰婊氬姩
+  PASS  agent_start 鈫?streamStarted + ticker
+  PASS  text_delta 绱Н
+  PASS  娴佸紡鍧椾粠 0 寮€濮嬫彮绀猴紙鎵撳瓧鏈猴級
+  PASS  绾枃鏈閲忎笉瑕佹眰褰撳抚 setState锛堜氦缁?Ticker锛?
+  PASS  thinking 鍧楃粍瑁?
+  PASS  toolcall_start 缃?runningTool
+  PASS  toolcall_end 鐢ㄥ畬鏁?arguments 瑕嗙洊
+  PASS  宸ュ叿鍗″嚭鐜拌姹傚綋甯?setState锛堜笉鍙備笌鎵撳瓧鏈猴級
+  PASS  宸ュ叿鍗′笉鍋氭墦瀛楁満
+  PASS  缁堢鏇挎崲澧為噺锛堢粍瑁呬腑鐨勫潡琚涪寮冿級
+  PASS  缁堢 reveal 澶嶄綅涓烘暣娈垫樉绀?
+  PASS  缁堢瑕佹眰 setState + 婊氬姩
+  PASS  缁堢鍚庢棤杩涜涓殑 assistant
+  PASS  閿欒涔熻姹?setState锛堜笉鑳介潤榛樹涪寮冿級
+  PASS  errorMessage/stopReason=error 鈫?娓叉煋 error 鍧?
+  PASS  鍙嬪ソ褰掑洜锛?01 鈫?寮曞閲嶅綍 key
+  PASS  鍘熷閿欒闄勬湯灏撅紙涓嶅悶鎺掓煡渚濇嵁锛?
+  PASS  鏃?errorMessage 鐨勫け璐ュ悓鏍蜂笉涓?
+  PASS  涓缁堢瑕佹眰鍒锋柊+婊氬姩
+  PASS  涓涓嶄涪娑堟伅銆佷笉閲嶅
+  PASS  鍗婃埅姝ｆ枃淇濈暀鍦ㄦ彁绀轰箣鍓?
+  PASS  鎻愮ず涓庡崐鎴唴瀹瑰苟瀛?
+  PASS  涓缁堢鍚庢棤杩涜涓殑 assistant
+  PASS  宸ュ叿涓浠嶆槸涓€鏉℃秷鎭?
+  PASS  宸蹭骇鍑虹殑姝ｆ枃涓嶄涪
+  PASS  宸ュ叿鍗′粛涓哄凡涓
+  PASS  鎻愮ず杩藉姞鍦ㄦ湯灏?
+  PASS  鏂祦涔熶繚鐣欏崐鎴?
+  PASS  鏂祦鎻愮ず褰掑洜涓嶅彉
+  PASS  鍘嗗彶鍥炴斁涓嶄涪涓娑堟伅
+  PASS  鍘嗗彶鍥炴斁淇濈暀鍗婃埅
+  PASS  鍘嗗彶鍥炴斁琛ュ嚭涓鎻愮ず
+  PASS  message_end 閲嶅缓鍚庡伐鍏峰崱鏆傛棤杈撳嚭锛堝鐜版潯浠舵垚绔嬶級
+  PASS  message_end 涔嬪悗 tool_execution_end 浠嶆寜 id 鍥炲～杈撳嚭锛圛SSUE-044 鍥炲綊锛?
+  PASS  鍥炲～鍚?runningTool=false
+  PASS  agent_settled 鈫?streamEnded锛堥〉闈㈠埛鏂扮粺璁★級
+  PASS  reset 娓呯┖娑堟伅涓庤繘琛屼腑鐘舵€?
+  PASS  宸ュ叿鍗′粛鍦?
+  PASS  宸ュ叿缁撴灉閲岀殑鍥剧墖鎸傚埌鍚屼竴寮犲崱
+  PASS  鍥剧墖 mime/note 瑙ｆ瀽
+  PASS  base64 閫愬瓧淇濈暀
+  PASS  灏哄鎶ゆ爮涓庝及绠?
+  PASS  绾浘鐗囩粨鏋滄病鏈夋枃鏈紙娓叉煋灞傛敼涓虹湅鍥撅紝涓嶅啀鍍忕┖杈撳嚭锛?
+  PASS  content 閲岀殑 image 鍧楃嫭绔嬫垚鍧?
+  PASS  鐙珛鍧?mime
+  PASS  contentText 璇箟**涓嶅彉**锛堜笉鍔?[鍥剧墖] 鍗犱綅锛氬畠鍙備笌鍥炴樉鍘婚噸锛?
+  PASS  瀹炴椂璺緞鏂囨湰+鍥剧墖骞跺瓨
+  PASS  瀹炴椂璺緞 mime
+  PASS  瀹炴椂璺緞鍥炲～鍚庣粨鏉熻繍琛屾€?
+  PASS  鏃?data / 绌?data 鐨?image 鍧楄璺宠繃
+  PASS  >8MB 浼扮畻 鈬?tooLarge锛堟覆鏌撳眰鍙鏄庯紝涓嶈В鐮侊級
+  PASS  灏忓浘涓嶆嫤
+  PASS  闈炲浘鐗囧潡 鈬?null
+  PASS  绮剧‘鍖归厤浠嶈璺宠繃锛堜笉鍥炲綊锛?
+  PASS  ISSUE-088锛氶檮鍥炬秷鎭殑寮曟搸鍥炴樉琚浣滃悓涓€鏉★紙鏃犻噸澶嶆皵娉★級
+  PASS  ISSUE-088锛氬尮閰嶅悗寰呮姂鍒堕」琚秷璐?
+  PASS  ISSUE-088锛歛bsorb 妯″紡甯︽敞璁颁粛琚惛鏀?
+  PASS  璐熶緥锛氬墠缂€鐩稿悓浣嗛潪鍥剧墖娉ㄨ 鈬?褰撲綔鏂版秷鎭惛鏀讹紙涓嶈鍚烇級
+  PASS  璐熶緥锛氭湭娑堣垂寰呮姂鍒堕」锛堢暀缁欑湡姝ｇ殑閭ｆ潯鍥炴樉锛?
+  PASS  璐熶緥锛氭崲琛屽悗涓嶆槸 [Image: 鈥 鈬?涔熷綋鏂版秷鎭?
+  PASS  绌洪敊璇厹搴曟枃妗?
+  PASS  绌轰覆鍏滃簳
+  PASS  402 鈫?鍏呭€兼寚寮?
+  PASS  429 鈫?闄愭祦鎸囧紩
+  PASS  5xx 鈫?鏈嶅姟绔紓甯告寚寮?
+  PASS  缃戠粶閿欒 鈫?缃戠粶鎸囧紩
+  PASS  鏈煡閿欒涔熸湁鍏滃簳涓斾笉鍚炲師鏂?
+  PASS  涓鍓嶅伐鍏峰崱鍦ㄨ繍琛?
+  PASS  鎸夊仠姝?鈬?绔嬪嵆鏍囪宸蹭腑姝?
+  PASS  涓鍚?pi 鎶?error 鈬?浠嶆樉绀哄凡涓锛堜笉鏄剧ず澶辫触锛?
+  PASS  鏂拌疆娆＄殑鏅€氶敊璇粛鏄剧ず澶辫触
+
+chat_reducer_test: 鍏ㄩ儴閫氳繃
+
+== compact_diag_frame_test.dart ==
+  PASS  鍑哄抚琛屽甫鏂瑰悜
+  PASS  ISO 鏃堕棿鎴筹紙姣绮惧害锛?
+  PASS  甯?type
+  PASS  compact 鍘熷甯ф枃鏈惤鐩?
+  PASS  鍑瘉涓嶈惤鐩橈紙璧版棦鏈夎劚鏁忥級
+  PASS  apiKey 鍊艰鎵撶爜
+  PASS  鍏ュ抚琛屽甫鏂瑰悜
+  PASS  鍝嶅簲甯?type 钀界洏
+  PASS  鍝嶅簲琛屽甫鏃堕棿宸紙elapsedMs锛?
+  PASS  sk- token 琚墦鐮?
+  PASS  sk- token 淇濈暀鍓?5 浣嶄究浜庤鲸璁?
+  PASS  ISSUE-089锛歛k- 瀵嗛挜鏍囪瘑琚墦鐮?
+  PASS  ISSUE-089锛歛k- 淇濈暀鍓嶇紑+4 浣嶄究浜庤鲸璁?
+  PASS  ISSUE-089锛歰rg- 璐﹀彿鏍囪瘑琚墦鐮?
+  PASS  ISSUE-089锛歰rg- 鍙暀鍓嶇紑
+  PASS  ISSUE-089锛歸rk_ 宸ヤ綔鍖烘爣璇嗚鎵撶爜
+  PASS  ISSUE-089锛歸rk_ 鍙暀鍓嶇紑
+  PASS  ISSUE-089锛?瑁?id> 琚墦鐮?
+  PASS  ISSUE-089锛?瑁?id> 褰掍竴涓?<***>
+  PASS  璐熶緥锛氭櫘閫氬瓧娈靛悕涓嶈璇激
+  PASS  璐熶緥锛歶ser-agent 杩欑被鐭瘝涓嶈浼?
+  PASS  璐熶緥锛氱煭 key-value 涓嶈浼?
+  PASS  鏃犲抚鏂囨湰鏃朵笉鍐?frame 瀛楁
+  PASS  鏃犳椂闂村樊鏃朵笉鍐?elapsedMs 瀛楁
+  PASS  flag 榛樿鍏筹紙涓嶆薄鏌撴甯告棩蹇楋級
+  PASS  flag 浠?engine_args.json 璇伙紙鏃㈡湁 App 渚ф満鍒讹級
+  PASS  钀界洏璧?EngineLog.diagFrameLine锛堝惈鑴辨晱锛?
+  PASS  闂ㄦ帶鐨勫抚绫诲瀷 = compact / abort
+  PASS  鏈唬 _rpc() 鍙畾浣?
+  PASS  鍑哄抚锛歳pc() 钀姐€岃姹傚凡鍙戝嚭銆嶈繖涓€鍒?
+  PASS  鍑哄抚锛氳鍙戝嚭鏃跺埢渚涙椂闂村樊
+  PASS  _onLine() 鍙畾浣?
+  PASS  鍏ュ抚锛歝ompact/abort 鍝嶅簲甯ц惤鐩?
+  PASS  鍏ュ抚锛氬搷搴斿抚甯?elapsedMs锛堜笌鍑哄抚鐨勬椂闂村樊锛?
+  PASS  鍏ュ抚锛歱i 渚?compaction 浜嬩欢甯т篃钀斤紙濡?compaction_start锛?
+
+compact_diag_frame_test: 鍏ㄩ儴閫氳繃
+
+== compact_receipt_test.dart ==
+  PASS  鍓嶅悗閮芥湁 鈫?鏄剧ず宸€硷紙ISSUE-060 楠屾敹鍘熸枃鏍煎紡锛?
+  PASS  闆跺€兼寜鏈夊€煎鐞嗭紙绌轰細璇濆帇缂╃殑鍚堟硶缁撴灉锛?
+  PASS  宸€?0 涔熷瀹炴樉绀猴紙鍘嬬缉娌＄渷灏辨槸娌＄渷锛屼笉缇庡寲锛?
+  PASS  鍙湁鍓嶅€?鈫?璇存槑鍘嬬缉鍓嶈妯?+ 濡傚疄鏍囨敞
+  PASS  鍙湁鍓嶅€间笖涓?0 鈫?涓嶈鍒ゆ垚"閮芥病鏈?
+  PASS  閮芥嬁涓嶅埌 鈫?閫€鍥炲厹搴曟枃妗?
+  PASS  鍙湁鍚庡€硷紙寮傚父搴忥級涔熻蛋鍏滃簳
+
+compact_receipt_test: 鍏ㄩ儴閫氳繃
+
+== compact_stop_test.dart ==
+== compactFailureText锛堢函鍑芥暟锛?==
+  PASS  Compaction cancelled 鈬?宸插彇娑堝帇缂?
+  PASS  aborted 鈬?宸插彇娑堝帇缂?
+  PASS  Nothing to compact 鈬?灏忎細璇濈煭璺枃妗?
+  PASS  鍏跺畠閿欒浠嶅瀹炲洖鏄撅紙鍓嶈緧鍘嬬缉澶辫触锛?
+== chat_page.dart 鎺ョ嚎濂戠害 ==
+  PASS  鏂板 _compacting 鐘舵€佷綅
+  PASS  鍘嬬缉寮€濮嬬疆 _compacting=true
+  PASS  鍘嬬缉缁撴潫澶嶄綅锛坒inally锛?
+  PASS  鍘嬬缉鏈熼棿 composer 瑙嗕负杩愯涓?鈬?鍋滄閿彲瑙?
+  PASS  鍋滄閿涔夋爣绛鹃殢鍦烘櫙鍒囨崲锛圓7 鏃犻殰纰嶏級
+  PASS  鍘嬬缉涓殑杈撳叆鎻愮ず缁欏嚭鍋滄璺緞
+  PASS  澶辫触/寮傚父涓よ矾閮借蛋 compactFailureText
+  PASS  _stop() 缁忎細璇濆畧鍗彂閫佸甫褰掑睘鐨?abort RPC
+== ui/chat.dart 濂戠害 ==
+  PASS  PiComposer 鏂板 stopSemanticLabel锛堥粯璁や笉鍙橈級
+  PASS  鍋滄閿娇鐢ㄤ紶鍏ユ爣绛撅紙涓嶅啀纭紪鐮侊級
+
+compact_stop_test: 鍏ㄩ儴閫氳繃
+
+== context_stats_test.dart ==
+  PASS  present = true
+  PASS  tokens 鍙?contextUsage.tokens
+  PASS  percent 鍙?contextUsage.percent
+  PASS  token 鏁颁笉鍙栫疮璁?tokens.total
+  PASS  tokens/contextWindow 鎶樼畻 10%
+  PASS  present = true
+  PASS  tokens = null
+  PASS  鍘嬬缉鍥炴墽 token = null锛堜笉鍙栫疮璁″€硷級
+  PASS  percent = null锛堜笉鍙栫疮璁″€硷級
+  PASS  present = false
+  PASS  鏃у紩鎿?token = tokens.total
+  PASS  鏃у紩鎿庢寜 5000/10000 鎶樼畻 50%
+  PASS  鏃у紩鎿庢棤 contextWindow 鈬?null
+  PASS  绌?contextUsage 浠嶆寜瀛樺湪澶勭悊
+  PASS  绌?contextUsage 鈬?percent null
+  PASS  contextWindow=0 鈬?null
+  PASS  闈炴硶绫诲瀷 token 鈬?null
+  PASS  闈炴硶绫诲瀷 percent 鈬?null
+
+context_stats_test: 鍏ㄩ儴閫氳繃
+
+== diag_failure_frames_test.dart ==
+== 寮€鍏充笌鐧藉悕鍗曪紙涓嶅洖褰掓棦鏈夊彛寰勶級==
+  PASS  compact/abort 鐧藉悕鍗曚繚鎸佸師鏍?
+  PASS  prompt 鍙鏃跺埢锛堜笉钀姐€屸啋銆嶈锛?
+  PASS  澶辫触甯у紑鍏冲瓨鍦紙鍙叧鍥烇級
+== 澶辫触甯у垽鎹紙浠呭け璐ワ紝闄嶅櫔锛?=
+  PASS  鎸?success:false 鍒ゅけ璐ュ搷搴?
+  PASS  message_end 鐢ㄧ函鍑芥暟鍒ゅけ璐ワ紙涓嶆槸椤跺眰 stopReason锛?
+  PASS  pi 鐨?error 浜嬩欢甯т篃钀?
+  PASS  澶辫触甯ц惤鐩橈紙甯︾被鍨嬶級
+  PASS  failed 闂ㄦ帶瀛樺湪
+  PASS  compact/abort 浠嶆寜绫诲瀷鐧藉悕鍗曡惤锛堟垚鍔熶篃钀斤級
+  PASS  娌¤鍒版椂鍒绘椂鐪佺暐 elapsedMs锛堜笉鐚滐級
+== 绾嚱鏁?messageEndFailed锛堜笌 chat_reducer 鐨?UI 鍙ｅ緞涓€鑷达級==
+  PASS  message.stopReason=error 鈬?澶辫触
+  PASS  message.errorMessage 闈炵┖ 鈬?澶辫触
+  PASS  姝ｅ父缁撴潫 鈬?涓嶈惤
+  PASS  绌?errorMessage 鈬?涓嶈惤
+  PASS  鏃?message 鈬?涓嶈惤
+  PASS  **椤跺眰** stopReason=error 涓嶇畻锛堥杞俯杩囷細杩欒 B16 涓€鏉″抚閮芥病钀斤級
+== 鍑哄抚鏃跺埢绨匡紙prompt 涔熻璁帮紝鍚﹀垯澶辫触甯ф病鏈夋椂闂村樊锛?=
+  PASS  鎸?id 璁板懡浠ょ被鍨?
+  PASS  prompt 璁扮被鍨嬩絾涓嶈惤銆屸啋銆嶈
+  PASS  寮曟搸閫€鍑?閲嶅惎鏃舵竻绌猴紙涓?_diagSentAt 鍚屽鍛斤級
+== 寮€鍏充粛鐢辨棦鏈夎缃」鎺у埗锛圔15 鐨?UI 璺緞锛?=
+  PASS  璇婃柇寮€鍏宠 engine_args.json 鍚屼竴閿?
+  PASS  璁剧疆椤典粛鏈夎寮€鍏冲叆鍙ｏ紙B15 宸茶惤鍦帮級
+
+diag_failure_frames_test: 鍏ㄩ儴閫氳繃
+
+== diag_switch_test.dart ==
+  PASS  寮曟搸渚ц椤跺眰閿?diagCompactFrames 涓旇姹?== true锛堜弗鏍兼瘮杈冿級
+  PASS  寮曟搸鎸夊綋鍓嶄唬璇诲彇璇婃柇寮€鍏?
+  PASS  SettingsManager 鎻愪緵 setDiagCompactFrames
+  PASS  寮€鍚椂鍐?*椤跺眰閿?* j['diagCompactFrames']锛堜笉鏄杩?args锛?
+  PASS  鍏抽棴鏃跺垹閿紙鏂囦欢淇濇寔骞插噣锛?
+  PASS  涓嶇 args锛堣閿槸鑷畾涔夐敭锛屼笉鏄?CLI 鏍囧織锛?
+  PASS  缁?_updateEngineArgs 涓茶钀界洏锛堜笌鍏跺畠鍚姩鍙傛暟鍚屼竴鍏ュ彛锛?
+  PASS  SettingsManager 鎻愪緵 diagCompactFrames 璇诲洖
+  PASS  璁剧疆椤靛紑鍏冲垵鍊煎彇鑷?engine_args锛坃args锛夛紝涓庤惤鐩樺悓婧?
+  PASS  璁剧疆椤靛洖璋冭皟鐢?setDiagCompactFrames
+  PASS  璁剧疆椤垫湁鍙鏍囬銆宑ompact 璇婃柇甯с€?
+  PASS  鎻愮ず鐢ㄦ埛闇€閲嶅惎寮曟搸鐢熸晥锛堜笌鍏跺畠鍚姩鍙傛暟涓€鑷达級
+  PASS  杩囨椂鏂囨銆屾壒娆?鍚庢帓鏈熴€嶅凡绉婚櫎
+  PASS  鏇挎崲涓哄瀹炴枃妗堬紙闄勪欢宸插彲鐢級
+
+diag_switch_test: 鍏ㄩ儴閫氳繃
+
+== error_attribution_test.dart ==
+  PASS  401 鏍囬褰掑洜
+  PASS  401 鈫?渚涘簲鍟嗚缃?
+  PASS  402 鏍囬褰掑洜
+  PASS  402 鈫?渚涘簲鍟嗚缃?
+  PASS  429 鏍囬褰掑洜
+  PASS  429 鈫?缃戠粶涓庨噸璇曡缃?
+  PASS  429 甯﹂噸璇曟鏁拌В閲?
+  PASS  timeout 鈫?缃戠粶璁剧疆
+  PASS  涓枃杩炴帴澶辫触 鈫?缃戠粶璁剧疆
+  PASS  abort 鍗曠嫭褰掑洜
+  PASS  abort 鏃犲姩浣?
+  PASS  鏈煡閿欒淇濈暀鍘熸枃
+  PASS  鏈煡閿欒鏃犺矾鐢?
+  PASS  绌洪敊璇厹搴曟枃妗?
+  PASS  No API key for 鈥?鈫?渚涘簲鍟嗚缃?
+  PASS  缂哄嚟璇佹爣棰樼偣鍚?API Key
+  PASS  鍏ㄥ皬鍐?no api key 鈫?渚涘簲鍟嗚缃?
+  PASS  missing api key 鈫?渚涘簲鍟嗚缃?
+  PASS  鍏ㄥぇ鍐?MISSING API KEY 鈫?渚涘簲鍟嗚缃?
+  PASS  410 + delisted 鈫?渚涘簲鍟?妯″瀷璁剧疆
+  PASS  410 鏍囬鐐瑰悕妯″瀷涓嶅彲鐢?
+  PASS  涓枃銆屽凡涓嬫灦銆嶁啋 渚涘簲鍟?妯″瀷璁剧疆
+  PASS  涓枃銆屽凡涓嬬嚎銆嶁啋 渚涘簲鍟?妯″瀷璁剧疆
+  PASS  ISSUE-068 鐪熸満 410 鍘熸枃 鈫?渚涘簲鍟?妯″瀷璁剧疆
+  PASS  ISSUE-068 鍘熸枃鏍囬 = 妯″瀷涓嶅彲鐢?
+  PASS  503 涓嶈 F2c 鎶㈣蛋锛堟棤 model 涓婁笅鏂囷級
+  PASS  Connection error. 鈫?缃戠粶璁剧疆
+  PASS  Connection error. 鏍囬褰掔綉缁?
+  PASS  Network Unreachable 鈫?缃戠粶璁剧疆
+  PASS  unknown model 鈫?渚涘簲鍟?妯″瀷璁剧疆
+  PASS  unsupported model 鈫?渚涘簲鍟?妯″瀷璁剧疆
+  PASS  Invalid Model 鈫?渚涘簲鍟?妯″瀷璁剧疆
+error_attribution: 鍏ㄩ儴閫氳繃
+
+== extension_ui_test.dart ==
+  PASS  select 瑙ｆ瀽 + 闇€鍥炴墽
+  PASS  confirm 瑙ｆ瀽
+  PASS  input 瑙ｆ瀽
+  PASS  editor 甯?prefill
+  PASS  notify 缂虹渷 info + 鍏嶅洖鎵?
+  PASS  setStatus 瑙ｆ瀽
+  PASS  setWidget 瑙ｆ瀽
+  PASS  setTitle 瑙ｆ瀽
+  PASS  set_editor_text 瑙ｆ瀽
+  PASS  鏈煡 method 杩斿洖 null 涓嶆姏
+  PASS  闈?extension_ui 甯ц繑鍥?null
+  PASS  缂?id 鐨勫抚鎷掓敹
+  PASS  4 涓璇濇璇锋眰杩?pending
+  PASS  fire-and-forget 涓嶈繘 pending
+  PASS  select 搴旂瓟缁勫抚姝ｇ‘
+  PASS  閲嶅搴旂瓟骞傜瓑涓㈠純
+  PASS  cancelAll 鍏ㄩ儴鍥?cancelled 涓旀竻琛?
+  PASS  cancelAll 鍚屾椂娓呰惤鐐圭姸鎬侊紙status/widget/title/editorText锛?
+  PASS  浜屾 cancelAll 绌鸿浆
+  PASS  setStatus 鍐欏叆
+  PASS  statusText 缂虹渷 = 娓呴櫎璇ラ敭
+  PASS  setWidget 鎸?placement 瀛?
+  PASS  widgetLines 缂虹渷 = 娓呴櫎
+  PASS  widgetPlacement 缂虹渷 aboveEditor
+  PASS  setTitle 瀛?lastTitle
+  PASS  set_editor_text 瀛?editorText
+
+extension_ui_test: 鍏ㄩ儴閫氳繃
+
+== friendly_error_test.dart ==
+  PASS  No API key for 鈥?璧?Key 鍒嗘敮锛堜笉钀藉厹搴曪級
+  PASS  鍘熷閿欒涓嶅悶鎺?
+  PASS  鍏ㄥ皬鍐?no api key
+  PASS  missing api key
+  PASS  鍏ㄥぇ鍐?MISSING API KEY
+  PASS  invalid api key锛堟棦鏈夎涔夛級
+  PASS  401锛堟棦鏈夎涔夛級
+  PASS  402 浣欓鍒嗘敮
+  PASS  429 闄愭祦鍒嗘敮
+  PASS  5xx 鍒嗘敮
+  PASS  缃戠粶鍒嗘敮
+  PASS  鏈煡閿欒浠嶈惤鍏滃簳
+  PASS  绌洪敊璇枃妗堜笉鍙?
+  PASS  淇墠琛ㄨ揪寮忕‘瀹炰涪 raw锛堝鐓у熀绾匡級
+  PASS  鍥炴墽棣栨浠嶆槸鍔ㄤ綔琛?
+  PASS  鍥炴墽淇濈暀鍘熷閿欒锛團2a 鍙栬瘉闂革級
+  PASS  鍥炴墽鏄崟琛岋紙hero 鍓爣棰樼敤涓偣鎷兼帴锛屼笉琚拺鏂級
+  PASS  鍥炴墽姣斾慨鍓嶈〃杈惧紡澶氬嚭 raw
+  PASS  raw 閲岀殑鎹㈣/鍒惰〃鎶樼畻鎴愮┖鏍?
+  PASS  瓒呴暱 raw 鎴柇甯︿笂闄?
+  PASS  raw 涓虹┖鏃跺彧鐣欏姩浣滆锛堜笉鍑┖閫犲師鏂囷級
+  PASS  410 Gone/delisted 鈫?妯″瀷涓嬫灦鍔ㄤ綔
+  PASS  F2c 涔熶繚鐣欏師濮嬮敊璇?
+  PASS  F2c 鍔ㄤ綔鎸囧悜銆岃缃?路 妯″瀷銆?
+  PASS  涓枃銆屽凡涓嬬嚎銆?
+  PASS  涓枃銆屽凡涓嬫灦銆?
+  PASS  no such model
+  PASS  model not found
+  PASS  model unavailable
+  PASS  ISSUE-068 鐪熸満 410 鍘熸枃
+  PASS  F2c 鍏抽敭璇嶏細410
+  PASS  F2c 鍏抽敭璇嶏細gone
+  PASS  F2c 鍏抽敭璇嶏細GONE
+  PASS  F2c 鍏抽敭璇嶏細delisted
+  PASS  F2c 鍏抽敭璇嶏細Decommissioned
+  PASS  F2c 鍏抽敭璇嶏細model not found
+  PASS  F2c 鍏抽敭璇嶏細no such model
+  PASS  F2c 鍏抽敭璇嶏細not available
+  PASS  F2c 鍏抽敭璇嶏細unavailable
+  PASS  F2c 鍏抽敭璇嶏細宸蹭笅鏋?
+  PASS  F2c 鍏抽敭璇嶏細宸蹭笅绾?
+  PASS  503 Service Unavailable 浠嶈蛋 5xx
+  PASS  502 浠嶈蛋 5xx
+  PASS  Connection error. 鈫?缃戠粶鍔ㄤ綔锛堜笉钀藉厹搴曪級
+  PASS  F2d 淇濈暀鍘熷閿欒
+  PASS  socket closed 鈫?缃戠粶鍔ㄤ綔
+  PASS  network unreachable 鈫?缃戠粶鍔ㄤ綔
+  PASS  杩炴帴澶辫触锛歴ocket closed 鈫?缃戠粶鍔ㄤ綔
+  PASS  澶у皬鍐欐棤鍏?Network
+  PASS  timed out 鈫?缃戠粶鍔ㄤ綔
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細connection
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細socket
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細network
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細timed out
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細timeout
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細ETIMEDOUT
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細ECONNREFUSED
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細ENOTFOUND
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細瓒呮椂
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細杩炴帴澶辫触
+  PASS  F2d 缃戠粶鍏抽敭璇嶏細缃戠粶
+  PASS  unknown model 鈫?妯″瀷涓嶅彲鐢ㄥ姩浣?
+  PASS  unsupported model 鈫?妯″瀷涓嶅彲鐢ㄥ姩浣?
+  PASS  invalid model锛堝ぇ灏忓啓鏃犲叧锛?
+  PASS  model not found锛團2c 鍥炲綊锛?
+  PASS  402 浠嶅綊浣欓
+  PASS  429 浠嶅綊闄愭祦
+  PASS  缂哄嚟璇佷紭鍏堜簬缃戠粶
+  PASS  503 浠嶅綊鏈嶅姟绔紓甯革紙椤哄簭鍥炲綊锛?
+  PASS  Request was aborted 鈫?涓鍔ㄤ綔锛堜笉钀藉厹搴曪級
+  PASS  涓绫讳繚鐣欏師濮嬮敊璇?
+  PASS  B4 涓鍏抽敭璇嶏細aborted
+  PASS  B4 涓鍏抽敭璇嶏細Aborted
+  PASS  B4 涓鍏抽敭璇嶏細cancelled
+  PASS  B4 涓鍏抽敭璇嶏細canceled
+  PASS  B4 涓鍏抽敭璇嶏細terminated
+  PASS  B4 涓鍏抽敭璇嶏細宸蹭腑姝?
+  PASS  B4 涓鍏抽敭璇嶏細宸插彇娑?
+  PASS  涓鍒嗘敮涓嶆姠缃戠粶锛堥『搴忓洖褰掞級
+  PASS  涓鍒嗘敮涓嶆姠浣欓
+  PASS  涓鍒嗘敮涓嶆姠闄愭祦
+  PASS  涓鍒嗘敮涓嶆姠缂哄嚟璇?
+  PASS  涓鍒嗘敮涓嶆姠妯″瀷涓嶅彲鐢?
+  PASS  鏈煡閿欒浠嶈惤鍏滃簳锛圔4 鍥炲綊锛?
+
+friendly_error: 鍏ㄩ儴閫氳繃
+
+== key_parse_test.dart ==
+  PASS  绾?key 鍘熸牱杩斿洖
+  PASS  涓や晶绌虹櫧鍓ユ帀
+  PASS  鎴愬鍙屽紩鍙峰墺鎺?
+  PASS  鎴愬鍗曞紩鍙峰墺鎺?
+  PASS  export 璧嬪€煎墺澹?
+  PASS  澶у啓鍚嶈祴鍊煎墺澹?
+  PASS  鍚崟涓瓑鍙风殑 key 鍘熸牱淇濈暀锛堟埅鏂?bug 鍥炲綊锛?
+  PASS  澶氫釜绛夊彿鍏ㄤ繚鐣?
+  PASS  缁撳熬绛夊彿涓嶅墺銆佷笉鍒ょ┖
+  PASS  璧嬪€煎彸渚у唴閮ㄧ瓑鍙蜂繚鐣?
+  PASS  灏忓啓鍚嶄笉璇垽涓鸿祴鍊硷紙涓嶅墺锛?
+  PASS  灏忓啓鍚?涓嶅墺澹?
+  PASS  灏忓啓鍚嶅甫 export 涔熶笉鍓?
+  PASS  绌轰覆杩斿洖 null
+  PASS  绾┖鐧借繑鍥?null
+  PASS  澶氳杩斿洖 null
+  PASS  娈嬬己璧嬪€硷紙鍙充晶涓虹┖锛夎繑鍥?null
+  PASS  鍗曡竟寮曞彿涓嶅姩
+  PASS  Export 棣栧瓧姣嶅ぇ鍐欎笉绠楄祴鍊艰鍙?
+  PASS  绛夊彿涓や晶绌烘牸鐓у墺
+  PASS  棣栧瓧姣嶅ぇ鍐欏悕涓嶇畻璧嬪€?
+  PASS  export + 寮曞彿缁勫悎鍓ュ共鍑€
+
+key_parse_test: 鍏ㄩ儴閫氳繃
+
+== latex_render_test.dart ==
+  PASS  涓婃爣鏁板瓧
+  PASS  甯岃厞瀛楁瘝锛堝懡浠ゅ悗鍚冧竴涓┖鏍?妗岄潰鍚屾琛屼负锛宭atex.js:696锛?
+  PASS  涓嬫爣
+  PASS  琛屽唴鍒嗗紡
+  PASS  澶嶅悎鍒嗗紡鍔犳嫭鍙?
+  PASS  骞虫柟鏍?
+  PASS  sum 涓婁笅闄愬叏鏄犲皠鎴愬姛
+  PASS   绗﹀彿
+  PASS  
+  PASS  鈮?
+  PASS  hat 缁勫悎绗?
+  PASS  瀹炴暟闆?
+  PASS  text 鍘熸牱
+  PASS  left/right 鍚炴帀
+  PASS  鏈煡鍛戒护鍥為€€
+  PASS  鏈棴鍚堢粍鍥為€€
+  PASS  绌哄紡鍥為€€
+  PASS  缁勫悎甯哥敤寮?
+  PASS  澶氫綅涓婃爣
+  PASS  nabla
+
+latex_render_test: 鍏ㄩ儴閫氳繃
+
+== layout_breakpoints_test.dart ==
+  PASS  OPPO 绔栧睆 360脳792锛圥iDensity.phone锛?
+  PASS  OPPO 妯睆 792脳360锛圥iDensity.phoneLandscape锛?
+  PASS  Pad 绔栧睆 854脳1280锛圥iDensity.tablet锛?
+  PASS  Pad 妯睆 1280脳854锛圥iDensity.wide锛?
+  PASS  699 瀹戒粛涓烘墜鏈烘。锛圥iDensity.phone锛?
+  PASS  700 瀹借繘鍏ュ钩鏉挎。锛圥iDensity.tablet锛?
+  PASS  1100脳500 浠嶆槸鎵嬫満妯睆锛圥iDensity.phoneLandscape锛?
+  PASS  1100脳501 鍥炶惤骞虫澘妗ｏ紙PiDensity.tablet锛?
+  PASS  1101 瀹借繘鍏ュ洓鏍忔。锛圥iDensity.wide锛?
+  PASS  900脳400 鎵嬫満妯睆锛圥iDensity.phoneLandscape锛?
+  PASS  900脳800 骞虫澘锛圥iDensity.tablet锛?
+layout_breakpoints: 鍏ㄩ儴閫氳繃
+
+== markdown_render_test.dart ==
+  PASS  H1
+  PASS  H2
+  PASS  娈佃惤
+  PASS  鏃犲簭鍒楄〃閫愭潯
+  PASS  鏈夊簭鍒楄〃淇濈暀缂栧彿
+  PASS  寮曠敤鍚堝苟
+  PASS  鍥存爮浠ｇ爜 + 璇█
+  PASS  鏀跺熬娈佃惤
+  PASS  鍥存爮鍐呭師鏍蜂繚鐣?
+  PASS  鏈棴鍚堝洿鏍忎笉鍚炴枃鏈?
+  PASS  娈靛唴杞崲琛?
+  PASS  bold
+  PASS  italic
+  PASS  inline code
+  PASS  link 甯?url
+  PASS  strikethrough
+  PASS  boldItalic
+  PASS  涓嶉厤瀵光啋鍘熸枃
+  PASS  绾枃鏈揩閫熻矾寰?
+  PASS  琛屽唴 math 娈?
+  PASS  璐у竵鏂囨湰涓嶈閰?
+  PASS  display math 鎴愬潡
+  PASS  displayMathOf 鍒ゅ畾
+
+markdown_render_test: 鍏ㄩ儴閫氳繃
+
+== mcp_config_test.dart ==
+== mcp list --json 瑙ｆ瀽 ==
+  PASS  瑙ｆ瀽鍑?2 涓湇鍔″櫒
+  PASS  HTTP 鍚嶈В鏋?
+  PASS  url 褰㈡€佽瘑鍒负 http
+  PASS  failed 涓嶇畻 ok
+  PASS  error 鍘熸枃淇濈暀
+  PASS  stdio 鍚嶈В鏋?
+  PASS  stdio 涓嶅垽涓?http
+  PASS  ok 褰㈡€佽瘑鍒?
+  PASS  tools 鍒楄〃瑙ｆ瀽
+  PASS  鏃?resources 瀛楁 鈬?false
+  PASS  resources:true 瑙ｆ瀽锛坧i 1.2.0 褰㈡€侊級
+  PASS  scope 瑙ｆ瀽
+  PASS  enabled=false 瑙ｆ瀽
+  PASS  exposure 瑙ｆ瀽
+== 瀹归敊 ==
+  PASS  鏃?JSON 鈫?绌哄垪琛?
+  PASS  闈炲璞℃潯鐩涓㈠純
+  PASS  servers 闈炴暟缁?鈫?绌哄垪琛?
+  PASS  鍧?JSON 鈫?绌哄垪琛紙涓嶆姏锛?
+== buildMcpAddArgs锛歴tdio ==
+  PASS  stdio 鍙傛暟椤哄簭涓庡垎闅旂
+== buildMcpAddArgs锛歨ttp ==
+  PASS  http 褰㈡€佷笉鍚?-- 鍒嗛殧
+== buildMcpAddArgs锛氶潪娉曡緭鍏?==
+  PASS  绌哄悕绉版姏 ArgumentError
+  PASS  stdio 缂哄懡浠ゆ姏 ArgumentError
+  PASS  鏈煡 exposure 涓嶅啓鍏ュ弬鏁?
+== OAuth URL 鎻愬彇 ==
+  PASS  鎻愬彇棣栦釜 http(s) URL
+  PASS  鏃?URL 鈫?null
+== 椤圭洰绾?mcp.json 鍚嶇О绱㈠紩 ==
+  PASS  鍚嶇О鎺掑簭
+  PASS  mcpServers 闈炲璞?鈫?绌?
+  PASS  鍧?JSON 鈫?绌?
+== 鏆撮湶妯″紡鏂囨 ==
+  PASS  妯″紡闆嗗悎涓?CLI 涓€鑷?
+  PASS  hidden 鏂囨鏍囨槑鍋滅敤
+  PASS  鏈煡妯″紡鍘熸牱杩斿洖
+== mcp.json 閰嶇疆瑙嗗浘锛圛SSUE-082锛?=
+  PASS  瑙ｆ瀽鍑?3 涓潯鐩?
+  PASS  璇诲彇鏈嶅姟鍣ㄧ骇 exposure
+  PASS  url 鏉＄洰 = 瀹氫箟鍨?
+  PASS  toolExposure 璁℃暟
+  PASS  缂虹渷 exposure = codemode
+  PASS  鏃?command/url/type = 瑕嗙洊鍨?
+  PASS  鍧?JSON 鈬?绌?map锛堝睍绀哄眰涓嶇寽锛?
+  PASS  mcpServers 闈炲璞?鈬?绌?map
+  PASS  鍒悕鍚堟硶銆乵odel-only 闈炴硶锛圡CP 鍙湁 4 绾э級
+== setMcpExposureIn锛氫繚鐣欏瓧娈碉紙ISSUE-082锛?=
+  PASS  鍐欏叆 exposure
+  PASS  command/args 淇濈暀锛堣蛋 CLI add 浼氫涪锛?
+  PASS  env 淇濈暀
+  PASS  椤跺眰閿繚鐣?
+  PASS  鍏朵粬鏈嶅姟鍣ㄩ€愬瓧淇濈暀
+  PASS  淇濈暀鍘熺缉杩?+ 鏈熬鎹㈣锛堝榻?pi editMcpServers锛?
+== setMcpExposureIn锛歱i 鍐欏洖璇箟锛圛SSUE-082锛?=
+  PASS  codemode 鍐欓潪瑕嗙洊椤?鈬?鍒犻敭锛堝洖榛樿锛宲i config.js:139-144锛?
+  PASS  codemode 鍐欒鐩栭」 鈬?淇濈暀閿?
+  PASS  null 鈬?鍒犻敭
+  PASS  鍒悕 codemode-deferred 钀界洏涓?codemode
+  PASS  鍒悕缁忚鑼冨寲鍚庡悓灞炪€屽啓榛樿 鈬?鍒犻敭銆?
+== setMcpExposureIn锛氬け璐ラ棴鍚堬紙ISSUE-082锛?=
+  PASS  鏈煡鏈嶅姟鍣?鈬?鎶涢敊
+  PASS  model-only 鈬?鎶涢敊锛堢浜旂骇鍦?MCP 涓嶅彲杈撅級
+  PASS  鍧?JSON 鈬?鎶涢敊
+  PASS  mcpServers 闈炲璞?鈬?鎶涢敊
+  PASS  绌烘枃浠堕噷鏃犺鏈嶅姟鍣?鈬?鎶涢敊
+== setMcpToolExposureIn锛圛SSUE-082锛?=
+  PASS  鏂板宸ュ叿绾ц鐩?
+  PASS  鏈姩鍚屾潯鐩叾浠栧瓧娈?
+  PASS  鍒犳渶鍚庝竴鏉?鈬?鍒?toolExposure 閿?
+  PASS  鍏佽鍐欏惈 * 鐨勫尮閰嶅紡
+  PASS  瑕嗙洊鍚岄敭銆佷繚鐣欏叾浠栬鐩?
+  PASS  瑕嗙洊鍊煎悓鏍疯蛋鍒悕褰掍竴
+  PASS  鍒犻櫎鍗曟潯瑕嗙洊鍚庡叾浣欎繚鐣?
+  PASS  绌哄伐鍏峰悕 鈬?鎶涢敊
+  PASS  闈炴硶 exposure 鈬?鎶涢敊
+  PASS  toolExposure 缁撴瀯鍧?鈬?鎶涢敊锛堜笉瑕嗙洊锛?
+  PASS  鏈煡鏈嶅姟鍣?鈬?鎶涢敊
+  PASS  瑕嗙洊鍨嬫潯鐩悓鏍峰彲鍐欏伐鍏风骇瑕嗙洊
+  PASS  鍧?JSON 鈬?鎶涢敊
+
+mcp_config_test: 鍏ㄩ儴閫氳繃
+
+== mindmap_layout_test.dart ==
+  PASS  鍗曡妭鐐规棤瀛?
+  PASS  妗?= 鏂囨湰 + 鍐呰竟璺?
+  PASS  棣栬妭鐐归敋鍦?(kMindmapLeft, kMindmapTop)
+  PASS  鍐呭瀹?= 鏈€鍙崇紭 + 涓庡乏渚у绉扮殑鐣欑櫧
+  PASS  鍐呭楂?= 鏈€涓嬬紭 + 涓庝笂鏂瑰绉扮殑鐣欑櫧
+  PASS  鍏勫紵鎸夎В鏋愰『搴忚嚜涓婅€屼笅
+  PASS  鍏勫紵琛岄棿璺?= kMindmapGapY
+  PASS  鐖惰妭鐐瑰瀭鐩村眳涓簬棣栧熬瀛愯妭鐐?
+  PASS  鍚屾繁搴﹁惤鍦ㄥ悓涓€鍒楋紙宸︾紭瀵归綈锛?
+  PASS  瀛愬垪宸︾紭 = 鐖跺垪鍙崇紭 + 鍒楅棿璺?
+  PASS  depth1 涓や釜鑺傜偣宸︾紭瀵归綈锛堝悓鍒楋紝涓嶆寜鍚勮嚜瀹藉眳涓級
+  PASS  绗簩鍒楄捣鐐圭敱绗竴鍒?*鏈€瀹?*鑰呭喅瀹?
+  PASS  绐勫厔寮熶笉浼氭妸鍒楁尋绐?
+  PASS  depth2 鍚屽垪锛堢埗瀛愬榻愪笉鍙楀悇鑷爣绛惧绐勫奖鍝嶏級
+  PASS  measure 姣忎釜鑺傜偣涓€娆★紝涓旀敹鍒扮湡瀹?depth
+  PASS  鍒楀鍙楁祴閲忓櫒鎹㈣涓婇檺绾︽潫
+  PASS  涓よ酱閮戒笉瓒?鈫?涓嶇缉鏀?
+  PASS  涓よ酱鎭板ソ绛夊昂瀵?鈫?涓嶇缉鏀撅紙杈圭晫锛?
+  PASS  浠呰秴瀹?鈫?鐢卞鍐冲畾
+  PASS  浠呰秴楂?鈫?鐢遍珮鍐冲畾锛坧hase-63 淇簳閮ㄨ鍒囷級
+  PASS  涓よ酱閮借秴 鈫?鍙栨洿灏忚€咃紙瀹芥洿绱э級
+  PASS  涓よ酱閮借秴涓旈珮搴︽洿绱?鈫?鐢遍珮鍐冲畾
+  PASS  楂樺害杞?0/璐?鈫?璇ヨ酱涓嶈闄?
+  PASS  瑙嗗彛瀹?0/璐?鈫?鎷掔粷缂╂斁锛堜笉鐢绘垚闅愬舰锛?
+  PASS  瓒呭鏍?缂╂斁鍚庝袱杞撮兘鍦ㄦ鍐?
+  PASS  瓒呴珮鏍?缂╂斁鍚庝袱杞撮兘鍦ㄦ鍐?
+  PASS  涓よ酱閮借秴 缂╂斁鍚庝袱杞撮兘鍦ㄦ鍐?
+  PASS  灏忔爲 缂╂斁鍚庝袱杞撮兘鍦ㄦ鍐?
+  PASS  銆宺oot銆嶅湪鍐呭妗嗗唴
+  PASS  銆屾覆鏌撲紭鍖栥€嶅湪鍐呭妗嗗唴
+  PASS  銆宮emo銆嶅湪鍐呭妗嗗唴
+  PASS  銆屾祬姣旇緝銆嶅湪鍐呭妗嗗唴
+  PASS  銆岃櫄鎷熷垪琛ㄣ€嶅湪鍐呭妗嗗唴
+  PASS  銆岀姸鎬佺鐞嗐€嶅湪鍐呭妗嗗唴
+  PASS  鏇存繁鏇村鐨勬爲鑷劧瀹芥洿澶э紙闇€瑕佺缉鏀剧殑鏉ユ簮锛?
+  PASS  娣卞害娌挎爲閫掑
+  PASS  鎶婃繁鏍戝杩涙皵娉″搴︽椂纭疄闇€瑕佺缉鏀?
+  PASS  鍔犱笂 360 楂樺害棰勭畻鍚庣缉鏀惧彧澧炰笉鍑?鈫?搴曢儴涓嶄細鍐嶈瑁?
+  PASS  娣辨爲鍦?360 妗嗛珮鍐呭畬鏁存斁寰椾笅
+
+mindmap_layout_test: 鍏ㄩ儴閫氳繃
+
+== mindmap_render_test.dart ==
+  PASS  鏍硅妭鐐瑰墺 ((..))
+  PASS  涓変釜涓€绾у瓙鑺傜偣
+  PASS  浜岀骇缂╄繘鍏ユ爤
+  PASS  size 缁熻
+  PASS  Tab 缂╄繘鍚岀骇
+  PASS  瑁呴グ鎷彿鍏ㄥ墺闄?
+  PASS  缂?mindmap 澶粹啋null
+  PASS  鍙湁澶存棤鑺傜偣鈫抧ull
+  PASS  璺崇骇缂╄繘瀹藉鎴栨嫆缁濆潎鍙紝涓嶅緱宕╂簝
+  PASS  绌烘枃鏈啋null
+  PASS  鍥為€€缂╄繘鎸傚埌鏍?
+
+mindmap_render_test: 鍏ㄩ儴閫氳繃
+
+== model_default_test.dart ==
+  PASS  琛ヤ竵鍙湁涓や釜閿?
+  PASS  defaultProvider 姝ｇ‘
+  PASS  defaultModel 姝ｇ‘
+  PASS  鏍囩 = provider/modelId
+  PASS  鍙湁妯″瀷鏃剁渷鐣?provider
+  PASS  鍙湁 provider 鈬?绌轰覆
+  PASS  绌鸿〃 鈬?绌轰覆
+  PASS  涓や晶绌虹櫧琚鍓?
+  PASS  鍚堝苟淇濈暀鍏跺畠椤跺眰閿?
+  PASS  鍚堝苟鍐欏叆榛樿妯″瀷
+model_default_test: 10 閫氳繃 / 0 澶辫触
+
+== model_picker_test.dart ==
+  PASS  鈶?缂?type 鈬?chat锛坧i getModelType 璇箟锛?
+  PASS  鈶?type=chat 鈬?chat
+  PASS  鈶?type=classifier 鈬?classifier
+  PASS  鈶?type=decision 鈬?decision
+  PASS  鈶?type 鍘荤┖鐧?杞皬鍐?
+  PASS  鈶?绌轰覆 type 鈬?chat
+  PASS  鈶?鍙湁 chat 鏄璇濇ā鍨?
+  PASS  鈶?decision 涓嶆槸瀵硅瘽妯″瀷
+  PASS  鈶?鏃?id 鏃跺吋瀹?modelId
+  PASS  鈶?id 鍘荤┖鐧?
+  PASS  鈶?claude-haiku-5-5 鈬?NEW
+  PASS  鈶?gpt-6-luna 鈬?NEW
+  PASS  鈶?modelId 鍐欐硶鍚屾牱鍛戒腑
+  PASS  鈶?鏃фā鍨嬩笉璇爣 NEW
+  PASS  鈶?鎸?id 绮剧‘鍖归厤锛坥penrouter 鍓嶇紑 id 涓嶈鏍囷級
+  PASS  鈶?鏂板闆嗗悎鍙湁 1.1.0 涓ら」
+  PASS  鈶?鎭掑畾涓ょ粍
+  PASS  鈶?绗竴缁勬爣棰?= 瀵硅瘽妯″瀷
+  PASS  鈶?绗簩缁勬爣棰?= 鍒嗙被鍣?路 鍐崇瓥妯″瀷
+  PASS  鈶?鍙湁 chat 缁?selectable=true
+  PASS  鈶?鏉＄洰鎸?type 鍒嗘祦
+  PASS  鈶?chat 缁勬瘡琛屽彲閫?
+  PASS  鈶?鍒嗙被鍣?鍐崇瓥琛屼笉鍙€?
+  PASS  鈶?闈炲璇濈粍鍚?classifier 涓?decision
+  PASS  鈶?闈炲璇濈粍甯︾敤閫旇鏄?
+  PASS  鈶?璇存槑鏂囨鐐规槑 classify / 涓嶅彲璁句负榛樿
+  PASS  鈶?缁勫唴淇濇寔杈撳叆椤哄簭
+  PASS  鈶?NEW 鍙惤鍦?1.1.0 鏂板琛?
+  PASS  鈶?鍒嗙被鍣?gpt-6-luna 涔熷甫 NEW
+  PASS  鈶?绌哄垪琛?鈬?涓ょ粍绌哄３銆佷笉鎶涘紓甯?
+  PASS  鈶?绌哄垪琛ㄤ袱缁勯兘娌¤
+  PASS  鈶?绌鸿〃鏉＄洰鎸?chat 鍏滃簳
+  PASS  鈶?鏈煡 type 鍏ㄨ惤闈炲璇濈粍銆佷笉鎶涘紓甯?
+  PASS  鈶?鏈煡 type 涓€寰嬩笉鍙€夛紙淇濆畧锛?
+  PASS  鈶?绌烘煡璇?鈬?鍏ㄩ儴
+  PASS  鈶?绾┖鐧?鈬?鍏ㄩ儴
+  PASS  鈶?鎸?id 鍛戒腑
+  PASS  鈶?鎸?provider 鍛戒腑
+  PASS  鈶?绌烘牸鍒嗚瘝 AND
+  PASS  鈶?澶氳瘝 AND 涓嶅懡涓?
+  PASS  鈶?鏃犲尮閰?鈬?绌?
+  PASS  鈶?绾┖鐧芥煡璇㈠尮閰?
+  PASS  鈶?淇濇寔杈撳叆椤哄簭
+model_picker_test: 43 閫氳繃 / 0 澶辫触
+
+== notification_permission_test.dart ==
+  PASS  API 24 涓嶉渶瑕佽姹傦紙鏃犺鏉冮檺锛?
+  PASS  API 32 涓嶉渶瑕佽姹傦紙Android 12锛?
+  PASS  API 33 + 鏈巿鏉?鈬?璇锋眰
+  PASS  API 36 + 鏈巿鏉?鈬?璇锋眰
+  PASS  API 33 + 宸叉巿鏉?鈬?涓嶅啀璇锋眰
+  PASS  API 36 + 宸叉巿鏉?鈬?涓嶅啀璇锋眰
+閫昏緫娴嬭瘯锛氬叏閮ㄩ€氳繃
+
+== npm_asset_contract_test.dart ==
+  璧勪骇锛欶:\workspace\pi-mobile\pipocket\app/assets/engine/npm.tgz锛?389735 B锛?
+  PASS  npm.tgz 鍙В鍖呬笖鍚枃浠舵潯鐩?
+  PASS  椤跺眰鍙湁涓€涓洰褰曪紙rel.skip(1) 濂戠害锛?
+  椤跺眰鐩綍锛歯pm锝滄枃浠舵潯鐩?1948 涓?
+  PASS  skip(1) 鍚庢病鏈夌┖璺緞锛堝惁鍒欎細寰€鐩綍璺緞鍐欐枃浠讹級
+  PASS  瑙ｅ帇鍚庡叆鍙?<support>/npm/bin/npm-cli.js 蹇呯劧瀛樺湪锛坋xtractNpm 鐨勫箓绛夊垽鎹級
+  PASS  鍚?package.json锛坣pm CLI 鑷渚濇嵁锛?
+  PASS  鍚?lib/ 鐩綍锛坣pm CLI 渚濊禆鏍戯級
+  PASS  bin/npm-cli.js 鎭板ソ涓€涓潯鐩?
+  PASS  bin/npm-cli.js 鏄櫘閫氭枃浠讹紙涓嶆槸鐩綍/绗﹀彿閾炬帴锛?
+
+npm_asset_contract_test: 鍏ㄩ儴閫氳繃
+
+== npm_degrade_test.dart ==
+  PASS  _injectNpmCommand 鍙畾浣?
+== 鍏ュ彛缂哄け鍒嗘敮锛氭竻鐞嗛檲鏃у€硷紙ISSUE-096锛?=
+  PASS  鍏堝垽銆屽叆鍙ｄ笉瀛樺湪銆?
+  PASS  鍏ュ彛缂哄け鏃?*绉婚櫎** npmCommand锛堜笉鏄暀鐫€锛?
+  PASS  鍙竻鑷繁鍐欒繃鐨勯偅鏉★紙鐢ㄦ埛鑷畾涔夊懡浠や笉鍔級
+  PASS  娓呯悊瑕佽惤鐩?
+  PASS  娓呭畬鎵?return
+== 鍏ュ彛瀛樺湪鐨勫垎鏀細鍙ｅ緞涓嶅洖褰?==
+  PASS  鍏ュ彛瀛樺湪鏃舵墠浼氳蛋鍒版敞鍏ラ€昏緫
+  PASS  娉ㄥ叆褰㈡€佷笉鍙?
+  PASS  鐢ㄦ埛鑷畾涔?npmCommand 浠嶈灏婇噸锛堝垽鎹瓨鍦級
+== 3B.3锛歯pm 缂哄け鏃舵嫆缁濇贩鍚堣祫浜э紝鎻愮ず鏁寸粍閲嶈 ==
+  PASS  鍚姩璺緞璋冪敤 extractNpm()
+  PASS  extractNpm 鍦?_injectNpmCommand **涔嬪墠**锛堝厛琛ョ洰褰曞啀鍐冲畾娉ㄥ叆锛?
+  PASS  鍚姩鍓嶆牳楠?pi/npm 缁勫悎鏍囪涓庡叧閿叆鍙?
+  PASS  娣峰悎鐘舵€佹槑纭姹傛暣缁勯噸瑁?
+
+npm_degrade_test: 鍏ㄩ儴閫氳繃
+
+== pi110_features_test.dart ==
+  PASS  鈶?璧峰宸ュ叿鍗¤繍琛屼腑
+  PASS  鈶?aborted=true 鈬?宸ュ叿鍗＄珛鍒汇€屽凡涓銆?
+  PASS  鈶?涓 鈮?澶辫触锛坕sError=false锛?
+  PASS  鈶?aborted=false 娓呰鐩?鈬?鏂拌疆娆￠敊璇収甯告樉绀哄け璐?
+  PASS  鈶?缂?aborted 瀛楁锛坧i 1.0.4锛変笉鎶涘紓甯?
+  PASS  鈶?缂哄瓧娈?鈬?淇濇寔鏀瑰姩鍓嶈涓猴紙涓嶆竻杩愯鎬侊級
+  PASS  鈶?durationMs=1700 鈬?寰芥爣 1.7s
+  PASS  鈶?杈撳嚭鍥炲～涓嶅彈褰卞搷
+  PASS  鈶?瀹炴椂缁熻鐢ㄥ紩鎿庡€?1.7s
+  PASS  鈶?缂?durationMs 鈬?seconds 浠嶄负 null锛堝洖钀借嚜绠楋級
+  PASS  鈶?fmtToolMs(400) = 0.4s
+  PASS  鈶?plain 鍒楄〃锛氬湪鍒楄〃鍐?鈬?寮€
+  PASS  鈶?plain 鍒楄〃锛氫笉鍦ㄥ垪琛ㄥ唴 鈬?鍏?
+  PASS  鈶?defaultTools 缂虹渷 鈬?鍥炶惤 kDefaultEnabledToolNames
+  PASS  鈶?绾閲忓熀绾垮惈 pi 榛樿 read/edit
+  PASS  鈶?-write 鈬?鍏?
+  PASS  鈶?+codemode 鈬?寮€
+  PASS  鈶?澧為噺鍩虹嚎涓嶅惈 powershell
+  PASS  鈶?resolveDefaultTools(+grep) 鍚?grep
+  PASS  鈶?resolveDefaultTools(-read) 鍘?read
+  PASS  鈶?绾閲忚繘 鈬?绾閲忓嚭锛堜笉娣风敤锛?
+  PASS  鈶?绾閲忥細+codemode / -write 淇濈暀
+  PASS  鈶?绾閲忥細鍏?鈬?+codemode 鍑€娑堝け
+  PASS  鈶?鍏?codemode 涓嶅姩 -write
+  PASS  鈶?plain 杩?鈬?绾閲忓嚭锛堜笉娣风敤锛?
+  PASS  鈶?plain锛氬紑 edit 鈬?鍙ˉ鍩虹嚎宸紓 -write
+  PASS  鈶?plain锛氬叧 bash 鈬?-bash + 鍩虹嚎宸紓
+  PASS  鈶?鏃犲€?鈬?绾閲忚捣姝ワ紙涓嶅啓 App 鍏ㄩ噺 plain 娓呭崟锛?
+  PASS  鈶?鏃犲€煎紑 codemode 鈬?淇濅綇 App 榛樿 powershell + 鏂伴」
+  PASS  鈶?鎵ц寮€濮嬪氨寤哄嚭宸ュ叿浣?
+  PASS  鈶?鎵ц鏈熷崱鐗囦负銆岃繍琛屼腑銆?
+  PASS  鈶?鍗＄墖甯﹀伐鍏峰悕
+  PASS  鈶?鏍囪缁撴瀯鎬у埛鏂帮紙椤甸潰閲嶇粯锛?
+  PASS  鈶?鍚?id 閲嶅 start 涓嶅彔鍗★紙骞傜瓑锛?
+  PASS  鈶?message_end 閲嶅缓鍚庯紙宸ュ叿鍦ㄩ锛変粛涓鸿繍琛屼腑
+  PASS  鈶?缁撴潫鍚庝粛鍙湁涓€寮犲崱锛堟棤閲嶅锛?
+  PASS  鈶?缁撴潫鍚庡～杈撳嚭 + 寮曟搸鑰楁椂 60.0s
+  PASS  鈶?涓鍓嶅崱鐗囦负杩愯涓?
+  PASS  鈶?鎸夊仠姝?鈬?鎵ц鏈熷崱鐗囧嵆鏃躲€屽凡涓銆?
+  PASS  鈶?寮曟搸琛ユ姤 error 鈬?浠嶆樉绀哄凡涓涓斾繚鐣欒€楁椂 2.5s
+  PASS  鈶?涓鍚庡崱涓恒€屽凡涓銆?
+  PASS  鈶?鏉冨▉閲嶅缓鍚庛€屽凡涓銆嶅崱涓嶄涪
+  PASS  鈶?涓鍚庝粛鍥炲～寮曟搸鑰楁椂 9.0s
+  PASS  鈶?甯у簭锛氭墽琛屾湡鍗′负杩愯涓?
+  PASS  鈶?甯у簭锛氫腑姝㈠洖鎵у厛濉€屽凡涓 + 9.0s銆?
+  PASS  鈶?甯у簭锛氭潈濞侀噸寤哄悗銆屽凡涓 + 鑰楁椂銆嶅崱蹇呴』淇濈暀锛堟湰杞牴鍥犲洖褰掞級
+  PASS  鈶?甯у簭锛歴ettle 鍚庡崱鐗囦粛鍦?
+  PASS  鈶?甯у簭2锛氶噸寤哄悗鏈変竴寮犲崱
+  PASS  鈶?甯у簭2锛氭墽琛屾湡鍗′负杩愯涓紙鍧楀凡瀛樺湪鏃跺彧缃綅锛屼笉鍙犲崱锛?
+  PASS  鈶?甯у簭2锛氬崱鍦ㄥ凡鍚告敹娑堟伅閲屼篃蹇呴』鍦ㄩ噸寤哄悗淇濈暀锛堢浜屾牴鍥犲洖褰掞級
+pi110_features_test: 50 閫氳繃 / 0 澶辫触
+
+== rail_ime_layout_test.dart ==
+  PASS  鍩虹嚎锛氳建閬撶洅楂?320dp锛?60 鈭?SafeArea top 40锛?
+  PASS  鍩虹嚎锛歷iewInsets.bottom = 215.75dp锛堥敭鐩橀《杈?577px锛?
+  PASS  鍩虹嚎锛氭湭琚敭鐩樿鐩栫殑鍙甯?104.25dp锛堝鏍稿€?417px锛?
+  PASS  姝ｅ父 iconOnly 杞ㄩ亾鍥烘湁楂?262dp
+  PASS  鐪熸満妯睆锛氶敭鐩樺脊璧峰繀椤昏繘鍏ョ揣鍑戣建閬擄紙262dp 瑁呬笉杩?104.25dp锛?
+  PASS  鐪熸満妯睆锛氭棤閿洏鏃朵笉鍘嬬缉锛堝瑙備笌鏀瑰姩鍓嶄竴鑷达級
+  PASS  鍥涢」鍧囧垎锛氭瘡椤?26.0625dp 鈮?鍥炬爣 20dp锛堝洓椤瑰浘鏍囧叏閮ㄥ畬鏁村彲瑙侊級
+  PASS  鍥涢」鍚堣 104.25dp 鈮?鍙甯?104.25 dp锛堟棤婧㈠嚭锛?
+  PASS  绗?4 椤癸紙璁剧疆锛夊懡涓尯搴曡竟 y=143.25 鈮?IME 椤惰竟 y=144.25锛?px 钀藉湪閿洏鍐咃級
+  PASS  鍙甯︿綅浜?y=40.0..144.25锛堝叏鍦ㄩ敭鐩樹箣涓婏級
+  PASS  姝ｅ父鍥涙爮杞ㄩ亾鍥烘湁楂?326dp锛堝惈鐗堟湰鍙凤級
+  PASS  骞虫澘绔栧睆 854脳1280锛氶渶 >910.0dp 鐨勯敭鐩樻墠鍘嬬缉 鈬?鐪熸満涓嶈Е鍙?
+  PASS  骞虫澘妯睆锛坵ide锛?280脳854锛氶渶 >484.0dp 鐨勯敭鐩樻墠鍘嬬缉 鈬?鐪熸満涓嶈Е鍙?
+  PASS  骞虫澘绔栧睆 300dp 閿洏锛氫粛璧版甯歌建閬擄紙琛屼负涓嶅彉锛?
+  PASS  骞虫澘妯睆 400dp 閿洏锛氫粛璧版甯歌建閬擄紙琛屼负涓嶅彉锛?
+  PASS  鎵嬫満妯睆鏃犻敭鐩橈紙available 320dp锛夛細涓嶅帇缂?
+  PASS  nav.dart锛歅iRail 娑堣垂 viewInsets锛堜慨鐨勫氨鏄€宺ail 涓嶆秷璐?IME inset銆嶏級
+  PASS  nav.dart锛氬帇缂╁垽鎹甫 ime > 0 鍓嶇疆锛堟棤閿洏鎬佺粷涓嶅帇缂╋級
+  PASS  nav.dart锛氭壘寰楀埌绱у噾杞ㄩ亾鍒嗘敮
+  PASS  绱у噾杞ㄩ亾鐢?Expanded 鍧囧垎鍙甯︼紙鏀瑰洖鍥哄畾椤归珮 鈫?鍥涢」浼氶噸鏂版帀杩涢敭鐩樺甫锛?
+  PASS  绱у噾杞ㄩ亾瀵瑰叏閮ㄥ鑸」鐢熸晥锛堜笉鏄‖缂栫爜瀛愰泦锛?
+  PASS  杞ㄩ亾浠嶆槸 4 涓鑸」锛堝紩鎿?浼氳瘽/鑱婂ぉ/璁剧疆锛?
+  PASS  闈炵洰鏍囷細杞ㄩ亾瀹藉害/褰㈡€佹湭鏀癸紙浠嶆槸 56/76dp锛?
+  PASS  nav.dart 灏哄甯搁噺 topPad = iconOnly ? 10.0 : 14.0锛堜笌闀滃儚涓€鑷达級
+  PASS  nav.dart 灏哄甯搁噺 logo = iconOnly ? 32.0 : 38.0锛堜笌闀滃儚涓€鑷达級
+  PASS  nav.dart 灏哄甯搁噺 logoGap = iconOnly ? 12.0 : 14.0锛堜笌闀滃儚涓€鑷达級
+  PASS  nav.dart 灏哄甯搁噺 itemHeight = iconOnly ? 44.0 : 52.0锛堜笌闀滃儚涓€鑷达級
+  PASS  nav.dart 灏哄甯搁噺 bottomPad = iconOnly ? 8.0 : 12.0锛堜笌闀滃儚涓€鑷达級
+  PASS  nav.dart 鍗曢」鍗犱綅 = 椤归珮 + 涓婁笅鍚?3dp锛堜笌闀滃儚涓€鑷达級
+  PASS  nav.dart 鐗堟湰鍙峰潡 16.0dp锛堜笌闀滃儚涓€鑷达級
+  PASS  main.dart锛氱珫灞忥紙PiDensity.phone锛変粛璧?PiBottomNav
+  PASS  main.dart锛氱珫灞忓垎鏀笉鍚?PiRail 鈬?绔栧睆琛屼负涓庢湰娆℃敼鍔ㄦ棤鍏?
+  PASS  main.dart锛氬叏灞€ IME 缂╂斁浠嶅叧闂紙涓嶆敼 Phase-82 鐨?ColorOS 缁撹锛?
+  PASS  chat_page.dart锛氳緭鍏ュ尯浠嶈嚜琛屾秷璐?viewInsets锛圛SSUE-036 璺緞鏈姩锛?
+rail_ime_layout: 鍏ㄩ儴閫氳繃
+
+== resource_catalog_test.dart ==
+== resourcesFromCommands锛氫笁绫绘潵婧愮瓫閫?==
+  PASS  鍙繚鐣?skill/prompt锛坋xtension 涓嶈锛?
+  PASS  鎻愮ず妯℃澘鍚?= 鏂囦欢鍚?
+  PASS  argument-hint 瑙ｆ瀽
+  PASS  鎻愮ず妯℃澘 path 瑙ｆ瀽
+  PASS  鎶€鑳藉悕鍓ユ帀 skill: 鍓嶇紑
+  PASS  scope 瑙ｆ瀽
+  PASS  椤圭洰绾?scope 瑙ｆ瀽
+  PASS  缂?baseDir 鈬?null锛堜笉閫犲亣璺緞锛?
+== resourcesFromCommands锛氶『搴?/ 鍘婚噸 / 瀹归敊 ==
+  PASS  淇濇寔 pi 缁欑殑椤哄簭锛堜笉閲嶆帓锛?
+  PASS  鍚屽悕鍚岀被鍘婚噸锛坰kill:a 涓?prompt a 涓嶅悓绫伙紝淇濈暀锛?
+  PASS  绌哄悕瀛楁潯鐩涪寮?
+  PASS  skill: 鍓嶇紑鍚庝负绌?鈬?涓㈠純
+  PASS  null 鈬?绌?
+  PASS  闈?List 鈬?绌?
+  PASS  鍏冪礌闈?Map 鈬?璺宠繃
+  PASS  缂?sourceInfo 鈬?path=null 涓?hasPath=false
+  PASS  鏈煡 scope 鈬?鏈爣娉ㄦ枃妗?
+== themeEntriesFrom ==
+  PASS  鍙 .json 涓斿幓閲嶏紙鍚ぇ灏忓啓鍚庣紑锛?
+  PASS  鍚嶇О鍘诲悗缂€ + 鎸夊悕鎺掑簭
+  PASS  绫诲埆/鏉ユ簮鍥哄畾
+  PASS  绌虹洰褰?鈬?绌?
+  PASS  绌哄悕/鍏ㄧ┖鐧?鈬?璺宠繃
+  PASS  鏄惧紡鐩綍 鈬?scope=path锛坰ettings.themes锛?
+  PASS  鏈紶 dir 鈬?涓嶇粰璺緞锛?*涓嶇紪閫?* <pihome>/themes/鈥︼級
+  PASS  浼犱簡 dir 鈬?濡傚疄濉叏璺緞
+  PASS  dir 鏈熬甯︽枩鏉犱笉閲嶅
+== 鏂囨 ==
+  PASS  鎶€鑳芥爣棰?
+  PASS  妯℃澘鏍囬
+  PASS  涓婚鏍囬
+  PASS  鏉ユ簮寰芥爣鏂囨
+  PASS  鏈煡鏉ユ簮鍘熸牱杩斿洖
+  PASS  鎶€鑳界┖鎬佺粰鐩綍涓庢枃浠跺悕
+  PASS  鎶€鑳界┖鎬佺粰鍛藉悕瑙勫垯
+  PASS  妯℃澘绌烘€佺粰鐩綍涓庨潪閫掑綊
+  PASS  涓婚绌烘€佸瀹炴爣娉ㄣ€屽 App 鏄惁鐢熸晥鏈獙璇併€?
+
+resource_catalog_test: 鍏ㄩ儴閫氳繃
+
+== restart_policy_test.dart ==
+  PASS  绗?1 娆￠噸鍚欢杩?1s
+  PASS  绗?2 娆￠噸鍚欢杩?2s
+  PASS  绗?3 娆￠噸鍚欢杩?4s
+  PASS  绗?4 娆′笉鍐嶉噸鍚紙3 娆′笂闄愶級
+  PASS  瓒呯晫娆℃暟瀹夊叏杩斿洖 null锛堜笉鎶涘紓甯革級
+  PASS  鐢ㄦ埛宸插仠姝?鈫?姘镐笉閲嶅惎
+  PASS  闈?running 涓嶈嚜鍔ㄩ噸璇?
+  PASS  寤惰繜灏侀《 4s锛堟棤鎸囨暟鐖嗙偢锛?
+  PASS  maxAttempts = 3锛堜笌 ISSUE-031 瑙勬牸涓€鑷达級
+
+restart_policy_test: 鍏ㄩ儴閫氳繃
+
+== reveal_test.dart ==
+  PASS  绉帇 <=6 鏃跺綋甯ф斁瀹岋紙閫愬瓧锛?
+  PASS  姣忓抚鎺ㄨ繘 1..backlog锛坆acklog=0 闄ゅ锛夛紝涓嶅崱浣忎笉瓒婄晫
+  PASS  500 瀛楃绉帇鏈夐檺甯ц拷骞筹紙绾?24 甯э級
+  PASS  10 涓囧瓧绗︿篃鑳借拷骞筹紙涓嶅崱姝伙級
+  PASS  杩藉钩鑰楁椂鏄鏁扮骇锛?00k/500 鐨勫抚鏁版瘮 < 3锛?
+
+reveal_test: 鍏ㄩ儴閫氳繃
+
+== rpc_result_guard_test.dart ==
+  PASS  session_manager.dart 瀹氫箟浜?_rpcSucceeded
+  PASS  _rpcSucceeded 鍒ゅ畾鍙ｅ緞 = success == true锛堜笌 chat_page.dart 涓€鑷达級
+  PASS  _ensureRpcOk 璧?_rpcSucceeded 鍒ゅ畾
+  PASS  _ensureRpcOk 鍒ゅ畾澶辫触鏃舵姏寮傚父锛堝彲琚〉闈?catch锛?
+  PASS  switchSession 鏍￠獙 RPC 鍥炴墽鎴愬姛浣?
+  PASS  switchSession 鍦ㄥ悓姝ヤ細璇濇枃浠?*涔嬪墠**鏍￠獙锛堝け璐ヤ笉鐣欏崐鎴姸鎬侊級
+  PASS  newSession 鍚屽彛寰勬牎楠?RPC 鍥炴墽鎴愬姛浣?
+  PASS  switchSession 閫氳繃 S 闃熷垪璋冪敤鍐呴儴瀹炵幇锛屼繚鐣欐垚鍔熶綅鏍￠獙
+  PASS  newSession 閫氳繃 S 闃熷垪璋冪敤鍐呴儴瀹炵幇锛屼繚鐣欐垚鍔熶綅鏍￠獙
+  PASS  forkFrom 閫氳繃 S 闃熷垪璋冪敤鍐呴儴瀹炵幇锛屼繚鐣欐垚鍔熶綅鏍￠獙
+  PASS  cloneSession 閫氳繃 S 闃熷垪璋冪敤鍐呴儴瀹炵幇锛屼繚鐣欐垚鍔熶綅鏍￠獙
+  PASS  renameCurrent 閫氳繃 S 闃熷垪璋冪敤鍐呴儴瀹炵幇锛屼繚鐣欐垚鍔熶綅鏍￠獙
+  PASS  sessions_page.dart 鐨?_continue 鍙畾浣?
+  PASS  _continue 淇濈暀鍚屼細璇濆畧鍗?
+  PASS  鍚屼細璇濇彁鍓嶈繑鍥炲墠鍏堟彁绀猴紙涓嶅啀鏄潤榛?no-op锛?
+  PASS  _continue 澶辫触璺緞浠嶆湁 toast锛堝垏鎹㈠け璐ユ彁绀轰繚鐣欙級
+  PASS  exportHtml 鎺ヤ綇鍥炴墽锛堜笉鍐嶄涪寮?success锛?
+  PASS  exportHtml 鏍￠獙 export_html 鎴愬姛浣?
+  PASS  exportHtml 鍦ㄨ繑鍥炶矾寰?*涔嬪墠**鏍￠獙锛堝け璐ヤ笉杩斿洖"宸插鍑?鐨勮矾寰勶級
+  PASS  forkPoints 鏍￠獙鎴愬姛浣嶏紙鍚﹀垯澶辫触琚樉绀烘垚銆屾病鏈夊彲鍒嗗弶鐨勭敤鎴锋秷鎭€嶏級
+  PASS  forkFrom 鏍￠獙 fork 鎴愬姛浣?
+  PASS  forkFrom 鍦ㄦ牎楠岄€氳繃鍚庢墠鍚屾浼氳瘽鏂囦欢
+  PASS  cloneSession 鏍￠獙 clone 鎴愬姛浣?
+  PASS  cloneSession 鍦ㄦ牎楠岄€氳繃鍚庢墠鍚屾浼氳瘽鏂囦欢
+  PASS  renameCurrent 鏍￠獙 set_session_name 鎴愬姛浣嶏紙绌哄悕 pi 鍥?success:false锛?
+  PASS  sessions_page 鍏嬮殕澶辫触鏈?toast
+  PASS  sessions_page 鍒嗗弶澶辫触鏈?toast
+  PASS  sessions_page 瀵煎嚭澶辫触鏈?toast
+  PASS  sessions_page 绌哄垎鍙夌偣鏈夋彁绀?
+  PASS  chat_page.dart 鍙畾浣?
+  PASS  chat_page 璇诲垎鍙夌偣澶辫触鏈?toast
+  PASS  chat_page 鍒嗗弶澶辫触鏈?toast
+  PASS  chat_page 閲嶅懡鍚?鍏嬮殕/瀵煎嚭澶辫触鏈?toast
+  PASS  engine_page.dart 鍙畾浣?
+  PASS  engine_page 瀵煎嚭澶辫触鏈?snackbar
+
+rpc_result_guard_test: 鍏ㄩ儴閫氳繃
+
+== scroll_follow_test.dart ==
+  PASS  鍚戜笂鎷?1px锛堣繙绂诲簳閮級鈫?鍏宠窡闅?
+  PASS  鍚戜笂鎷栦笖浠嶅湪鏃?slack(80dp) 鍐?鈫?蹇呴』鍏宠窡闅忥紙鏃у疄鐜颁細淇濇寔寮€锛?
+  PASS  璐村簳浣嗗悜涓婃嫋 鈫?鍏宠窡闅忥紙鏂瑰悜浼樺厛锛?
+  PASS  璺濈搴曢儴 1px 鍚戜笂鎷?鈫?鍏宠窡闅?
+  PASS  鎵嬫寚鎸変笅 鈫?绔嬪嵆鍏宠窡闅?
+  PASS  鎵嬫寚鍚戜笅涓旇创搴?鈫?寮€璺熼殢
+  PASS  鍚戜笅涓旇窛搴?1px锛? epsilon锛夆啋 寮€璺熼殢
+  PASS  鍚戜笅浣嗘病璐村簳 鈫?涓嶅紑璺熼殢
+  PASS  璐村簳浣嗘湰娆℃棤浣嶇Щ 鈫?涓嶅紑璺熼殢
+  PASS  鎵嬫寚鎶捣锛坉ragDetails 闈炵┖锛夆啋 涓嶆敼鐘舵€侊紙閬垮厤鎶婃儻鎬т笂婊戞嫿鍥烇級
+  PASS  寮归亾缁撴潫涓旇创搴?鈫?鎭㈠璺熼殢
+  PASS  寮归亾缁撴潫浣嗚繙绂诲簳閮?鈫?淇濇寔鍏抽棴
+  PASS  鏃犲叧閫氱煡 鈫?涓嶆敼鐘舵€?
+  PASS  闈炴墜鎸囨嫋鍔紙绋嬪簭 jumpTo/寮归亾锛夆啋 涓嶆敼鐘舵€?
+  PASS  bottomEpsilon 鏄?璐村簳"鑰岄潪鏃?80dp 鐨?slack
+  PASS  鑷彂 jumpTo 閫氱煡锛圫crollKind.other锛夆啋 淇濇寔鍘熺姸
+  PASS  鑷彂 jumpTo 閫氱煡锛圫crollKind.dragStart锛夆啋 淇濇寔鍘熺姸
+  PASS  鑷彂 jumpTo 閫氱煡锛圫crollKind.dragUpdate锛夆啋 淇濇寔鍘熺姸
+  PASS  鑷彂 jumpTo 閫氱煡锛圫crollKind.end锛夆啋 淇濇寔鍘熺姸
+  PASS  鑷彂 jumpTo 鐨?End 鍗充娇涓嶅湪搴曢儴涔熶笉璁稿叧璺熼殢锛堝叧閿洖褰掞級
+
+scroll_follow_test: 鍏ㄩ儴閫氳繃
+
+== session_file_sync_test.dart ==
+== session_manager锛氫袱鏉″悓姝ュ叆鍙?==
+  PASS  鍏紑 syncSessionFile()锛堟媺 get_state锛?
+  PASS  鍏紑 applyState(data)锛堢敤宸叉湁鍥炴墽锛岀渷 RPC锛?
+  PASS  applyState 璇?sessionFile 瀛楁
+  PASS  applyState 鍙湪闈炵┖鏃跺啓鍏ワ紙涓嶈鐩栨棦鏈夊€硷級
+  PASS  鍐呴儴 _syncSessionFile 浠嶅湪锛坰witch/new 鐢級
+== 鑱婂ぉ椤碉細get_state 鍥炴墽椤烘墜琛ラ綈锛堥浂棰濆 RPC锛?=
+  PASS  _refreshState 璋?applyState(data, ticket)
+  PASS  applyState 鍦?get_state 涔嬪悗璋冪敤锛堝洖鎵у凡鍒版墜锛?
+  PASS  鎻愪氦鍓嶆牎楠岀粺涓€ revision 鍜岃繘绋嬩唬闄?
+  PASS  鑱婂ぉ鍒锋柊鍚屾椂鏍￠獙鏈〉搴忓彿鍜岀鐞嗗櫒 revision
+  PASS  鍘嗗彶鎻愪氦鍓嶄涪寮冭繃鏈熷埛鏂?
+== 寮曟搸椤碉細refresh 琛ラ綈锛堢敤鎴蜂笉杩涜亰澶╅〉涔熻兘瀵煎嚭锛?=
+  PASS  EnginePageModel.refresh 璋?syncSessionFile()
+  PASS  瀵煎嚭鍏ュ彛浠嶄互 currentSessionFile 涓哄噯锛堟湭鏀瑰垽鎹級
+
+session_file_sync_test: 鍏ㄩ儴閫氳繃
+
+== session_files_test.dart ==
+== parseSessionHeader锛氬ご琛屾牎楠?==
+  PASS  鍚堟硶澶磋瑙ｆ瀽鎴愬姛
+  PASS  version 瑙ｆ瀽
+  PASS  cwd 閫愬瓧淇濈暀
+  PASS  type鈮爏ession 鈬?null
+  PASS  缂?cwd 鈬?null
+  PASS  cwd 鍏ㄧ┖鐧?鈬?null
+  PASS  鍧?JSON 鈬?null锛堜笉鎶涳級
+  PASS  椤跺眰闈炲璞?鈬?null
+  PASS  绌鸿 鈬?null
+  PASS  棣栧熬绌虹櫧瀹瑰繊
+== importTargetPath锛氳惤浣嶄笌閲嶅悕 ==
+  PASS  钀戒綅 = sessionsRoot/slug/鍘熷悕
+  PASS  slug 澶嶇敤 workspace_paths 瑙勫垯
+  PASS  閲嶅悕 鈬?-2 鍚庣紑
+  PASS  鍐嶉噸鍚?鈬?-3
+  PASS  闈?.jsonl 鍚嶅瓧琛ュ悗缂€
+  PASS  绌烘枃浠跺悕 鈬?imported.jsonl
+  PASS  鍚庣紑澶у皬鍐欎笉璇垽
+== summarizeSessionTree锛氱嚎鎬т細璇?==
+  PASS  缁撴瀯鍚堟硶 鈬?鏈夋眹鎬?
+  PASS  鏉＄洰鏁?3
+  PASS  鏍规暟 1
+  PASS  鍒嗘敮绔偣 1
+  PASS  鍒嗗弶鐐?0
+  PASS  褰撳墠鍒嗘敮闀垮害 3
+  PASS  鏃犳梺鏀潯鐩?
+  PASS  鏃犲垎鏀?
+== summarizeSessionTree锛氬垎鍙変細璇?==
+  PASS  鏉＄洰鏁?3锛堜袱鏉″垎鏀兘绠楋級
+  PASS  鍒嗗弶鐐?1
+  PASS  鍒嗘敮绔偣 2
+  PASS  褰撳墠鍒嗘敮 a鈫抌 闀垮害 2
+  PASS  褰撳墠鍒嗘敮涔嬪 1 鏉★紙c锛?
+  PASS  鏈夊垎鏀?
+  PASS  鍙舵崲鍒?c 鈬?璺緞闀?2銆佹梺鏀粛鏄?b
+== summarizeSessionTree锛氬紓甯镐笌瀹归敊 ==
+  PASS  null 鈬?null
+  PASS  闈?Map 鈬?null
+  PASS  缂?tree 鈬?null
+  PASS  tree 闈炴暟缁?鈬?null
+  PASS  鏂摼鏉＄洰鎴愪负绗簩涓牴 鈬?rootCount=2
+  PASS  leafId 涓嶅湪鏍戦噷 鈬?璺緞闀?0锛堜笉鎶涳級
+  PASS  leafId 缂虹渷 鈬?绌轰覆
+  PASS  绌烘爲 鈬?0 鏉?
+== sessionTreeText ==
+  PASS  鏂囨鍚潯鐩暟
+  PASS  鏂囨鍚綋鍓嶅垎鏀暱搴?
+  PASS  鏃犳梺鏀枃妗?
+  PASS  鏃犲垎鏀枃妗?
+  PASS  鏂囨鍚垎鍙夌偣
+  PASS  鏈夊垎鏀?鈬?鎸囧悜鍒嗗弶鍏ュ彛
+  PASS  濡傚疄璇存槑 TUI 灏卞湴鍒囧垎鏀笉鍙揪
+  PASS  澶氭牴鏃剁粰鍑哄憡璀?
+
+session_files_test: 鍏ㄩ儴閫氳繃
+
+== session_name_test.dart ==
+== sessionNameFromLines ==
+  PASS  鍗曟潯 session_info 鐩存帴鍙栧埌
+  PASS  澶氭潯鍙?*鏈€鍚?*涓€鏉★紙涓?pi getSessionName 鍚屽彛寰勶級
+  PASS  鍚庨潰鐨勭┖鍚嶄笉瑕嗙洊锛堜繚鐣欐渶鍚庝竴鏉￠潪绌猴級
+  PASS  name 宸?trim
+  PASS  娌℃湁 session_info 鈬?null
+  PASS  绌哄悕 鈬?null
+  PASS  鍧?JSON 璺宠繃涓嶇偢
+  PASS  琚埅鏂殑鍗婅锛堢己鍙虫嫭鍙凤級璺宠繃
+  PASS  绌鸿緭鍏?鈬?null
+== sessionNameFromTail ==
+  PASS  浠庡熬閮ㄦ枃鏈潡鍙栧埌鍚嶅瓧
+  PASS  鎴柇鐨勫崐琛岃涓㈠純銆佷笉褰卞搷鍚庣画瑙ｆ瀽
+  PASS  鏅€氬畬鏁磋涓嶈璇涪锛堝熬闅忔崲琛岋級
+  PASS  绌?tail 鈬?null
+  PASS  娌℃湁鍙В鏋愯 鈬?null
+
+session_name_test: 鍏ㄩ儴閫氳繃
+
+== session_selection_test.dart ==
+== 鍒濆鎬?==
+  PASS  榛樿鏈繘鍏ュ閫夈€佹棤閫変腑
+== begin / toggle ==
+  PASS  begin 杩涘叆澶氶€夊苟閫変腑璇ラ」
+  PASS  toggle 杩藉姞閫変腑
+  PASS  toggle 鍙栨秷宸查€?
+  PASS  toggle 鍒扮┖浠嶄繚鎸佸閫夋€侊紙鐢辩敤鎴风偣鍙栨秷閫€鍑猴級
+== 鍏ㄩ€?/ 鍙栨秷鍏ㄩ€?==
+  PASS  閮ㄥ垎閫変腑 鈬?鍏ㄩ€夎ˉ榻?
+  PASS  宸插叏閫?鈬?鍐嶇偣鍏ㄩ€夊彉涓哄叏涓嶉€?
+  PASS  鍏ㄩ€夊彧瑕嗙洊褰撳墠鍙闆嗗悎
+  PASS  鍙闆嗗悎涓虹┖ 鈬?鍏ㄩ€夊悗浠嶄负绌猴紙涓嶅穿锛?
+== prune锛氳繃婊?鎼滅储鍚庤鎺変笉鍙鐨勯€変腑椤?==
+  PASS  涓嶅彲瑙侀」琚Щ闄わ紝鍙椤逛繚鐣?
+  PASS  鍏ㄩ儴涓嶅彲瑙?鈬?娓呯┖閫変腑浣嗕粛鍦ㄥ閫夋€?
+== clear ==
+  PASS  clear 閫€鍑哄閫夊苟娓呯┖閫変腑
+
+session_selection_test: 鍏ㄩ儴閫氳繃
+
+== session_stats_test.dart ==
+  PASS  鐢ㄦ埛娑堟伅璁℃暟
+  PASS  鍔╂墜娑堟伅璁℃暟
+  PASS  toolResult 璁℃暟锛堝榻?pi锛?
+  PASS  鎬绘潯鏁?message entry 鏁帮紙涓?get_session_stats 鍚屽彛寰勶級
+  PASS  system 娑堟伅涔熻鍏ユ潯鏁?
+  PASS  璐圭敤姹囨€伙紙assistant+toolResult+usage+compaction锛?
+  PASS  hasCost=true
+  PASS  鏃?usage 鏃?hasCost=false
+  PASS  鏃犺垂鐢ㄦ樉绀哄崰浣?鈥?
+  PASS  璐圭敤鏍煎紡鍖栦袱浣嶅皬鏁?
+  PASS  涓嶈冻涓€鍒嗘樉绀?<$0.01
+  PASS  闆惰垂鐢ㄦ樉绀?$0.00
+  PASS  鑴?usage 涓嶅奖鍝嶈鏁?
+  PASS  鑴?usage 涓嶈璐?
+  PASS  绌轰細璇?鈫?empty 缁熻
+session_stats: 鍏ㄩ儴閫氳繃
+
+== session_workspace_filter_test.dart ==
+== 鍏抽棴鏃跺師鏍疯繑鍥烇紙榛樿琛屼负涓嶅彉锛?=
+  PASS  onlyCurrent=false 鈬?鍚屼竴涓?List 瀹炰緥锛堥浂鎷疯礉銆侀浂鏀瑰姩锛?
+  PASS  绌哄垪琛?&& 鍏?鈬?绌?
+== 鎵撳紑鏃跺彧鐣欏悓宸ヤ綔鍖?==
+  PASS  褰撳墠 = pi agent/default 鈬?鍛戒腑 A/C 涓ゆ潯
+  PASS  褰撳墠 = Download 鈬?鍙墿 B
+  PASS  鏃犲悓宸ヤ綔鍖轰細璇?鈬?绌猴紙椤甸潰浼氭樉绀虹┖鎬侊級
+== 杈圭晫锛氬綋鍓嶅伐浣滃尯鏈煡 鈬?涓嶈繃婊わ紙淇濆畧锛?=
+  PASS  currentCwd=null 鈬?涓嶈繃婊?
+  PASS  绌虹櫧 currentCwd 鈬?涓嶈繃婊?
+  PASS  currentCwd 涓や晶绌虹櫧琚?trim 鍚庝粛鍖归厤
+  PASS  浼氳瘽 cwd 涓虹┖ 鈬?鎵撳紑鏃惰杩囨护鎺夛紙涓嶆贩鍏ユ湭鐭ュ伐浣滃尯锛?
+== orderSessionsByWorkspace锛堢粍澶磋繛缁寲锛?=
+  PASS  鍚屽伐浣滃尯鑱氱皣锛涚皣椤哄簭鎸夌皣鍐呮渶鏂般€佺皣鍐呬繚鎸?mtime 闄嶅簭
+  PASS  涓嶄涪鏉＄洰
+  PASS  缁勫ご鍙渶 3 娈典笖杩炵画锛堜笉鍐?A/B/A锛?
+  PASS  锛堝崟鏉★級杩斿洖鍊煎彲鐢紙涓嶅穿锛?
+  PASS  绌鸿緭鍏?鈬?绌?
+  PASS  绌?cwd 瑙嗕负鍚屼竴绨?
+== 鎺ョ嚎濂戠害锛堥〉闈㈢湡鐨勭敤浜嗗畠锛屼笖榛樿鍏筹級==
+  PASS  鍒楄〃鏋勫缓澶勮皟鐢ㄧ粍澶磋繛缁寲
+  PASS  绌烘€佸尯鍒嗕笁绉嶅師鍥犱笖杩囨护鎬佺粰涓€閿叧闂嚭鍙?
+  PASS  鍒楄〃鏋勫缓澶勮皟鐢ㄨ繃婊ょ函鍑芥暟锛堝叧鏃堕浂鏀瑰姩锛?
+  PASS  瀛楁榛樿 false 鈬?琛屼负涓庢棫鐗堜竴鑷?
+  PASS  鎸佷箙鍖?key 鍥哄畾
+  PASS  鏈夊紑鍏充笌鍒囨崲澶勭悊
+  PASS  褰撳墠宸ヤ綔鍖哄彇鑷?WorkspaceManager锛堜笌 搂5.1 鍗曚竴閾捐矾鍚屾簮锛?
+
+session_workspace_filter_test: 鍏ㄩ儴閫氳繃
+
+== session_workspace_sync_test.dart ==
+== workspaceToSync锛氫綍鏃惰鍚屾宸ヤ綔鍖猴紙绾嚱鏁帮級==
+  PASS  涓嶅悓 鈬?杩斿洖鐩爣 cwd
+  PASS  閫愬瓧鐩稿悓 鈬?null锛堜笉鍔級
+  PASS  cwd 缂哄け 鈬?null锛堜笉鍔級
+  PASS  绌轰覆 鈬?null锛堜笉鍔級
+  PASS  鍏ㄧ┖鐧?鈬?null锛堜笉鍔級
+  PASS  棣栧熬绌虹櫧琚?trim 鍚庝粛鍒や笉鍚?
+  PASS  鍚屽€?+ 绌虹櫧 鈬?null
+  PASS  褰撳墠宸ヤ綔鍖烘湭鐭?鈬?浠嶈繑鍥炵洰鏍囷紙瀹佸悓姝ヤ笉婕傜Щ锛?
+  PASS  鍚┖鏍肩殑璺緞鍘熸牱杩斿洖
+== 鎺ョ嚎 鈶狅細switchSession 鍐呴儴鎸夌洰鏍囦細璇濆悓姝ュ伐浣滃尯 ==
+  PASS  switchSession 鍙畾浣?
+  PASS  switchSession 璋冪敤浜?_syncWorkspaceForSession
+  PASS  鍚屾鍦ㄦ牎楠屾垚鍔熶綅**涔嬪悗**锛堝け璐ヤ笉鍐欏伐浣滃尯锛?
+  PASS  闃熷垪绛夊緟瀹屾暣鍚屾鍚庡湪 finally 鍙?sessionChanged锛堝埛鏂版椂璇诲埌鏂板€硷級
+  PASS  _syncWorkspaceForSession 鍙畾浣?
+  PASS  鐢ㄧ函鍑芥暟 workspaceToSync 鍒ゆ嵁
+  PASS  璇荤洰鏍囦細璇濆ご琛?cwd锛堜笌 pi 鍚屾簮锛?
+  PASS  鍐?WorkspaceManager.currentPath
+  PASS  淇濆瓨瀹屾垚鍚庡啓 EngineService.cwdOverride
+  PASS  鍐?SessionManager._enteredPath
+== 鎺ョ嚎 鈶★細浼氳瘽鍒楄〃鍏ュ彛鏃犻渶鍚勮嚜鏀癸紙鍗曠偣瑕嗙洊锛?=
+  PASS  sessions_page 鍙
+  PASS  _continue 浠嶈蛋 switchSession
+  PASS  sessions_page 涓嶈嚜琛屽啓宸ヤ綔鍖猴紙閬垮厤鍙屽啓鍒嗗弶锛?
+== 鎺ョ嚎 鈶細/import 鍥炴墽鍒ゆ嵁鐢?*鍒囨崲鍓?*鐨勫€?==
+  PASS  importSessionFile 璁板綍鍒囨崲鍓嶅伐浣滃尯
+  PASS  curBefore 鍦?switchSession 涔嬪墠璇诲彇
+  PASS  鍥炴墽浠嶅甫銆岋紙宸插悓姝ワ級銆嶆爣璁?
+== 鎺ョ嚎 鈶ｏ細寮曟搸鏍忋€屽伐浣滃尯銆嶅崱璁㈤槄 sessionChanged 骞堕噸鍙?==
+  PASS  attach 璁㈤槄
+  PASS  detach 閫€璁?
+  PASS  refreshWorkspace 鍙畾浣?
+  PASS  閲嶅彇 WorkspaceManager 褰撳墠鍊硷紙涓嶆槸缂撳瓨锛?
+  PASS  閲嶅彇鍚庨€氱煡鍒锋柊
+  PASS  鏁撮〉 refresh 澶嶇敤鍚屼竴鍙栨暟璺緞
+  PASS  refresh 涓嶅啀閲嶅鍐呰仈鍙栧伐浣滃尯锛堝崟涓€鏉ユ簮锛?
+
+session_workspace_sync_test: 鍏ㄩ儴閫氳繃
+
+== settings_migrate_test.dart ==
+  PASS  鏃у嚭鍘傚锛坉eepseek/deepseek-v4-flash锛夊懡涓?
+  PASS  鏃侀敭涓嶅奖鍝嶅懡涓?
+  PASS  JSON 寰€杩斿悗浠嶅懡涓?
+  PASS  鏂板嚭鍘傚舰鐘讹紙鏃犻粯璁ゆā鍨嬶級涓嶅懡涓?
+  PASS  妯″瀷琚敼杩?鈫?涓嶅懡涓?
+  PASS  渚涘簲鍟嗚鏀硅繃锛堣澶囩湡瀹炲€硷級鈫?涓嶅懡涓?
+  PASS  鍙湁妯″瀷閿?鈫?涓嶅懡涓?
+  PASS  鍙湁渚涘簲鍟嗛敭 鈫?涓嶅懡涓?
+  PASS  绌鸿〃 鈫?涓嶅懡涓?
+  PASS  null 鍊?鈫?涓嶅懡涓?
+
+settings_migrate_test: 鍏ㄩ儴閫氳繃
+
+== settings_nested_test.dart ==
+  PASS  compaction 寤烘垚浜嗗璞?
+  PASS  keepRecentTokens=8000 鍐欏叆
+  PASS  椤跺眰鍏勫紵閿繚鐣?
+  PASS  鏃犲叧閿笉鍔?
+  PASS  JSON 寰€杩斿悗鏁板€间笉鍙橈紙妯℃嫙钀界洏鍐嶈锛?
+  PASS  鍚岀埗瀵硅薄绱姞涓や釜閿?
+  PASS  涓嶄涪鏃ч敭
+  PASS  瑕嗙洊宸叉湁鍊?
+  PASS  null 鍒犻櫎璇ュ瓙閿?
+  PASS  鐖跺璞″叾瀹冨瓙閿繚鐣?
+  PASS  椤跺眰閿笉鍙楀奖鍝?
+  PASS  瀛愬璞″垹绌?鈫?鐖堕敭涓€骞跺垹闄?
+  PASS  鍒犵┖鐨勫彧鏄?compaction锛屽叾瀹冮敭榻愬叏锛歔defaultThinkingLevel, shellPath, defaultProvider, defaultModel]
+  PASS  鐖堕敭涓嶅瓨鍦?+ null 鈫?浠嶆槸 no-op锛堜笉鍑┖寤哄璞★級
+  PASS  鐖堕敭鏄瓧绗︿覆锛堟墜鏀瑰潖锛夋椂涓嶆姏閿?
+  PASS  鑴忕埗閿鏇挎崲涓哄璞″苟鍐欏叆鏂板€?
+  PASS  甯冨皵鍊煎啓鍏ワ紙images.autoResize锛?
+
+settings_nested_test: 鍏ㄩ儴閫氳繃
+
+== syntax_lexer_test.dart ==
+  PASS  鎷兼帴淇濈湡 [dart] final x = foo(42); // note
+  PASS  鎷兼帴淇濈湡 [kotlin] val name = "pi" + `x`
+  PASS  鎷兼帴淇濈湡 [json] {"key": "value", "n": 3, "ok": true}
+  PASS  鎷兼帴淇濈湡 [bash] #!/bin/bash
+echo "$HOME" | grep ok
+  PASS  鎷兼帴淇濈湡 [python] def f(x):
+    return x # comment
+  PASS  鎷兼帴淇濈湡 [yaml] key: value
+list:
+  - 1.5
+  PASS  鎷兼帴淇濈湡 [sql] SELECT * FROM t WHERE a = 1
+  PASS  dart 鍏抽敭瀛?
+  PASS  dart 鏁板瓧
+  PASS  dart 鍑芥暟鍚?
+  PASS  dart 琛屾敞閲?
+  PASS  json 閿?鈫?prop
+  PASS  json 鍊?鈫?string
+  PASS  bash 鍐呭缓 鈫?fn
+  PASS  bash 瀛楃涓?
+  PASS  python 鍏抽敭瀛?
+  PASS  澶у啓鏍囪瘑绗?鈫?cls
+  PASS  ts 鈫?typescript
+  PASS  sh 鈫?bash
+  PASS  text 鈫?鏃犺瑷€
+  PASS  绌?info
+syntax_lexer: 鍏ㄩ儴閫氳繃
+
+== team_runs_test.dart ==
+team_runs_test:
+  PASS  绌烘秷鎭?鈫?鏃犺繍琛?
+  PASS  绌烘憳瑕佹枃妗?
+  PASS  鎻愬彇 1 鏉¤繍琛?
+  PASS  agent 瑙ｆ瀽
+  PASS  task 瑙ｆ瀽
+  PASS  鐘舵€?鎴愬姛
+  PASS  鏃堕暱
+  PASS  鏈夌粨鏋滄枃鏈?
+  PASS  async=false 涓嶆爣璁?
+  PASS  鏍囬=scout
+  PASS  鍓爣棰樺甫鏃堕暱
+  PASS  杩愯涓姸鎬?
+  PASS  澶辫触鐘舵€?
+  PASS  宸蹭腑姝㈢姸鎬?
+  PASS  async=true 鏍囪
+  PASS  鍓爣棰樻爣娉?async
+  PASS  鍧?args 浠嶄骇鐢?1 鏉?
+  PASS  鍧?args 鈬?agent 绌猴紙UI 鍏滃簳銆屽瓙浠ｇ悊銆嶏級
+  PASS  鍏滃簳鏍囬
+  PASS  浠呮彁鍙?subagent锛? 鏉★級
+  PASS  淇濇寔娑堟伅鍐呴『搴?
+  PASS  瓒呴暱浠诲姟鎴柇鍒?80+鈥?
+  PASS  褰掔撼璁℃暟鍥涙€侀綈鍏?
+team_runs_test: 23 閫氳繃 / 0 澶辫触
+
+== theme_fidelity_test.dart ==
+== 鈶?18 鏋佸厜鍙戝厜锛歴pec 鍊硷紙鎸夌瀹炴祴锛?=
+  PASS  鍗￠潰闈掓檿 = #00695F 伪55%锛堟寜澧為噺鍚戦噺 螖鈮? 瀵圭锛涚粷瀵硅壊 螖 涓嶅彲杈撅紝瑙佹敞閲婁笌璇佹嵁 搂20锛?
+  PASS  鍗￠潰鏅?blur 16 + spread 2锛堢 鈮?2dp 娓愰殣锛?
+  PASS  涓婚敭鏅?= #00F5A0 伪70%锛堢璐磋竟鍘熷儚绱?= 璇ュ accent锛?
+  PASS  aurora 琛ヤ笂 btnShadow锛堟鍓嶇己澶?鈬?涓婚敭鏃犳檿锛?
+  PASS  鏃у崱闈㈠€?(#00D9F5 blur35 spread-5) 宸叉浛鎹?
+== 鈶?鏋佸厜鍙戝厜锛氭覆鏌撹矾寰?==
+  PASS  鏂板 glowCards 寮€鍏筹紙浠?aurora锛?
+  PASS  閫変腑鍗★紙鍚閫夊嬀閫夊崱锛夊湪 aurora 涓嬩笉鍐嶇疆绌洪槾褰?
+  PASS  浼氳瘽鍗¤蛋 token 闃村奖锛堣嚜寤?decoration锛?
+  PASS  鏃х殑 active 缃┖閫昏緫宸茬Щ闄?
+== 鈶?04/15 寰芥爣濂楀唴涓撹壊锛?026-10-10 澶嶆牳锛氱鐩磋鍊硷級==
+  PASS  04 寰芥爣搴?= #FFDE59锛堢 蟺 logo/妯″瀷閿師鍍忕礌锛?
+  PASS  04 寰芥爣瀛?= 绾粦锛堢锛?
+  PASS  15 寰芥爣搴?= #606C38锛堢 蟺 logo/妯″瀷閿師鍍忕礌锛?
+  PASS  15 寰芥爣瀛?= 鐧斤紙绋挎ā鍨嬮敭鍖?#FFFFFF锛?
+  PASS  22 鐧藉簳榛戝瓧涓嶅洖褰?
+  PASS  鍏朵綑 19 濂椾粛 = 璇ュ accent
+
+theme_fidelity_test: 鍏ㄩ儴閫氳繃
+
+== theme_motif_test.dart ==
+theme_motif_test: 75 閫氳繃 / 0 澶辫触
+
+== theme_repaint_test.dart ==
+== bento锛?1锛塧ccent锛氱鐩磋鍊?==
+  PASS  accent = #1E56D0锛堢 hero 鍘熷儚绱狅紝閫愬瓧鑺傦級
+  PASS  v1.2.31 鐨勮繃搴﹂ケ鍜屽€?#0054D8 宸插洖閫€
+  PASS  娉ㄩ噴鍐欐槑绠＄嚎渚濇嵁锛堢鐩磋锛?
+== neubrutalism锛?4锛夐仴娴嬩笁鏍硷細绋跨洿璇诲€?==
+  PASS  鏍? 榛?= #FFDE59
+  PASS  鏍? 闈?= #5CE1E6
+  PASS  鏍? 娲嬬孩 = #FF66C4
+  PASS  v1.2.31 鐨勮繃搴﹂ケ鍜屽€硷紙#FCDC30/#00E4E8/#FC54C8锛夊凡鍥為€€
+== skeuomorphic锛?0锛夐仴娴嬫潯锛氱鐨潻妫曟笎鍙?==
+  PASS  娓愬彉 = #5A3821 鈫?#3A2312 鈫?#341F10锛堢閫愯閲囨牱锛?
+  PASS  VU 琛ㄧ洏绫宠壊 #F7F3E8锛堢/瑙勬牸銆孷U Meter Face銆嶏級
+  PASS  VU 鎸囬拡 = 璧ょ孩 #D01414锛堢/瑙勬牸銆孷U Needle銆嶏級
+  PASS  鏃у€硷紙#63381C鈫?522C14 / warn@30%锛夊凡绉婚櫎
+  PASS  娉ㄩ噴鍐欐槑鏇存渚濇嵁
+== bento锛?1锛夋棩蹇?鎬濊€冨潡锛氭寜绋?hero 钃濓紙鐢ㄦ埛 2026-10-10 鎷嶆澘锛?=
+  PASS  codeBg = #1E56D0锛堢鏃ュ織鍧椾笌 hero 鍚岃壊锛?
+  PASS  codeHead = #1C4FC0锛堢搴曢儴鏀惰竟 y=698锛?
+  PASS  鏃ц鏍煎€?#1E2220 宸叉寜鎷嶆澘鏇挎崲
+== 鍏朵綑涓婚涓嶅彈褰卞搷 ==
+  PASS  杩囧害楗卞拰璇祴鍊硷紙v1.2.31锛夋棤娈嬬暀
+  PASS  鏃?VU 闈㈡澘鍊兼棤娈嬬暀
+
+theme_repaint_test: 鍏ㄩ儴閫氳繃
+
+== theme_specs_test.dart ==
+  PASS  鍏?22 濂椾富棰?
+  PASS  id 鍏ㄥ眬鍞竴
+  PASS  num 鍏ㄥ眬鍞竴
+  PASS  num 瑕嗙洊 1..22
+  PASS  姣忓涓婚鏈変腑鑻辨枃鍚嶄笌 id
+  PASS  鑹插€煎潎鍦?ARGB 鑼冨洿鍐?
+  PASS  鍦嗚闈炶礋銆佹弿杈瑰搴︿负姝?
+  PASS  姝ｆ枃/鐢诲竷瀵规瘮搴?鈮?4.5
+  PASS  鎸夐挳瀵规瘮搴?鈮?2.0
+  PASS  dark 鏍囪涓庣敾甯冧寒搴︿竴鑷?
+  PASS  浠呭畼鏂逛袱濂楁敮鎸佸弻浜害
+  PASS  瀹樻柟涓婚鎭?2 濂?
+  PASS  bento 鈫?01
+  PASS  pipog 鈫?22
+  PASS  鏈煡 id 杩斿洖 null
+  PASS  null id 杩斿洖 null
+  PASS  鍚堝苟鍚庨粯璁や富棰樺浐瀹?21 PiPoC
+  PASS  榛樿涓婚 id 鍦?22 濂椾腑瀛樺湪
+  PASS  鏃?warm 鈫?PiPoC
+  PASS  鏃?cool 鈫?PiPoG
+  PASS  鏈煡鏃?style 杩斿洖 null
+  PASS  PiPoC 鐢诲竷/璧ら櫠姗欎笉鍙?
+  PASS  PiPoG 鐢诲竷/鍗＄墖涓嶅彉
+  PASS  PiPoC 鏍囬琛嚎
+  PASS  PiPoG 杈撳叆妗嗗渾瑙?26
+
+theme_specs_test锛氬叏閮ㄩ€氳繃
+
+== tool_delta_test.dart ==
+  PASS  鈶?plain 杩?鈬?绾閲忓嚭
+  PASS  鈶?鍏釜鍘熺敓鍏ㄥ紑 鈬?鍏?bash锛?bash + 鍥涗釜闈炲熀绾挎潯鐩浆 +name锛堜竴涓?plain 鍚嶉兘涓嶅啓锛?
+  PASS  鈶?杩佺Щ璇诲洖鐢熸晥闆?= 鍘?8 椤瑰幓鎺?bash锛堜笉澶瑰甫涓㈤」锛?
+  PASS  鈶?鍏釜鍘熺敓鍏ㄥ紑 鈬?寮€ codemode锛氬洓涓潪鍩虹嚎鏉＄洰 + 鏂伴」锛堜笉閲嶅啓鍏ㄩ噺娓呭崟锛?
+  PASS  鈶?璇诲洖鐢熸晥闆?= 鍘?8 椤?+ codemode
+  PASS  鈶?涓嶆贩鍐?
+  PASS  鈶?鍗婂紑鑰侀厤缃細鍏?bash 鈬?-bash + 鍩虹嚎宸紓 -edit,-write
+  PASS  鈶?plain 鍐呬絾鏈姩杩囩殑椤逛笉浜х敓澶氫綑澧為噺
+  PASS  鈶?杩佺Щ璇诲洖鐢熸晥闆嗗彧鍓?read锛堣€侀厤缃涔変笉鍙橈級
+  PASS  鈶?鑰侀厤缃紑 edit 鈬?鍙渶琛?-write锛堢浉瀵瑰熀绾跨殑宸紓锛屼笉鍐欏叏閲忔竻鍗曪級
+  PASS  鈶?璇诲洖鐢熸晥闆?= {read,bash,edit}锛堜笉鍚?powershell/write锛?
+  PASS  鈶?绾閲忚繘 鈬?绾閲忓嚭锛?write 涓?+codemode 鍚屽瓨
+  PASS  鈶?鍏?codemode锛堝熀绾挎湰灏辨病鏈夛級鈬?鏃犻渶 -codemode锛屾潯鐩噣娑堝け
+  PASS  鈶?鍏?codemode 涓嶅姩 -write
+  PASS  鈶?涓嶆贩鍐?
+  PASS  鈶?绌哄閲忓叧 bash 鈬?-bash
+  PASS  鈶?鍐嶅紑 bash 鈬?宸紓娑堝け锛堢┖澧為噺 = 鍩虹嚎锛?
+  PASS  鈶?閲嶅寮€鍚箓绛夛紙閫愬瓧鐩稿悓锛?
+  PASS  鈶?缁撴灉鏃犻噸澶嶆潯鐩?
+  PASS  鈶?椤哄簭绋冲畾锛?bash 鍦ㄥ墠锛?name 鎸夋竻鍗曢『搴忥級
+  PASS  鈶?娓呭崟澶?+custom 鍘熸牱淇濈暀
+  PASS  鈶?閲嶇畻鐨勫閲忓湪鍓嶃€佹竻鍗曞淇濈暀椤瑰湪鍚庯紙椤哄簭绋冲畾锛?
+  PASS  鈶?null 寮€ codemode 鈬?+powershell锛堜繚浣?App 榛樿锛?codemode
+  PASS  鈶?绾閲忎笖涓嶆贩鍐?
+  PASS  鈶?璇诲洖 codemode = 寮€
+  PASS  鈶?璇诲洖 powershell 浠嶅紑锛圓pp 榛樿涓嶅姩锛?
+  PASS  鈶?璇诲洖 read/bash/edit/write 浠嶅紑锛坧i 榛樿闆嗭級
+  PASS  鈶?璇诲洖 grep/find/ls/tool_search 浠嶅叧锛堜笉澶瑰甫寮€鍚級
+  PASS  鈶?null 鍏?bash 鈬?-bash + 淇濅綇 powershell
+  PASS  鈶?璇诲洖 bash = 鍏炽€乸owershell = 寮€
+  PASS  鈶?null 寮€ read锛堥粯璁ゅ凡寮€锛夆噿 鍙暀淇濅綇 powershell 鐨?+name
+  PASS  鈶?璇诲洖 powershell/read 寮€銆乧odemode 鍏?
+  PASS  鈶?12 缁勮緭鍏ワ紙null/绌?plain/澧為噺/娣峰悎锛夎緭鍑哄潎涓嶆贩鍐?
+  PASS  鈶?杈撳叆瑕嗙洊娓呭崟鍏ㄩ儴 10 涓伐鍏峰悕
+  PASS  鈶?null 鈫?寮€ codemode锛氳鍥?true锛堝敮涓€鍙樺寲椤癸級
+  PASS  鈶?鍙樺寲椤瑰彧鏈?codemode锛坧owershell 鐢?+powershell 淇濅綇锛屾棤鍓綔鐢級
+  PASS  鈶?閫愰」鍏冲崄椤?鈬?璇诲洖鍏ㄥ叧
+  PASS  鈶?鍏ㄥ叧杩囩▼濮嬬粓绾閲?
+  PASS  鈶?閫愰」寮€鍥炲崄椤?鈬?璇诲洖鍏ㄥ紑
+  PASS  鈶?鍏ㄧ▼绾閲?
+  PASS  鈶?澧為噺瑙ｆ瀽 == 鍚岀敓鏁堥泦 plain 瑙ｆ瀽锛堝崄椤归€愰」涓€鑷达級
+  PASS  鈶?杩佺Щ + 寮€ codemode锛氬彧鏈?codemode 鍙?
+
+tool_delta_test: 42 閫氳繃 / 0 澶辫触
+
+== tool_error_badge_test.dart ==
+  PASS  ChatBlock 鏈?isError 瀛楁
+  PASS  鍘嗗彶 toolResult 鐨?isError 琚褰?
+  PASS  瀹炴椂 tool_execution_end 鐨?isError 琚褰?
+  PASS  PiToolCallCard 鏋勯€犳湁 isError 鍙傛暟锛堥粯璁?false锛?
+  PASS  PiToolCallCard 鏈?isError 瀛楁
+  PASS  _badge 鍙畾浣?
+  PASS  _badge 璇诲彇 widget.isError锛堟鍓嶄粠涓嶈锛?
+  PASS  _badge 鏈夈€屾墽琛屽け璐ャ€嶆枃妗?
+  PASS  _badge 澶辫触鎬佺敤閿欒搴曡壊锛堜笉鍐嶆槸 t.ok/t.okSoft锛?
+  PASS  澶辫触鍒嗘敮鍦ㄦ垚鍔熷垎鏀?*涔嬪墠**锛堝惁鍒欏け璐ヤ粛浼氳鍒ゆ垚鎴愬姛锛?
+  PASS  鎴愬姛寰芥爣淇濈暀涓旇蛋瀹炲簳寮鸿皟鑹诧紙brandBg/brandFg锛屼笉鍐嶆槸 t.ok/t.okSoft锛?
+  PASS  chat_page 鎶?b.isError 浼犵粰 PiToolCallCard
+
+tool_error_badge_test: 鍏ㄩ儴閫氳繃
+
+== tool_list_test.dart ==
+  PASS  宸ュ叿娓呭崟 10 椤癸紙璁剧疆椤靛窘鏍囧悓姝ヤ负 10锛?
+  PASS  8 鍘熺敓 + 2 鍐呯疆鎵╁睍
+  PASS  娓呭崟瑕嗙洊鍏ㄩ儴宸ュ叿锛?0 椤癸級
+  PASS  缂虹渷鏃堕粯璁ら」寮€鍚?
+  PASS  缂虹渷鏃?grep/find/ls 鍏抽棴
+  PASS  缂虹渷鏃舵墿灞曞伐鍏凤紙codemode/tool_search锛夐粯璁ゅ叧闂?
+  PASS  鏄惧紡 8 椤规椂鍘熺敓宸ュ叿鍏ㄥ紑
+  PASS  鏄惧紡 8 椤规椂 codemode 浠嶅叧
+  PASS  寮€鍚?codemode 鍐欏洖绾閲?
+  PASS  寮€鍚悗澧為噺鍚?+codemode
+  PASS  寮€鍚?codemode 涓嶄涪浠讳綍鍘熺敓宸ュ叿
+  PASS  寮€鍚悗鐢熸晥闆嗗彧澶氫竴椤?
+  PASS  鍥炶 codemode = true
+  PASS  鍏抽棴鍚庣敓鏁堥泦涓嶅惈 codemode
+  PASS  鍏抽棴鍚庣敓鏁堥泦 = 鍘?8 椤瑰師鐢熷伐鍏凤紙涓嶅涓嶅皯锛?
+  PASS  缂虹渷寮€鍚墿灞?鈬?榛樿椤逛粛鍦?
+  PASS  缂虹渷寮€鍚墿灞曚繚浣?App 榛樿 powershell
+  PASS  缂虹渷寮€鍚墿灞曚笉寮曞叆鏈惎鐢ㄩ」
+  PASS  娓呭崟澶栨潯鐩?+custom 鍘熸牱淇濈暀
+  PASS  +custom 鍦ㄧ敓鏁堥泦閲?
+  PASS  鍚屼竴璋冪敤瀹屾垚寮€鍚?
+  PASS  鈽呬笉娣风敤锛氳緭鍑轰笉鍐嶅惈 plain read
+  PASS  娣风敤鍒楄〃涔熻兘瀹屾垚鏈寮€鍚?
+  PASS  閲嶅寮€鍚笉閲嶅
+  PASS  defaultTools 绫诲瀷涓嶅鏃跺洖钀介粯璁ら泦
+
+tool_list_test: 鍏ㄩ儴閫氳繃
+
+== usage_metrics_test.dart ==
+  PASS  鍒嗘瘝 = 鏈紦瀛樿緭鍏?+ 缂撳瓨璇诲彇
+  PASS  鎬婚噺 = 鏈紦瀛樿緭鍏?+ 缂撳瓨璇诲彇 + 杈撳嚭
+  PASS  缂撳瓨鍛戒腑鐜?鈮?99.7%锛堟埅鍥惧€硷級
+  PASS  闈㈡澘鏄剧ず 99.7%
+  PASS  绱姞姝ｇ‘
+  PASS  璐圭敤鍚屾椂鏀寔 cost.total 涓?cost 鏁板€?
+  PASS  鏃犺緭鍏ュ彛寰?鈬?鍛戒腑鐜?null锛圲I 鏄?鈥旓紝涓嶇寽锛?
+  PASS  杞?姝?宸ュ叿鏁版潵鑷皟鐢ㄦ柟
+  PASS  妯″瀷鐢ㄦ椂 = 鍚勬娑堟伅鑰楁椂涔嬪拰
+  PASS  TTFT = 鏍锋湰骞冲潎锛?.5s锛?
+  PASS  TPS = 杈撳嚭 1000 梅 5.0s = 200
+  PASS  宸ュ叿鐢ㄦ椂 = 2.0s
+  PASS  搴曟爮涓讳覆锛堟埅鍥炬牸寮忥級
+  PASS  搴曟爮鍓覆锛堟埅鍥炬牸寮忥級
+  PASS  绐勫睆鐭壇涓诧紙鐪佹爣绛句笉鐪佹暟鍊硷級
+  PASS  鏃犲疄娴嬫牱鏈?鈬?涓変釜鏃堕暱鍧囦负 null
+  PASS  鏃犳ā鍨嬬敤鏃?鈬?TPS null
+  PASS  搴曟爮瀵圭己澶辨樉绀?鈥?
+  PASS  鍛戒腑鐜囩己澶变篃鏄?鈥?
+  PASS  涓変釜鏍煎紡鍖栧嚱鏁板 null 閮借繑鍥?鈥?
+  PASS  绱у噾锛?03,335,631 鈫?403M
+  PASS  绱у噾锛?72M
+  PASS  绱у噾锛?.3M
+  PASS  绱у噾锛?2.5k
+  PASS  绱у噾锛氫笉瓒冲崈鍘熸牱
+  PASS  绱у噾锛欱 绾т袱浣嶅皬鏁?
+  PASS  瀹屾暣锛氬崈鍒嗕綅锛堟埅鍥惧€硷級
+  PASS  瀹屾暣锛氭埅鍥惧€?
+  PASS  瀹屾暣锛氭埅鍥惧€?
+  PASS  瀹屾暣锛氳竟鐣?
+  PASS  鏃堕暱锛?0 鍒?21 绉掞紙鎴浘鍊硷級
+  PASS  鏃堕暱锛?79 鍒?24 绉掞紙鎴浘鍊硷級
+  PASS  鏃堕暱锛氫笉瓒充竴鍒?
+  PASS  鏃堕暱锛氳秴涓€灏忔椂浠嶇敤鍒嗭紙瀵归綈鎴浘鍙ｅ緞锛?
+  PASS  TTFT锛?.5 绉掞紙鎴浘鍊硷級
+  PASS  TTFT锛氫笉瓒充竴绉掔敤姣
+  PASS  TPS 鍙栨暣锛堟埅鍥惧€硷級
+  PASS  reset 娓呯┖鐢ㄩ噺涓庤鏃?
+  PASS  reset 鍚庡簳鏍忎负 0/鈥?
+
+usage_metrics_test: 鍏ㄩ儴閫氳繃
+
+== vision_fallback_test.dart ==
+== 闂稿彛琚皟鐢紙鍥剧墖鎵嶉棶锛屼笖鍦ㄦ牎楠屼箣鍚庯級==
+  PASS  _pickAndAttach 鍙畾浣?
+  PASS  鍏堣繃浣撶Н/绫诲瀷闂稿彛锛屽啀闂浘鍍忚兘鍔?
+  PASS  鍏堥棶鑳藉姏锛屽啀鍔犺繘寰呭彂閫佸垪琛?
+  PASS  鍙**鍥剧墖**闄勪欢鎻愰棶锛堟枃鏈枃浠朵笉鎵撴壈锛?
+  PASS  鍙栨秷鏃朵笉娣诲姞闄勪欢
+  PASS  鍒囨崲鎴愬姛缁欏嚭鍥炴墽
+== 闂稿彛鍐呴儴锛氬垽鎹?+ 涓€閿垏鎹?+ 涓夐€夐」 ==
+  PASS  _guardImageCapability 鍙畾浣?
+  PASS  鐢ㄧ函鍑芥暟鍒ゆ嵁
+  PASS  鍊欓€夋潵鑷洰褰曪紙鍚?provider 浼樺厛锛?
+  PASS  涓€閿垏鎹㈢粡浼氳瘽闃熷垪璧?set_model RPC
+  PASS  涓夐€夐」锛氬垏鎹?/ 浠嶇劧娣诲姞 / 鍙栨秷
+  PASS  鏍囬鏄庣‘
+  PASS  姝ｆ枃璇存槑鍚庢灉锛堢湡鏈哄疄娴嬩緷鎹級
+  PASS  妯″瀷鏈氨鏀寔 / 鐩綍鏈煡鏃?*涓嶆墦鎵?*
+== 鍥炴樉鏂囨涓庝簨瀹炰竴鑷?==
+  PASS  鍙戦€佹椂鎶婅兘鍔涗紶缁?composePrompt
+  PASS  鐩綍鏈煡 鈬?杩斿洖 true锛堜繚鎸佹棦鏈夎涓猴紝涓嶈鎶ワ級
+  PASS  绾嚱鏁板湪 attach.dart
+  PASS  composePrompt 涓嶅啀鏃犳潯浠跺０绉般€屽凡浣滀负瑙嗚杈撳叆銆?
+  PASS  涓嶆敮鎸佸垎鏀枃妗堝瓨鍦?
+
+vision_fallback_test: 鍏ㄩ儴閫氳繃
+
+== workspace_paths_test.dart ==
+  PASS  Windows 璺緞 slug 涓庣湡 pi 鐩綍鍚嶉€愬瓧绗︿竴鑷?
+  PASS  Android 璺緞 slug锛堝幓寮€澶?/锛? 杞?-锛?
+  PASS  鍐掑彿涓庡弽鏂滄潬鍚屾浛鎹?
+  PASS  鏃犲墠瀵兼枩鏉犵収甯稿鐞?
+  PASS  涓枃璺緞淇濈暀锛坧i 鍚屾牱淇濈暀锛?
+  PASS  uuidv7 褰㈢姸锛堢増鏈綅 7銆乿ariant 浣?8锛? 01a0c255-d480-7d69-89cf-0b9b777f50f4
+  PASS  uuidv7 鍓?48bit 鏄绉掓椂闂存埑
+  PASS  鍚屽埢涓ゆ鐢熸垚涓嶉噸澶?
+  PASS  澶磋 type=session version=3锛坧i 0.85.1锛?
+  PASS  cwd 鍘熸牱鍐欏叆锛堝惈绌烘牸/涓枃锛?
+  PASS  鏂囦欢鍚嶉噷鐨?id 涓庡ご琛屼竴鑷?
+  PASS  鏂囦欢鍚嶆暣浣撳舰鐘剁鍚?pi 绾﹀畾锛? . 鈫?-锛宊 鍒嗛殧 id锛? 2026-11-20T12-30-22-033710Z_01a1f8ef-b751-7ce0-83a3-85520c4a83ee.jsonl
+  PASS  鏃堕棿鎴冲彲瑙ｆ瀽
+  PASS  cwd 鍚紩鍙?鍙嶆枩鏉犳椂 JSON 杞箟姝ｇ‘
+
+workspace_paths_test: 鍏ㄩ儴閫氳繃
+
+逻辑测试：58/58 全部通过
+Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...Running build hooks...
+EXIT_CODE=0

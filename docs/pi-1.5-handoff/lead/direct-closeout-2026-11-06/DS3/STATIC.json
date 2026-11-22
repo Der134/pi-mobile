@@ -1,0 +1,67 @@
+{
+ "scope": "FACT: static source checks only; no device/App execution",
+ "checks": [
+  {
+   "name": "all-runtime-modules-present",
+   "ok": true,
+   "detail": [
+    "archived_probe.py",
+    "cases.py",
+    "cli.py",
+    "device.py",
+    "expectations.py",
+    "fakeworld.py",
+    "identity.py",
+    "layout.py",
+    "negatives.py",
+    "run-ds3r1-cases.ps1",
+    "session_probe.py",
+    "world_file.py"
+   ]
+  },
+  {
+   "name": "system-back-key-forbidden",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "subprocess-only-in-transport",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "wrapper-contract",
+   "ok": true,
+   "detail": {
+    "outPathGuard": true,
+    "resumeFlag": true,
+    "approveFlag": true,
+    "approveNeedsResume": true,
+    "moduleSearchPath": true,
+    "cwdRestored": true,
+    "configAbsolute": true
+   }
+  },
+  {
+   "name": "cli-exit-and-flags",
+   "ok": true,
+   "detail": {
+    "exitPass": true,
+    "exitFail": true,
+    "exitUsage": true,
+    "exitPaused": true,
+    "exitBlocked": true,
+    "resumeFlag": true,
+    "approveRequiresResume": true,
+    "variantRequiredFresh": true
+   }
+  },
+  {
+   "name": "no-credential-material",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "pass": true,
+ "generatedBy": "tools/check-static-safety.py"
+}

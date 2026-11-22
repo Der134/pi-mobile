@@ -1,0 +1,312 @@
+{
+  "classification": "FACT",
+  "engine": {
+    "cli": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\runtime\\pi-apk\\dist\\bundle\\cli.js",
+    "cliSha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+    "node": "v24.21.0",
+    "piVersion": "1.5.0"
+  },
+  "askTodo": {
+    "packages": {
+      "ask": "2.15.0",
+      "todo": "2.15.0"
+    },
+    "toolResults": [
+      {
+        "toolName": "ask_user_question",
+        "isError": false,
+        "textHead": "User has answered your questions: \"DS4 single select question?\"=\"Alpha\". You can now continue with the user's answers in mind."
+      },
+      {
+        "toolName": "ask_user_question",
+        "isError": false,
+        "textHead": "User has answered your questions: \"DS4 multi question?\"=\"One, Three\". You can now continue with the user's answers in mind."
+      },
+      {
+        "toolName": "ask_user_question",
+        "isError": false,
+        "textHead": "User declined to answer questions"
+      },
+      {
+        "toolName": "todo",
+        "isError": false,
+        "textHead": "Created #1: DS4 probe task (pending)"
+      },
+      {
+        "toolName": "todo",
+        "isError": false,
+        "textHead": "[pending] #1 DS4 probe task"
+      },
+      {
+        "toolName": "todo",
+        "isError": false,
+        "textHead": "Updated #1 (pending → completed)"
+      },
+      {
+        "toolName": "todo",
+        "isError": false,
+        "textHead": "Deleted #1: DS4 probe task"
+      }
+    ],
+    "notify": [
+      "No todos yet. Ask the agent to add some!"
+    ],
+    "entryAppended": [
+      "rpiv-todo-state",
+      "rpiv-todo-state",
+      "rpiv-todo-state"
+    ],
+    "dialogRequests": [
+      {
+        "type": "extension_ui_request",
+        "id": "81a0d98d-4234-419c-b673-090d311a123b",
+        "method": "select",
+        "title": "[DS4] DS4 single select question?",
+        "options": [
+          "1. Alpha — first option",
+          "2. Beta — second option",
+          "3. Type something."
+        ]
+      },
+      {
+        "type": "extension_ui_request",
+        "id": "5383efcd-c218-4090-b818-b6ef76c08aa3",
+        "method": "input",
+        "title": "[DS4M] DS4 multi question?\n\n1. One — 1\n2. Two — 2\n3. Three — 3\n\nEnter the numbers of all that apply, comma-separated (e.g. \"1,3\"). Add \"; custom answer\" to include your own text, or type only custom text.",
+        "placeholder": "1,3; custom answer"
+      },
+      {
+        "type": "extension_ui_request",
+        "id": "a7bb66ac-1d17-42dc-b722-f3cfed83baa2",
+        "method": "select",
+        "title": "[DS4C] DS4 cancel question?",
+        "options": [
+          "1. Yes — y",
+          "2. No — n",
+          "3. Type something."
+        ]
+      }
+    ],
+    "raw": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\askcase\\logs\\raw.json",
+    "rawSha256": "157536e579f65641cdb8a1db7ec454a5d824498d24c3a14cf19671361431aacd",
+    "boundary": "rpiv-ask 2.15.0 RPC fallback uses only select/input (source rpc-fallback.ts:88-98); confirm/editor are not produced by this package under RPC"
+  },
+  "fourDialogPrimitives": {
+    "fixture": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\tools\\ds4-dialog-probe.ts",
+    "fixtureSha256": "8e2ba8c814b3940a00a3a66d165d35f8f2653b683c309252f1d6044f5fe827e1",
+    "steps": [
+      {
+        "kind": "select",
+        "value": "Beta"
+      },
+      {
+        "kind": "confirm",
+        "value": true
+      },
+      {
+        "kind": "input",
+        "value": "ds4-input"
+      },
+      {
+        "kind": "editor",
+        "value": "edited-ds4"
+      },
+      {
+        "kind": "concurrent",
+        "select": "Two",
+        "confirm": false
+      },
+      {
+        "kind": "timeout",
+        "value": null,
+        "elapsedMs": 605
+      }
+    ],
+    "dialogRequests": [
+      {
+        "id": "797515b2-22a0-46fb-be83-622bd88165ca",
+        "method": "select",
+        "title": "DS4 select probe",
+        "message": null,
+        "options": [
+          "Alpha",
+          "Beta"
+        ],
+        "placeholder": null,
+        "prefill": null,
+        "timeout": null
+      },
+      {
+        "id": "bc02ce5c-c7c1-457d-bf95-7dff6a15c972",
+        "method": "confirm",
+        "title": "DS4 confirm probe",
+        "message": "Proceed with DS4 confirm probe?",
+        "options": null,
+        "placeholder": null,
+        "prefill": null,
+        "timeout": null
+      },
+      {
+        "id": "35e12b8e-3b2b-488f-92e0-4e5cc4889038",
+        "method": "input",
+        "title": "DS4 input probe",
+        "message": null,
+        "options": null,
+        "placeholder": "type ds4 input",
+        "prefill": null,
+        "timeout": null
+      },
+      {
+        "id": "5ce65fce-54f3-404f-babf-f6b9cb072e47",
+        "method": "editor",
+        "title": "DS4 editor probe",
+        "message": null,
+        "options": null,
+        "placeholder": null,
+        "prefill": "prefill-ds4",
+        "timeout": null
+      },
+      {
+        "id": "522d46ac-3373-4261-aa5f-a53b94db6b86",
+        "method": "select",
+        "title": "DS4 concurrent select",
+        "message": null,
+        "options": [
+          "One",
+          "Two"
+        ],
+        "placeholder": null,
+        "prefill": null,
+        "timeout": null
+      },
+      {
+        "id": "db752b9b-7e0b-4d70-a672-d36d83f784a3",
+        "method": "confirm",
+        "title": "DS4 concurrent confirm",
+        "message": "concurrent confirm?",
+        "options": null,
+        "placeholder": null,
+        "prefill": null,
+        "timeout": null
+      },
+      {
+        "id": "1b5a561c-ffe5-43da-b1ed-3b5bc8fc1634",
+        "method": "select",
+        "title": "DS4 timeout select",
+        "message": null,
+        "options": [
+          "X",
+          "Y"
+        ],
+        "placeholder": null,
+        "prefill": null,
+        "timeout": 600
+      }
+    ],
+    "responses": [
+      {
+        "id": "797515b2-22a0-46fb-be83-622bd88165ca",
+        "payload": {
+          "value": "Beta"
+        }
+      },
+      {
+        "id": "bc02ce5c-c7c1-457d-bf95-7dff6a15c972",
+        "payload": {
+          "confirmed": true
+        }
+      },
+      {
+        "id": "35e12b8e-3b2b-488f-92e0-4e5cc4889038",
+        "payload": {
+          "value": "ds4-input"
+        }
+      },
+      {
+        "id": "5ce65fce-54f3-404f-babf-f6b9cb072e47",
+        "payload": {
+          "value": "edited-ds4"
+        }
+      },
+      {
+        "id": "522d46ac-3373-4261-aa5f-a53b94db6b86",
+        "payload": {
+          "value": "Two"
+        }
+      },
+      {
+        "id": "db752b9b-7e0b-4d70-a672-d36d83f784a3",
+        "payload": {
+          "confirmed": false
+        }
+      }
+    ],
+    "timeoutFrame": {
+      "type": "extension_ui_request",
+      "id": "1b5a561c-ffe5-43da-b1ed-3b5bc8fc1634",
+      "method": "select",
+      "title": "DS4 timeout select",
+      "options": [
+        "X",
+        "Y"
+      ],
+      "timeout": 600
+    },
+    "raw": "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\root\\dialogcase\\logs\\raw.json",
+    "rawSha256": "42092028912587505d4796551151bf355cd62f53f7da3943002e5f70166047ca",
+    "boundary": "select/confirm/input support opts.timeout; editor has no timeout option in rpc-mode createExtensionUIContext; custom/setFooter/setHeader/setEditorComponent are no-ops (see P4 boundaries)"
+  },
+  "attributionBoundary": {
+    "subagents": "real fg/bg/cancel/state owned by C3/DS6 (not re-run here); registration only in P2",
+    "lens13": "13 tool real use owned by DS2/DS6; registration only in P2"
+  },
+  "runs": [
+    {
+      "label": "ask-todo",
+      "argv": [
+        "D:\\Programs\\nodejs\\node.exe",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\tools\\scenarios\\replay-ask-todo.mjs"
+      ],
+      "exit": 0,
+      "seconds": 5.421,
+      "stdoutTail": "{\n \"dialogs\": 3,\n \"toolCount\": 7,\n \"names\": [\n  \"ask_user_question\",\n  \"ask_user_question\",\n  \"ask_user_question\",\n  \"todo\",\n  \"todo\",\n  \"todo\",\n  \"todo\"\n ],\n \"notify\": [\n  \"No todos yet. Ask the agent to add some!\"\n ],\n \"entries\": [\n  \"rpiv-todo-state\",\n  \"rpiv-todo-state\",\n  \"rpiv-todo-state\"\n ]\n}\nDS4 ask/todo probe OK\n",
+      "stderrTail": ""
+    },
+    {
+      "label": "dialogs",
+      "argv": [
+        "D:\\Programs\\nodejs\\node.exe",
+        "C:\\Users\\12648\\AppData\\Local\\Temp\\pipocket-ds4-lead-review-20261106-w87iz23t\\tools\\scenarios\\replay-dialogs.mjs"
+      ],
+      "exit": 0,
+      "seconds": 5.008,
+      "stdoutTail": "{\n \"steps\": [\n  {\n   \"kind\": \"select\",\n   \"value\": \"Beta\"\n  },\n  {\n   \"kind\": \"confirm\",\n   \"value\": true\n  },\n  {\n   \"kind\": \"input\",\n   \"value\": \"ds4-input\"\n  },\n  {\n   \"kind\": \"editor\",\n   \"value\": \"edited-ds4\"\n  },\n  {\n   \"kind\": \"concurrent\",\n   \"select\": \"Two\",\n   \"confirm\": false\n  },\n  {\n   \"kind\": \"timeout\",\n   \"value\": null,\n   \"elapsedMs\": 605\n  }\n ],\n \"dialogRequests\": [\n  {\n   \"id\": \"797515b2-22a0-46fb-be83-622bd88165ca\",\n   \"method\": \"select\",\n   \"title\": \"DS4 select probe\",\n   \"message\": null,\n   \"options\": [\n    \"Alpha\",\n    \"Beta\"\n   ],\n   \"placeholder\": null,\n   \"prefill\": null,\n   \"timeout\": null\n  },\n  {\n   \"id\": \"bc02ce5c-c7c1-457d-bf95-7dff6a15c972\",\n   \"method\": \"confirm\",\n   \"title\": \"DS4 confirm probe\",\n   \"message\": \"Proceed with DS4 confirm probe?\",\n   \"options\": null,\n   \"placeholder\": null,\n   \"prefill\": null,\n   \"timeout\": null\n  },\n  {\n   \"id\": \"35e12b8e-3b2b-488f-92e0-4e5cc4889038\",\n   \"method\": \"input\",\n   \"title\": \"DS4 input probe\",\n   \"message\": null,\n   \"options\": null,\n   \"placeholder\": \"type ds4 input\",\n   \"prefill\": null,\n   \"timeout\": null\n  },\n  {\n   \"id\": \"5ce65fce-54f3-404f-babf-f6b9cb072e47\",\n   \"method\": \"editor\",\n   \"title\": \"DS4 editor probe\",\n   \"message\": null,\n   \"options\": null,\n   \"placeholder\": null,\n   \"prefill\": \"prefill-ds4\",\n   \"timeout\": null\n  },\n  {\n   \"id\": \"522d46ac-3373-4261-aa5f-a53b94db6b86\",\n   \"method\": \"select\",\n   \"title\": \"DS4 concurrent select\",\n   \"message\": null,\n   \"options\": [\n    \"One\",\n    \"Two\"\n   ],\n   \"placeholder\": null,\n   \"prefill\": null,\n   \"timeout\": null\n  },\n  {\n   \"id\": \"db752b9b-7e0b-4d70-a672-d36d83f784a3\",\n   \"method\": \"confirm\",\n   \"title\": \"DS4 concurrent confirm\",\n   \"message\": \"concurrent confirm?\",\n   \"options\": null,\n   \"placeholder\": null,\n   \"prefill\": null,\n   \"timeout\": null\n  },\n  {\n   \"id\": \"1b5a561c-ffe5-43da-b1ed-3b5bc8fc1634\",\n   \"method\": \"select\",\n   \"title\": \"DS4 timeout select\",\n   \"message\": null,\n   \"options\": [\n    \"X\",\n    \"Y\"\n   ],\n   \"placeholder\": null,\n   \"prefill\": null,\n   \"timeout\": 600\n  }\n ],\n \"responses\": [\n  {\n   \"id\": \"797515b2-22a0-46fb-be83-622bd88165ca\",\n   \"payload\": {\n    \"value\": \"Beta\"\n   }\n  },\n  {\n   \"id\": \"bc02ce5c-c7c1-457d-bf95-7dff6a15c972\",\n   \"payload\": {\n    \"confirmed\": true\n   }\n  },\n  {\n   \"id\": \"35e12b8e-3b2b-488f-92e0-4e5cc4889038\",\n   \"payload\": {\n    \"value\": \"ds4-input\"\n   }\n  },\n  {\n   \"id\": \"5ce65fce-54f3-404f-babf-f6b9cb072e47\",\n   \"payload\": {\n    \"value\": \"edited-ds4\"\n   }\n  },\n  {\n   \"id\": \"522d46ac-3373-4261-aa5f-a53b94db6b86\",\n   \"payload\": {\n    \"value\": \"Two\"\n   }\n  },\n  {\n   \"id\": \"db752b9b-7e0b-4d70-a672-d36d83f784a3\",\n   \"payload\": {\n    \"confirmed\": false\n   }\n  }\n ],\n \"timeoutFrame\": {\n  \"type\": \"extension_ui_request\",\n  \"id\": \"1b5a561c-ffe5-43da-b1ed-3b5bc8fc1634\",\n  \"method\": \"select\",\n  \"title\": \"DS4 timeout select\",\n  \"options\": [\n   \"X\",\n   \"Y\"\n  ],\n  \"timeout\": 600\n },\n \"config\": null\n}\nDS4 dialog primitives OK\n",
+      "stderrTail": ""
+    }
+  ],
+  "checks": {
+    "askThreeToolResults": true,
+    "askSelectAnswered": true,
+    "askMultiInputAnswered": true,
+    "askCancelDeclined": true,
+    "todoFourToolResults": true,
+    "todoCreated": true,
+    "todoListed": true,
+    "todoUpdatedCompleted": true,
+    "todoDeleted": true,
+    "todosCommandNoTodos": true,
+    "todoStateEntries": true,
+    "dialogFourKinds": true,
+    "dialogSelectValue": true,
+    "dialogConfirmValue": true,
+    "dialogInputValue": true,
+    "dialogEditorValue": true,
+    "concurrentBothDelivered": true,
+    "timeoutResolvesUndefined": true,
+    "timeoutElapsedNearConfigured": true,
+    "timeoutFieldInFrame": true,
+    "sevenDialogRequests": true
+  },
+  "pass": true,
+  "failedChecks": []
+}

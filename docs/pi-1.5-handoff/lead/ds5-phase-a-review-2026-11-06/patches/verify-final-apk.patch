@@ -1,0 +1,144 @@
+--- a/scripts/verify_final_apk.py
++++ b/scripts/verify_final_apk.py
+@@ -1,12 +1,12 @@
+ #!/usr/bin/env python
+-"""Final APK binding checker (design + executable). Verifies an APK's internal engine assets,
+-lens assets, manifest identity, ABI, and signer certificate against a frozen source tree and
+-expected identity. Does not install or touch any device.
++"""Source/APK binding checker. Verifies an APK's engine and lens assets, key native
++libraries, manifest identity, ABI, and signer certificate against a frozen source tree
++and expected identity. It checks two artifacts; it does not install or inspect a device.
+ 
+ Usage:
+   verify_final_apk.py --apk <apk> --source-app <app source dir with assets/engine>
+                       --expect-package <pkg> --expect-version-code <n> --expect-cert-sha256 <sha>
+-                      --phase <label> --out <json> [--expect-asset-version <n>]
++                      --phase <label> --out <json> --expect-asset-version <n>
+ """
+ import argparse
+ import hashlib
+@@ -23,7 +23,9 @@
+ AAPT = "D:/Android/sdk/build-tools/36.0.0/aapt.exe"
+ APKSIGNER = "D:/Android/sdk/build-tools/36.0.0/apksigner.bat"
+ JAVA_HOME = "C:/Program Files/Java/jdk-22"
+-ASSET_NAMES = ["pi.tgz", "npm.tgz", "engine_manifest.json", "lens-assets.tgz"]
++ASSET_NAMES = ["pi.tgz", "npm.tgz", "engine_manifest.json", "lens-assets.tgz",
++               "lens-assets-manifest.json"]
++NATIVE_NAMES = ["libnode.so", "libbash.so", "libast_grep.so"]
+ 
+ def sha_bytes(b):
+     return hashlib.sha256(b).hexdigest()
+@@ -44,8 +46,8 @@
+     ap.add_argument("--source-app", required=True)
+     ap.add_argument("--expect-package", required=True)
+     ap.add_argument("--expect-version-code", type=int, required=True)
+-    ap.add_argument("--expect-cert-sha256", default=None)
+-    ap.add_argument("--expect-asset-version", type=int, default=None)
++    ap.add_argument("--expect-cert-sha256", required=True)
++    ap.add_argument("--expect-asset-version", type=int, required=True)
+     ap.add_argument("--phase", required=True)
+     ap.add_argument("--out", required=True)
+     args = ap.parse_args()
+@@ -58,6 +60,9 @@
+     src_assets = app / "assets" / "engine"
+     os.environ["JAVA_HOME"] = JAVA_HOME
+     badging = run_op("final-apk-badging-" + args.phase, [AAPT, "dump", "badging", str(apk)])
++    if badging["exit"] != 0:
++        problems.append("aapt badging failed")
++    result["badgingExit"] = badging["exit"]
+     badging_out = Path(badging["stdoutLog"]).read_text(encoding="utf-8", errors="replace")
+     pm = re.search(r"package: name='([^']+)'", badging_out)
+     vm = re.search(r"versionCode='(\d+)' versionName='([^']+)'", badging_out)
+@@ -80,12 +85,15 @@
+     result["signature"] = signer
+     if sig["exit"] != 0:
+         problems.append("apksigner verify failed")
+-    if args.expect_cert_sha256 and args.expect_cert_sha256.lower() not in [h.lower() for h in cert_hashes]:
++    if [h.lower() for h in cert_hashes] != [args.expect_cert_sha256.lower()]:
+         problems.append("signer certificate does not match expected certificate")
+     asset_records = {}
++    native_records = {}
+     with zipfile.ZipFile(apk) as z:
+         bad = z.testzip()
+         names = z.namelist()
++        if len(names) != len(set(names)):
++            problems.append("duplicate APK member names")
+         natives = sorted({n.split("/")[-1] for n in names if n.startswith("lib/")})
+         abi_dirs = sorted({n.split("/")[1] for n in names if n.startswith("lib/")})
+         for name in ASSET_NAMES:
+@@ -95,15 +103,35 @@
+                 problems.append("missing asset member: " + member)
+                 continue
+             data = z.read(member)
+-            src = (src_assets / name).read_bytes()
++            source = src_assets / name
++            if not source.is_file():
++                problems.append("missing source asset: " + name)
++                continue
++            src = source.read_bytes()
+             asset_records[name] = {"inApkSha256": sha_bytes(data), "inApkBytes": len(data),
+                                    "sourceSha256": sha_bytes(src), "sourceBytes": len(src),
+                                    "sourceEqualsApk": data == src}
+             if data != src:
+                 problems.append("asset mismatch: " + name)
++        for name in NATIVE_NAMES:
++            member = "lib/arm64-v8a/" + name
++            if names.count(member) != 1:
++                problems.append("missing native member: " + member)
++                continue
++            source = app / "android/app/src/main/jniLibs/arm64-v8a" / name
++            if not source.is_file():
++                problems.append("missing source native: " + name)
++                continue
++            data = z.read(member)
++            src = source.read_bytes()
++            native_records[name] = {"inApkSha256": sha_bytes(data), "inApkBytes": len(data),
++                                    "sourceSha256": sha_bytes(src), "sourceBytes": len(src),
++                                    "sourceEqualsApk": data == src}
++            if data != src:
++                problems.append("native mismatch: " + name)
+         result["internals"] = {"zipTest": "clean" if bad is None else "BAD:" + str(bad),
+                                "memberCount": len(names), "abiDirs": abi_dirs,
+-                               "natives": natives, "assets": asset_records,
++                               "natives": natives, "assets": asset_records, "nativeBindings": native_records,
+                                "noticePresent": any("NOTICE" in n for n in names),
+                                "licenseClosureFiles": [n for n in names if "NOTICE" in n or "LICENSE" in n][:12]}
+     if result["internals"]["zipTest"] != "clean":
+@@ -112,10 +140,34 @@
+         problems.append("unexpected ABI dirs")
+     manifest_src = json.loads((src_assets / "engine_manifest.json").read_text(encoding="utf-8"))
+     result["engineManifest"] = manifest_src
+-    if args.expect_asset_version is not None and manifest_src.get("assetVersion") != args.expect_asset_version:
++    if manifest_src.get("assetVersion") != args.expect_asset_version:
+         problems.append("assetVersion mismatch")
+-    result["threeWayBinding"] = {name: {"source": rec["sourceSha256"], "inApk": rec["inApkSha256"],
+-                                        "equal": rec["sourceEqualsApk"]} for name, rec in asset_records.items()}
++    result["sourceApkBinding"] = {
++        group: {name: {"source": rec["sourceSha256"], "inApk": rec["inApkSha256"],
++                       "equal": rec["sourceEqualsApk"]} for name, rec in records.items()}
++        for group, records in (("assets", asset_records), ("nativeLibraries", native_records))
++    }
++    initial_inputs = [("apk", apk, result["apkFile"])]
++    initial_inputs += [("asset:" + name, src_assets / name,
++                        {"sha256": rec["sourceSha256"], "bytes": rec["sourceBytes"]})
++                       for name, rec in asset_records.items()]
++    initial_inputs += [("native:" + name, app / "android/app/src/main/jniLibs/arm64-v8a" / name,
++                        {"sha256": rec["sourceSha256"], "bytes": rec["sourceBytes"]})
++                       for name, rec in native_records.items()]
++    rechecks = {}
++    for label, path, initial in initial_inputs:
++        record = {"path": str(path), "initial": dict(initial)}
++        try:
++            final = {"sha256": sha_file(path), "bytes": path.stat().st_size}
++        except OSError as exc:
++            record.update({"unchanged": False, "error": type(exc).__name__ + ": " + str(exc)})
++            problems.append("input unavailable during final recheck: " + label)
++        else:
++            record.update({"final": final, "unchanged": final == initial})
++            if final != initial:
++                problems.append("input changed during checks: " + label)
++        rechecks[label] = record
++    result["finalInputRecheck"] = rechecks
+     result["problems"] = problems
+     result["verdict"] = "PASS" if not problems else "FAIL"
+     Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
